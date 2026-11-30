@@ -1,0 +1,1 @@
+{ "name": "session-send", "version": "0.1.0", "description": "/send [세션 이름] [내용] — 다른 Claude Code 세션에 메시지를 보내고, 받은 메시지를 입력창 위 알림으로 표시", "types": "./types/index.d.ts" }

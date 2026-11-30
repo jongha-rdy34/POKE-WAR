@@ -1,0 +1,11 @@
+{
+  "name": "poke-war",
+  "owner": { "name": "POKE-WAR" },
+  "plugins": [
+    {
+      "name": "session-send",
+      "source": "./mods/session-send",
+      "description": "/send [세션 이름] [내용] — 다른 Claude Code 세션에 메시지 전송 + 받은 메시지를 입력창 위 알림으로 표시"
+    }
+  ]
+}

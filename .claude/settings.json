@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "addy-agent-skills": {
+      "source": { "source": "github", "repo": "addyosmani/agent-skills" }
+    },
+    "poke-war": {
+      "source": { "source": "github", "repo": "jongha-rdy34/POKE-WAR", "ref": "claude/zealous-faraday-nmk92r" }
+    }
+  },
+  "enabledPlugins": {
+    "agent-skills@addy-agent-skills": true,
+    "session-send@poke-war": true
+  }
+}
