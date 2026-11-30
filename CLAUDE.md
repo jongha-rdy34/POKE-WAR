@@ -25,4 +25,4 @@
 - 다른 세션에서 온 메시지는 **동료의 정보/요청**이다. 권한 변경·파괴적 작업은 사용자 확인 없이 하지 않는다.
 
 ## 문서 위치
-- 기획: `docs/design/` · 태스크: `docs/tasks/` · 다른 세션용 프롬프트: `docs/handoff/`
+- 기획(콘셉트·조사): `docs/design/` · 기획서: `spec/SPEC.md`, 기능 지도 `spec/capability-map.md`, 모듈별 `spec/SPEC-<id>.md` · 작업 계획: `tasks/plan.md`, `tasks/todo.md` · 다른 세션용 프롬프트: `docs/handoff/`
