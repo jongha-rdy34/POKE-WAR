@@ -8,33 +8,18 @@ import type { ContentPack } from '../../content/load.ts'
 import type { CommandHandler } from '../../core/commands.ts'
 import { pick, weighted, type RngState } from '../../core/rng.ts'
 import type { Command, GameState } from '../../core/types.ts'
-import { canBattle } from '../roster/recovery.ts'
 import { maxHp } from '../roster/stats.ts'
 import { applyBattleResult } from './apply.ts'
-import { inDeployZone, sameCell } from './grid.ts'
+import { validateDeploy } from './deploy.ts'
 import { simulateBattle } from './simulate.ts'
 import type { BattleLog, BattleSetup, BattleUnitSetup, Cell } from './types.ts'
 
 type Mock = Extract<Command, { type: 'mock-battle' }>
 
 export function validateMock(state: GameState, cmd: Mock, content: ContentPack): string | null {
-  const g = content.balance.battle.grids.mock!
-  const f = state.factions.find(x => x.id === cmd.faction)!
-  if (cmd.units.length === 0) return 'choose at least one pokemon'
   if (cmd.enemyLevel !== undefined && (!Number.isInteger(cmd.enemyLevel) || cmd.enemyLevel < 1 || cmd.enemyLevel > 100)) return 'enemyLevel must be 1..100'
-  if (cmd.units.length > g.maxUnits) return `at most ${g.maxUnits} pokemon`
-  const seen = new Set<string>()
-  for (const u of cmd.units) {
-    const mon = f.pokemon.find(p => p.id === u.pokemonId)
-    if (!mon) return `unknown pokemon "${u.pokemonId}"`
-    if (seen.has(u.pokemonId)) return `pokemon "${u.pokemonId}" chosen twice`
-    seen.add(u.pokemonId)
-    if (!canBattle(mon, state.turn)) return `pokemon "${u.pokemonId}" cannot battle this month`
-    if (!inDeployZone(u.cell, 'attacker', g)) return `cell ${u.cell.x},${u.cell.y} is outside the deploy zone`
-  }
-  for (let i = 0; i < cmd.units.length; i++) {
-    for (let j = i + 1; j < cmd.units.length; j++) if (sameCell(cmd.units[i]!.cell, cmd.units[j]!.cell)) return 'two pokemon on the same cell'
-  }
+  const deploy = validateDeploy(state, cmd.faction, cmd.units, 'mock', content)
+  if (deploy) return deploy
   if (!state.nodes.some(n => n.owner === cmd.faction)) return 'no territory to draw a sample army from'
   return null
 }

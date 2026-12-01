@@ -25,6 +25,7 @@ export function grantStarters(state: GameState, opts: NewGameOptions, content: C
     for (const species of [...trainer.starters.fixed, ...chosen]) {
       s = addPokemon(s, faction.id, species, content.balance.roster.starterLevel, content).state
     }
+    if (chosen[0]) s = { ...s, factions: s.factions.map(f => (f.id === faction.id ? { ...f, starterSpecies: chosen[0]! } : f)) }
   }
   return s
 }

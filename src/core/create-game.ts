@@ -25,6 +25,15 @@ export class GameSetupError extends Error {
 
 const GENDERS: readonly Gender[] = ['male', 'female']
 
+function armyAt(node: string): Pick<Faction, 'armyNodeId' | 'armyMovedTurn' | 'starterSpecies' | 'league'> {
+  return {
+    armyNodeId: node,
+    armyMovedTurn: null,
+    starterSpecies: null,
+    league: { gymsBeaten: [], lastChallengeTurn: null, eliteFourBest: 0, eliteFourCleared: false, champion: false },
+  }
+}
+
 function startResources(content: ContentPack): Resources {
   const res: Resources = Object.fromEntries(content.resources.map(r => [r.id, 0]))
   return { ...res, ...content.balance.start.resources }
@@ -43,7 +52,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
   for (const region of content.regions) {
     const capital = content.capitals[region.id]!
     if (region.id === playerRegion.id) {
-      factions.push({ id: region.id, trainerId: trainer.id, gender: opts.gender, controller: 'player', resources: startResources(content), homeNodeId: trainer.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0 })
+      factions.push({ id: region.id, trainerId: trainer.id, gender: opts.gender, controller: 'player', resources: startResources(content), homeNodeId: trainer.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0, ...armyAt(trainer.startNodeId ?? capital) })
       continue
     }
     const candidates = content.trainers.filter(t => t.region === region.id)
@@ -51,7 +60,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     const t = pick(rng, candidates)
     const g = pick(t.rng, GENDERS)
     rng = g.rng
-    factions.push({ id: region.id, trainerId: t.value.id, gender: g.value, controller: 'ai', resources: startResources(content), homeNodeId: t.value.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0 })
+    factions.push({ id: region.id, trainerId: t.value.id, gender: g.value, controller: 'ai', resources: startResources(content), homeNodeId: t.value.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0, ...armyAt(t.value.startNodeId ?? capital) })
   }
 
   const nodes: MapNode[] = content.regions.flatMap(region =>

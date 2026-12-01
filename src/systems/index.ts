@@ -5,6 +5,8 @@ import { createGame, type NewGameOptions } from '../core/create-game.ts'
 import { advanceTurn, type TurnHooks } from '../core/turn.ts'
 import type { Command, GameState } from '../core/types.ts'
 import { mockBattle } from './battle/mock.ts'
+import { moveArmy } from './league/army.ts'
+import { challengeGym, challengeLeague } from './league/challenge.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
 import { collectIncome, payUpkeep } from './economy/income.ts'
 import { attemptCapture, generateEncounters, skipEncounter, upgradeNode } from './roster/capture.ts'
@@ -33,6 +35,9 @@ export const COMMAND_HANDLERS: CommandHandlers = {
   'use-rare-candy': useRareCandy,
   'mock-battle': mockBattle,
   'upgrade-node': upgradeNode,
+  'move-army': moveArmy,
+  'challenge-gym': challengeGym,
+  'challenge-league': challengeLeague,
 }
 
 /** Full new game: core state + starting pokemon. UI and sim use this; throws GameSetupError on bad options. */

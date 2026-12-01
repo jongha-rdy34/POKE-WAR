@@ -34,6 +34,24 @@ export interface Faction {
   buildings: Record<string, number>
   /** League badges (0–8). Set by the league module (phase 4). */
   badges: number
+  /** Node where the trainer's main party (본대) stands (SPEC-start-and-league §2). */
+  armyNodeId: NodeId
+  /** Turn the army last moved (one move per month), or null. */
+  armyMovedTurn: number | null
+  /** Starter species the trainer picked (champion counter-picks it), or null. */
+  starterSpecies: string | null
+  league: LeagueProgress
+}
+
+export interface LeagueProgress {
+  gymsBeaten: string[]
+  /** Turn of the last gym/league challenge (one per month), or null. */
+  lastChallengeTurn: number | null
+  /** Most elite four members beaten in one run. */
+  eliteFourBest: number
+  /** Passed the elite four: may invade other regions. */
+  eliteFourCleared: boolean
+  champion: boolean
 }
 
 /** One owned pokemon. Moves and stats are derived from species + level (content + balance). */
@@ -119,6 +137,9 @@ export type Command =
   | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
   | { type: 'evolve'; faction: FactionId; pokemonId: string; into: string }
   | { type: 'upgrade-node'; faction: FactionId; nodeId: NodeId }
+  | { type: 'move-army'; faction: FactionId; to: NodeId }
+  | { type: 'challenge-gym'; faction: FactionId; gymId: string; tactic: BattleTactic; units: DeployOrder[] }
+  | { type: 'challenge-league'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[] }
   | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string }
   /** Dev/demo: fight a sample army drawn from the faction's own encounter tables (T19). */
   | { type: 'mock-battle'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[]; enemyLevel?: number }
@@ -134,6 +155,13 @@ export type GameEvent =
   | { turn: number; type: 'berry-shortage'; faction: FactionId; missing: number }
   | { turn: number; type: 'building-upgraded'; faction: FactionId; building: string; level: number }
   | { turn: number; type: 'node-upgraded'; faction: FactionId; nodeId: NodeId; level: number }
+  | { turn: number; type: 'army-moved'; faction: FactionId; from: NodeId; to: NodeId }
+  | { turn: number; type: 'gym-cleared'; faction: FactionId; gymId: string; leader: string; badges: number; auto: boolean }
+  | { turn: number; type: 'league-challenge-failed'; faction: FactionId; stage: string; penalty: number }
+  /** Hook for special bosses (phase 5): fired for every elite four member beaten. */
+  | { turn: number; type: 'elite-four-member-defeated'; faction: FactionId; index: number; name: string }
+  | { turn: number; type: 'elite-four-cleared'; faction: FactionId }
+  | { turn: number; type: 'became-champion'; faction: FactionId; defeated: string }
   | { turn: number; type: 'pokemon-added'; faction: FactionId; pokemonId: string; species: string; level: number }
   | { turn: number; type: 'roster-full'; faction: FactionId; species: string }
   | { turn: number; type: 'pokemon-released'; faction: FactionId; pokemonId: string }

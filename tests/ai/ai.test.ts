@@ -20,6 +20,11 @@ describe('placeholder AI', () => {
     expect(s.factions.find(f => f.id === 'johto')!.buildings).toEqual({ 'training-ground': 1 })
   })
 
+  it('league placeholder moves the army toward an open gym or challenges one', () => {
+    const s = playAiTurn(start(), pack)
+    expect(s.log.some(e => (e.type === 'army-moved' || e.type === 'gym-cleared' || e.type === 'league-challenge-failed') && e.faction === 'johto')).toBe(pack.leagues.johto !== undefined)
+  })
+
   it('never spends below zero pokeballs', () => {
     let s = start()
     s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, resources: { ...f.resources, pokeballs: 1 } } : f)) }

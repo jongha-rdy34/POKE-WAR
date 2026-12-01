@@ -129,6 +129,11 @@ function run(pack: ContentPack): Run {
   return { state, perTurn, levels, maxLevel, violations, slots }
 }
 
+function monthOf(state: GameState, type: 'elite-four-cleared' | 'became-champion', faction: string): number | null {
+  const e = state.log.find(x => x.type === type && x.faction === faction)
+  return e ? e.turn + 1 : null
+}
+
 /** Pokeballs gained (income) vs spent (capture attempts) per faction, overall and in year 1. */
 function ballSupply(state: GameState) {
   const out: Record<string, { gained: number; used: number; gainedY1: number; usedY1: number }> = {}
@@ -171,10 +176,20 @@ const summary = {
     nodes: state.nodes.filter(n => n.owner === f.id).length,
     pokemon: f.pokemon.length,
     top6Avg: round(topAverage(state, f.id)),
+    badges: f.badges,
+    e4: f.league.eliteFourCleared ? 'cleared' : `best ${f.league.eliteFourBest}`,
+    champion: f.league.champion,
     buildings: Object.entries(f.buildings).map(([k, v]) => `${k}:${v}`).join(' '),
     ...f.resources,
   })),
   invariantViolations: result.violations.length,
+  league: Object.fromEntries(state.factions.map(f => [f.id, {
+    badgeMonths: state.log.filter(e => e.type === 'gym-cleared' && e.faction === f.id).map(e => e.turn + 1),
+    gymFails: state.log.filter(e => e.type === 'league-challenge-failed' && e.faction === f.id && e.stage.startsWith('gym')).length,
+    leagueTries: state.log.filter(e => (e.type === 'league-challenge-failed' && e.faction === f.id && e.stage.startsWith('league')) || (e.type === 'became-champion' && e.faction === f.id)).length,
+    eliteFourClearedMonth: monthOf(state, 'elite-four-cleared', f.id),
+    championMonth: monthOf(state, 'became-champion', f.id),
+  }])),
   ballSupply: Object.fromEntries(Object.entries(ballSupply(state)).map(([id, b]) => [id, { ...b, slotsY1: result.slots[id] ?? 0 }])),
   stateHash,
   ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...result.perTurn)) },
@@ -195,6 +210,10 @@ if (values.json) {
     }))
     console.table(rows)
   }
+  console.log('\nLeague progress (month of each badge, failed gym tries, elite four / champion month):')
+  console.table(Object.fromEntries(Object.entries(summary.league).map(([id, l]) => [id, {
+    badges: l.badgeMonths.join(' '), gymFails: l.gymFails, leagueTries: l.leagueTries, e4: l.eliteFourClearedMonth ?? '-', champion: l.championMonth ?? '-',
+  }])))
   console.log('\nPokeball supply (gained by income / spent on capture attempts):')
   console.table(Object.fromEntries(Object.entries(summary.ballSupply).map(([id, b]) => [id, {
     'year1 income / encounter slots': `${b.gainedY1} / ${b.slotsY1} = ${b.slotsY1 ? (b.gainedY1 / b.slotsY1).toFixed(2) : '-'}x`,
