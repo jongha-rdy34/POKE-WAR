@@ -14,8 +14,9 @@
     "test:e2e": "playwright test --trace off",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "content:build": "node scripts/content-build/index.ts",
-    "sim": "node scripts/sim.ts"
+    "content:build": "node --use-env-proxy --no-warnings=UNDICI-EHPA scripts/content-build/index.ts",
+    "sim": "node scripts/sim.ts",
+    "verify": "bash scripts/verify.sh"
   },
   "dependencies": {
     "react": "19.3.1",

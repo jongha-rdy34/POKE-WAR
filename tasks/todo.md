@@ -48,9 +48,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T4: `content:build` ① 종 데이터
 **Description:** PokeAPI에서 1~4세대(493종)의 한국어 이름, 타입, 종족값, 포획률, 경험치 그룹, 진화 체인(단계, 조건: 레벨·돌·교환), 스프라이트 URL(정면·후면)을 받아 `content/generated/species.json`을 만든다. 응답은 `.cache/`에 캐시하고 요청 간격을 둔다.
 **Acceptance criteria:**
-- [ ] 493종이 생성되고 T3 스키마 검증을 통과한다
-- [ ] 진화 단계(1/2/3)와 진화 조건이 들어 있다(예: 파이리 Lv16 → 리자드, 이브이 돌 진화)
-- [ ] 캐시가 있으면 네트워크 없이 다시 생성할 수 있다
+- [x] 493종이 생성되고 T3 스키마 검증을 통과한다
+- [x] 진화 단계(1/2/3)와 진화 조건이 들어 있다(예: 파이리 Lv16 → 리자드, 이브이 돌 진화)
+- [x] 캐시가 있으면 네트워크 없이 다시 생성할 수 있다
 **Verification:** `npm run content:build` 후 `npm test -- content`, 샘플 3종을 눈으로 확인
 **Dependencies:** T3
 **Files:** `scripts/content-build/species.ts`, `scripts/content-build/pokeapi.ts`, `content/generated/species.json`

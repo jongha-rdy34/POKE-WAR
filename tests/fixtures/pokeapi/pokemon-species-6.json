@@ -1,0 +1,34 @@
+{
+ "id": 6,
+ "name": "charizard",
+ "capture_rate": 45,
+ "growth_rate": {
+  "name": "medium-slow",
+  "url": "/api/v2/growth-rate/4/"
+ },
+ "is_legendary": false,
+ "is_mythical": false,
+ "evolves_from_species": {
+  "name": "charmeleon",
+  "url": "/api/v2/pokemon-species/5/"
+ },
+ "evolution_chain": {
+  "url": "/api/v2/evolution-chain/2/"
+ },
+ "names": [
+  {
+   "name": "리자몽",
+   "language": {
+    "name": "ko",
+    "url": "/api/v2/language/3/"
+   }
+  },
+  {
+   "name": "Charizard",
+   "language": {
+    "name": "en",
+    "url": "/api/v2/language/9/"
+   }
+  }
+ ]
+}
