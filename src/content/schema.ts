@@ -304,7 +304,11 @@ export const Balance = z.object({
   moves: z.object({
     /** Tiles. contact physical = melee, non-contact physical = mid, special = long. */
     range: z.object({ melee: z.number().int().positive(), mid: z.number().int().positive(), long: z.number().int().positive() }),
-    cooldown: z.object({ baseTicks: z.number().int().positive(), ticksPerPower: NonNeg, minTicks: z.number().int().positive() }),
+    cooldown: z.object({
+      baseTicks: z.number().int().positive(), ticksPerPower: NonNeg, minTicks: z.number().int().positive(),
+      /** Cooldown multiplier per range band (SPEC-delta-partner-moves §4, option B). */
+      bandFactor: z.object({ melee: z.number().positive(), mid: z.number().positive(), long: z.number().positive() }),
+    }),
     /** PokeAPI targets that make a move an area move. */
     areaTargets: z.array(Slug),
     /** Attack style: physical if atk ≥ spa × ratio, special if spa ≥ atk × ratio, else mixed (SPEC-delta §4). */

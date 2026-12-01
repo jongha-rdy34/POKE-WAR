@@ -80,7 +80,9 @@ export function battleMove(move: Move, content: Pick<ContentPack, 'moveOverrides
   const power = move.power ?? 0
   const contact = o.contact ?? move.damageClass === 'physical'
   const derivedRange = move.damageClass === 'special' ? b.range.long : contact ? b.range.melee : b.range.mid
-  const derivedCooldown = Math.max(b.cooldown.minTicks, Math.round(b.cooldown.baseTicks + power * b.cooldown.ticksPerPower))
+  const range = o.range ?? derivedRange
+  const band = range <= b.range.melee ? 'melee' : range <= b.range.mid ? 'mid' : 'long'
+  const derivedCooldown = Math.max(b.cooldown.minTicks, Math.round((b.cooldown.baseTicks + power * b.cooldown.ticksPerPower) * b.cooldown.bandFactor[band]))
   return {
     id: move.id,
     type: move.type,
@@ -88,7 +90,7 @@ export function battleMove(move: Move, content: Pick<ContentPack, 'moveOverrides
     power,
     accuracy: move.accuracy,
     contact,
-    range: o.range ?? derivedRange,
+    range,
     cooldownTicks: o.cooldownTicks ?? Math.max(1, Math.round(derivedCooldown * (o.cooldownFactor ?? 1))),
     area: o.area ?? b.areaTargets.includes(move.target),
     dash: o.dash ?? false,

@@ -82,10 +82,10 @@
   `max(1, floor(((2L/5 + 2) × 위력 × A/D / 50 + 2) × 자속 × 상성 × 역할 × 작전 × 지휘관 × 범위 × 전역 배율 × 난수))`
   - 전역 배율 `damageScale`(T18 벤치 후 0.25): 원작 공식 그대로면 10:10 전투가 평균 9초(89틱)로 끝난다. 전투 길이 목표(30~60초)를 맞추는 조정값이다.
   - **사거리 대역 배율 `rangeBand`(SPEC-delta-balance-capture §2):** 기술 사거리로 대역을 나눠 곱한다.
-    - 근거리(사거리 ≤ 1) ×1.5. 고정값이다.
-    - 중거리(≤ 3) ×1.3
-    - 장거리(그 이상) ×0.65
-    - 델타 초기값은 중 1.15 / 장 0.85였다. D4(물리·특수 기술 표)를 적용한 뒤 벤치로 맞춘 값이다. 근 1.5 / 중 1.3 / 장 0.65에서 물리 위주 부대 승률은 50~54%다.
+    - 근거리(사거리 ≤ 1) ×1.4
+    - 중거리(≤ 3) ×1.2
+    - 장거리(그 이상) ×0.72
+    - 이력: 델타 초기값 1.5 / 1.15 / 0.85 → D4 뒤 벤치로 1.5 / 1.3 / 0.65 → 대역별 쿨타임을 넣으면서 사용자 결정 B안 1.4 / 1.2 / 0.72(SPEC-delta-partner-moves §4, 벤치 `docs/reports/2026-12-01-cooldown-band-bench.md`).
   - 잠정이던 접촉 ×2.0과 근접 이동 ×0.8은 철회하고 이것으로 대체했다.
   - A/D: 물리기는 공격/방어, 특수기는 특공/특방을 쓴다.
   - 자속: 1.5. 상성: 18타입 표(T17). 이중 타입은 곱하고, 무효는 0이다. 무효면 데미지 0이며, 이때는 `max(1)`을 적용하지 않는다.
@@ -150,8 +150,11 @@
 - 접촉 여부: 물리기는 접촉으로 본다. PokeAPI에 접촉 정보가 없으므로, 비접촉 물리기는 `move-overrides.json`의 `moves.<id>.contact: false`로 관리한다.
 - 사거리: 특수기 = `long`(4칸), 접촉 물리기 = `melee`(1칸), 비접촉 물리기 = `mid`(3칸).
 - 범위기: PokeAPI 대상이 `balance.moves.areaTargets`에 있으면 범위기다(`all-opponents`, `all-other-pokemon` 등).
-- 쿨타임(틱): `max(minTicks, round(baseTicks + 위력 × ticksPerPower))`. T18 벤치 후 값(`baseTicks 20`, `ticksPerPower 0.2`)으로 위력 40이면 28틱(2.8초), 위력 110이면 42틱이다.
-- 예외: `move-overrides.json`의 `moves.<id>`에서 `range`, `cooldownTicks`, `area`, `contact`를 덮어쓴다.
+- 쿨타임(틱): `max(minTicks, round((baseTicks + 위력 × ticksPerPower) × 대역 배율))`, 그다음 기술별 `cooldownFactor`를 곱한다.
+  - `baseTicks 20`, `ticksPerPower 0.2`. 대역 배율(`cooldown.bandFactor`, B안): 근거리 ×0.85 / 중거리 ×1.0 / 원거리 ×1.15.
+  - 예: 위력 80 근거리 31틱, 중거리 36틱, 원거리 41틱.
+  - 볼트태클(파트너 피카츄)은 `cooldownFactor 1/1.5`로 근거리 쿨타임의 1/1.5다(위력 120 → 25틱).
+- 예외: `move-overrides.json`의 `moves.<id>`에서 `range`, `cooldownTicks`, `area`, `contact`, `dash`, `cooldownFactor`를 덮어쓴다.
 - 구현: `src/content/moves.ts` `battleMove`.
 
 ## 10. 경험치 지급 (SPEC-delta-exp-gender §1로 개정, 막타제·R1 철회)

@@ -269,7 +269,8 @@
     "cooldown": {
       "baseTicks": 20,
       "ticksPerPower": 0.2,
-      "minTicks": 20
+      "minTicks": 20,
+      "bandFactor": { "melee": 0.85, "mid": 1.0, "long": 1.15 }
     },
     "areaTargets": [
       "all-opponents",
@@ -325,9 +326,9 @@
     "stab": 1.5,
     "damageScale": 0.25,
     "rangeBand": {
-      "melee": 1.5,
-      "mid": 1.3,
-      "long": 0.65
+      "melee": 1.4,
+      "mid": 1.2,
+      "long": 0.72
     },
     "rollMin": 0.85,
     "useAccuracy": true,

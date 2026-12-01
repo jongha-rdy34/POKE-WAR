@@ -45,9 +45,6 @@
     }
   },
   "species": {
-    "ekans": [
-      "poison-sting"
-    ],
     "krabby": [
       "crabhammer"
     ],
@@ -65,12 +62,6 @@
     ],
     "pikachu": [
       "thunderbolt"
-    ],
-    "slowpoke": [
-      "confusion"
-    ],
-    "geodude": [
-      "rock-throw"
     ],
     "pikachu-partner": [
       "thunderbolt"

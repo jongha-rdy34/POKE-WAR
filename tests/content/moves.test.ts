@@ -119,6 +119,19 @@ describe('real content: representative move table', async () => {
     for (const id of ['icicle-crash', 'poltergeist']) expect(battleMove(pack.moves[id]!, pack).range).toBe(pack.balance.moves.range.mid)
   })
 
+  it('cooldown by range band (option B): melee ×0.85, mid ×1.0, long ×1.15 of 20 + power × 0.2', async () => {
+    const { parseContentPack } = await import('../../src/content/load.ts')
+    const { readContentDir } = await import('../../scripts/lib/read-content.ts')
+    const pack = parseContentPack(readContentDir('content'))
+    expect(pack.balance.moves.cooldown.bandFactor).toEqual({ melee: 0.85, mid: 1, long: 1.15 })
+    expect(pack.balance.battle.rangeBand).toEqual({ melee: 1.4, mid: 1.2, long: 0.72 })
+    const cd = (id: string) => battleMove(pack.moves[id]!, pack).cooldownTicks
+    expect(cd('waterfall')).toBe(Math.round(36 * 0.85)) // melee, power 80
+    expect(cd('seed-bomb')).toBe(36) // mid (non-contact), power 80
+    expect(cd('surf')).toBe(Math.round(38 * 1.15)) // long, power 90
+    expect(Math.abs(cd('volt-tackle') - cd('close-combat') / 1.5)).toBeLessThanOrEqual(1) // both melee 120
+  })
+
   it('blank cells fall back to the nearest stage of the same class', () => {
     const t = { ...tables }
     expect(pickTableMove(t, 'psychic', 'physical', 1)).toBe('psycho-cut')
@@ -134,11 +147,10 @@ describe('real content: representative move table', async () => {
     expect(movesForSpecies(species.charizard!, t)).toEqual(['fire-blast', 'hurricane'])
   })
 
-  it('delta examples: ekans uses poison-sting; the krabby line uses physical moves', () => {
+  it('ekans, slowpoke and geodude follow the table (overrides removed by the user); the krabby line uses physical moves', () => {
     const t = { ...tables, balance: BalanceSchema.parse(read('content/balance.json')) }
-    expect(movesForSpecies(species.ekans!, t)).toEqual(['poison-sting'])
-    expect(movesForSpecies(species.slowpoke!, t)).toEqual(['confusion'])
-    expect(movesForSpecies(species.geodude!, t)).toEqual(['rock-throw'])
+    for (const id of ['ekans', 'slowpoke', 'geodude']) expect(overrides.species[id], id).toBeUndefined()
+    expect(movesForSpecies(species.ekans!, t)).toEqual(['poison-fang'])
     for (const id of movesForSpecies(species.krabby!, t)) expect(moves[id]!.damageClass).toBe('physical')
     for (const id of movesForSpecies(species.kingler!, t)) expect(moves[id]!.damageClass).toBe('physical')
   })

@@ -269,7 +269,8 @@
   "cooldown": {
    "baseTicks": 10,
    "ticksPerPower": 0.2,
-   "minTicks": 8
+   "minTicks": 8,
+   "bandFactor": { "melee": 1, "mid": 1, "long": 1 }
   },
   "areaTargets": [
    "all-opponents",
