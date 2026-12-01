@@ -76,6 +76,24 @@ describe('loadGame (review I2: semantic save validation)', () => {
     expect(loadErr(inf)).toMatch(/pokedollar/)
   })
 
+  it('rejects absurdly large numbers (CX3: 1e308 used to pass)', () => {
+    const s = played()
+    expect(loadErr(edit(s, r => { kanto(r).resources.pokedollar = 1e308 }))).toMatch(/pokedollar/)
+    expect(loadErr(edit(s, r => { kanto(r).resources.berries = 1e9 + 1 }))).toMatch(/berries/)
+    expect(loadErr(edit(s, r => { kanto(r).pokemon[0]!.exp = 1e308 }))).toMatch(/exp/)
+    expect(loadErr(edit(s, r => { r.nextPokemonId = 1e15 }))).toMatch(/nextPokemonId/)
+    expect(loadErr(edit(s, r => { r.turn = 1e12 }))).toMatch(/turn/)
+    expect(loadErr(edit(s, r => { r.tension.battles = 1e300 }))).toMatch(/battles/)
+    expect(loadErr(edit(s, r => { kanto(r).buildings = { 'berry-farm': 1e9 } }))).toMatch(/berry-farm/)
+    // A large but plausible amount still loads.
+    expect(() => loadGame(edit(s, r => { kanto(r).resources.pokedollar = 999_999_999 }), pack)).not.toThrow()
+  })
+
+  it('rejects exp that does not match the level', () => {
+    const s = played()
+    expect(loadErr(edit(s, r => { kanto(r).pokemon[0]!.exp = 0; kanto(r).pokemon[0]!.level = 50 }))).toMatch(/does not match level 50/)
+  })
+
   it('rejects broken map and encounter references', () => {
     const s = fresh()
     expect(loadErr(edit(s, r => { r.nodes[0]!.owner = 'team-rocket' }))).toMatch(/unknown faction "team-rocket"/)

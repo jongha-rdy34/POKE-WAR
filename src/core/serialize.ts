@@ -14,6 +14,13 @@ export class SaveError extends Error {
 }
 
 const Uint32 = z.number().int().min(0).max(0xffffffff)
+/**
+ * Upper bound for counters and amounts in a save (resources, exp, ids…): far above anything a
+ * game reaches, low enough to keep arithmetic exact (Codex/head review CX3: 1e308 was accepted).
+ */
+export const MAX_VALUE = 1e9
+/** Turn numbers: unlimited games still stay far below this. */
+const TurnNo = z.number().int().min(0).max(1e6)
 const Id = z.string().min(1)
 const Gender = z.enum(['male', 'female', 'genderless'])
 const Tactic = z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve'])
@@ -84,9 +91,9 @@ const EventSchema = z.discriminatedUnion('type', [
 
 export const GameStateSchema = z.object({
   schemaVersion: z.number().int(),
-  seed: z.number(),
+  seed: Uint32,
   rng: z.tuple([Uint32, Uint32, Uint32, Uint32]),
-  turn: z.number().int().min(0),
+  turn: TurnNo,
   length: z.union([z.literal(24), z.literal(36), z.literal('unlimited')]),
   status: z.enum(['playing', 'ended']),
   factions: z.array(z.object({
@@ -94,29 +101,29 @@ export const GameStateSchema = z.object({
     trainerId: Id,
     gender: z.enum(['male', 'female']),
     controller: z.enum(['player', 'ai']),
-    resources: z.record(z.string(), z.number().min(0)),
+    resources: z.record(z.string(), z.number().min(0).max(MAX_VALUE)),
     homeNodeId: Id,
     pokemon: z.array(z.object({
       id: Id,
       species: Id,
       level: z.number().int().min(1).max(100),
-      exp: z.number().int().min(0),
-      hp: z.number().int().min(0),
-      faintedTurn: z.number().int().nullable(),
-      acquiredTurn: z.number().int(),
-      lastBattleTurn: z.number().int().nullable(),
+      exp: z.number().int().min(0).max(MAX_VALUE),
+      hp: z.number().int().min(0).max(MAX_VALUE),
+      faintedTurn: TurnNo.nullable(),
+      acquiredTurn: TurnNo,
+      lastBattleTurn: TurnNo.nullable(),
       variant: z.number().min(0).lt(1),
       gender: Gender,
     })),
-    buildings: z.record(z.string(), z.number().int().min(1)),
-    badges: z.number().int().min(0),
+    buildings: z.record(z.string(), z.number().int().min(1).max(100)),
+    badges: z.number().int().min(0).max(100),
     armyNodeId: Id,
-    armyMovedTurn: z.number().int().nullable(),
+    armyMovedTurn: TurnNo.nullable(),
     starterSpecies: Id.nullable(),
     league: z.object({
       gymsBeaten: z.array(Id),
-      lastChallengeTurn: z.number().int().nullable(),
-      eliteFourBest: z.number().int().min(0),
+      lastChallengeTurn: TurnNo.nullable(),
+      eliteFourBest: z.number().int().min(0).max(100),
       eliteFourCleared: z.boolean(),
       champion: z.boolean(),
     }),
@@ -124,20 +131,20 @@ export const GameStateSchema = z.object({
       id: Id,
       nodeId: Id,
       pokemonIds: z.array(Id).max(10),
-      movedTurn: z.number().int().nullable(),
-      voyage: z.object({ to: Id, arriveTurn: z.number().int(), tactic: Tactic, units: z.array(Deploy) }).nullable(),
+      movedTurn: TurnNo.nullable(),
+      voyage: z.object({ to: Id, arriveTurn: TurnNo, tactic: Tactic, units: z.array(Deploy) }).nullable(),
     })),
-    nextSquadId: z.number().int().positive(),
-    capitalLostTurn: z.number().int().nullable(),
+    nextSquadId: z.number().int().positive().max(MAX_VALUE),
+    capitalLostTurn: TurnNo.nullable(),
     defeated: z.boolean(),
   })),
-  nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1) })),
-  nextPokemonId: z.number().int().positive(),
-  tension: z.object({ battles: z.number().int().min(0), fainted: z.number().int().min(0) }),
+  nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1).max(100) })),
+  nextPokemonId: z.number().int().positive().max(MAX_VALUE),
+  tension: z.object({ battles: z.number().int().min(0).max(MAX_VALUE), fainted: z.number().int().min(0).max(MAX_VALUE) }),
   result: z.object({
     reason: z.enum(['conquest', 'score', 'defeat']),
     winner: Id.nullable(),
-    scores: z.record(z.string(), z.number()),
+    scores: z.record(z.string(), z.number().min(-MAX_VALUE).max(MAX_VALUE)),
   }).nullable(),
   encounters: z.array(z.object({
     id: Id, faction: Id, nodeId: Id, species: Id, level: z.number().int().min(1).max(100), guaranteed: z.boolean(), gender: Gender,

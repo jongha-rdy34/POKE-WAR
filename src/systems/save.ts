@@ -8,6 +8,7 @@ import type { ContentPack } from '../content/load.ts'
 import { deserialize, SaveError } from '../core/serialize.ts'
 import type { GameState } from '../core/types.ts'
 import { encounterGender, rosterCap, seededGender } from './roster/pokemon.ts'
+import { expForLevel, MAX_LEVEL } from './roster/exp.ts'
 import { maxHp } from './roster/stats.ts'
 
 /** Every way the state contradicts the content pack or the game's invariants (empty = valid). */
@@ -62,6 +63,9 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
       if (!sp) { bad(`${pat}: unknown species "${p.species}"`); continue }
       const hpMax = maxHp(sp, p.level, content.balance)
       if (p.hp > hpMax) bad(`${pat}: hp ${p.hp} is above max ${hpMax}`)
+      const low = expForLevel(sp.growthRate, p.level)
+      const high = p.level >= MAX_LEVEL ? Infinity : expForLevel(sp.growthRate, p.level + 1)
+      if (p.exp < low || p.exp >= high) bad(`${pat}: exp ${p.exp} does not match level ${p.level}`)
       const rate = sp.genderRate
       if ((rate < 0) !== (p.gender === 'genderless') || (rate === 0 && p.gender === 'female') || (rate === 8 && p.gender === 'male')) {
         bad(`${pat}: gender ${p.gender} is impossible for ${p.species}`)
