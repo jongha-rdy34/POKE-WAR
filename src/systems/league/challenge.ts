@@ -61,9 +61,13 @@ function battleSetup(state: GameState, faction: string, tactic: Tactic, units: C
   }
 }
 
-function fail(state: GameState, faction: string, stage: string, content: ContentPack): GameState {
+/**
+ * A failed challenge costs pokedollars. Brendan/May's "gym leader's child" waives it for gym
+ * challenges only; elite four and champion runs always pay (Codex review CX1).
+ */
+function fail(state: GameState, faction: string, stage: string, content: ContentPack, kind: 'gym' | 'league'): GameState {
   const f = factionOf(state, faction)
-  const noPenalty = hasAbility(f, GYM_LEADERS_CHILD, content)
+  const noPenalty = kind === 'gym' && hasAbility(f, GYM_LEADERS_CHILD, content)
   const have = f.resources.pokedollar ?? 0
   const penalty = noPenalty ? 0 : have - Math.floor(have * (1 - content.balance.league.failPenaltyPokedollar))
   const s = patch(state, faction, x => ({ ...x, resources: { ...x.resources, pokedollar: have - penalty } }))
@@ -89,7 +93,7 @@ export function challengeGymWithLogs(state: GameState, cmd: ChallengeGym, conten
   const setup = battleSetup(s, cmd.faction, cmd.tactic, cmd.units, team.members, 'defensive', `gym-${gym.id}`, content)
   const out = simulateBattle(setup, s.rng, content)
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)
-  return { state: out.log.result.winner === 'attacker' ? win(s, false) : fail(s, cmd.faction, `gym:${gym.id}`, content), logs: [out.log] }
+  return { state: out.log.result.winner === 'attacker' ? win(s, false) : fail(s, cmd.faction, `gym:${gym.id}`, content, 'gym'), logs: [out.log] }
 }
 
 export function validateLeague(state: GameState, cmd: ChallengeLeague, content: ContentPack): string | null {
@@ -116,11 +120,11 @@ export function challengeLeagueWithLogs(state: GameState, cmd: ChallengeLeague, 
     const levels = spreadLevels(opp.kind === 'e4' ? L.eliteFourLevels : L.championLevels, team.species.length)
     s = { ...s, rng: team.rng }
     const setup = battleSetup(s, cmd.faction, cmd.tactic, cmd.units, team.species.map((sp, k) => ({ species: sp, level: levels[k]!, shiny: team.shiny[k]! })), 'type-advantage', `league-${opp.index}`, content)
-    if (setup.attacker.units.length === 0) return { state: fail(s, cmd.faction, `league:${opp.name}`, content), logs }
+    if (setup.attacker.units.length === 0) return { state: fail(s, cmd.faction, `league:${opp.name}`, content, 'league'), logs }
     const out = simulateBattle(setup, s.rng, content)
     s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)
     logs.push(out.log)
-    if (out.log.result.winner !== 'attacker') return { state: fail(s, cmd.faction, `league:${opp.name}`, content), logs }
+    if (out.log.result.winner !== 'attacker') return { state: fail(s, cmd.faction, `league:${opp.name}`, content, 'league'), logs }
     if (opp.kind === 'e4') {
       s = patch(s, cmd.faction, f => ({ ...f, league: { ...f.league, eliteFourBest: Math.max(f.league.eliteFourBest, opp.index + 1) } }))
       s = { ...s, log: [...s.log, { turn: s.turn, type: 'elite-four-member-defeated', faction: cmd.faction, index: opp.index, name: opp.name }] }

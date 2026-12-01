@@ -68,7 +68,7 @@ describe('L3: gym challenge', () => {
     expect(state.log.some(e => e.type === 'league-challenge-failed')).toBe(true)
   })
 
-  it('Brendan: no penalty on a loss, and the normal-type gym (Petalburg) clears without a battle', () => {
+  it('Brendan: no penalty on a gym loss, and the normal-type gym (Petalburg) clears without a battle', () => {
     let s = newGame({ seed: 5, playerRegion: 'hoenn', playerTrainer: 'brendan', gender: 'male', length: 36, starterChoice: 'mudkip' }, pack)
     const hoenn = (st: GameState) => st.factions.find(f => f.id === 'hoenn')!
     s = { ...s, factions: s.factions.map(f => (f.id === 'hoenn' ? { ...f, armyNodeId: 'littleroot-town' } : f)) }
@@ -117,6 +117,20 @@ describe('L4: elite four → champion', () => {
     const { state, logs } = challengeLeagueWithLogs(s, { type: 'challenge-league', faction: 'kanto', tactic: 'aggressive', units: order(kanto(s).pokemon) }, pack)
     expect(logs).toHaveLength(1)
     expect(kanto(state).league.eliteFourCleared).toBe(false)
+  })
+
+  it("Brendan's gym-loss waiver does not cover the elite four / champion run (CX1)", () => {
+    let s = newGame({ seed: 5, playerRegion: 'hoenn', playerTrainer: 'brendan', gender: 'male', length: 36, starterChoice: 'mudkip' }, pack)
+    const hoenn = (st: GameState) => st.factions.find(f => f.id === 'hoenn')!
+    s = { ...s, factions: s.factions.map(f => (f.id === 'hoenn'
+      ? { ...f, pokemon: weak(), badges: 8, league: { ...f.league, gymsBeaten: pack.leagues.hoenn!.gyms.map(g => g.id) } }
+      : f)) }
+    const before = hoenn(s).resources.pokedollar!
+    const { state } = challengeLeagueWithLogs(s, { type: 'challenge-league', faction: 'hoenn', tactic: 'aggressive', units: order(hoenn(s).pokemon) }, pack)
+    expect(hoenn(state).league.eliteFourCleared).toBe(false)
+    expect(hoenn(state).resources.pokedollar).toBe(Math.floor(before * (1 - pack.balance.league.failPenaltyPokedollar)))
+    const failed = state.log.find(e => e.type === 'league-challenge-failed')
+    expect(failed?.type === 'league-challenge-failed' && failed.penalty).toBeGreaterThan(0)
   })
 
   it('league progress survives a save round trip and is deterministic', () => {
