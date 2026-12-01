@@ -1,0 +1,284 @@
+{
+  "region": "hoenn",
+  "gyms": [
+    {
+      "id": "rustboro",
+      "nodeId": "rustboro-city",
+      "leader": "원규",
+      "type": "rock",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "geodude",
+          "nosepass"
+        ],
+        "mid": [
+          "graveler",
+          "nosepass",
+          "lileep"
+        ],
+        "late": [
+          "golem",
+          "probopass",
+          "cradily",
+          "armaldo"
+        ]
+      }
+    },
+    {
+      "id": "dewford",
+      "nodeId": "dewford-town",
+      "leader": "철구",
+      "type": "fighting",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "makuhita",
+          "meditite"
+        ],
+        "mid": [
+          "hariyama",
+          "machop",
+          "meditite"
+        ],
+        "late": [
+          "hariyama",
+          "machamp",
+          "medicham",
+          "heracross"
+        ]
+      }
+    },
+    {
+      "id": "mauville",
+      "nodeId": "mauville-city",
+      "leader": "암페어",
+      "type": "electric",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "magnemite",
+          "electrike"
+        ],
+        "mid": [
+          "magneton",
+          "voltorb",
+          "manectric"
+        ],
+        "late": [
+          "magnezone",
+          "electrode",
+          "manectric",
+          "plusle"
+        ]
+      }
+    },
+    {
+      "id": "lavaridge",
+      "nodeId": "lavaridge-town",
+      "leader": "민지",
+      "type": "fire",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "slugma",
+          "numel"
+        ],
+        "mid": [
+          "magcargo",
+          "torkoal",
+          "numel"
+        ],
+        "late": [
+          "torkoal",
+          "magcargo",
+          "camerupt",
+          "flareon"
+        ]
+      }
+    },
+    {
+      "id": "petalburg",
+      "nodeId": "petalburg-city",
+      "leader": "종길",
+      "type": "normal",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "slakoth",
+          "zigzagoon"
+        ],
+        "mid": [
+          "vigoroth",
+          "linoone",
+          "spinda"
+        ],
+        "late": [
+          "slaking",
+          "linoone",
+          "tauros",
+          "blissey"
+        ]
+      }
+    },
+    {
+      "id": "fortree",
+      "nodeId": "fortree-city",
+      "leader": "은송",
+      "type": "flying",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "taillow",
+          "swablu"
+        ],
+        "mid": [
+          "swellow",
+          "pelipper",
+          "swablu"
+        ],
+        "late": [
+          "altaria",
+          "swellow",
+          "skarmory",
+          "pelipper"
+        ]
+      }
+    },
+    {
+      "id": "mossdeep",
+      "nodeId": "mossdeep-city",
+      "leader": "풍·란",
+      "type": "psychic",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "lunatone",
+          "solrock"
+        ],
+        "mid": [
+          "lunatone",
+          "solrock",
+          "claydol"
+        ],
+        "late": [
+          "lunatone",
+          "solrock",
+          "claydol",
+          "xatu"
+        ]
+      }
+    },
+    {
+      "id": "sootopolis",
+      "nodeId": "sootopolis-city",
+      "leader": "아단",
+      "type": "water",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "barboach",
+          "luvdisc"
+        ],
+        "mid": [
+          "whiscash",
+          "feebas",
+          "wailord"
+        ],
+        "late": [
+          "milotic",
+          "whiscash",
+          "walrein",
+          "seaking"
+        ]
+      }
+    }
+  ],
+  "eliteFour": [
+    {
+      "name": "혁진",
+      "team": [
+        "mightyena",
+        "sharpedo",
+        "banette",
+        "absol",
+        "cacturne"
+      ]
+    },
+    {
+      "name": "회연",
+      "team": [
+        "dusclops",
+        "banette",
+        "dusknoir",
+        "sableye"
+      ]
+    },
+    {
+      "name": "미혜",
+      "team": [
+        "glalie",
+        "walrein",
+        "sealeo",
+        "glalie"
+      ]
+    },
+    {
+      "name": "권수",
+      "team": [
+        "salamence",
+        "flygon",
+        "altaria",
+        "kingdra",
+        "shelgon"
+      ]
+    }
+  ],
+  "champions": {
+    "brendan": {
+      "name": "성호",
+      "team": [
+        "skarmory",
+        "claydol",
+        "aggron",
+        "cradily",
+        "armaldo",
+        "metagross"
+      ]
+    },
+    "maxie": {
+      "name": "휘웅",
+      "team": [
+        {
+          "oneOf": [
+            "sceptile",
+            "blaziken",
+            "swampert"
+          ]
+        },
+        "mightyena",
+        "linoone",
+        "gardevoir",
+        "altaria",
+        "flygon"
+      ]
+    },
+    "archie": {
+      "name": "휘웅",
+      "team": [
+        {
+          "oneOf": [
+            "sceptile",
+            "blaziken",
+            "swampert"
+          ]
+        },
+        "mightyena",
+        "linoone",
+        "gardevoir",
+        "altaria",
+        "flygon"
+      ]
+    }
+  }
+}

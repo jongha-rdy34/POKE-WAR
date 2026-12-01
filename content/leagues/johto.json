@@ -1,0 +1,264 @@
+{
+  "region": "johto",
+  "gyms": [
+    {
+      "id": "violet",
+      "nodeId": "violet-city",
+      "leader": "비상",
+      "type": "flying",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "pidgey",
+          "hoothoot"
+        ],
+        "mid": [
+          "pidgeotto",
+          "noctowl"
+        ],
+        "late": [
+          "pidgeot",
+          "noctowl",
+          "dodrio",
+          "honchkrow"
+        ]
+      }
+    },
+    {
+      "id": "azalea",
+      "nodeId": "azalea-town",
+      "leader": "호일",
+      "type": "bug",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "metapod",
+          "kakuna",
+          "scyther"
+        ],
+        "mid": [
+          "butterfree",
+          "beedrill",
+          "scyther"
+        ],
+        "late": [
+          "scizor",
+          "heracross",
+          "beedrill",
+          "butterfree"
+        ]
+      }
+    },
+    {
+      "id": "goldenrod",
+      "nodeId": "goldenrod-city",
+      "leader": "꼭두",
+      "type": "normal",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "clefairy",
+          "miltank"
+        ],
+        "mid": [
+          "clefairy",
+          "miltank",
+          "jigglypuff"
+        ],
+        "late": [
+          "clefable",
+          "miltank",
+          "wigglytuff",
+          "kangaskhan"
+        ]
+      }
+    },
+    {
+      "id": "ecruteak",
+      "nodeId": "ecruteak-city",
+      "leader": "유빈",
+      "type": "ghost",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "gastly",
+          "haunter"
+        ],
+        "mid": [
+          "misdreavus",
+          "haunter",
+          "haunter"
+        ],
+        "late": [
+          "gengar",
+          "mismagius",
+          "haunter"
+        ]
+      }
+    },
+    {
+      "id": "cianwood",
+      "nodeId": "cianwood-city",
+      "leader": "사도",
+      "type": "fighting",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "mankey",
+          "poliwag"
+        ],
+        "mid": [
+          "primeape",
+          "poliwhirl"
+        ],
+        "late": [
+          "primeape",
+          "poliwrath",
+          "hitmontop",
+          "machamp"
+        ]
+      }
+    },
+    {
+      "id": "olivine",
+      "nodeId": "olivine-city",
+      "leader": "규리",
+      "type": "steel",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "magnemite",
+          "onix"
+        ],
+        "mid": [
+          "magneton",
+          "steelix"
+        ],
+        "late": [
+          "steelix",
+          "magnezone",
+          "skarmory",
+          "ampharos"
+        ]
+      }
+    },
+    {
+      "id": "mahogany",
+      "nodeId": "mahogany-town",
+      "leader": "류옹",
+      "type": "ice",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "seel",
+          "swinub"
+        ],
+        "mid": [
+          "dewgong",
+          "piloswine"
+        ],
+        "late": [
+          "dewgong",
+          "mamoswine",
+          "lapras",
+          "cloyster"
+        ]
+      }
+    },
+    {
+      "id": "blackthorn",
+      "nodeId": "blackthorn-city",
+      "leader": "이향",
+      "type": "dragon",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "dratini",
+          "seadra"
+        ],
+        "mid": [
+          "dragonair",
+          "seadra",
+          "gyarados"
+        ],
+        "late": [
+          "kingdra",
+          "dragonair",
+          "dragonite",
+          "gyarados"
+        ]
+      }
+    }
+  ],
+  "eliteFour": [
+    {
+      "name": "일목",
+      "team": [
+        "xatu",
+        "jynx",
+        "slowbro",
+        "xatu",
+        "mr-mime"
+      ]
+    },
+    {
+      "name": "독수",
+      "team": [
+        "crobat",
+        "weezing",
+        "venomoth",
+        "muk",
+        "ariados"
+      ]
+    },
+    {
+      "name": "시바",
+      "team": [
+        "hitmontop",
+        "hitmonchan",
+        "hitmonlee",
+        "onix",
+        "machamp"
+      ]
+    },
+    {
+      "name": "카렌",
+      "team": [
+        "umbreon",
+        "honchkrow",
+        "vileplume",
+        "gengar",
+        "houndoom"
+      ]
+    }
+  ],
+  "champions": {
+    "ethan": {
+      "name": "목호",
+      "team": [
+        "dragonite",
+        "dragonite",
+        "dragonite",
+        "gyarados",
+        "aerodactyl",
+        "charizard"
+      ]
+    },
+    "silver": {
+      "name": "심향",
+      "team": [
+        {
+          "oneOf": [
+            "meganium",
+            "typhlosion",
+            "feraligatr"
+          ]
+        },
+        "ampharos",
+        "togekiss",
+        "azumarill",
+        "snorlax"
+      ]
+    }
+  }
+}

@@ -178,6 +178,42 @@ export const Trainer = z.object({
 })
 export type Trainer = z.infer<typeof Trainer>
 
+/** League team member: a species, one of several (seeded pick), or the counter to the player's starter. */
+export const TeamEntry = z.union([
+  Slug,
+  z.object({ oneOf: z.array(Slug).min(1) }),
+  z.object({ counterStarter: z.record(Slug, Slug) }),
+])
+export type TeamEntry = z.infer<typeof TeamEntry>
+
+const Tiers = z.object({
+  early: z.array(Slug).min(1).max(6).optional(),
+  mid: z.array(Slug).min(1).max(6).optional(),
+  late: z.array(Slug).min(1).max(6).optional(),
+}).refine(t => t.early || t.mid || t.late, { message: 'at least one tier' })
+
+export const Gym = z.object({
+  id: Slug,
+  nodeId: Slug,
+  leader: z.string().min(1),
+  type: PokemonType,
+  /** Badges needed before this gym opens (Viridian: 7). */
+  unlockBadges: z.number().int().min(0).max(8),
+  tiers: Tiers,
+  /** Different leader when a given trainer leads the region (Viridian → Green for Giovanni). */
+  leaderByTrainer: z.record(Slug, z.object({ leader: z.string().min(1), type: PokemonType, tiers: Tiers })).optional(),
+})
+export type Gym = z.infer<typeof Gym>
+
+export const League = z.object({
+  region: Slug,
+  gyms: z.array(Gym).length(8),
+  eliteFour: z.array(z.object({ name: z.string().min(1), team: z.array(TeamEntry).min(1).max(6) })).length(4),
+  /** Champion per player trainer of this region (SPEC-start-and-league §4). */
+  champions: z.record(Slug, z.object({ name: z.string().min(1), team: z.array(TeamEntry).min(1).max(6) })),
+})
+export type League = z.infer<typeof League>
+
 const NonNeg = z.number().min(0)
 
 export const Balance = z.object({
@@ -313,6 +349,18 @@ export const Balance = z.object({
   recovery: z.object({
     /** Monthly HP recovery as a fraction of max HP (pokemon-center effect is added). */
     monthlyRate: z.number().min(0).max(1),
+  }),
+  league: z.object({
+    /** Gym tiers by the challenger's badge count, with the level range of the team (SPEC-start-and-league §3). */
+    tiers: z.array(z.object({ id: z.enum(['early', 'mid', 'late']), maxBadges: z.number().int().min(0), levels: z.tuple([z.number().int(), z.number().int()]) })).length(3),
+    eliteFourLevels: z.tuple([z.number().int(), z.number().int()]),
+    championLevels: z.tuple([z.number().int(), z.number().int()]),
+    gymReward: z.record(Slug, NonNeg),
+    /** Fraction of pokedollars lost on a failed challenge. */
+    failPenaltyPokedollar: z.number().min(0).max(1),
+    challengesPerMonth: z.number().int().positive(),
+    /** Tiles the trainer's main party (본대) moves per month inside own territory. */
+    armyMovesPerMonth: z.number().int().positive(),
   }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),

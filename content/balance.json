@@ -389,6 +389,49 @@
       "perFainted": 0.5
     }
   },
+  "league": {
+    "tiers": [
+      {
+        "id": "early",
+        "maxBadges": 2,
+        "levels": [
+          12,
+          18
+        ]
+      },
+      {
+        "id": "mid",
+        "maxBadges": 5,
+        "levels": [
+          26,
+          34
+        ]
+      },
+      {
+        "id": "late",
+        "maxBadges": 7,
+        "levels": [
+          40,
+          48
+        ]
+      }
+    ],
+    "eliteFourLevels": [
+      50,
+      56
+    ],
+    "championLevels": [
+      58,
+      62
+    ],
+    "gymReward": {
+      "pokedollar": 500,
+      "pokeballs": 5
+    },
+    "failPenaltyPokedollar": 0.2,
+    "challengesPerMonth": 1,
+    "armyMovesPerMonth": 1
+  },
   "regions": {
     "kanto": {
       "expBonus": 0.2

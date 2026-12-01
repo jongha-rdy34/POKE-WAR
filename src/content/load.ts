@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 import {
-  Balance, BuildingDef, Connections, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
+  Balance, BuildingDef, Connections, League, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
   Species, Trainer,
   type Edge, type RegionNode,
 } from './schema.ts'
@@ -20,6 +20,7 @@ export interface RawContentPack {
   connections: unknown
   encounters: unknown
   trainers: unknown[]
+  leagues: unknown[]
   balance: unknown
 }
 
@@ -34,6 +35,8 @@ export interface ContentPack {
   connections: Edge[]
   encounters: Encounters
   trainers: Trainer[]
+  /** regionId → league. */
+  leagues: Record<string, League>
   balance: Balance
   /** nodeId → node + owning region. */
   nodeIndex: Record<string, { node: RegionNode; regionId: string }>
@@ -74,6 +77,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const connections = check(Connections, raw.connections, 'connections') ?? []
   const encounters = check(Encounters, raw.encounters, 'encounters') ?? {}
   const trainers = raw.trainers.map((t, i) => check(Trainer, t, `trainers[${i}]`)).filter(t => t !== undefined)
+  const leagueList = raw.leagues.map((l, i) => check(League, l, `leagues[${i}]`)).filter(l => l !== undefined)
   const balance = check(Balance, raw.balance, 'balance')
 
   // Abort before cross-reference checks if shapes are wrong (avoids noisy follow-ups).
@@ -171,8 +175,38 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     if (!resourceIds.has(id)) issues.push(`balance.start.resources.${id}: unknown resource "${id}"`)
   }
 
+  const leagues: Record<string, League> = {}
+  leagueList.forEach((l, i) => {
+    const at = `leagues[${i}]`
+    if (!regionIds.has(l.region)) issues.push(`${at}.region: unknown region "${l.region}"`)
+    leagues[l.region] = l
+    const speciesIn = (id: string, where: string) => { if (!species[id]) issues.push(`${where}: unknown species "${id}"`) }
+    const entry = (e: League['eliteFour'][number]['team'][number], where: string) => {
+      if (typeof e === 'string') speciesIn(e, where)
+      else if ('oneOf' in e) e.oneOf.forEach(x => speciesIn(x, where))
+      else Object.entries(e.counterStarter).forEach(([k, v]) => { speciesIn(k, where); speciesIn(v, where) })
+    }
+    const seenNodes = new Set<string>()
+    l.gyms.forEach((g, j) => {
+      if (nodeIndex[g.nodeId]?.regionId !== l.region) issues.push(`${at}.gyms[${j}].nodeId: "${g.nodeId}" is not a node of ${l.region}`)
+      if (seenNodes.has(g.nodeId)) issues.push(`${at}.gyms[${j}].nodeId: two gyms on "${g.nodeId}"`)
+      seenNodes.add(g.nodeId)
+      for (const tier of [g.tiers, ...Object.values(g.leaderByTrainer ?? {}).map(o => o.tiers)]) {
+        for (const list of [tier.early, tier.mid, tier.late]) list?.forEach(x => speciesIn(x, `${at}.gyms[${j}]`))
+      }
+    })
+    l.eliteFour.forEach((m, j) => m.team.forEach(e => entry(e, `${at}.eliteFour[${j}]`)))
+    for (const [tid, c] of Object.entries(l.champions)) {
+      if (!trainers.some(t => t.id === tid && t.region === l.region)) issues.push(`${at}.champions.${tid}: not a trainer of ${l.region}`)
+      c.team.forEach(e => entry(e, `${at}.champions.${tid}`))
+    }
+    for (const t of trainers.filter(t => t.region === l.region)) {
+      if (!l.champions[t.id]) issues.push(`${at}.champions: missing champion for trainer "${t.id}"`)
+    }
+  })
+
   if (issues.length > 0) throw new ContentError(issues)
-  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, balance, nodeIndex, capitals }
+  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals }
 }
 
 function indexUnique<T extends { id: string }>(items: T[], root: string, issues: string[]): Record<string, T> {

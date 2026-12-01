@@ -1,5 +1,5 @@
 /** Node-only reader: loads a content directory into a RawContentPack (no validation). */
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { RawContentPack } from '../../src/content/load.ts'
 
@@ -25,5 +25,6 @@ export function readContentDir(dir: string): RawContentPack {
     balance: readJson(join(dir, 'balance.json')),
     regions: readDirJson(join(dir, 'regions')),
     trainers: readDirJson(join(dir, 'trainers')),
+    leagues: existsSync(join(dir, 'leagues')) ? readDirJson(join(dir, 'leagues')) : [],
   }
 }

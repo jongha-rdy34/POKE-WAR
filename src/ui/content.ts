@@ -10,6 +10,7 @@ const generated = import.meta.glob<unknown>('../../content/generated/*.json', { 
 const root = import.meta.glob<unknown>('../../content/*.json', { eager: true, import: 'default' })
 const regions = import.meta.glob<unknown>('../../content/regions/*.json', { eager: true, import: 'default' })
 const trainers = import.meta.glob<unknown>('../../content/trainers/*.json', { eager: true, import: 'default' })
+const leagues = import.meta.glob<unknown>('../../content/leagues/*.json', { eager: true, import: 'default' })
 
 function file(map: Record<string, unknown>, name: string): unknown {
   const key = Object.keys(map).find(k => k.endsWith(`/${name}`))
@@ -33,6 +34,7 @@ export function loadBundledContent(): ContentPack {
     balance: file(root, 'balance.json'),
     regions: sortedValues(regions),
     trainers: sortedValues(trainers),
+    leagues: sortedValues(leagues),
   }
   return parseContentPack(raw)
 }

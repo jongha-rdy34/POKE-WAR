@@ -1,0 +1,278 @@
+{
+  "region": "kanto",
+  "gyms": [
+    {
+      "id": "pewter",
+      "nodeId": "pewter-city",
+      "leader": "웅",
+      "type": "rock",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "geodude",
+          "onix"
+        ],
+        "mid": [
+          "graveler",
+          "onix",
+          "croagunk"
+        ],
+        "late": [
+          "golem",
+          "steelix",
+          "tyranitar",
+          "toxicroak"
+        ]
+      }
+    },
+    {
+      "id": "cerulean",
+      "nodeId": "cerulean-city",
+      "leader": "이슬",
+      "type": "water",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "staryu",
+          "psyduck"
+        ],
+        "mid": [
+          "golduck",
+          "starmie",
+          "togetic"
+        ],
+        "late": [
+          "golduck",
+          "starmie",
+          "togekiss",
+          "vaporeon"
+        ]
+      }
+    },
+    {
+      "id": "vermilion",
+      "nodeId": "vermilion-city",
+      "leader": "마티스",
+      "type": "electric",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "pikachu",
+          "magnemite"
+        ],
+        "mid": [
+          "raichu",
+          "magneton",
+          "voltorb"
+        ],
+        "late": [
+          "raichu",
+          "magnezone",
+          "electrode",
+          "electivire"
+        ]
+      }
+    },
+    {
+      "id": "celadon",
+      "nodeId": "celadon-city",
+      "leader": "민화",
+      "type": "grass",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "oddish",
+          "bellsprout"
+        ],
+        "mid": [
+          "gloom",
+          "weepinbell",
+          "tangela"
+        ],
+        "late": [
+          "vileplume",
+          "victreebel",
+          "tangrowth",
+          "bellossom"
+        ]
+      }
+    },
+    {
+      "id": "fuchsia",
+      "nodeId": "fuchsia-city",
+      "leader": "독수",
+      "type": "poison",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "koffing",
+          "venonat"
+        ],
+        "mid": [
+          "koffing",
+          "venomoth",
+          "grimer"
+        ],
+        "late": [
+          "weezing",
+          "venomoth",
+          "crobat",
+          "muk"
+        ]
+      }
+    },
+    {
+      "id": "saffron",
+      "nodeId": "saffron-city",
+      "leader": "초련",
+      "type": "psychic",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "abra",
+          "mime-jr"
+        ],
+        "mid": [
+          "kadabra",
+          "mr-mime",
+          "drowzee"
+        ],
+        "late": [
+          "alakazam",
+          "mr-mime",
+          "hypno",
+          "espeon"
+        ]
+      }
+    },
+    {
+      "id": "cinnabar",
+      "nodeId": "cinnabar-island",
+      "leader": "강연",
+      "type": "fire",
+      "unlockBadges": 0,
+      "tiers": {
+        "early": [
+          "ponyta",
+          "growlithe"
+        ],
+        "mid": [
+          "rapidash",
+          "growlithe",
+          "magmar"
+        ],
+        "late": [
+          "rapidash",
+          "arcanine",
+          "magmortar",
+          "ninetales"
+        ]
+      }
+    },
+    {
+      "id": "viridian",
+      "nodeId": "viridian-city",
+      "leader": "비주기",
+      "type": "ground",
+      "unlockBadges": 7,
+      "tiers": {
+        "late": [
+          "nidoking",
+          "nidoqueen",
+          "rhyperior",
+          "persian",
+          "dugtrio",
+          "honchkrow"
+        ]
+      },
+      "leaderByTrainer": {
+        "giovanni": {
+          "leader": "그린",
+          "type": "normal",
+          "tiers": {
+            "late": [
+              "pidgeot",
+              "alakazam",
+              "rhydon",
+              "gyarados",
+              "exeggutor",
+              "arcanine"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "eliteFour": [
+    {
+      "name": "칸나",
+      "team": [
+        "dewgong",
+        "cloyster",
+        "slowbro",
+        "jynx",
+        "lapras"
+      ]
+    },
+    {
+      "name": "시바",
+      "team": [
+        "hitmontop",
+        "hitmonlee",
+        "hitmonchan",
+        "onix",
+        "machamp"
+      ]
+    },
+    {
+      "name": "국화",
+      "team": [
+        "gengar",
+        "golbat",
+        "haunter",
+        "arbok",
+        "gengar"
+      ]
+    },
+    {
+      "name": "목호",
+      "team": [
+        "gyarados",
+        "dragonair",
+        "dragonair",
+        "aerodactyl",
+        "dragonite"
+      ]
+    }
+  ],
+  "champions": {
+    "red": {
+      "name": "그린",
+      "team": [
+        "pidgeot",
+        "alakazam",
+        "rhydon",
+        "gyarados",
+        "exeggutor",
+        {
+          "counterStarter": {
+            "bulbasaur": "charizard",
+            "charmander": "blastoise",
+            "squirtle": "venusaur"
+          }
+        }
+      ]
+    },
+    "giovanni": {
+      "name": "레드",
+      "team": [
+        "pikachu",
+        "venusaur",
+        "charizard",
+        "blastoise",
+        "snorlax",
+        "lapras"
+      ]
+    }
+  }
+}
