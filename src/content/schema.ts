@@ -198,6 +198,8 @@ export const Balance = z.object({
     /** Ticks per tile = clamp(round(base − speed × speedFactor), min, max). */
     movement: z.object({ base: z.number().positive(), speedFactor: NonNeg, min: z.number().int().positive(), max: z.number().int().positive() }),
     stab: z.number().positive(),
+    /** Global damage multiplier: paces battle length (SPEC-battle §7, bench target 300–600 ticks). */
+    damageScale: z.number().positive(),
     rollMin: z.number().min(0).max(1),
     useAccuracy: z.boolean(),
     areaRadius: z.number().int().min(0),

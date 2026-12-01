@@ -14,7 +14,9 @@ import { serialize } from '../src/core/serialize.ts'
 import type { GameLength, GameState } from '../src/core/types.ts'
 import { advanceMonth, newGame } from '../src/systems/index.ts'
 import { rosterCap } from '../src/systems/roster/pokemon.ts'
+import { bench, physicalVsSpecial } from './lib/battle-bench.ts'
 import { readContentDir } from './lib/read-content.ts'
+import { createRng } from '../src/core/rng.ts'
 
 const { values } = parseArgs({
   options: {
@@ -24,6 +26,8 @@ const { values } = parseArgs({
     content: { type: 'string', default: 'content' },
     badges: { type: 'string', default: '0' },
     report: { type: 'string' },
+    'battle-bench': { type: 'boolean', default: false },
+    battles: { type: 'string', default: '200' },
     'check-determinism': { type: 'boolean', default: false },
     json: { type: 'boolean', default: false },
   },
@@ -40,6 +44,25 @@ if (!Number.isInteger(badges) || badges < 0 || badges > 8) throw new Error('--ba
 const loadStart = performance.now()
 const content = parseContentPack(readContentDir(values.content))
 const loadMs = performance.now() - loadStart
+
+if (values['battle-bench']) {
+  const n = Number(values.battles)
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`
+  const war = bench(content, createRng(seed), 'war', n)
+  const league = bench(content, createRng(seed + 1), 'league', n)
+  const pvs = physicalVsSpecial(content, createRng(seed + 2), n)
+  const report = { seed, war, league, physicalVsSpecial: pvs }
+  if (values.json) console.log(JSON.stringify(report))
+  else {
+    console.log(`battle bench · seed ${seed} · ${n} random battles per kind (species non-legendary, Lv30–50, random roles/tactics/cells)`)
+    console.table({
+      war: { ms_avg: war.msAvg.toFixed(2), ms_max: war.msMax.toFixed(2), time_limit: pct(war.timeLimitRate), avg_ticks: war.avgTicks.toFixed(0), attacker_wins: pct(war.attackerWinRate) },
+      league: { ms_avg: league.msAvg.toFixed(2), ms_max: league.msMax.toFixed(2), time_limit: pct(league.timeLimitRate), avg_ticks: league.avgTicks.toFixed(0), attacker_wins: pct(league.attackerWinRate) },
+    })
+    console.log(`physical-only vs special-only armies (10:10 war, sides alternate): physical wins ${pct(pvs.physicalWinRate)} · pools ${pvs.physicalSpecies} / ${pvs.specialSpecies} species`)
+  }
+  process.exit(0)
+}
 
 const TOP = 6 // "주력": the six highest-level pokemon
 const topAverage = (state: GameState, factionId: string) => {

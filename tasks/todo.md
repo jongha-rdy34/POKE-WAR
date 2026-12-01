@@ -254,10 +254,10 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 - 작전: 체력 보존이면 HP 30% 미만에서 후퇴
 - 종료 조건
 **Acceptance criteria:**
-- [ ] 결정적이다(같은 setup과 시드면 같은 로그)
-- [ ] 10:10 1회 계산이 50ms 미만이다(노트북 기준, 벤치 테스트 포함)
-- [ ] 근접기는 인접해야 쓰고, 원거리기는 사거리 안에서 쓴다는 규칙 테스트가 있다
-- [ ] 무한 루프가 없다(시간 제한 틱 상한)
+- [x] 결정적이다(같은 setup과 시드면 같은 로그)
+- [x] 10:10 1회 계산이 50ms 미만이다(노트북 기준, 벤치 테스트 포함)
+- [x] 근접기는 인접해야 쓰고, 원거리기는 사거리 안에서 쓴다는 규칙 테스트가 있다
+- [x] 무한 루프가 없다(시간 제한 틱 상한)
 **Verification:** `npm test -- battle`, `npm run sim -- --battle-bench`
 **Dependencies:** T17
 **Files:** `src/systems/battle/simulate.ts`, `src/systems/battle/grid.ts`, `src/systems/battle/targeting.ts`, `tests/systems/battle/simulate.test.ts`

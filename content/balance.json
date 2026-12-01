@@ -257,9 +257,9 @@
       "long": 4
     },
     "cooldown": {
-      "baseTicks": 10,
-      "ticksPerPower": 0.15,
-      "minTicks": 10
+      "baseTicks": 20,
+      "ticksPerPower": 0.2,
+      "minTicks": 20
     },
     "areaTargets": [
       "all-opponents",
@@ -301,6 +301,7 @@
       "max": 14
     },
     "stab": 1.5,
+    "damageScale": 0.25,
     "rollMin": 0.85,
     "useAccuracy": true,
     "areaRadius": 1,

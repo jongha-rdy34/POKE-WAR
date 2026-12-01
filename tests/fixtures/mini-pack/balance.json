@@ -298,6 +298,7 @@
    "max": 14
   },
   "stab": 1.5,
+  "damageScale": 1.0,
   "rollMin": 0.85,
   "useAccuracy": true,
   "areaRadius": 1,

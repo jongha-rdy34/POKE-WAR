@@ -29,6 +29,8 @@ export interface BattleMove {
   type: Move['type']
   damageClass: Move['damageClass']
   power: number
+  /** Percent, or null = never misses. */
+  accuracy: number | null
   contact: boolean
   /** Tiles. */
   range: number
@@ -48,6 +50,7 @@ export function battleMove(move: Move, content: Pick<ContentPack, 'moveOverrides
     type: move.type,
     damageClass: move.damageClass,
     power,
+    accuracy: move.accuracy,
     contact,
     range: o.range ?? derivedRange,
     cooldownTicks: o.cooldownTicks ?? derivedCooldown,

@@ -75,7 +75,8 @@
 
 ## 7. 데미지와 종료
 - **데미지(SPEC 공식):**
-  `max(1, floor(((2L/5 + 2) × 위력 × A/D / 50 + 2) × 자속 × 상성 × 역할 × 작전 × 지휘관 × 범위 × 난수))`
+  `max(1, floor(((2L/5 + 2) × 위력 × A/D / 50 + 2) × 자속 × 상성 × 역할 × 작전 × 지휘관 × 범위 × 전역 배율 × 난수))`
+  - 전역 배율 `damageScale`(T18 벤치 후 0.25): 원작 공식 그대로면 10:10 전투가 평균 9초(89틱)로 끝난다. 전투 길이 목표(30~60초)를 맞추는 조정값이다.
   - A/D: 물리기는 공격/방어, 특수기는 특공/특방을 쓴다.
   - 자속: 1.5. 상성: 18타입 표(T17). 이중 타입은 곱하고, 무효는 0이다. 무효면 데미지 0이며, 이때는 `max(1)`을 적용하지 않는다.
   - 난수: 0.85~1.00. 시드 RNG로 뽑는다. 급소·특성·성격·날씨는 없다(SPEC Out of Scope).
@@ -120,7 +121,7 @@
 - 접촉 여부: 물리기는 접촉으로 본다. PokeAPI에 접촉 정보가 없으므로, 비접촉 물리기는 `move-overrides.json`의 `moves.<id>.contact: false`로 관리한다.
 - 사거리: 특수기 = `long`(4칸), 접촉 물리기 = `melee`(1칸), 비접촉 물리기 = `mid`(3칸).
 - 범위기: PokeAPI 대상이 `balance.moves.areaTargets`에 있으면 범위기다(`all-opponents`, `all-other-pokemon` 등).
-- 쿨타임(틱): `max(minTicks, round(baseTicks + 위력 × ticksPerPower))`. 초기값으로 위력 40이면 16틱, 위력 110이면 27틱이다.
+- 쿨타임(틱): `max(minTicks, round(baseTicks + 위력 × ticksPerPower))`. T18 벤치 후 값(`baseTicks 20`, `ticksPerPower 0.2`)으로 위력 40이면 28틱(2.8초), 위력 110이면 42틱이다.
 - 예외: `move-overrides.json`의 `moves.<id>`에서 `range`, `cooldownTicks`, `area`, `contact`를 덮어쓴다.
 - 구현: `src/content/moves.ts` `battleMove`.
 
