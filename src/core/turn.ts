@@ -21,6 +21,8 @@ export function advanceTurn(state: GameState, content: ContentPack, hooks: TurnH
   }
   const ended = { turn: s.turn, type: 'turn-ended' } as const
   const turn = s.turn + 1
+  // A hook decided the game (conquest, defeat, final score): keep its result.
+  if (s.status === 'ended') return { ...s, turn, log: [...s.log, ended] }
   const limit = lengthInTurns(s)
   if (limit !== null && turn >= limit) {
     return { ...s, turn, status: 'ended', log: [...s.log, ended, { turn, type: 'game-ended', reason: 'length-reached' }] }

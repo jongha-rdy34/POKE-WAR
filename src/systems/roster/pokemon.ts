@@ -89,7 +89,14 @@ export const releasePokemon: CommandHandler<Release> = {
   apply(state, cmd) {
     return {
       ...state,
-      factions: state.factions.map(f => (f.id === cmd.faction ? { ...f, pokemon: f.pokemon.filter(p => p.id !== cmd.pokemonId) } : f)),
+      // Released pokemon leave their squad; a squad left empty is broken up.
+      factions: state.factions.map(f => (f.id === cmd.faction
+        ? {
+            ...f,
+            pokemon: f.pokemon.filter(p => p.id !== cmd.pokemonId),
+            squads: f.squads.map(s => ({ ...s, pokemonIds: s.pokemonIds.filter(id => id !== cmd.pokemonId) })).filter(s => s.pokemonIds.length > 0),
+          }
+        : f)),
       log: [...state.log, { turn: state.turn, type: 'pokemon-released', faction: cmd.faction, pokemonId: cmd.pokemonId }],
     }
   },

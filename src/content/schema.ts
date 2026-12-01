@@ -377,6 +377,18 @@ export const Balance = z.object({
     /** Tiles the trainer's main party (본대) moves per month inside own territory. */
     armyMovesPerMonth: z.number().int().positive(),
   }),
+  /** Squads, invasions, garrisons and victory (phase 4C, `conquest`). */
+  conquest: z.object({
+    squadCap: z.object({ base: z.number().int().positive(), eliteFour: z.number().int().positive(), champion: z.number().int().positive() }),
+    maxSquadSize: z.number().int().positive(),
+    /** Months a voyage between regions takes (Hoenn trait: regions.hoenn.seaTravelTurnReduction). */
+    seaTravelTurns: z.number().int().positive(),
+    /** Defenders when no squad stands at the node: species from the node's encounter table. */
+    garrison: z.object({ size: z.number().int().positive(), capitalSize: z.number().int().positive(), levelRatio: z.number().positive() }),
+    /** Months to retake a lost capital before defeat. */
+    capitalRecoveryTurns: z.number().int().positive(),
+    score: z.object({ perNode: NonNeg, perSpecies: NonNeg, perBadge: NonNeg }),
+  }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */

@@ -5,6 +5,9 @@ import { createGame, type NewGameOptions } from '../core/create-game.ts'
 import { advanceTurn, type TurnHooks } from '../core/turn.ts'
 import type { Command, GameState } from '../core/types.ts'
 import { mockBattle } from './battle/mock.ts'
+import { invade, landVoyages } from './conquest/invade.ts'
+import { disbandSquad, formSquad, moveSquad, setSquad } from './conquest/squads.ts'
+import { checkVictory } from './conquest/victory.ts'
 import { moveArmy } from './league/army.ts'
 import { challengeGym, challengeLeague } from './league/challenge.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
@@ -21,8 +24,10 @@ export const SYSTEM_HOOKS: TurnHooks = {
   income: [(s, c) => collectIncome(s, c, buildingYield), payUpkeep],
   // Encounters for the month that starts after this one.
   events: [(s, c) => generateEncounters(s, c, s.turn + 1)],
-  // After battles (phase 3): idle training, special-condition evolutions, then monthly recovery.
-  'movement-battle': [idleTraining, specialEvolutions, monthlyRecovery],
+  // Voyages land (sea invasions), then idle training, special-condition evolutions, monthly recovery.
+  'movement-battle': [landVoyages, idleTraining, specialEvolutions, monthlyRecovery],
+  // Capitals, conquest and the final score (phase 4C).
+  'quests-victory': [checkVictory],
 }
 
 export const COMMAND_HANDLERS: CommandHandlers = {
@@ -38,6 +43,11 @@ export const COMMAND_HANDLERS: CommandHandlers = {
   'move-army': moveArmy,
   'challenge-gym': challengeGym,
   'challenge-league': challengeLeague,
+  'form-squad': formSquad,
+  'set-squad': setSquad,
+  'disband-squad': disbandSquad,
+  'move-squad': moveSquad,
+  invade,
 }
 
 /** Full new game: core state + starting pokemon. UI and sim use this; throws GameSetupError on bad options. */

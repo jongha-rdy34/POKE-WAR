@@ -16,6 +16,8 @@ export class SaveError extends Error {
 const Uint32 = z.number().int().min(0).max(0xffffffff)
 const Id = z.string().min(1)
 const Gender = z.enum(['male', 'female', 'genderless'])
+const Tactic = z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve'])
+const Deploy = z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })
 
 const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('pass'), faction: Id }),
@@ -29,6 +31,11 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('challenge-gym'), faction: Id, gymId: z.string(), tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })) }),
   z.object({ type: z.literal('challenge-league'), faction: Id, tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })) }),
   z.object({ type: z.literal('use-rare-candy'), faction: Id, pokemonId: z.string() }),
+  z.object({ type: z.literal('form-squad'), faction: Id, pokemonIds: z.array(z.string()) }),
+  z.object({ type: z.literal('set-squad'), faction: Id, squadId: z.string(), pokemonIds: z.array(z.string()) }),
+  z.object({ type: z.literal('disband-squad'), faction: Id, squadId: z.string() }),
+  z.object({ type: z.literal('move-squad'), faction: Id, squadId: z.string(), to: z.string() }),
+  z.object({ type: z.literal('invade'), faction: Id, squadId: z.string(), target: z.string(), tactic: Tactic, units: z.array(Deploy) }),
   z.object({
     type: z.literal('mock-battle'), faction: Id, tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']),
     units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })),
@@ -63,7 +70,16 @@ const EventSchema = z.discriminatedUnion('type', [
     turn: z.number().int(), type: z.literal('battle-resolved'), kind: z.enum(['war', 'league', 'mock']),
     attacker: Id.nullable(), defender: Id.nullable(), winner: z.enum(['attacker', 'defender']), reason: z.enum(['wipeout', 'time-limit']),
   }),
-  z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.literal('length-reached') }),
+  z.object({ turn: z.number().int(), type: z.literal('squad-formed'), faction: Id, squadId: Id, nodeId: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('squad-disbanded'), faction: Id, squadId: Id, defeated: z.boolean() }),
+  z.object({ turn: z.number().int(), type: z.literal('squad-moved'), faction: Id, squadId: Id, from: Id, to: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('squad-sailed'), faction: Id, squadId: Id, from: Id, to: Id, arriveTurn: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('invasion'), faction: Id, defender: Id.nullable(), nodeId: Id, won: z.boolean(), champion: z.boolean(), garrison: z.boolean() }),
+  z.object({ turn: z.number().int(), type: z.literal('node-captured'), faction: Id, nodeId: Id, from: Id.nullable() }),
+  z.object({ turn: z.number().int(), type: z.literal('capital-lost'), faction: Id, nodeId: Id, deadline: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('capital-recovered'), faction: Id, nodeId: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('faction-defeated'), faction: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.enum(['length-reached', 'conquest', 'defeat']), winner: Id.nullable().optional() }),
 ]) satisfies z.ZodType<GameEvent>
 
 export const GameStateSchema = z.object({
@@ -104,10 +120,25 @@ export const GameStateSchema = z.object({
       eliteFourCleared: z.boolean(),
       champion: z.boolean(),
     }),
+    squads: z.array(z.object({
+      id: Id,
+      nodeId: Id,
+      pokemonIds: z.array(Id).max(10),
+      movedTurn: z.number().int().nullable(),
+      voyage: z.object({ to: Id, arriveTurn: z.number().int(), tactic: Tactic, units: z.array(Deploy) }).nullable(),
+    })),
+    nextSquadId: z.number().int().positive(),
+    capitalLostTurn: z.number().int().nullable(),
+    defeated: z.boolean(),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1) })),
   nextPokemonId: z.number().int().positive(),
   tension: z.object({ battles: z.number().int().min(0), fainted: z.number().int().min(0) }),
+  result: z.object({
+    reason: z.enum(['conquest', 'score', 'defeat']),
+    winner: Id.nullable(),
+    scores: z.record(z.string(), z.number()),
+  }).nullable(),
   encounters: z.array(z.object({
     id: Id, faction: Id, nodeId: Id, species: Id, level: z.number().int().min(1).max(100), guaranteed: z.boolean(), gender: Gender,
   })),

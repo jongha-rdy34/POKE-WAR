@@ -69,6 +69,22 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
       if (p.acquiredTurn > state.turn) bad(`${pat}: acquired in the future (turn ${p.acquiredTurn})`)
     }
   }
+  // Squads (phase 4C): members owned, in one squad only, size cap, known nodes.
+  for (const f of state.factions) {
+    const inSquad = new Set<string>()
+    for (const sq of f.squads) {
+      const at = `faction "${f.id}" squad "${sq.id}"`
+      if (sq.pokemonIds.length === 0 || sq.pokemonIds.length > content.balance.conquest.maxSquadSize) bad(`${at}: ${sq.pokemonIds.length} members`)
+      if (!content.nodeIndex[sq.nodeId]) bad(`${at}: unknown node "${sq.nodeId}"`)
+      if (sq.voyage && !content.nodeIndex[sq.voyage.to]) bad(`${at}: unknown voyage target "${sq.voyage.to}"`)
+      for (const id of sq.pokemonIds) {
+        if (!f.pokemon.some(p => p.id === id)) bad(`${at}: unknown pokemon "${id}"`)
+        if (inSquad.has(id)) bad(`${at}: pokemon "${id}" is in two squads`)
+        inSquad.add(id)
+      }
+    }
+    if (f.squads.length > content.balance.conquest.squadCap.champion) bad(`faction "${f.id}": ${f.squads.length} squads`)
+  }
   if (state.nextPokemonId < maxPk + 1) bad(`nextPokemonId ${state.nextPokemonId} would reuse id pk-${maxPk}`)
 
   const expectedNodes = Object.keys(content.nodeIndex)
@@ -121,12 +137,27 @@ function migrateV5(raw: Raw, content: ContentPack): Raw {
   }
 }
 
+/** v6 → v7 (phase 4C): squads, capital countdown, defeat flag and the game result. */
+function migrateV6(raw: Raw): Raw {
+  const factions = Array.isArray(raw.factions) ? raw.factions : []
+  return {
+    ...raw,
+    schemaVersion: 7,
+    factions: factions.map((f: Raw) => ({ ...f, squads: [], nextSquadId: 1, capitalLostTurn: null, defeated: false })),
+    result: null,
+  }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
   try {
-    const raw = JSON.parse(json) as Raw | null
-    if (raw && typeof raw === 'object' && raw.schemaVersion === 5) text = JSON.stringify(migrateV5(raw, content))
+    let raw = JSON.parse(json) as Raw | null
+    if (raw && typeof raw === 'object') {
+      if (raw.schemaVersion === 5) raw = migrateV5(raw, content)
+      if (raw.schemaVersion === 6) raw = migrateV6(raw)
+      text = JSON.stringify(raw)
+    }
   } catch {
     // deserialize reports invalid JSON
   }

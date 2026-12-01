@@ -52,3 +52,32 @@ export function npcUnits(members: readonly { species: string; level: number; shi
     return { pokemonId: `${idPrefix}-${i}`, species: m.species, level: m.level, hp: maxHp(content.species[m.species]!, m.level, content.balance), role: defaultRole(m.species, content), cell, ...(m.shiny ? { shiny: true } : {}) }
   })
 }
+
+/**
+ * Recommended formation by role (C5): rear units on the back column, hold in the middle,
+ * assault on the front; rows fill top to bottom, spilling to the next column when one is full.
+ */
+export function recommendFormation(members: readonly { pokemonId: string; species: string }[], side: Side, kind: BattleKind, content: ContentPack, roles: Record<string, BattleRole> = {}): DeployOrder[] {
+  const g = content.balance.battle.grids[kind]!
+  const rank: Record<BattleRole, number> = { rear: 0, hold: 1, assault: 2 }
+  // Column 0 = back, deployColumns - 1 = front (mirrored for the defender).
+  const wanted = (r: BattleRole) => Math.round((rank[r] / 2) * (g.deployColumns - 1))
+  const used = new Set<string>()
+  const toX = (col: number) => (side === 'attacker' ? col : g.width - 1 - col)
+  return members.slice(0, g.maxUnits).map(m => {
+    const role = roles[m.pokemonId] ?? defaultRole(m.species, content)
+    const start = wanted(role)
+    // Nearest column to the wanted one with a free row.
+    const cols = Array.from({ length: g.deployColumns }, (_, c) => c).sort((a, b) => Math.abs(a - start) - Math.abs(b - start) || a - b)
+    for (const col of cols) {
+      for (let y = 0; y < g.height; y++) {
+        const key = `${col},${y}`
+        if (!used.has(key)) {
+          used.add(key)
+          return { pokemonId: m.pokemonId, role, cell: { x: toX(col), y } }
+        }
+      }
+    }
+    throw new Error('formation: more units than deploy cells')
+  })
+}

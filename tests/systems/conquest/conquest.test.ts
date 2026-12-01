@@ -1,0 +1,231 @@
+import { describe, expect, it } from 'vitest'
+import { readContentDir } from '../../../scripts/lib/read-content.ts'
+import { parseContentPack } from '../../../src/content/load.ts'
+import { serialize } from '../../../src/core/serialize.ts'
+import type { Command, DeployOrder, GameState, PokemonInstance } from '../../../src/core/types.ts'
+import { recommendFormation } from '../../../src/systems/battle/deploy.ts'
+import { defendersAt, defenseFactor, invadeWithLog } from '../../../src/systems/conquest/invade.ts'
+import { seaTravelTurns, squadCap } from '../../../src/systems/conquest/squads.ts'
+import { checkVictory, scoreOf } from '../../../src/systems/conquest/victory.ts'
+import { makePokemon } from '../../../src/systems/roster/pokemon.ts'
+import { advanceMonth, commandBlocker, issueCommand, newGame } from '../../../src/systems/index.ts'
+import { loadGame } from '../../../src/systems/save.ts'
+
+const pack = parseContentPack(readContentDir('content'))
+const C = pack.balance.conquest
+const fresh = (): GameState => newGame({ seed: 21, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
+const kanto = (s: GameState) => s.factions.find(f => f.id === 'kanto')!
+const johto = (s: GameState) => s.factions.find(f => f.id === 'johto')!
+const owner = (s: GameState, n: string) => s.nodes.find(x => x.id === n)!.owner
+const reason = (s: GameState, cmd: Command) => commandBlocker(s, cmd, pack)
+const army = (level: number, n = 6, species = 'machamp'): PokemonInstance[] => Array.from({ length: n }, (_, i) => makePokemon(`k${i}`, species, level, pack))
+
+/** Kanto with a strong roster; optionally past the elite four. */
+function strong(opts: { e4?: boolean; champion?: boolean; level?: number } = {}): GameState {
+  const s = fresh()
+  return {
+    ...s,
+    factions: s.factions.map(f => (f.id === 'kanto'
+      ? { ...f, pokemon: army(opts.level ?? 90), league: { ...f.league, eliteFourCleared: !!opts.e4 || !!opts.champion, champion: !!opts.champion } }
+      : f)),
+  }
+}
+const orders = (s: GameState, ids: string[]): DeployOrder[] =>
+  recommendFormation(ids.map(id => ({ pokemonId: id, species: kanto(s).pokemon.find(p => p.id === id)!.species })), 'attacker', 'war', pack)
+const ids = (n = 6) => Array.from({ length: n }, (_, i) => `k${i}`)
+
+function withSquadAt(s0: GameState, node: string, members = ids()): GameState {
+  let s = issueCommand(s0, { type: 'form-squad', faction: 'kanto', pokemonIds: members }, pack)
+  const sq = kanto(s).squads.at(-1)!
+  s = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? { ...f, squads: f.squads.map(x => (x.id === sq.id ? { ...x, nodeId: node } : x)) } : f)) }
+  return s
+}
+const squadId = (s: GameState) => kanto(s).squads.at(-1)!.id
+
+describe('C1 squads', () => {
+  it('cap: 2 by default, 3 after the elite four, 4 as champion', () => {
+    expect(squadCap(kanto(fresh()), pack)).toBe(C.squadCap.base)
+    expect(squadCap(kanto(strong({ e4: true })), pack)).toBe(C.squadCap.eliteFour)
+    expect(squadCap(kanto(strong({ champion: true })), pack)).toBe(C.squadCap.champion)
+    let s = strong()
+    s = issueCommand(s, { type: 'form-squad', faction: 'kanto', pokemonIds: ['k0'] }, pack)
+    s = issueCommand(s, { type: 'form-squad', faction: 'kanto', pokemonIds: ['k1'] }, pack)
+    expect(reason(s, { type: 'form-squad', faction: 'kanto', pokemonIds: ['k2'] })).toMatch(/squad limit 2/)
+  })
+
+  it('forms at the home node with up to 10 own pokemon, each in one squad only', () => {
+    let s = strong()
+    expect(reason(s, { type: 'form-squad', faction: 'kanto', pokemonIds: [] })).toMatch(/at least one/)
+    expect(reason(s, { type: 'form-squad', faction: 'kanto', pokemonIds: ['nope'] })).toMatch(/unknown pokemon/)
+    s = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? { ...f, pokemon: army(30, 11) } : f)) }
+    expect(reason(s, { type: 'form-squad', faction: 'kanto', pokemonIds: ids(11) })).toMatch(/at most 10/)
+    s = issueCommand(s, { type: 'form-squad', faction: 'kanto', pokemonIds: ['k0', 'k1'] }, pack)
+    expect(kanto(s).squads[0]).toMatchObject({ id: 'sq-kanto-1', nodeId: kanto(s).homeNodeId, pokemonIds: ['k0', 'k1'] })
+    expect(reason(s, { type: 'form-squad', faction: 'kanto', pokemonIds: ['k1'] })).toMatch(/another squad/)
+    s = issueCommand(s, { type: 'set-squad', faction: 'kanto', squadId: 'sq-kanto-1', pokemonIds: ['k2'] }, pack)
+    expect(kanto(s).squads[0]!.pokemonIds).toEqual(['k2'])
+    s = issueCommand(s, { type: 'release-pokemon', faction: 'kanto', pokemonId: 'k2' }, pack)
+    expect(kanto(s).squads).toEqual([]) // emptied by release → broken up
+  })
+
+  it('moves one node a month inside own territory', () => {
+    let s = withSquadAt(strong(), 'pallet-town')
+    const id = squadId(s)
+    expect(reason(s, { type: 'move-squad', faction: 'kanto', squadId: id, to: 'saffron-city' })).toMatch(/not adjacent/)
+    s = issueCommand(s, { type: 'move-squad', faction: 'kanto', squadId: id, to: 'viridian-city' }, pack)
+    expect(kanto(s).squads[0]!.nodeId).toBe('viridian-city')
+    expect(reason(s, { type: 'move-squad', faction: 'kanto', squadId: id, to: 'pewter-city' })).toMatch(/already acted/)
+    s = advanceMonth(s, pack)
+    expect(reason(s, { type: 'move-squad', faction: 'kanto', squadId: id, to: 'new-bark-town' })).toMatch(/own territory/)
+  })
+
+  it('sails between regions port to port; Hoenn voyages are one month shorter', () => {
+    expect(seaTravelTurns('kanto', pack)).toBe(C.seaTravelTurns)
+    expect(seaTravelTurns('hoenn', pack)).toBe(C.seaTravelTurns - 1)
+    // Own the far port so this is a plain move.
+    let s = withSquadAt(strong(), 'vermilion-city')
+    s = { ...s, nodes: s.nodes.map(n => (n.id === 'olivine-city' ? { ...n, owner: 'kanto' } : n)) }
+    s = issueCommand(s, { type: 'move-squad', faction: 'kanto', squadId: squadId(s), to: 'olivine-city' }, pack)
+    expect(kanto(s).squads[0]!.voyage).toMatchObject({ to: 'olivine-city', arriveTurn: s.turn + C.seaTravelTurns - 1 })
+    for (let i = 0; i < C.seaTravelTurns - 1; i++) s = advanceMonth(s, pack)
+    expect(kanto(s).squads[0]!.voyage).not.toBeNull()
+    s = advanceMonth(s, pack)
+    expect(kanto(s).squads[0]).toMatchObject({ nodeId: 'olivine-city', voyage: null })
+  })
+})
+
+describe('C2 invasions', () => {
+  it('another region needs the elite four; retaking own-region nodes does not', () => {
+    const s = withSquadAt(strong(), 'viridian-city')
+    const cmd: Command = { type: 'invade', faction: 'kanto', squadId: squadId(s), target: 'new-bark-town', tactic: 'aggressive', units: orders(s, ids()) }
+    expect(reason(s, cmd)).toMatch(/elite four/)
+    const e4 = withSquadAt(strong({ e4: true }), 'viridian-city')
+    expect(reason(e4, { ...cmd, squadId: squadId(e4) })).toBeNull()
+    const lost = { ...s, nodes: s.nodes.map(n => (n.id === 'pewter-city' ? { ...n, owner: 'johto' } : n)) }
+    expect(reason(lost, { ...cmd, target: 'pewter-city' })).toBeNull()
+  })
+
+  it('garrison: encounter-table species at the owner top-6 level × ratio, known before the battle', () => {
+    const s = strong({ e4: true })
+    const d = defendersAt(s, 'new-bark-town', pack)
+    expect(d.faction).toBe('johto')
+    expect(d.stationed).toEqual([])
+    expect(d.garrison).toHaveLength(C.garrison.size)
+    const table = new Set(pack.encounters['new-bark-town']!.map(e => e.species))
+    for (const m of d.garrison) expect(table.has(m.species)).toBe(true)
+    const top = johto(s).pokemon.map(p => p.level).sort((a, b) => b - a).slice(0, 6)
+    expect(d.garrison[0]!.level).toBe(Math.round((top.reduce((a, b) => a + b, 0) / top.length) * C.garrison.levelRatio))
+    expect(defendersAt(s, 'new-bark-town', pack)).toEqual(d)
+    expect(defendersAt(s, 'goldenrod-city', pack).garrison).toHaveLength(C.garrison.capitalSize)
+  })
+
+  it('stationed squads defend instead of a garrison', () => {
+    let s = strong({ e4: true })
+    const mons = [makePokemon('j0', 'typhlosion', 40, pack), makePokemon('j1', 'ampharos', 40, pack)]
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, pokemon: mons, squads: [{ id: 'sq-johto-1', nodeId: 'new-bark-town', pokemonIds: ['j0', 'j1'], movedTurn: null, voyage: null }] } : f)) }
+    const d = defendersAt(s, 'new-bark-town', pack)
+    expect(d.garrison).toEqual([])
+    expect(d.stationed.map(o => o.pokemonId).sort()).toEqual(['j0', 'j1'])
+    expect(d.stationed.every(o => o.cell.x >= pack.balance.battle.grids.war!.width - pack.balance.battle.grids.war!.deployColumns)).toBe(true)
+  })
+
+  it('defense building at the home node and the Hoenn port trait reduce damage taken', () => {
+    let s = strong()
+    expect(defenseFactor(s, 'goldenrod-city', pack)).toBe(1)
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, buildings: { defense: 3 } } : f)) }
+    expect(defenseFactor(s, johto(s).homeNodeId, pack)).toBeCloseTo(1 - pack.balance.buildings.defense!.effect[2]!)
+    expect(defenseFactor(s, 'slateport-city', pack)).toBeCloseTo(1 - pack.balance.regions.hoenn!.portDefenseBonus!)
+    expect(defenseFactor(s, 'mauville-city', pack)).toBe(1)
+  })
+
+  it('a won invasion takes the node, moves the squad in and breaks up defending squads; the log is replayable', () => {
+    let s = withSquadAt(strong({ e4: true, level: 95 }), 'viridian-city')
+    const id = squadId(s)
+    const j = [makePokemon('j0', 'pidgey', 5, pack)]
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, pokemon: [...f.pokemon, ...j], squads: [{ id: 'sq-johto-1', nodeId: 'new-bark-town', pokemonIds: ['j0'], movedTurn: null, voyage: null }] } : f)) }
+    const out = invadeWithLog(s, { type: 'invade', faction: 'kanto', squadId: id, target: 'new-bark-town', tactic: 'aggressive', units: orders(s, ids()) }, pack)
+    expect(out.log?.result.winner).toBe('attacker')
+    const t = out.state
+    expect(owner(t, 'new-bark-town')).toBe('kanto')
+    expect(kanto(t).squads[0]).toMatchObject({ nodeId: 'new-bark-town', movedTurn: t.turn })
+    expect(johto(t).squads).toEqual([])
+    expect(t.log.filter(e => e.type === 'invasion' || e.type === 'node-captured').map(e => e.type)).toEqual(['invasion', 'node-captured'])
+    expect(t.log.find(e => e.type === 'invasion')).toMatchObject({ won: true, champion: false, garrison: false, defender: 'johto' })
+  })
+
+  it('a lost invasion keeps the node and the squad where it was', () => {
+    let s = withSquadAt(strong({ e4: true, level: 3 }), 'viridian-city', ['k0'])
+    s = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? { ...f, pokemon: [makePokemon('k0', 'caterpie', 2, pack)] } : f)) }
+    const out = invadeWithLog(s, { type: 'invade', faction: 'kanto', squadId: squadId(s), target: 'new-bark-town', tactic: 'aggressive', units: orders(s, ['k0']) }, pack)
+    expect(out.log?.result.winner).toBe('defender')
+    expect(owner(out.state, 'new-bark-town')).toBe('johto')
+    expect(kanto(out.state).squads[0]!.nodeId).toBe('viridian-city')
+  })
+
+  it('sea invasion: the battle happens when the voyage lands, with the orders given at departure', () => {
+    let s = withSquadAt(strong({ e4: true, level: 95 }), 'vermilion-city')
+    s = issueCommand(s, { type: 'invade', faction: 'kanto', squadId: squadId(s), target: 'olivine-city', tactic: 'aggressive', units: orders(s, ids()) }, pack)
+    expect(owner(s, 'olivine-city')).toBe('johto')
+    expect(kanto(s).squads[0]!.voyage?.to).toBe('olivine-city')
+    for (let i = 0; i < C.seaTravelTurns; i++) s = advanceMonth(s, pack)
+    expect(owner(s, 'olivine-city')).toBe('kanto')
+    expect(kanto(s).squads[0]).toMatchObject({ nodeId: 'olivine-city', voyage: null })
+  })
+
+  it('is deterministic and survives a save round trip', () => {
+    const run = () => {
+      const s = withSquadAt(strong({ e4: true, level: 60 }), 'viridian-city')
+      return issueCommand(s, { type: 'invade', faction: 'kanto', squadId: squadId(s), target: 'new-bark-town', tactic: 'aggressive', units: orders(s, ids()) }, pack)
+    }
+    expect(run()).toEqual(run())
+    expect(loadGame(serialize(run()), pack)).toEqual(run())
+  })
+})
+
+describe('C3 victory and defeat', () => {
+  const take = (s: GameState, node: string, by: string): GameState => ({ ...s, nodes: s.nodes.map(n => (n.id === node ? { ...n, owner: by } : n)) })
+
+  it('a lost capital starts a countdown; retaking it in time cancels it', () => {
+    let s = checkVictory(take(fresh(), 'saffron-city', 'johto'), pack)
+    expect(kanto(s).capitalLostTurn).toBe(s.turn)
+    expect(s.log.at(-1)).toMatchObject({ type: 'capital-lost', faction: 'kanto', deadline: s.turn + C.capitalRecoveryTurns })
+    s = checkVictory(take(s, 'saffron-city', 'kanto'), pack)
+    expect(kanto(s).capitalLostTurn).toBeNull()
+    expect(s.log.at(-1)).toMatchObject({ type: 'capital-recovered', faction: 'kanto' })
+  })
+
+  it('not retaken within the limit: the player loses and the game ends', () => {
+    let s = take(fresh(), 'saffron-city', 'johto')
+    for (let i = 0; i <= C.capitalRecoveryTurns && s.status === 'playing'; i++) s = advanceMonth(s, pack)
+    expect(s.status).toBe('ended')
+    expect(s.result).toMatchObject({ reason: 'defeat', winner: null })
+    expect(kanto(s).defeated).toBe(true)
+    expect(s.log.some(e => e.type === 'game-ended' && e.reason === 'defeat')).toBe(true)
+  })
+
+  it('a defeated AI faction stays out and issues no commands', () => {
+    let s = take(fresh(), 'goldenrod-city', 'kanto')
+    for (let i = 0; i <= C.capitalRecoveryTurns; i++) s = advanceMonth(s, pack)
+    expect(johto(s).defeated).toBe(true)
+    expect(s.status).toBe('playing')
+    expect(reason(s, { type: 'pass', faction: 'johto' })).toMatch(/defeated/)
+  })
+
+  it('conquest: holding every other capital wins at once', () => {
+    const s = advanceMonth(take(take(fresh(), 'goldenrod-city', 'kanto'), 'mauville-city', 'kanto'), pack)
+    expect(s.status).toBe('ended')
+    expect(s.result).toMatchObject({ reason: 'conquest', winner: 'kanto' })
+  })
+
+  it('deadline: the highest score wins (nodes × 10 + species + badges × 5)', () => {
+    let s: GameState = { ...take(fresh(), 'viridian-city', 'johto'), length: 24 }
+    s = { ...s, turn: 23 }
+    const expected = s.nodes.filter(n => n.owner === 'johto').length * 10 + new Set(johto(s).pokemon.map(p => p.species)).size + johto(s).badges * 5
+    expect(scoreOf(s, 'johto', pack)).toBe(expected)
+    s = advanceMonth(s, pack)
+    expect(s.status).toBe('ended')
+    expect(s.result?.reason).toBe('score')
+    const best = Math.max(...Object.values(s.result!.scores))
+    expect(s.result!.scores[s.result!.winner!]).toBe(best)
+  })
+})

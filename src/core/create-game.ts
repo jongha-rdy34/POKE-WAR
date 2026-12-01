@@ -3,7 +3,7 @@ import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
 /** Bumped once per phase while in development (4 = phase 4: node levels, league, conquest). */
-export const SCHEMA_VERSION = 6
+export const SCHEMA_VERSION = 7
 
 export interface NewGameOptions {
   seed: number
@@ -25,12 +25,16 @@ export class GameSetupError extends Error {
 
 const GENDERS: readonly Gender[] = ['male', 'female']
 
-function armyAt(node: string): Pick<Faction, 'armyNodeId' | 'armyMovedTurn' | 'starterSpecies' | 'league'> {
+function armyAt(node: string): Pick<Faction, 'armyNodeId' | 'armyMovedTurn' | 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'capitalLostTurn' | 'defeated'> {
   return {
     armyNodeId: node,
     armyMovedTurn: null,
     starterSpecies: null,
     league: { gymsBeaten: [], lastChallengeTurn: null, eliteFourBest: 0, eliteFourCleared: false, champion: false },
+    squads: [],
+    nextSquadId: 1,
+    capitalLostTurn: null,
+    defeated: false,
   }
 }
 
@@ -79,6 +83,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     nextPokemonId: 1,
     encounters: [],
     tension: { battles: 0, fainted: 0 },
+    result: null,
     log: [{ turn: 0, type: 'game-started', seed: opts.seed, playerFaction: playerRegion.id }],
   }
 }

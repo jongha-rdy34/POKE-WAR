@@ -41,6 +41,42 @@ export interface Faction {
   /** Starter species the trainer picked (champion counter-picks it), or null. */
   starterSpecies: string | null
   league: LeagueProgress
+  /** War squads (부대, phase 4C). Cap: base 2, elite four 3, champion 4. */
+  squads: Squad[]
+  /** Counter for squad ids (`sq-<faction>-<n>`). */
+  nextSquadId: number
+  /** Turn the capital was lost, or null; not regained within the limit → defeat (SPEC 승리). */
+  capitalLostTurn: number | null
+  /** Out of the game: issues no commands. */
+  defeated: boolean
+}
+
+/** A war squad: the trainer commands up to 10 pokemon (SPEC 부대). */
+export interface Squad {
+  id: string
+  /** Node it stands at (while at sea: the port it left). */
+  nodeId: NodeId
+  pokemonIds: string[]
+  /** Turn it last moved or fought (once a month), or null. */
+  movedTurn: number | null
+  /** At sea between regions: lands at `to` on `arriveTurn`; invades with these orders if `to` is not ours. */
+  voyage: Voyage | null
+}
+
+export interface Voyage {
+  to: NodeId
+  arriveTurn: number
+  tactic: BattleTactic
+  units: DeployOrder[]
+}
+
+/** How the game ended (null while playing). */
+export interface GameResult {
+  reason: 'conquest' | 'score' | 'defeat'
+  /** Winning faction; null when the player lost. */
+  winner: FactionId | null
+  /** Score per faction at the end (SPEC: 영토×10 + 도감 + 배지×5 + 평균 안정도). */
+  scores: Record<FactionId, number>
 }
 
 export interface LeagueProgress {
@@ -133,6 +169,7 @@ export interface GameState {
   encounters: Encounter[]
   /** World-tension counters (effects arrive with the unrest module, phase 5). */
   tension: { battles: number; fainted: number }
+  result: GameResult | null
   log: GameEvent[]
 }
 
@@ -152,6 +189,11 @@ export type Command =
   | { type: 'challenge-gym'; faction: FactionId; gymId: string; tactic: BattleTactic; units: DeployOrder[] }
   | { type: 'challenge-league'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[] }
   | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string }
+  | { type: 'form-squad'; faction: FactionId; pokemonIds: string[] }
+  | { type: 'set-squad'; faction: FactionId; squadId: string; pokemonIds: string[] }
+  | { type: 'disband-squad'; faction: FactionId; squadId: string }
+  | { type: 'move-squad'; faction: FactionId; squadId: string; to: NodeId }
+  | { type: 'invade'; faction: FactionId; squadId: string; target: NodeId; tactic: BattleTactic; units: DeployOrder[] }
   /** Dev/demo: fight a sample army drawn from the faction's own encounter tables (T19). */
   | { type: 'mock-battle'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[]; enemyLevel?: number }
 
@@ -182,4 +224,14 @@ export type GameEvent =
   | { turn: number; type: 'level-up'; faction: FactionId; pokemonId: string; level: number }
   | { turn: number; type: 'evolved'; faction: FactionId; pokemonId: string; from: string; to: string }
   | { turn: number; type: 'battle-resolved'; kind: BattleKind; attacker: FactionId | null; defender: FactionId | null; winner: BattleSideId; reason: 'wipeout' | 'time-limit' }
-  | { turn: number; type: 'game-ended'; reason: 'length-reached' }
+  | { turn: number; type: 'squad-formed'; faction: FactionId; squadId: string; nodeId: NodeId }
+  | { turn: number; type: 'squad-disbanded'; faction: FactionId; squadId: string; defeated: boolean }
+  | { turn: number; type: 'squad-moved'; faction: FactionId; squadId: string; from: NodeId; to: NodeId }
+  | { turn: number; type: 'squad-sailed'; faction: FactionId; squadId: string; from: NodeId; to: NodeId; arriveTurn: number }
+  /** Public news: an invasion and its outcome. `champion` = the attacker was champion (non-champion → unrest, phase 5). */
+  | { turn: number; type: 'invasion'; faction: FactionId; defender: FactionId | null; nodeId: NodeId; won: boolean; champion: boolean; garrison: boolean }
+  | { turn: number; type: 'node-captured'; faction: FactionId; nodeId: NodeId; from: FactionId | null }
+  | { turn: number; type: 'capital-lost'; faction: FactionId; nodeId: NodeId; deadline: number }
+  | { turn: number; type: 'capital-recovered'; faction: FactionId; nodeId: NodeId }
+  | { turn: number; type: 'faction-defeated'; faction: FactionId }
+  | { turn: number; type: 'game-ended'; reason: 'length-reached' | 'conquest' | 'defeat'; winner?: FactionId | null }

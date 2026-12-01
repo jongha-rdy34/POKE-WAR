@@ -16,7 +16,9 @@ export const CORE_HANDLERS: CommandHandlers = {
 /** Checks shared by every command, then the handler's own validation. */
 export function validateCommand(state: GameState, cmd: Command, content: ContentPack, handlers: CommandHandlers = CORE_HANDLERS): string | null {
   if (state.status !== 'playing') return 'game has ended'
-  if (!state.factions.some(f => f.id === cmd.faction)) return `unknown faction "${cmd.faction}"`
+  const faction = state.factions.find(f => f.id === cmd.faction)
+  if (!faction) return `unknown faction "${cmd.faction}"`
+  if (faction.defeated) return 'faction is defeated'
   const handler = handlers[cmd.type] as CommandHandler<Command> | undefined
   if (!handler) return `unknown command type "${(cmd as { type: unknown }).type}"`
   return handler.validate(state, cmd, content)
