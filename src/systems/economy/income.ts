@@ -1,0 +1,66 @@
+/** economy: monthly production and berry upkeep (SPEC 자원, 안정도 50 미만 생산 −25%). */
+import type { ContentPack } from '../../content/load.ts'
+import type { Balance } from '../../content/schema.ts'
+import type { Faction, GameState, NodeId, RegionId, Resources } from '../../core/types.ts'
+
+export function addResources(a: Resources, b: Resources): Resources {
+  const out = { ...a }
+  for (const [k, v] of Object.entries(b)) out[k] = (out[k] ?? 0) + v
+  return out
+}
+
+/** What one owned node produces per month before modifiers. */
+export function nodeYield(nodeId: NodeId, content: ContentPack): Resources {
+  const e = content.balance.economy
+  const region = content.regions.find(r => r.id === content.nodeIndex[nodeId]?.regionId)
+  if (!region) throw new Error(`nodeYield: unknown node "${nodeId}"`)
+  return { ...e.nodeYield, [region.specialtyResource]: e.specialtyPerNode }
+}
+
+/** Stability hook: fixed at balance.economy.stability.start until the unrest module (phase 5). */
+export function regionStability(_state: GameState, _regionId: RegionId, content: ContentPack): number {
+  return content.balance.economy.stability.start
+}
+
+export function productionFactor(stability: number, balance: Balance): number {
+  const s = balance.economy.stability
+  return stability < s.lowThreshold ? 1 - s.lowPenalty : 1
+}
+
+/** Extra monthly production from buildings (filled in by the buildings module). */
+export type BuildingYield = (faction: Faction, content: ContentPack) => Resources
+
+function factionIncome(state: GameState, faction: Faction, content: ContentPack, buildingYield?: BuildingYield): Resources {
+  let gained: Resources = {}
+  for (const node of state.nodes) {
+    if (node.owner !== faction.id) continue
+    const factor = productionFactor(regionStability(state, node.regionId, content), content.balance)
+    const y = nodeYield(node.id, content)
+    gained = addResources(gained, Object.fromEntries(Object.entries(y).map(([k, v]) => [k, Math.floor(v * factor)])))
+  }
+  return buildingYield ? addResources(gained, buildingYield(faction, content)) : gained
+}
+
+export function collectIncome(state: GameState, content: ContentPack, buildingYield?: BuildingYield): GameState {
+  const log = [...state.log]
+  const factions = state.factions.map(f => {
+    const gained = factionIncome(state, f, content, buildingYield)
+    log.push({ turn: state.turn, type: 'income', faction: f.id, gained })
+    return { ...f, resources: addResources(f.resources, gained) }
+  })
+  return { ...state, factions, log }
+}
+
+/** Berries per owned pokemon; never below zero, shortage is logged (stability effect: phase 5). */
+export function payUpkeep(state: GameState, content: ContentPack): GameState {
+  const per = content.balance.economy.upkeep.berriesPerPokemon
+  const log = [...state.log]
+  const factions = state.factions.map(f => {
+    const need = f.pokemon.length * per
+    const have = f.resources.berries ?? 0
+    if (need <= have) return { ...f, resources: { ...f.resources, berries: have - need } }
+    log.push({ turn: state.turn, type: 'berry-shortage', faction: f.id, missing: need - have })
+    return { ...f, resources: { ...f.resources, berries: 0 } }
+  })
+  return { ...state, factions, log }
+}

@@ -20,13 +20,19 @@ describe('createGame', () => {
     expect(s.status).toBe('playing')
     expect(s.factions.map(f => f.id).sort()).toEqual(['johto', 'kanto'])
     const kanto = s.factions.find(f => f.id === 'kanto')!
-    expect(kanto).toMatchObject({ controller: 'player', trainerId: 'red', gender: 'female', capitalNodeId: 'viridian-city' })
+    expect(kanto).toMatchObject({ controller: 'player', trainerId: 'red', gender: 'female', homeNodeId: 'viridian-city', pokemon: [] })
     expect(kanto.resources).toEqual({ pokedollar: 1000, berries: 200, pokeballs: 10, 'rare-candy': 0, apricorn: 0 })
     const johto = s.factions.find(f => f.id === 'johto')!
     expect(johto.controller).toBe('ai')
     expect(johto.trainerId).toBe('ethan')
     expect(s.nodes.find(n => n.id === 'route-22')).toEqual({ id: 'route-22', regionId: 'kanto', owner: 'kanto' })
     expect(s.log[0]).toMatchObject({ type: 'game-started', seed: 42, playerFaction: 'kanto' })
+  })
+
+  it('uses the trainer startNodeId as home when present', () => {
+    const pack = miniPack()
+    const withStart = { ...pack, trainers: pack.trainers.map(t => (t.id === 'red' ? { ...t, startNodeId: 'pallet-town' } : t)) }
+    expect(createGame(opts, withStart).factions.find(f => f.id === 'kanto')!.homeNodeId).toBe('pallet-town')
   })
 
   it('rejects a trainer from another region and unknown regions', () => {

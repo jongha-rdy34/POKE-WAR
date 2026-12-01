@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { createGame } from '../src/core/create-game.ts'
 import { serialize } from '../src/core/serialize.ts'
-import { advanceTurn } from '../src/core/turn.ts'
+import { advanceMonth } from '../src/systems/index.ts'
 import type { GameLength, GameState } from '../src/core/types.ts'
 import { parseContentPack, type ContentPack } from '../src/content/load.ts'
 import { readContentDir } from './lib/read-content.ts'
@@ -41,7 +41,7 @@ function run(pack: ContentPack): { state: GameState; perTurn: number[] } {
   const perTurn: number[] = []
   for (let i = 0; i < turns && state.status === 'playing'; i++) {
     const t0 = performance.now()
-    state = advanceTurn(state, pack)
+    state = advanceMonth(state, pack)
     perTurn.push(performance.now() - t0)
   }
   return { state, perTurn }

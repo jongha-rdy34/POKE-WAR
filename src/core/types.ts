@@ -27,7 +27,22 @@ export interface Faction {
   gender: Gender
   controller: Controller
   resources: Resources
-  capitalNodeId: NodeId
+  /** Base node ("본거지"): where buildings stand. Defaults to the region capital, or the trainer's startNodeId. */
+  homeNodeId: NodeId
+  pokemon: PokemonInstance[]
+}
+
+/** One owned pokemon. Moves and stats are derived from species + level (content + balance). */
+export interface PokemonInstance {
+  id: string
+  species: string
+  level: number
+  /** Total experience points (original growth-rate curves). */
+  exp: number
+  /** Current HP; persists between months. */
+  hp: number
+  /** Turn on which it fainted (cannot fight the following month), or null. */
+  faintedTurn: number | null
 }
 
 export interface MapNode {
@@ -64,4 +79,6 @@ export type GameEvent =
   | { turn: number; type: 'command-accepted'; command: Command }
   | { turn: number; type: 'command-rejected'; command: Command; reason: string }
   | { turn: number; type: 'turn-ended' }
+  | { turn: number; type: 'income'; faction: FactionId; gained: Resources }
+  | { turn: number; type: 'berry-shortage'; faction: FactionId; missing: number }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' }

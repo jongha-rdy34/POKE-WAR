@@ -135,8 +135,8 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T10: 자원 수입과 열매 유지비
 **Description:** 거점별 월 생산(공통 3종 + 지역 특산)을 계산한다. 안정도 보정 훅을 둔다(지금은 70 고정). 포켓몬 수에 비례한 열매 유지비를 빼고, 열매가 부족하면 이벤트를 남긴다.
 **Acceptance criteria:**
-- [ ] 자원은 절대 음수가 되지 않는다(시뮬레이션 불변식)
-- [ ] 특산 자원은 그 지역 거점에서만 생산된다
+- [x] 자원은 절대 음수가 되지 않는다(시뮬레이션 불변식)
+- [x] 특산 자원은 그 지역 거점에서만 생산된다
 **Verification:** `npm test -- economy`
 **Dependencies:** Checkpoint 1
 **Files:** `src/systems/economy/income.ts`, `tests/systems/economy.test.ts`, `content/balance.json`

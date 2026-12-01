@@ -13,6 +13,22 @@
    "pokeballs": 10
   }
  },
+ "economy": {
+  "nodeYield": {
+   "pokedollar": 60,
+   "berries": 20,
+   "pokeballs": 1
+  },
+  "specialtyPerNode": 1,
+  "stability": {
+   "start": 70,
+   "lowThreshold": 50,
+   "lowPenalty": 0.25
+  },
+  "upkeep": {
+   "berriesPerPokemon": 1
+  }
+ },
  "moves": {
   "range": {
    "melee": 1,

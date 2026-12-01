@@ -6,21 +6,18 @@ import type { GameState, TurnPhase } from './types.ts'
 export const TURN_PHASES: readonly TurnPhase[] = ['income', 'events', 'movement-battle', 'stability-tension', 'quests-victory']
 
 export type TurnHook = (state: GameState, content: ContentPack) => GameState
+export type TurnHooks = Partial<Record<TurnPhase, readonly TurnHook[]>>
 
-/** System hooks per phase. Empty in phase 1; systems register here as they land. */
-const HOOKS: Record<TurnPhase, readonly TurnHook[]> = {
-  income: [],
-  events: [],
-  'movement-battle': [],
-  'stability-tension': [],
-  'quests-victory': [],
-}
-
-export function advanceTurn(state: GameState, content: ContentPack): GameState {
+/**
+ * Ends the current month: runs the hooks of each phase in SPEC order, then
+ * advances the calendar. Systems supply their hooks from outside (src/systems)
+ * so sim-core does not depend on them; use `advanceMonth` for the full game.
+ */
+export function advanceTurn(state: GameState, content: ContentPack, hooks: TurnHooks = {}): GameState {
   if (state.status === 'ended') return state
   let s = state
   for (const phase of TURN_PHASES) {
-    for (const hook of HOOKS[phase]) s = hook(s, content)
+    for (const hook of hooks[phase] ?? []) s = hook(s, content)
   }
   const ended = { turn: s.turn, type: 'turn-ended' } as const
   const turn = s.turn + 1

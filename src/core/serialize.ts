@@ -25,6 +25,8 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('command-accepted'), command: CommandSchema }),
   z.object({ turn: z.number().int(), type: z.literal('command-rejected'), command: CommandSchema, reason: z.string() }),
   z.object({ turn: z.number().int(), type: z.literal('turn-ended') }),
+  z.object({ turn: z.number().int(), type: z.literal('income'), faction: Id, gained: z.record(z.string(), z.number()) }),
+  z.object({ turn: z.number().int(), type: z.literal('berry-shortage'), faction: Id, missing: z.number().min(0) }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.literal('length-reached') }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -41,7 +43,15 @@ export const GameStateSchema = z.object({
     gender: z.enum(['male', 'female']),
     controller: z.enum(['player', 'ai']),
     resources: z.record(z.string(), z.number().min(0)),
-    capitalNodeId: Id,
+    homeNodeId: Id,
+    pokemon: z.array(z.object({
+      id: Id,
+      species: Id,
+      level: z.number().int().min(1).max(100),
+      exp: z.number().int().min(0),
+      hp: z.number().int().min(0),
+      faintedTurn: z.number().int().nullable(),
+    })),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable() })),
   log: z.array(EventSchema),

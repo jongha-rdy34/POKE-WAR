@@ -148,6 +148,8 @@ export const Trainer = z.object({
   name: z.string().min(1),
   names: z.object({ male: z.string().min(1), female: z.string().min(1) }).optional(),
   role: z.enum(['protagonist', 'rival', 'villain', 'other']),
+  /** Optional base node (must be in the trainer's region). Defaults to the region capital. */
+  startNodeId: Slug.optional(),
   starters: z.object({
     /** Always given. */
     fixed: z.array(Slug),
@@ -168,6 +170,20 @@ export const Balance = z.object({
     monthsPerYear: z.number().int().positive(),
   }),
   start: z.object({ resources: z.record(Slug, NonNeg) }),
+  economy: z.object({
+    /** Common resources produced by every owned node each month. */
+    nodeYield: z.record(Slug, NonNeg),
+    /** Specialty resource of the node's region produced per owned node. */
+    specialtyPerNode: NonNeg,
+    stability: z.object({
+      /** Hook value until the unrest module lands (phase 5). */
+      start: z.number().min(0).max(100),
+      lowThreshold: z.number().min(0).max(100),
+      /** Production cut below lowThreshold (0.25 = −25%). */
+      lowPenalty: z.number().min(0).max(1),
+    }),
+    upkeep: z.object({ berriesPerPokemon: NonNeg }),
+  }),
   moves: z.object({
     /** Tiles. contact physical = melee, non-contact physical = mid, special = long. */
     range: z.object({ melee: z.number().int().positive(), mid: z.number().int().positive(), long: z.number().int().positive() }),

@@ -2,7 +2,8 @@ import type { ContentPack } from '../content/load.ts'
 import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
-export const SCHEMA_VERSION = 1
+/** Bumped once for phase 2 state additions (dev period: one bump per phase). */
+export const SCHEMA_VERSION = 2
 
 export interface NewGameOptions {
   seed: number
@@ -38,9 +39,9 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
   let rng: RngState = createRng(opts.seed)
   const factions: Faction[] = []
   for (const region of content.regions) {
-    const capitalNodeId = content.capitals[region.id]!
+    const capital = content.capitals[region.id]!
     if (region.id === playerRegion.id) {
-      factions.push({ id: region.id, trainerId: trainer.id, gender: opts.gender, controller: 'player', resources: startResources(content), capitalNodeId })
+      factions.push({ id: region.id, trainerId: trainer.id, gender: opts.gender, controller: 'player', resources: startResources(content), homeNodeId: trainer.startNodeId ?? capital, pokemon: [] })
       continue
     }
     const candidates = content.trainers.filter(t => t.region === region.id)
@@ -48,7 +49,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     const t = pick(rng, candidates)
     const g = pick(t.rng, GENDERS)
     rng = g.rng
-    factions.push({ id: region.id, trainerId: t.value.id, gender: g.value, controller: 'ai', resources: startResources(content), capitalNodeId })
+    factions.push({ id: region.id, trainerId: t.value.id, gender: g.value, controller: 'ai', resources: startResources(content), homeNodeId: t.value.startNodeId ?? capital, pokemon: [] })
   }
 
   const nodes: MapNode[] = content.regions.flatMap(region =>

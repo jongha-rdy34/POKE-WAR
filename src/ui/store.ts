@@ -2,7 +2,7 @@
 import { useReducer } from 'react'
 import type { ContentPack } from '../content/load.ts'
 import { createGame, type NewGameOptions } from '../core/create-game.ts'
-import { advanceTurn } from '../core/turn.ts'
+import { advanceMonth } from '../systems/index.ts'
 import type { GameState } from '../core/types.ts'
 
 export type UiState = { screen: 'new-game' } | { screen: 'map'; game: GameState }
@@ -18,7 +18,7 @@ export function uiReducer(content: ContentPack) {
       case 'start':
         return { screen: 'map', game: createGame(action.options, content) }
       case 'next-month':
-        return state.screen === 'map' ? { ...state, game: advanceTurn(state.game, content) } : state
+        return state.screen === 'map' ? { ...state, game: advanceMonth(state.game, content) } : state
       case 'quit':
         return { screen: 'new-game' }
     }

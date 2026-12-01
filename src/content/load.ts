@@ -139,6 +139,9 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const regionIds = new Set(regions.map(r => r.id))
   trainers.forEach((t, i) => {
     if (!regionIds.has(t.region)) issues.push(`trainers[${i}].region: unknown region "${t.region}"`)
+    if (t.startNodeId && nodeIndex[t.startNodeId]?.regionId !== t.region) {
+      issues.push(`trainers[${i}].startNodeId: "${t.startNodeId}" is not a node of region "${t.region}"`)
+    }
     for (const sid of [...t.starters.fixed, ...t.starters.choice, ...t.quest.reward]) {
       if (!species[sid]) issues.push(`trainers[${i}].starters/reward: unknown species "${sid}"`)
     }
