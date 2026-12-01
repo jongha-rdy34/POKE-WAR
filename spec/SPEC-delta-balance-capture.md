@@ -1,6 +1,6 @@
 # Spec Delta: 전투 밸런스 · 경험치 · 이동 · 기술 분류 · 포획 (데모 피드백 1차)
 
-Status: accepted (2026-12-01, 사용자 결정)
+Status: accepted (2026-12-01, 사용자 결정) — 1절(경험치)은 `SPEC-delta-exp-gender.md`로 대체됨
 - 원본: `spec/SPEC.md` V1, `spec/SPEC-battle.md`(개발 세션, head 승인), `spec/SPEC-start-and-league.md`
 - 적용 스킬: `spec-driven-development` (델타 기획서)
 - 영향 모듈: `battle`, `roster`(포획·경험치), `economy`(볼 생산·거점 레벨), `content`(기술 표)
