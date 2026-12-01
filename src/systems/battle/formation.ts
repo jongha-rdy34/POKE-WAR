@@ -35,7 +35,8 @@ export function speciesProfile(species: string, content: ContentPack): SpeciesPr
   const b = sp.baseStats
   return {
     reach,
-    ranged: reach >= content.balance.moves.range.mid,
+    // Long reach = special attackers (the back line); mid-range physical hitters (rock slide, earthquake) fight up front.
+    ranged: reach >= content.balance.moves.range.long,
     bulk: b.hp * ((b.defense + b.spDefense) / 2),
     offense: Math.max(b.attack, b.spAttack),
     speed: b.speed,
