@@ -266,6 +266,11 @@ export const Balance = z.object({
     roles: z.record(z.enum(['assault', 'hold', 'rear']), z.object({ dealt: z.number().positive(), taken: z.number().positive() })),
     /** Hold units do not advance more than this many columns past their deploy zone. */
     holdAdvance: z.number().int().min(0),
+    /**
+     * Role per formation row (plan-phase6 A4). Mid splits by reach: melee skirmishers / ranged support.
+     * Approved default: front assault, mid hold, back rear.
+     */
+    formationRoles: z.object({ front: z.enum(['assault', 'hold', 'rear']), midMelee: z.enum(['assault', 'hold', 'rear']), midRanged: z.enum(['assault', 'hold', 'rear']), back: z.enum(['assault', 'hold', 'rear']) }),
     tactics: z.record(z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), z.object({ dealt: z.number().positive(), taken: z.number().positive() })),
     preserveHpThreshold: z.number().min(0).max(1),
     exp: z.object({
@@ -443,12 +448,19 @@ export const Balance = z.object({
   ai: z.object({
     /** Win-chance curve steepness: p = 1 / (1 + ratio^-sharpness). */
     sharpness: z.number().positive(),
+    /** Share of its damage a short-reach unit with the hold role is expected to deal (it waits). */
+    holdMeleeFactor: z.number().min(0).max(1),
     /** Estimates inside [lo, hi] get one real mock run (A3). */
     mockBand: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
     /** Mock runs per AI faction per month. */
     mockPerTurn: z.number().int().min(0),
-    /** Fight only at or above this predicted win chance (A3). */
-    winThreshold: z.number().min(0).max(1),
+    /**
+     * Fight only at or above this predicted win chance (A3), per battle class. league = chance of
+     * beating all four elite four members in one run (HP carries over).
+     */
+    thresholds: z.object({ gym: z.number().min(0).max(1), league: z.number().min(0).max(1), boss: z.number().min(0).max(1), war: z.number().min(0).max(1) }),
+    /** League training run: first member win chance and expected wins in a row needed (never while cautious). */
+    leagueTraining: z.object({ firstWin: z.number().min(0).max(1), expectedWins: z.number().min(0).max(5) }),
     /** Planned actions per AI faction per month (A1). */
     actionsPerMonth: z.number().int().positive(),
     /** Candidates below this utility are ignored. */
@@ -457,8 +469,23 @@ export const Balance = z.object({
     domainFloor: z.number().min(0).max(0.2),
     /** A7a: no domain takes more than this share of a month's action slots. */
     maxDomainShare: z.number().min(0).max(1),
+    /** A7b: this many losses in a row in one battle class raise its threshold by cautiousBonus. */
+    lossStreak: z.number().int().positive(),
+    /** A7b: added to that class's threshold after such a streak (war: 0.6 → 0.75), until a win. */
+    cautiousBonus: z.number().min(0).max(1),
+    /** Months without any battle after which reinforcement (training, recovery) becomes urgent. */
+    stallMonths: z.number().int().positive(),
+    /** Gym threshold relief while stalled and not cautious (a lost battle still pays experience). */
+    stallRelief: z.number().min(0).max(1),
+    /** A7b: months after such a loss in which that class is not fought (reinforce instead). */
+    cooldownMonths: z.number().int().min(0),
+    /** A7c: each upgrade of the same building / node within investWindow months multiplies its utility by investDiminish. */
+    investWindow: z.number().int().positive(),
+    investDiminish: z.number().min(0).max(1),
+    /** A6: an occupied region below this stability keeps a squad standing in it. */
+    garrisonBelow: z.number().min(0).max(100),
     /** A7: trainer leanings per domain (economy, power, league, military, quest; default 1). */
-    trainerWeights: z.record(Slug, z.record(z.enum(['economy', 'power', 'league', 'military', 'quest']), z.number().positive())),
+    trainerWeights: z.record(Slug, z.partialRecord(z.enum(['economy', 'power', 'league', 'military', 'quest']), z.number().positive())),
   }),
 })
 export type Balance = z.infer<typeof Balance>

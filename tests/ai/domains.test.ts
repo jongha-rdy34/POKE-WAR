@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest'
+import { readContentDir } from '../../scripts/lib/read-content.ts'
+import { playAiTurn } from '../../src/ai/index.ts'
+import { caution, coolingDown, diminishing, outcomes, streakOf, thresholdFor } from '../../src/ai/memory.ts'
+import { economy } from '../../src/ai/domains/economy.ts'
+import { league } from '../../src/ai/domains/league.ts'
+import { military, targetValue } from '../../src/ai/domains/military.ts'
+import { power } from '../../src/ai/domains/power.ts'
+import { quest } from '../../src/ai/domains/quest.ts'
+import type { AiContext } from '../../src/ai/plan.ts'
+import { parseContentPack } from '../../src/content/load.ts'
+import type { Faction, GameEvent, GameState } from '../../src/core/types.ts'
+import { makePokemon } from '../../src/systems/roster/pokemon.ts'
+import { advanceMonth, newGame } from '../../src/systems/index.ts'
+
+const pack = parseContentPack(readContentDir('content'))
+const A = pack.balance.ai
+const start = (): GameState => newGame({ seed: 8, playerRegion: 'hoenn', playerTrainer: 'brendan', gender: 'male', length: 36, starterChoice: 'treecko' }, pack)
+const ctx = (faction = 'johto'): AiContext => ({ content: pack, faction, budget: { left: 0 } })
+const fac = (s: GameState, id: string) => s.factions.find(f => f.id === id)!
+const patch = (s: GameState, id: string, fn: (f: Faction) => Faction): GameState => ({ ...s, factions: s.factions.map(f => (f.id === id ? fn(f) : f)) })
+const withLog = (s: GameState, events: GameEvent[]): GameState => ({ ...s, log: [...s.log, ...events] })
+const army = (prefix: string, species: string, level: number, n = 10) => Array.from({ length: n }, (_, i) => makePokemon(`${prefix}${i}`, species, level, pack))
+
+describe('memory: A7b losing streaks (from the public log)', () => {
+  const fail = (turn: number, stage: string): GameEvent => ({ turn, type: 'league-challenge-failed', faction: 'johto', stage, penalty: 0 })
+  it('two losses in a row: threshold + cautiousBonus, benched for cooldownMonths; each further loss escalates; a win resets', () => {
+    let s = { ...start(), turn: 10 }
+    s = withLog(s, [fail(8, 'gym:azalea'), fail(9, 'gym:azalea')])
+    expect(streakOf(s, 'johto', 'gym').losses).toBe(2)
+    expect(thresholdFor(s, 'johto', 'gym', pack)).toBeCloseTo(A.thresholds.gym + A.cautiousBonus)
+    expect(coolingDown(s, 'johto', 'gym', pack)).toBe(true)
+    expect(coolingDown({ ...s, turn: 9 + A.cooldownMonths }, 'johto', 'gym', pack)).toBe(false)
+    s = withLog(s, [fail(12, 'gym:azalea')])
+    expect(caution(s, 'johto', 'gym', pack)).toBe(2)
+    expect(coolingDown({ ...s, turn: 12 + A.cooldownMonths }, 'johto', 'gym', pack)).toBe(true) // 2 steps → twice as long
+    s = withLog(s, [{ turn: 20, type: 'gym-cleared', faction: 'johto', gymId: 'azalea', leader: 'x', badges: 1, auto: false }])
+    expect(thresholdFor(s, 'johto', 'gym', pack)).toBe(A.thresholds.gym)
+    expect(thresholdFor(s, 'johto', 'war', pack)).toBe(A.thresholds.war) // classes are separate
+  })
+
+  it('league runs count per battle: members beaten are wins, the battle that ends the run a loss', () => {
+    const s = withLog(start(), [
+      { turn: 3, type: 'elite-four-member-defeated', faction: 'johto', index: 0, name: 'a' },
+      { turn: 3, type: 'elite-four-member-defeated', faction: 'johto', index: 1, name: 'b' },
+      fail(3, 'league:c'),
+    ])
+    expect(outcomes(s, 'johto').filter(o => o.cls === 'league').map(o => o.won)).toEqual([true, true, false])
+    expect(streakOf(s, 'johto', 'league').losses).toBe(1)
+  })
+})
+
+describe('AI-4 economy (A7c diminishing)', () => {
+  it('the same building upgraded within investWindow months scores investDiminish lower; the research lab is exempt while a quest needs it', () => {
+    let s = patch({ ...start(), turn: 5 }, 'kanto', f => ({ ...f, badges: 3, resources: { ...f.resources, pokedollar: 100000 } }))
+    const before = economy(s, ctx('kanto')).find(c => c.key === 'build:berry-farm')!.utility
+    s = withLog(s, [{ turn: 4, type: 'building-upgraded', faction: 'kanto', building: 'berry-farm', level: 1 }])
+    expect(diminishing(s, 'kanto', 'building:berry-farm', pack)).toBe(A.investDiminish)
+    const after = economy(s, ctx('kanto')).find(c => c.key === 'build:berry-farm')!.utility
+    expect(after).toBeLessThan(before * (A.investDiminish + 0.01))
+    // Giovanni (kanto in this game?) — the quest domain asks for the lab regardless of recent upgrades.
+    const gio = patch(s, 'kanto', f => ({ ...f, trainerId: 'giovanni', quest: { id: 'world-domination', step: 0, done: false, bossesDefeated: [], items: [], hideouts: [] } }))
+    const lab = withLog(gio, [{ turn: 4, type: 'building-upgraded', faction: 'kanto', building: 'research-lab', level: 1 }])
+    expect(quest(lab, ctx('kanto')).find(c => c.key === 'quest:research-lab')?.utility).toBe(0.85)
+  })
+
+  it('while reinforcing (no battle for stallMonths) the training ground is the top economy pick', () => {
+    const s = patch({ ...start(), turn: 6 }, 'johto', f => ({ ...f, badges: 3, resources: { ...f.resources, pokedollar: 100000 } }))
+    const best = economy(s, ctx()).sort((a, b) => b.utility - a.utility)[0]!
+    expect(best.key).toBe('build:training-ground')
+  })
+})
+
+describe('AI-5 power', () => {
+  it('at the roster cap: releases the weakest benched pokemon only for a clearly better guaranteed catch', () => {
+    let s = start()
+    const cap = pack.balance.roster.baseCap
+    s = patch(s, 'johto', f => ({ ...f, pokemon: army('w', 'rattata', 5, cap), resources: { ...f.resources, pokeballs: 5 } }))
+    s = { ...s, encounters: [{ id: 'e1', faction: 'johto', nodeId: 'violet-city', species: 'dratini', level: 20, guaranteed: true, gender: 'male' }, { id: 'e2', faction: 'johto', nodeId: 'violet-city', species: 'pidgey', level: 5, guaranteed: false, gender: 'male' }] }
+    const cap0 = power(s, ctx()).find(c => c.key === 'capture')!
+    const after = cap0.run(s)!
+    expect(fac(after, 'johto').pokemon.some(p => p.species === 'dratini')).toBe(true)
+    expect(fac(after, 'johto').pokemon).toHaveLength(cap)
+    expect(after.encounters.filter(e => e.faction === 'johto')).toEqual([]) // pidgey skipped
+  })
+})
+
+describe('AI-6 league', () => {
+  it('challenges an adjacent gym only above the threshold and never while gyms cool down', () => {
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('t', 'tyranitar', 70, 6) }))
+    const gym = pack.leagues.johto!.gyms.find(g => g.unlockBadges === 0 && g.nodeId === fac(s, 'johto').armyNodeId) ?? pack.leagues.johto!.gyms[0]!
+    s = patch(s, 'johto', f => ({ ...f, armyNodeId: gym.nodeId }))
+    expect(league(s, ctx()).some(c => c.key === `gym:${gym.id}`)).toBe(true)
+    const benched = withLog({ ...s, turn: 3 }, [2, 3].map(turn => ({ turn, type: 'league-challenge-failed' as const, faction: 'johto', stage: `gym:${gym.id}`, penalty: 0 })))
+    expect(league(benched, ctx()).some(c => c.key.startsWith('gym:'))).toBe(false)
+    const weak = patch(s, 'johto', f => ({ ...f, badges: 7, pokemon: army('r', 'rattata', 5, 6) }))
+    expect(league(weak, ctx()).some(c => c.key.startsWith('gym:'))).toBe(false)
+  })
+})
+
+describe('AI-7 military', () => {
+  it('after the elite four: forms squads, marches and invades a weaker neighbour', () => {
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 80), league: { ...f.league, eliteFourCleared: true } }))
+    for (let i = 0; i < 8 && !s.log.some(e => e.type === 'invasion' && e.faction === 'johto'); i++) s = advanceMonth(playAiTurn(s, pack, { league: false }), pack)
+    expect(fac(s, 'johto').squads.length).toBeGreaterThan(0)
+    expect(s.nodes.some(n => n.regionId !== 'johto' && n.owner === 'johto')).toBe(true)
+  })
+
+  it('nothing to fight before the elite four (own region intact, no rebels): no candidates', () => {
+    expect(military(start(), ctx())).toEqual([])
+  })
+
+  it('truce: during an uprising other factions\' nodes are no goal, the uprising is', () => {
+    let s = start()
+    expect(targetValue(s, fac(s, 'johto'), 'goldenrod-city', pack).value).toBe(0) // own node
+    const enemy = 'cherrygrove-city'
+    s = { ...s, nodes: s.nodes.map(n => (n.id === enemy ? { ...n, owner: 'kanto' } : n)) }
+    expect(targetValue(s, fac(s, 'johto'), enemy, pack).value).toBeGreaterThan(0)
+    s = { ...s, nodes: s.nodes.map(n => (n.id === 'violet-city' ? { ...n, owner: null } : n)), rebellions: [{ id: 'u', kind: 'uprising', group: 'wild', nodeId: 'violet-city', against: 'johto', units: [{ species: 'rattata', level: 5 }], legend: null }] }
+    expect(targetValue(s, fac(s, 'johto'), enemy, pack).value).toBe(0)
+    expect(targetValue(s, fac(s, 'johto'), 'violet-city', pack).value).toBeGreaterThan(0.7)
+  })
+})
+
+describe('AI-8 quest', () => {
+  it('a beatable boss next to the army is challenged; too strong a boss is left alone', () => {
+    let s = patch(start(), 'johto', f => ({ ...f, trainerId: 'ethan', quest: { id: 'silver-champion', step: 1, done: false, bossesDefeated: [], items: [], hideouts: [] }, league: { ...f.league, champion: true } }))
+    const node = 'new-bark-town'
+    s = patch(s, 'johto', f => ({ ...f, armyNodeId: node, pokemon: army('m', 'mewtwo', 100, 1).concat(army('t', 'tyranitar', 100, 5)) }))
+    expect(quest(s, ctx()).some(c => c.key === 'quest:boss:red')).toBe(true)
+    const weak = patch(s, 'johto', f => ({ ...f, pokemon: army('r', 'rattata', 20, 6) }))
+    expect(quest(weak, ctx()).some(c => c.key.startsWith('quest:'))).toBe(false)
+  })
+})
+
+describe('whole games', () => {
+  it('a full AI-only game ends and is deterministic', () => {
+    const play = () => {
+      let s: GameState = { ...start(), length: 24 }
+      s = { ...s, factions: s.factions.map(f => ({ ...f, controller: 'ai' as const })) }
+      while (s.status === 'playing') s = advanceMonth(playAiTurn(s, pack), pack)
+      return s
+    }
+    const a = play()
+    expect(a.status).toBe('ended')
+    expect(a.result).not.toBeNull()
+    expect(play()).toEqual(a)
+  }, 60_000)
+
+  it('smoke: a player who does nothing is attacked by a strong AI neighbour', () => {
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 70, 20), league: { ...f.league, eliteFourCleared: true } }))
+    for (let i = 0; i < 12 && !s.log.some(e => e.type === 'invasion' && e.defender === 'hoenn'); i++) s = advanceMonth(playAiTurn(s, pack), pack)
+    expect(s.log.some(e => e.type === 'invasion' && e.faction !== 'hoenn' && e.defender === 'hoenn')).toBe(true)
+  }, 60_000)
+})

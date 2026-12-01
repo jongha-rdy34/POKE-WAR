@@ -7,9 +7,10 @@
  *     weighted score, so no domain starves whatever the trainer leans to.
  *  3. The remaining action slots go to the highest score = utility × trainer weight (A7), with no
  *     domain taking more than maxDomainShare of the month's slots.
- *  Money: each domain may spend at most its share of the month-start pokedollars
- *  (floor + weighted share of the rest); unspent money stays in the treasury.
- *  After a domain acts its candidates are regenerated (the state changed). Ties break on the
+ *  Money: among the domains that want money this month, each may spend at most its share of the
+ *  month-start pokedollars (floor + weighted share of the rest); unspent money stays in the treasury.
+ *  After a domain acts its own candidates are regenerated (the others re-validate through their
+ *  commands when run, which keeps a month's planning cheap). Ties break on the
  *  candidate key, so the same state always gives the same plan (determinism).
  */
 import type { ContentPack } from '../content/load.ts'
@@ -49,17 +50,20 @@ export function trainerWeights(state: GameState, faction: FactionId, content: Co
   return Object.fromEntries(DOMAINS.map(d => [d, w[d] ?? 1])) as Record<Domain, number>
 }
 
-/** Money share per domain (A7a): floor each, the rest split by weight. */
-export function moneyShares(weights: Record<Domain, number>, floor: number): Record<Domain, number> {
-  const total = DOMAINS.reduce((a, d) => a + weights[d], 0)
-  const rest = Math.max(0, 1 - floor * DOMAINS.length)
-  return Object.fromEntries(DOMAINS.map(d => [d, floor + rest * (weights[d] / total)])) as Record<Domain, number>
+/** Money share per domain (A7a): among the domains wanting money, a floor each and the rest by weight. */
+export function moneyShares(weights: Record<Domain, number>, floor: number, among: readonly Domain[] = DOMAINS): Record<Domain, number> {
+  const total = among.reduce((a, d) => a + weights[d], 0)
+  const rest = Math.max(0, 1 - floor * among.length)
+  return Object.fromEntries(DOMAINS.map(d => [d, among.includes(d) && total > 0 ? floor + rest * (weights[d] / total) : 0])) as Record<Domain, number>
 }
 
 export function planMonth(state: GameState, ctx: AiContext, generators: Record<Domain, Generator>): PlanResult {
   const A = ctx.content.balance.ai
   const weights = trainerWeights(state, ctx.faction, ctx.content)
-  const shares = moneyShares(weights, A.domainFloor)
+  const queues0 = Object.fromEntries(DOMAINS.map(d => [d, generators[d](state, ctx)])) as Record<Domain, Candidate[]>
+  // Money is split among the domains that want some this month (an idle share would only freeze it).
+  const wanting = DOMAINS.filter(d => queues0[d].some(c => (c.cost ?? 0) > 0 && c.utility >= A.minUtility))
+  const shares = moneyShares(Object.fromEntries(DOMAINS.map(d => [d, wanting.includes(d) ? weights[d] : 0])) as Record<Domain, number>, A.domainFloor, wanting)
   const money0 = state.factions.find(f => f.id === ctx.faction)!.resources.pokedollar ?? 0
   const spent: Record<Domain, number> = { economy: 0, power: 0, league: 0, military: 0, quest: 0 }
   const taken: Record<Domain, number> = { economy: 0, power: 0, league: 0, military: 0, quest: 0 }
@@ -72,7 +76,7 @@ export function planMonth(state: GameState, ctx: AiContext, generators: Record<D
   const options = (d: Domain): Candidate[] => generators[d](s, ctx)
     .filter(c => c.utility >= A.minUtility && !done.has(c.key) && affordable(c))
     .sort((a, b) => b.utility - a.utility || byKey(a, b))
-  const queues = Object.fromEntries(DOMAINS.map(d => [d, options(d)])) as Record<Domain, Candidate[]>
+  const queues = Object.fromEntries(DOMAINS.map(d => [d, queues0[d].filter(c => c.utility >= A.minUtility && affordable(c)).sort((a, b) => b.utility - a.utility || byKey(a, b))])) as Record<Domain, Candidate[]>
 
   /** Runs the best runnable candidate of domain `d`; false when none ran. */
   const act = (d: Domain, phase: TraceEntry['phase']): boolean => {
@@ -86,7 +90,8 @@ export function planMonth(state: GameState, ctx: AiContext, generators: Record<D
       spent[d] += c.cost ?? 0
       taken[d]++
       trace.push({ turn: state.turn, faction: ctx.faction, domain: d, key: c.key, utility: c.utility, phase })
-      for (const x of DOMAINS) queues[x] = options(x)
+      // Only the acting domain sees its own effects; the others' candidates re-validate when run.
+      queues[d] = options(d)
       return true
     }
     return false

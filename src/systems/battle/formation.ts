@@ -4,7 +4,7 @@
  *  - front (전열): melee and sturdy, two or more when the team has at least three members
  *  - mid (중열): fast melee skirmishers, or ranged support
  *  - back (후열): the team's main ranged damage dealers
- * Role follows the row: front = assault, mid = hold, back = rear.
+ * Role follows the row (balance.battle.formationRoles; approved: front assault, mid hold, back rear).
  * Columns: back = the side's back edge, front = its deploy front, mid = between (with two deploy
  * columns mid shares the front column). A full column spills to the next column in priority order.
  * Deterministic: ties break on pokemon id.
@@ -15,8 +15,15 @@ import type { FormationRow } from '../../content/schema.ts'
 import type { BattleKind, BattleRole, DeployOrder } from '../../core/types.ts'
 import type { Side } from './types.ts'
 
-export const ROW_ROLE: Record<FormationRow, BattleRole> = { front: 'assault', mid: 'hold', back: 'rear' }
 export const ROLE_ROW: Record<BattleRole, FormationRow> = { assault: 'front', hold: 'mid', rear: 'back' }
+
+/** Role of a member standing in `row` (balance.battle.formationRoles; mid splits by reach). */
+export function rowRole(row: FormationRow, species: string, content: ContentPack): BattleRole {
+  const R = content.balance.battle.formationRoles
+  if (row === 'front') return R.front
+  if (row === 'back') return R.back
+  return speciesProfile(species, content).ranged ? R.midRanged : R.midMelee
+}
 
 export interface SpeciesProfile {
   /** Longest reach among its battle moves. */
@@ -93,7 +100,7 @@ export function planFormation(members: readonly { pokemonId: string; species: st
   const spill: Record<FormationRow, FormationRow[]> = { front: ['front', 'mid', 'back'], mid: ['mid', 'front', 'back'], back: ['back', 'mid', 'front'] }
   return team.map(m => {
     const row = rowOf(m.pokemonId)
-    const role = roles[m.pokemonId] ?? ROW_ROLE[row]
+    const role = roles[m.pokemonId] ?? rowRole(row, m.species, content)
     for (const r of spill[row]) {
       const col = rowColumn(r, g.deployColumns)
       const y = yOrder.find(k => !used.has(`${col},${k}`))

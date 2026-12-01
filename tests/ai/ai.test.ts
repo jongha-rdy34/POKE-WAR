@@ -7,7 +7,7 @@ import { miniPack } from '../helpers.ts'
 const pack = miniPack()
 const start = () => newGame({ seed: 4, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
 
-describe('placeholder AI', () => {
+describe('AI basics (mini pack)', () => {
   it('resolves every AI encounter and leaves the player alone', () => {
     const s = playAiTurn(start(), pack)
     expect(s.encounters.filter(e => e.faction === 'johto')).toHaveLength(0)
@@ -28,7 +28,7 @@ describe('placeholder AI', () => {
     expect(money - s.factions.find(f => f.id === 'johto')!.resources.pokedollar!).toBeLessThanOrEqual(money * share)
   })
 
-  it('league placeholder moves the army toward an open gym or challenges one', () => {
+  it('league domain moves the army toward an open gym or challenges one', () => {
     const s = playAiTurn(start(), pack)
     expect(s.log.some(e => (e.type === 'army-moved' || e.type === 'gym-cleared' || e.type === 'league-challenge-failed') && e.faction === 'johto')).toBe(pack.leagues.johto !== undefined)
   })

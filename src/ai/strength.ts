@@ -3,7 +3,8 @@
  *  - estimateBattle: closed form, no RNG. Each unit's expected damage per tick against the
  *    other side (best move per target, averaged over targets; the same multipliers as the battle
  *    engine: roles, tactics, commander, range band, STAB, type, accuracy, mean roll) → each side's
- *    "kill speed" (Σ dps / Σ enemy HP). Square-law ratio r = kill speed A / kill speed D,
+ *    "kill speed" (Σ dps / Σ enemy HP). A short-reach unit with the hold role counts at
+ *    balance.ai.holdMeleeFactor (it waits near its own lines). Square-law ratio r = kill speed A / kill speed D,
  *    p = 1 / (1 + r^-k) (k = balance.ai.sharpness). A side that cannot hurt the other loses
  *    (the time-limit tie goes to the defender).
  *  - predictBattle: the estimate, plus one real simulateBattle run on a separate seed when the
@@ -18,12 +19,13 @@ import { rangeBand, simulateBattle } from '../systems/battle/simulate.ts'
 import type { BattleSetup, BattleSide, BattleUnitSetup } from '../systems/battle/types.ts'
 import { computeStats } from '../systems/roster/stats.ts'
 
-interface Fighter { types: readonly string[]; stats: ReturnType<typeof computeStats>; level: number; hp: number; role: BattleUnitSetup['role']; champion: boolean; species: string }
+interface Fighter { types: readonly string[]; stats: ReturnType<typeof computeStats>; level: number; hp: number; role: BattleUnitSetup['role']; champion: boolean; species: string; reach: number }
 
 function fighters(side: BattleSide, content: ContentPack): Fighter[] {
   return side.units.filter(u => u.hp > 0).map(u => {
     const sp = content.species[u.species]!
-    return { types: sp.types, stats: computeStats(sp, u.level, content.balance), level: u.level, hp: u.hp, role: u.role, champion: !!u.champion, species: u.species }
+    const reach = Math.max(0, ...movesForSpecies(sp, content, !!u.champion).map(id => battleMove(content.moves[id]!, content).range))
+    return { types: sp.types, stats: computeStats(sp, u.level, content.balance), level: u.level, hp: u.hp, role: u.role, champion: !!u.champion, species: u.species, reach }
   })
 }
 
@@ -53,9 +55,11 @@ export function estimateBattle(setup: BattleSetup, content: ContentPack): Estima
   const A = fighters(setup.attacker, content)
   const D = fighters(setup.defender, content)
   if (A.length === 0) return { p: 0, ratio: 0 }
+  // A short-reach unit told to hold stays near its own lines and rarely gets to strike.
+  const engage = (u: Fighter) => (u.role === 'hold' && u.reach < content.balance.moves.range.long ? content.balance.ai.holdMeleeFactor : 1)
   if (D.length === 0) return { p: 1, ratio: Infinity }
   const side = (us: Fighter[], mine: BattleSide, them: Fighter[], theirs: BattleSide) =>
-    us.reduce((sum, u) => sum + them.reduce((a, t) => a + dpt(u, mine, t, theirs, content), 0) / them.length, 0)
+    us.reduce((sum, u) => sum + engage(u) * them.reduce((a, t) => a + dpt(u, mine, t, theirs, content), 0) / them.length, 0)
   const hpA = A.reduce((a, u) => a + u.hp, 0)
   const hpD = D.reduce((a, u) => a + u.hp, 0)
   const killA = side(A, setup.attacker, D, setup.defender) / hpD

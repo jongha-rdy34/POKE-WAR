@@ -1,0 +1,218 @@
+/**
+ * AI-7 military (plan-phase6 A3, A5, A6): squads, invasions, garrisons, rebels and uprisings,
+ * capital defence; the truce and eligibility rules are enforced by the commands themselves.
+ *  - Organize: the first squad is the strike squad (best ready pokemon); further squads take the
+ *    next best, at least three each, up to the squad cap. Only when something can be fought.
+ *  - Each squad: invade the adjacent target with the best value × predicted win chance (team
+ *    picked against the scouted defenders, best tactic, A5), when the chance meets the war
+ *    threshold and wars are not cooling down (A7b). Values: own capital 1.0, hideout against us
+ *    0.95 (quest), own-region node 0.85, rebels against us 0.85, uprising 0.8 (great 0.9),
+ *    enemy capital 0.7, other nodes 0.5; boss region nodes +0.15 when a quest boss lies there.
+ *  - Otherwise step toward the best reachable frontier goal: value × this squad's estimated
+ *    chance there − distance (back home first when the capital is lost, A6). During a truce other
+ *    factions' nodes are worth nothing, so squads turn to the uprisings.
+ *  - Garrison (A6): an occupied region whose stability is below garrisonBelow keeps one non-strike
+ *    squad standing on one of its nodes (it only strikes inside that region).
+ */
+import type { ContentPack } from '../../content/load.ts'
+import type { Faction, GameState, NodeId, Squad } from '../../core/types.ts'
+import { defendersAt, invasionSetup } from '../../systems/conquest/invade.ts'
+import { seaNeighbours, squadCap } from '../../systems/conquest/squads.ts'
+import { ownUnits } from '../../systems/battle/deploy.ts'
+import { commandBlocker } from '../../systems/index.ts'
+import { adjacentNodes } from '../../systems/league/army.ts'
+import { canBattle } from '../../systems/roster/recovery.ts'
+import { availableBosses } from '../../systems/trainers/quests.ts'
+import { caution, coolingDown, thresholdFor } from '../memory.ts'
+import type { Candidate, Domain, Generator } from '../plan.ts'
+import { estimateBattle, publicSeed } from '../strength.ts'
+import { bestPlan, ordersFor, pickTeam } from '../team.ts'
+import { byId, factionOf, ownerOf, readyMons, tryCommand } from '../util.ts'
+
+const MIN_SQUAD = 3
+
+const isUprising = (kind: string) => kind === 'uprising' || kind === 'great-uprising'
+
+/** How much taking `node` is worth to `f` (0 = not a target), and which domain it serves. */
+export function targetValue(s: GameState, f: Faction, node: NodeId, content: ContentPack): { value: number; domain: Domain } {
+  const owner = ownerOf(s, node)
+  const force = s.rebellions.find(r => r.nodeId === node)
+  const region = content.nodeIndex[node]!.regionId
+  const bossRegions = new Set(availableBosses(s, f.id, content).map(b => content.nodeIndex[b.nodeId]!.regionId))
+  const bonus = bossRegions.has(region) && region !== f.id ? 0.15 : 0
+  if (force?.kind === 'hideout') return force.against === f.id ? { value: 0.95, domain: 'quest' } : { value: 0, domain: 'military' }
+  if (owner === f.id) return { value: 0, domain: 'military' }
+  // Truce while an uprising stands (U8): other factions' nodes cannot be attacked, so they are not goals.
+  if (owner !== null && !force && s.rebellions.some(r => isUprising(r.kind))) return { value: 0, domain: 'military' }
+  if (content.capitals[f.id] === node) return { value: 1, domain: 'military' }
+  if (force && force.against === f.id && force.kind === 'rebels') return { value: 0.85, domain: 'military' }
+  if (force && isUprising(force.kind)) return { value: force.kind === 'great-uprising' ? 0.9 : 0.8, domain: 'military' }
+  if (region === f.id) return { value: 0.85, domain: 'military' }
+  if (Object.values(content.capitals).includes(node)) return { value: 0.7 + bonus, domain: 'military' }
+  return { value: 0.5 + bonus, domain: 'military' }
+}
+
+/** Something the faction may fight now: own-region losses, forces it may attack, or (after the elite four) anything. */
+function hasWork(s: GameState, f: Faction): boolean {
+  if (f.league.eliteFourCleared) return true
+  if (s.nodes.some(n => n.regionId === f.id && n.owner !== f.id)) return true
+  return s.rebellions.some(r => r.against === f.id || isUprising(r.kind))
+}
+
+function garrisonRegions(s: GameState, f: Faction, content: ContentPack): string[] {
+  return Object.entries(f.stability).filter(([r, v]) => r !== f.id && v < content.balance.ai.garrisonBelow && s.nodes.some(n => n.owner === f.id && n.regionId === r)).map(([r]) => r).sort()
+}
+
+/** Squads standing guard in a low-stability occupied region (one per region, not the strike squad). */
+function garrisonSquads(s: GameState, f: Faction, content: ContentPack): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const region of garrisonRegions(s, f, content)) {
+    const sq = f.squads.slice(1).find(q => !q.voyage && content.nodeIndex[q.nodeId]?.regionId === region && ![...out.values()].includes(q.id))
+    if (sq) out.set(region, sq.id)
+  }
+  return out
+}
+
+function organize(s: GameState, faction: string, content: ContentPack): GameState | null {
+  let st = s
+  const max = content.balance.conquest.maxSquadSize
+  const f = factionOf(st, faction)
+  const best = readyMons(st, f).slice(0, max)
+  const strike = f.squads[0]
+  if (strike && !strike.voyage && best.length >= MIN_SQUAD) {
+    // Take the strike squad's picks out of the other squads first (an emptied squad is disbanded).
+    for (const q of f.squads.slice(1)) {
+      if (q.voyage) continue
+      const keep = q.pokemonIds.filter(id => !best.some(b => b.id === id))
+      if (keep.length === q.pokemonIds.length) continue
+      st = (keep.length
+        ? tryCommand(st, { type: 'set-squad', faction, squadId: q.id, pokemonIds: keep }, content)
+        : tryCommand(st, { type: 'disband-squad', faction, squadId: q.id }, content)) ?? st
+    }
+    const ids = best.filter(b => !factionOf(st, faction).squads.slice(1).some(q => q.pokemonIds.includes(b.id))).map(b => b.id)
+    if (ids.length >= MIN_SQUAD && ids.join() !== strike.pokemonIds.join()) st = tryCommand(st, { type: 'set-squad', faction, squadId: strike.id, pokemonIds: ids }, content) ?? st
+  }
+  const g = factionOf(st, faction)
+  const taken = new Set(g.squads.flatMap(q => q.pokemonIds))
+  const free = readyMons(st, g).filter(p => !taken.has(p.id))
+  for (let i = g.squads.length; i < squadCap(g, content) && free.length >= MIN_SQUAD; i++) {
+    st = tryCommand(st, { type: 'form-squad', faction, pokemonIds: free.splice(0, Math.min(max, 6)).map(p => p.id) }, content) ?? st
+  }
+  return st === s ? null : st
+}
+
+/** Frontier goals reachable through own nodes from `from`: first non-own neighbour per path, with distance. */
+function frontier(s: GameState, f: Faction, from: NodeId, content: ContentPack): { goal: NodeId; via: NodeId; dist: number }[] {
+  const out: { goal: NodeId; via: NodeId; dist: number }[] = []
+  const first = new Map<NodeId, NodeId>([[from, from]])
+  const dist = new Map<NodeId, number>([[from, 0]])
+  const queue = [from]
+  while (queue.length) {
+    const cur = queue.shift()!
+    for (const n of [...adjacentNodes(cur, content), ...seaNeighbours(cur, content)].sort(byId)) {
+      if (first.has(n)) continue
+      const step = cur === from ? n : first.get(cur)!
+      const blocked = s.rebellions.some(r => r.nodeId === n)
+      if (ownerOf(s, n) === f.id && !blocked) {
+        first.set(n, step)
+        dist.set(n, dist.get(cur)! + 1)
+        queue.push(n)
+      } else if (cur !== from) out.push({ goal: n, via: step, dist: dist.get(cur)! })
+    }
+  }
+  return out
+}
+
+function squadCandidates(s: GameState, f: Faction, sq: Squad, guardRegion: string | null, ctx: Parameters<Generator>[1]): Candidate[] {
+  const content = ctx.content
+  const out: Candidate[] = []
+  const mons = sq.pokemonIds.map(id => f.pokemon.find(p => p.id === id)!).filter(p => p && canBattle(p, s.turn))
+  if (!mons.length) return out
+  const threshold = thresholdFor(s, f.id, 'war', content)
+  const cooling = coolingDown(s, f.id, 'war', content)
+  const near = [...new Set([...adjacentNodes(sq.nodeId, content), ...seaNeighbours(sq.nodeId, content)])].sort(byId)
+  for (const target of near) {
+    const { value, domain } = targetValue(s, f, target, content)
+    if (value <= 0 || cooling) continue
+    if (guardRegion && content.nodeIndex[target]!.regionId !== guardRegion) continue
+    const def = defendersAt(s, target, content)
+    const enemy = def.garrison.length ? def.garrison.map(g => g.species) : def.stationed.map(o => factionOf(s, def.faction!).pokemon.find(p => p.id === o.pokemonId)!.species)
+    const team = pickTeam(mons, content.balance.battle.grids.war!.maxUnits, enemy, content)
+    const units = ordersFor(team, 'war', content)
+    const probe = { type: 'invade' as const, faction: f.id, squadId: sq.id, target, tactic: 'aggressive' as const, units }
+    if (commandBlocker(s, probe, content) !== null) continue
+    const plan = bestPlan(t => invasionSetup(s, f.id, target, t, ownUnits(s, f.id, units), content), content, publicSeed(s.seed, s.turn, f.id, sq.id, target), ctx.budget, caution(s, f.id, 'war', content) > 0)
+    if (plan.p < threshold) continue
+    out.push({
+      domain, key: `sq:${sq.id}:invade:${target}`, utility: 0.3 + 0.6 * value * plan.p,
+      run: st => tryCommand(st, { ...probe, tactic: plan.tactic }, content),
+    })
+  }
+  if (guardRegion) return out
+  // Move: home to a lost or threatened capital first, else toward the most valuable frontier.
+  const capital = content.capitals[f.id]!
+  const capitalLost = ownerOf(s, capital) !== f.id
+  // Goals: value × this squad's estimated chance there (so weak squads do not chase strong forces), minus distance.
+  const chance = (goal: NodeId) => {
+    const def = defendersAt(s, goal, content)
+    const enemy = def.garrison.length ? def.garrison.map(g => g.species) : def.stationed.map(o => factionOf(s, def.faction!).pokemon.find(p => p.id === o.pokemonId)!.species)
+    const units = ordersFor(pickTeam(mons, content.balance.battle.grids.war!.maxUnits, enemy, content), 'war', content)
+    return estimateBattle(invasionSetup(s, f.id, goal, 'aggressive', ownUnits(s, f.id, units), content), content).p
+  }
+  const goals = frontier(s, f, sq.nodeId, content)
+    .map(g => ({ ...g, value: capitalLost && g.goal === capital ? 1.2 : targetValue(s, f, g.goal, content).value }))
+    .filter(g => g.value > 0)
+    .map(g => ({ ...g, score: g.value * chance(g.goal) - 0.03 * g.dist }))
+    .filter(g => g.score > 0.15)
+    .sort((a, b) => b.score - a.score || byId(a.goal, b.goal))
+  const goal = goals[0]
+  if (goal && goal.via !== sq.nodeId) {
+    out.push({
+      domain: 'military', key: `sq:${sq.id}:move:${goal.via}`, utility: Math.min(0.6, 0.2 + 0.3 * goal.score),
+      run: st => tryCommand(st, { type: 'move-squad', faction: f.id, squadId: sq.id, to: goal.via }, content),
+    })
+  }
+  return out
+}
+
+export const military: Generator = (s, ctx) => {
+  const content = ctx.content
+  const f = factionOf(s, ctx.faction)
+  if (!hasWork(s, f) && !s.rebellions.some(r => r.kind === 'hideout' && r.against === f.id)) return []
+  const out: Candidate[] = [{ domain: 'military', key: `organize:${s.turn}`, utility: f.squads.length ? 0.3 : 0.7, run: st => organize(st, f.id, content) }]
+  const guards = garrisonSquads(s, f, content)
+  for (const sq of f.squads) {
+    if (sq.voyage || sq.movedTurn === s.turn) continue
+    const region = [...guards.entries()].find(([, id]) => id === sq.id)?.[0] ?? null
+    out.push(...squadCandidates(s, f, sq, region, ctx))
+  }
+  // A6: send a spare squad to an unguarded low-stability occupied region.
+  for (const region of garrisonRegions(s, f, content)) {
+    if (guards.has(region)) continue
+    const spare = f.squads.slice(1).find(q => !q.voyage && q.movedTurn !== s.turn && ![...guards.values()].includes(q.id))
+    const dest = s.nodes.filter(n => n.owner === f.id && n.regionId === region).map(n => n.id).sort()[0]
+    if (!spare || !dest) continue
+    const via = frontierStep(s, f, spare.nodeId, dest, content)
+    if (via) out.push({ domain: 'military', key: `garrison:${region}:${spare.id}`, utility: 0.5, run: st => tryCommand(st, { type: 'move-squad', faction: f.id, squadId: spare.id, to: via }, content) })
+  }
+  return out
+}
+
+/** First step through own nodes from `from` to `dest` (an own node). */
+function frontierStep(s: GameState, f: Faction, from: NodeId, dest: NodeId, content: ContentPack): NodeId | null {
+  const prev = new Map<NodeId, NodeId>([[from, from]])
+  const queue = [from]
+  while (queue.length) {
+    const cur = queue.shift()!
+    if (cur === dest) break
+    for (const n of [...adjacentNodes(cur, content), ...seaNeighbours(cur, content)].sort(byId)) {
+      if (prev.has(n) || ownerOf(s, n) !== f.id || s.rebellions.some(r => r.nodeId === n)) continue
+      prev.set(n, cur)
+      queue.push(n)
+    }
+  }
+  if (!prev.has(dest) || dest === from) return null
+  let node = dest
+  while (prev.get(node) !== from) node = prev.get(node)!
+  return node
+}

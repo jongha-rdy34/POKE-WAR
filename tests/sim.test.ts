@@ -42,7 +42,7 @@ describe('npm run sim (headless, Node only)', () => {
     const a = sim('--seed', '42', '--turns', '36', '--check-determinism').json
     expect(a.deterministic).toBe(true)
     expect(sim('--seed', '42', '--turns', '36').json.stateHash).toBe(a.stateHash)
-  })
+  }, 30_000) // three 36-month games with the phase 6 AI planning every month
 })
 
 describe('sim mock battles (level pacing stand-in)', () => {

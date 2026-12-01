@@ -5,7 +5,7 @@ import { battleMove, movesForSpecies } from '../../content/moves.ts'
 import type { BattleKind, BattleRole, DeployOrder, FactionId, GameState } from '../../core/types.ts'
 import { canBattle } from '../roster/recovery.ts'
 import { maxHp } from '../roster/stats.ts'
-import { planFormation, ROW_ROLE, rowColumn } from './formation.ts'
+import { planFormation, rowColumn, rowRole } from './formation.ts'
 import { inDeployZone, sameCell } from './grid.ts'
 import type { BattleUnitSetup, Cell, Side } from './types.ts'
 
@@ -83,7 +83,7 @@ export function npcUnits(members: readonly NpcMember[], side: Side, kind: Battle
   return members.map((m, i) => {
     const { col, y } = at[i]!
     const cell: Cell = { x: side === 'attacker' ? col : g.width - 1 - col, y }
-    return { pokemonId: `${idPrefix}-${i}`, species: m.species, level: m.level, hp: maxHp(content.species[m.species]!, m.level, content.balance), role: m.row ? ROW_ROLE[m.row] : defaultRole(m.species, content), cell, ...(m.shiny ? { shiny: true } : {}) }
+    return { pokemonId: `${idPrefix}-${i}`, species: m.species, level: m.level, hp: maxHp(content.species[m.species]!, m.level, content.balance), role: m.row ? rowRole(m.row, m.species, content) : defaultRole(m.species, content), cell, ...(m.shiny ? { shiny: true } : {}) }
   })
 }
 

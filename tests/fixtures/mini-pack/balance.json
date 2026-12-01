@@ -346,6 +346,7 @@
    }
   },
   "holdAdvance": 3,
+  "formationRoles": { "front": "assault", "midMelee": "hold", "midRanged": "hold", "back": "rear" },
   "tactics": {
    "aggressive": {
     "dealt": 1.1,
@@ -473,13 +474,23 @@
  },
  "ai": {
   "sharpness": 2,
-  "mockBand": [0.35, 0.8],
-  "mockPerTurn": 3,
-  "winThreshold": 0.6,
+  "holdMeleeFactor": 0.25,
+  "mockBand": [0.3, 0.95],
+  "mockPerTurn": 4,
+  "thresholds": { "gym": 0.5, "league": 0.45, "boss": 0.6, "war": 0.6 },
+  "leagueTraining": { "firstWin": 0.75, "expectedWins": 2 },
   "actionsPerMonth": 6,
   "minUtility": 0.05,
   "domainFloor": 0.1,
-  "maxDomainShare": 0.5,
+  "maxDomainShare": 0.4,
+  "lossStreak": 2,
+  "cautiousBonus": 0.15,
+  "stallMonths": 2,
+  "stallRelief": 0,
+  "cooldownMonths": 2,
+  "investWindow": 3,
+  "investDiminish": 0.5,
+  "garrisonBelow": 40,
   "trainerWeights": {}
  }
 }
