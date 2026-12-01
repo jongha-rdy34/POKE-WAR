@@ -2,18 +2,14 @@
  * Battle contract (module `battle`, spec/SPEC-battle.md). battle-view only reads BattleLog.
  * Plain JSON data: setups and logs can be saved, replayed and used as test fixtures.
  */
-import type { FactionId, TrainerId } from '../../core/types.ts'
+import type { BattleKind, BattleRole, BattleSideId, BattleTactic, FactionId, GridCell, TrainerId } from '../../core/types.ts'
 
-export type BattleKind = 'war' | 'league' | 'mock'
-export type Side = 'attacker' | 'defender'
-export type Role = 'assault' | 'hold' | 'rear' // 돌격 / 유지 / 후방
-export type Tactic = 'aggressive' | 'defensive' | 'type-advantage' | 'preserve' // 공격적 / 방어적 / 상성 우선 / 체력 보존
-
+export type { BattleKind }
+export type Side = BattleSideId
+export type Role = BattleRole // 돌격 / 유지 / 후방
+export type Tactic = BattleTactic // 공격적 / 방어적 / 상성 우선 / 체력 보존
 /** Grid cell. x = column (0 = attacker back edge), y = row. */
-export interface Cell {
-  x: number
-  y: number
-}
+export type Cell = GridCell
 
 export interface BattleUnitSetup {
   /** PokemonInstance id for owned pokemon; generated id (e.g. `gym-3`) for NPC teams. */

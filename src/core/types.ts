@@ -49,6 +49,23 @@ export interface PokemonInstance {
   faintedTurn: number | null
   /** Turn it joined the faction (friendship evolutions count months held). */
   acquiredTurn: number
+  /** Last turn it fought (no idle training that month), or null. */
+  lastBattleTurn: number | null
+}
+
+/** Battle vocabulary shared by commands and the battle module (spec/SPEC-battle.md). */
+export type BattleRole = 'assault' | 'hold' | 'rear'
+export type BattleTactic = 'aggressive' | 'defensive' | 'type-advantage' | 'preserve'
+export type BattleKind = 'war' | 'league' | 'mock'
+export type BattleSideId = 'attacker' | 'defender'
+export interface GridCell {
+  x: number
+  y: number
+}
+export interface DeployOrder {
+  pokemonId: string
+  role: BattleRole
+  cell: GridCell
 }
 
 export interface MapNode {
@@ -83,6 +100,8 @@ export interface GameState {
   nextPokemonId: number
   /** Wild encounters open this month; unresolved ones expire at month end. */
   encounters: Encounter[]
+  /** World-tension counters (effects arrive with the unrest module, phase 5). */
+  tension: { battles: number; fainted: number }
   log: GameEvent[]
 }
 
@@ -98,6 +117,8 @@ export type Command =
   | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
   | { type: 'evolve'; faction: FactionId; pokemonId: string; into: string }
   | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string }
+  /** Dev/demo: fight a sample army drawn from the faction's own encounter tables (T19). */
+  | { type: 'mock-battle'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[]; enemyLevel?: number }
 
 export type TurnPhase = 'income' | 'events' | 'movement-battle' | 'stability-tension' | 'quests-victory'
 
@@ -117,4 +138,5 @@ export type GameEvent =
   | { turn: number; type: 'encounters-expired'; faction: FactionId; count: number }
   | { turn: number; type: 'level-up'; faction: FactionId; pokemonId: string; level: number }
   | { turn: number; type: 'evolved'; faction: FactionId; pokemonId: string; from: string; to: string }
+  | { turn: number; type: 'battle-resolved'; kind: BattleKind; attacker: FactionId | null; defender: FactionId | null; winner: BattleSideId; reason: 'wipeout' | 'time-limit' }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' }

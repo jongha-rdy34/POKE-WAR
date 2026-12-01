@@ -38,3 +38,11 @@ describe('npm run sim (headless, Node only)', () => {
     expect(sim('--seed', '42', '--turns', '36').json.stateHash).toBe(a.stateHash)
   })
 })
+
+describe('sim mock battles (level pacing stand-in)', () => {
+  it('runs with --mock-battles and keeps the invariants and determinism', () => {
+    const { json } = sim('--seed', '2', '--turns', '12', '--report', 'levels', '--mock-battles', '1', '--mock-enemy', 'ahead:3', '--check-determinism')
+    expect(json.invariantViolations).toBe(0)
+    expect(json.deterministic).toBe(true)
+  })
+})

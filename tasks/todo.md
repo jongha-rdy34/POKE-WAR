@@ -266,8 +266,8 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T19: 전투 결과 반영과 모의 전투
 **Description:** 전투가 끝나면 HP를 그대로 남기고(지속), 경험치를 지급하고, 세계 긴장도 카운터(전투 수, 기절 수)를 누적한다. 개발용 명령 "모의 전투"(샘플 적 부대)를 추가한다. 리그와 정복은 4단계에서 만든다.
 **Acceptance criteria:**
-- [ ] 전투 후 HP와 경험치가 상태에 반영되고 직렬화 왕복이 된다
-- [ ] 긴장도 카운터가 증가한다(효과는 5단계)
+- [x] 전투 후 HP와 경험치가 상태에 반영되고 직렬화 왕복이 된다
+- [x] 긴장도 카운터가 증가한다(효과는 5단계)
 **Verification:** `npm test -- battle-integration`
 **Dependencies:** T18, T15
 **Files:** `src/systems/battle/apply.ts`, `src/core/commands.ts`, `tests/systems/battle/apply.test.ts`

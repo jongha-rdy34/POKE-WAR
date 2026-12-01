@@ -24,6 +24,11 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('skip-encounter'), faction: Id, encounterId: z.string() }),
   z.object({ type: z.literal('evolve'), faction: Id, pokemonId: z.string(), into: z.string() }),
   z.object({ type: z.literal('use-rare-candy'), faction: Id, pokemonId: z.string() }),
+  z.object({
+    type: z.literal('mock-battle'), faction: Id, tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']),
+    units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })),
+    enemyLevel: z.number().int().min(1).max(100).optional(),
+  }),
 ]) satisfies z.ZodType<Command>
 
 const EventSchema = z.discriminatedUnion('type', [
@@ -42,6 +47,10 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('encounters-expired'), faction: Id, count: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('level-up'), faction: Id, pokemonId: Id, level: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('evolved'), faction: Id, pokemonId: Id, from: Id, to: Id }),
+  z.object({
+    turn: z.number().int(), type: z.literal('battle-resolved'), kind: z.enum(['war', 'league', 'mock']),
+    attacker: Id.nullable(), defender: Id.nullable(), winner: z.enum(['attacker', 'defender']), reason: z.enum(['wipeout', 'time-limit']),
+  }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.literal('length-reached') }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -67,12 +76,14 @@ export const GameStateSchema = z.object({
       hp: z.number().int().min(0),
       faintedTurn: z.number().int().nullable(),
       acquiredTurn: z.number().int(),
+      lastBattleTurn: z.number().int().nullable(),
     })),
     buildings: z.record(z.string(), z.number().int().min(1)),
     badges: z.number().int().min(0),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable() })),
   nextPokemonId: z.number().int().positive(),
+  tension: z.object({ battles: z.number().int().min(0), fainted: z.number().int().min(0) }),
   encounters: z.array(z.object({
     id: Id, faction: Id, nodeId: Id, species: Id, level: z.number().int().min(1).max(100), guaranteed: z.boolean(),
   })),

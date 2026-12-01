@@ -19,7 +19,7 @@ export function speciesOf(content: ContentPack, id: string) {
 /** A fresh instance at full HP with the exp matching its level. */
 export function makePokemon(id: string, species: string, level: number, content: ContentPack, acquiredTurn = 0): PokemonInstance {
   const sp = speciesOf(content, species)
-  return { id, species, level, exp: expForLevel(sp.growthRate, level), hp: maxHp(sp, level, content.balance), faintedTurn: null, acquiredTurn }
+  return { id, species, level, exp: expForLevel(sp.growthRate, level), hp: maxHp(sp, level, content.balance), faintedTurn: null, acquiredTurn, lastBattleTurn: null }
 }
 
 /** Adds a pokemon if the roster has room; otherwise logs roster-full. */

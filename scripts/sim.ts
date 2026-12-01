@@ -1,7 +1,12 @@
 /**
  * Headless AI-only simulation (plain Node, no DOM).
  *   npm run sim -- --seed 42 --turns 36 [--length 24|36|unlimited] [--check-determinism] [--json]
- *                  [--report levels] [--badges N]
+ *                  [--report levels] [--badges N] [--mock-battles N]
+ *   npm run sim -- --battle-bench [--battles 200]
+ * --mock-battles N: each AI faction fights N mock battles per month against the reference
+ *            opponent curve of SPEC-battle §10 (stand-in for the league schedule until phase 4).
+ * --mock-enemy reference | ahead:N — opponent level = reference curve, or min(reference, team avg + N)
+ *            (a team that picks fights it can win, as a player would).
  * --badges N gives every faction N badges at start (the league arrives in phase 4) so
  *            badge-gated buildings such as the training ground can be measured.
  * Invariants checked every turn: resources >= 0, roster <= cap.
@@ -28,6 +33,8 @@ const { values } = parseArgs({
     report: { type: 'string' },
     'battle-bench': { type: 'boolean', default: false },
     battles: { type: 'string', default: '200' },
+    'mock-battles': { type: 'string', default: '0' },
+    'mock-enemy': { type: 'string', default: 'reference' },
     'check-determinism': { type: 'boolean', default: false },
     json: { type: 'boolean', default: false },
   },
@@ -65,6 +72,21 @@ if (values['battle-bench']) {
 }
 
 const TOP = 6 // "주력": the six highest-level pokemon
+const mockBattles = Number(values['mock-battles'])
+const ahead = /^ahead:(\d+)$/.exec(values['mock-enemy'] ?? '')
+if (values['mock-enemy'] !== 'reference' && !ahead) throw new Error('--mock-enemy must be reference or ahead:N')
+const mockEnemyLevel = (turn: number, team: number) => (ahead ? Math.min(referenceLevel(turn), team + Number(ahead[1])) : referenceLevel(turn))
+/** SPEC-battle §10 reference opponent level by month (1-based): 1→10, 3→22, 5→36, 12→46, 24→56, 36→64. */
+const REFERENCE: [number, number][] = [[1, 10], [3, 22], [5, 36], [12, 46], [24, 56], [36, 64]]
+function referenceLevel(turn: number): number {
+  const m = turn + 1
+  for (let i = 0; i < REFERENCE.length - 1; i++) {
+    const [a, x] = REFERENCE[i]!
+    const [b, y] = REFERENCE[i + 1]!
+    if (m >= a && m <= b) return Math.round(x + ((y - x) * (m - a)) / (b - a))
+  }
+  return REFERENCE.at(-1)![1]
+}
 const topAverage = (state: GameState, factionId: string) => {
   const levels = state.factions.find(f => f.id === factionId)!.pokemon.map(p => p.level).sort((a, b) => b - a).slice(0, TOP)
   return levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : 0
@@ -93,7 +115,7 @@ function run(pack: ContentPack): Run {
   const violations: string[] = []
   for (let i = 0; i < turns && state.status === 'playing'; i++) {
     const t0 = performance.now()
-    state = advanceMonth(playAiTurn(state, pack), pack)
+    state = advanceMonth(playAiTurn(state, pack, { mockBattles, mockEnemyLevel }), pack)
     perTurn.push(performance.now() - t0)
     violations.push(...invariantViolations(state, pack))
     for (const f of state.factions) {
@@ -119,6 +141,8 @@ const summary = {
   turns: state.turn,
   status: state.status,
   badges,
+  mockBattles,
+  mockEnemy: values['mock-enemy'],
   factions: state.factions.map(f => ({
     id: f.id,
     trainer: f.trainerId,
