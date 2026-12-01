@@ -16,3 +16,8 @@ Codex 등 Claude Code가 아닌 에이전트를 위한 안내다. 프로젝트 �
   - 계획: `tasks/`
   - 설계 메모: `docs/design/`
 - **연락 방식:** Claude Code 세션 사이의 메시지 기능(`/send`)은 Claude Code 전용이다. 다른 에이전트는 **저장소 파일(리포트)**로 결과를 남기고, 사용자가 head에 전달한다.
+
+## Codex 리뷰 결과 전달 방식 (2026-12-01부터)
+- 리뷰 결과는 **GitHub 이슈**로 올린다. 제목은 `<단계> Codex 리뷰 결과 (<SHA 7자리>)`, 본문은 판정·지적 요약·리포트 링크로 쓴다.
+- 리포트 파일은 `codex/review-*` 브랜치의 `docs/reviews/`에 둔다.
+- head는 이슈를 읽고 지적을 걸러 ENGINEERING AGENT에 지시한다.
