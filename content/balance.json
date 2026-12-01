@@ -29,6 +29,197 @@
       "berriesPerPokemon": 1
     }
   },
+  "buildings": {
+    "pokemon-center": {
+      "unlockBadges": 0,
+      "costs": [
+        {
+          "pokedollar": 300
+        },
+        {
+          "pokedollar": 600
+        },
+        {
+          "pokedollar": 1050
+        },
+        {
+          "pokedollar": 1500
+        },
+        {
+          "pokedollar": 2100
+        }
+      ],
+      "effect": [
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.5
+      ]
+    },
+    "berry-farm": {
+      "unlockBadges": 0,
+      "costs": [
+        {
+          "pokedollar": 250
+        },
+        {
+          "pokedollar": 500
+        },
+        {
+          "pokedollar": 875
+        },
+        {
+          "pokedollar": 1250
+        },
+        {
+          "pokedollar": 1750
+        }
+      ],
+      "effect": [
+        10,
+        20,
+        35,
+        50,
+        70
+      ]
+    },
+    "friendly-shop": {
+      "unlockBadges": 1,
+      "costs": [
+        {
+          "pokedollar": 300
+        },
+        {
+          "pokedollar": 600
+        },
+        {
+          "pokedollar": 1050
+        },
+        {
+          "pokedollar": 1500
+        },
+        {
+          "pokedollar": 2100
+        }
+      ],
+      "effect": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ]
+    },
+    "training-ground": {
+      "unlockBadges": 2,
+      "costs": [
+        {
+          "pokedollar": 400
+        },
+        {
+          "pokedollar": 800
+        },
+        {
+          "pokedollar": 1400
+        },
+        {
+          "pokedollar": 2000
+        },
+        {
+          "pokedollar": 2800
+        }
+      ],
+      "effect": [
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6
+      ]
+    },
+    "defense": {
+      "unlockBadges": 2,
+      "costs": [
+        {
+          "pokedollar": 400
+        },
+        {
+          "pokedollar": 800
+        },
+        {
+          "pokedollar": 1400
+        },
+        {
+          "pokedollar": 2000
+        },
+        {
+          "pokedollar": 2800
+        }
+      ],
+      "effect": [
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.25
+      ]
+    },
+    "research-lab": {
+      "unlockBadges": 3,
+      "costs": [
+        {
+          "pokedollar": 500
+        },
+        {
+          "pokedollar": 1000
+        },
+        {
+          "pokedollar": 1750
+        },
+        {
+          "pokedollar": 2500
+        },
+        {
+          "pokedollar": 3500
+        }
+      ],
+      "effect": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "exchange": {
+      "unlockBadges": 5,
+      "costs": [
+        {
+          "pokedollar": 500
+        },
+        {
+          "pokedollar": 1000
+        },
+        {
+          "pokedollar": 1750
+        },
+        {
+          "pokedollar": 2500
+        },
+        {
+          "pokedollar": 3500
+        }
+      ],
+      "effect": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6
+      ]
+    }
+  },
   "moves": {
     "range": {
       "melee": 1,

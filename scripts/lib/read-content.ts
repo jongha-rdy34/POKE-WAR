@@ -20,6 +20,7 @@ export function readContentDir(dir: string): RawContentPack {
     movesByType: readJson(join(dir, 'moves-by-type.json')),
     moveOverrides: readJson(join(dir, 'move-overrides.json')),
     resources: readJson(join(dir, 'resources.json')),
+    buildings: readJson(join(dir, 'buildings.json')),
     connections: readJson(join(dir, 'connections.json')),
     balance: readJson(join(dir, 'balance.json')),
     regions: readDirJson(join(dir, 'regions')),

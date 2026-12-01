@@ -22,3 +22,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .tag.port { background: #dceefe; color: #1f5f99; }
 .owner, .links { font-size: 0.8rem; color: #5a6272; }
 .links { flex-basis: 100%; }
+.panel { background: #fff; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+.panel h3 small { font-weight: normal; color: #5a6272; }
+.buildings { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.buildings th, .buildings td { text-align: left; padding: 4px 6px; border-top: 1px solid #eef0f3; }
+.buildings .blocker { margin-left: 6px; color: #8a5a00; }

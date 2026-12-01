@@ -41,7 +41,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
   for (const region of content.regions) {
     const capital = content.capitals[region.id]!
     if (region.id === playerRegion.id) {
-      factions.push({ id: region.id, trainerId: trainer.id, gender: opts.gender, controller: 'player', resources: startResources(content), homeNodeId: trainer.startNodeId ?? capital, pokemon: [] })
+      factions.push({ id: region.id, trainerId: trainer.id, gender: opts.gender, controller: 'player', resources: startResources(content), homeNodeId: trainer.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0 })
       continue
     }
     const candidates = content.trainers.filter(t => t.region === region.id)
@@ -49,7 +49,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     const t = pick(rng, candidates)
     const g = pick(t.rng, GENDERS)
     rng = g.rng
-    factions.push({ id: region.id, trainerId: t.value.id, gender: g.value, controller: 'ai', resources: startResources(content), homeNodeId: t.value.startNodeId ?? capital, pokemon: [] })
+    factions.push({ id: region.id, trainerId: t.value.id, gender: g.value, controller: 'ai', resources: startResources(content), homeNodeId: t.value.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0 })
   }
 
   const nodes: MapNode[] = content.regions.flatMap(region =>

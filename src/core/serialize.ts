@@ -18,6 +18,7 @@ const Id = z.string().min(1)
 
 const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('pass'), faction: Id }),
+  z.object({ type: z.literal('upgrade-building'), faction: Id, building: z.string() }),
 ]) satisfies z.ZodType<Command>
 
 const EventSchema = z.discriminatedUnion('type', [
@@ -27,6 +28,7 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('turn-ended') }),
   z.object({ turn: z.number().int(), type: z.literal('income'), faction: Id, gained: z.record(z.string(), z.number()) }),
   z.object({ turn: z.number().int(), type: z.literal('berry-shortage'), faction: Id, missing: z.number().min(0) }),
+  z.object({ turn: z.number().int(), type: z.literal('building-upgraded'), faction: Id, building: z.string(), level: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.literal('length-reached') }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -52,6 +54,8 @@ export const GameStateSchema = z.object({
       hp: z.number().int().min(0),
       faintedTurn: z.number().int().nullable(),
     })),
+    buildings: z.record(z.string(), z.number().int().min(1)),
+    badges: z.number().int().min(0),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable() })),
   log: z.array(EventSchema),

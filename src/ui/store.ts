@@ -2,14 +2,15 @@
 import { useReducer } from 'react'
 import type { ContentPack } from '../content/load.ts'
 import { createGame, type NewGameOptions } from '../core/create-game.ts'
-import { advanceMonth } from '../systems/index.ts'
-import type { GameState } from '../core/types.ts'
+import type { Command, GameState } from '../core/types.ts'
+import { advanceMonth, issueCommand } from '../systems/index.ts'
 
 export type UiState = { screen: 'new-game' } | { screen: 'map'; game: GameState }
 
 export type UiAction =
   | { type: 'start'; options: NewGameOptions }
   | { type: 'next-month' }
+  | { type: 'command'; command: Command }
   | { type: 'quit' }
 
 export function uiReducer(content: ContentPack) {
@@ -19,6 +20,8 @@ export function uiReducer(content: ContentPack) {
         return { screen: 'map', game: createGame(action.options, content) }
       case 'next-month':
         return state.screen === 'map' ? { ...state, game: advanceMonth(state.game, content) } : state
+      case 'command':
+        return state.screen === 'map' ? { ...state, game: issueCommand(state.game, action.command, content) } : state
       case 'quit':
         return { screen: 'new-game' }
     }

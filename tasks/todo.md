@@ -145,8 +145,8 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T11: 수도 건물
 **Description:** 7종 건물(포켓몬센터, 열매밭, 프렌들리숍, 훈련장, 방어 시설, 연구 시설, 교류 시설)을 수도에만 짓는다. 레벨은 1~5이고, 레벨업에 자원을 쓴다. 배지 수에 따라 해금된다(SPEC 초안 표). 효과는 인터페이스만 두고, 각 시스템이 레벨을 읽는다. UI 건물 패널을 만든다.
 **Acceptance criteria:**
-- [ ] 해금 전 건설, 자원 부족, 레벨 6은 명령이 거부된다
-- [ ] 건물 레벨이 직렬화 왕복 후 유지된다
+- [x] 해금 전 건설, 자원 부족, 레벨 6은 명령이 거부된다
+- [x] 건물 레벨이 직렬화 왕복 후 유지된다
 **Verification:** `npm test -- buildings`, UI에서 건설·업그레이드 확인
 **Dependencies:** T10
 **Files:** `src/systems/economy/buildings.ts`, `tests/systems/buildings.test.ts`, `src/ui/panels/Buildings.tsx`

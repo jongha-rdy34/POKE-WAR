@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 import {
-  Balance, Connections, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
+  Balance, BuildingDef, Connections, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
   Species, Trainer,
   type Edge, type RegionNode,
 } from './schema.ts'
@@ -15,6 +15,7 @@ export interface RawContentPack {
   movesByType: unknown
   moveOverrides: unknown
   resources: unknown
+  buildings: unknown
   regions: unknown[]
   connections: unknown
   encounters: unknown
@@ -28,6 +29,7 @@ export interface ContentPack {
   movesByType: MovesByType
   moveOverrides: MoveOverrides
   resources: ResourceDef[]
+  buildings: BuildingDef[]
   regions: Region[]
   connections: Edge[]
   encounters: Encounters
@@ -67,6 +69,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const movesByType = check(MovesByType, raw.movesByType, 'movesByType') ?? {}
   const moveOverrides = check(MoveOverrides, raw.moveOverrides, 'moveOverrides') ?? { moves: {}, species: {} }
   const resources = check(z.array(ResourceDef), raw.resources, 'resources') ?? []
+  const buildings = check(z.array(BuildingDef), raw.buildings, 'buildings') ?? []
   const regions = raw.regions.map((r, i) => check(Region, r, `regions[${i}]`)).filter(r => r !== undefined)
   const connections = check(Connections, raw.connections, 'connections') ?? []
   const encounters = check(Encounters, raw.encounters, 'encounters') ?? {}
@@ -147,12 +150,21 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     }
   })
 
+  const buildingIds = new Set(buildings.map(b => b.id))
+  for (const b of buildings) if (!balance.buildings[b.id]) issues.push(`balance.buildings.${b.id}: missing tuning for building "${b.id}"`)
+  for (const [id, b] of Object.entries(balance.buildings)) {
+    if (!buildingIds.has(id)) issues.push(`balance.buildings.${id}: unknown building "${id}"`)
+    b.costs.forEach((cost, j) => {
+      for (const r of Object.keys(cost)) if (!resourceIds.has(r)) issues.push(`balance.buildings.${id}.costs[${j}].${r}: unknown resource "${r}"`)
+    })
+  }
+
   for (const id of Object.keys(balance.start.resources)) {
     if (!resourceIds.has(id)) issues.push(`balance.start.resources.${id}: unknown resource "${id}"`)
   }
 
   if (issues.length > 0) throw new ContentError(issues)
-  return { species, moves, movesByType, moveOverrides, resources, regions, connections, encounters, trainers, balance, nodeIndex, capitals }
+  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, balance, nodeIndex, capitals }
 }
 
 function indexUnique<T extends { id: string }>(items: T[], root: string, issues: string[]): Record<string, T> {

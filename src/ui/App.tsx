@@ -21,6 +21,7 @@ export function App() {
           game={ui.game}
           onNextMonth={() => dispatch({ type: 'next-month' })}
           onQuit={() => dispatch({ type: 'quit' })}
+          onCommand={command => dispatch({ type: 'command', command })}
         />
       )}
     </main>

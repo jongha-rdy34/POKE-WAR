@@ -1,15 +1,17 @@
 import type { ContentPack } from '../../content/load.ts'
 import { calendar } from '../../core/turn.ts'
-import type { GameState } from '../../core/types.ts'
+import type { Command, GameState } from '../../core/types.ts'
+import { Buildings } from '../panels/Buildings.tsx'
 
 interface Props {
   content: ContentPack
   game: GameState
   onNextMonth: () => void
   onQuit: () => void
+  onCommand: (cmd: Command) => void
 }
 
-export function MapView({ content, game, onNextMonth, onQuit }: Props) {
+export function MapView({ content, game, onNextMonth, onQuit, onCommand }: Props) {
   const { year, month } = calendar(game, content.balance)
   const player = game.factions.find(f => f.controller === 'player')
   const trainerName = (id: string) => content.trainers.find(t => t.id === id)?.name ?? id
@@ -37,6 +39,8 @@ export function MapView({ content, game, onNextMonth, onQuit }: Props) {
           {content.resources.map(r => `${r.name} ${player.resources[r.id] ?? 0}`).join(' · ')}
         </p>
       )}
+
+      {player && <Buildings content={content} game={game} faction={player} onCommand={onCommand} />}
 
       <div className="regions">
         {content.regions.map(region => (

@@ -94,6 +94,13 @@ export const ResourceDef = z.object({
 })
 export type ResourceDef = z.infer<typeof ResourceDef>
 
+export const BuildingDef = z.object({
+  id: Slug,
+  name: z.string().min(1),
+  description: z.string().min(1),
+})
+export type BuildingDef = z.infer<typeof BuildingDef>
+
 export const RegionNode = z.object({
   id: Slug,
   name: z.string().min(1),
@@ -184,6 +191,16 @@ export const Balance = z.object({
     }),
     upkeep: z.object({ berriesPerPokemon: NonNeg }),
   }),
+  /**
+   * Per building: badges needed to build, cost of each level (index 0 = level 1;
+   * array length = max level) and one effect value per level. What the effect
+   * means is defined by the system that reads it (see src/systems/economy/buildings.ts).
+   */
+  buildings: z.record(Slug, z.object({
+    unlockBadges: z.number().int().min(0),
+    costs: z.array(z.record(Slug, NonNeg)).min(1),
+    effect: z.array(z.number()).min(1),
+  }).refine(b => b.costs.length === b.effect.length, { message: 'costs and effect must have one entry per level' })),
   moves: z.object({
     /** Tiles. contact physical = melee, non-contact physical = mid, special = long. */
     range: z.object({ melee: z.number().int().positive(), mid: z.number().int().positive(), long: z.number().int().positive() }),

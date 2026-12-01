@@ -28,6 +28,7 @@ export function loadBundledContent(): ContentPack {
     movesByType: file(root, 'moves-by-type.json'),
     moveOverrides: file(root, 'move-overrides.json'),
     resources: file(root, 'resources.json'),
+    buildings: file(root, 'buildings.json'),
     connections: file(root, 'connections.json'),
     balance: file(root, 'balance.json'),
     regions: sortedValues(regions),

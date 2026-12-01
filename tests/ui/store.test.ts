@@ -18,3 +18,11 @@ describe('ui store', () => {
     expect(reduce(s, { type: 'quit' })).toEqual({ screen: 'new-game' })
   })
 })
+
+describe('ui store commands', () => {
+  it('dispatches commands to the game', () => {
+    let s: UiState = reduce({ screen: 'new-game' }, { type: 'start', options: { seed: 5, playerRegion: 'kanto', playerTrainer: 'giovanni', gender: 'male', length: 24 } })
+    s = reduce(s, { type: 'command', command: { type: 'upgrade-building', faction: 'kanto', building: 'berry-farm' } })
+    expect(s.screen === 'map' && s.game.factions.find(f => f.id === 'kanto')!.buildings['berry-farm']).toBe(1)
+  })
+})

@@ -30,6 +30,10 @@ export interface Faction {
   /** Base node ("본거지"): where buildings stand. Defaults to the region capital, or the trainer's startNodeId. */
   homeNodeId: NodeId
   pokemon: PokemonInstance[]
+  /** building id → level (absent = not built). Buildings stand at homeNodeId. */
+  buildings: Record<string, number>
+  /** League badges (0–8). Set by the league module (phase 4). */
+  badges: number
 }
 
 /** One owned pokemon. Moves and stats are derived from species + level (content + balance). */
@@ -68,9 +72,11 @@ export interface GameState {
 
 /**
  * Commands are the only way the UI and the AI change the state.
- * Phase 1 only has `pass`; later systems extend this union.
+ * Each system adds its variants here and its handler in src/systems/index.ts.
  */
-export type Command = { type: 'pass'; faction: FactionId }
+export type Command =
+  | { type: 'pass'; faction: FactionId }
+  | { type: 'upgrade-building'; faction: FactionId; building: string }
 
 export type TurnPhase = 'income' | 'events' | 'movement-battle' | 'stability-tension' | 'quests-victory'
 
@@ -81,4 +87,5 @@ export type GameEvent =
   | { turn: number; type: 'turn-ended' }
   | { turn: number; type: 'income'; faction: FactionId; gained: Resources }
   | { turn: number; type: 'berry-shortage'; faction: FactionId; missing: number }
+  | { turn: number; type: 'building-upgraded'; faction: FactionId; building: string; level: number }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' }

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "pokemon-center",
+    "name": "포켓몬센터",
+    "description": "매달 체력 회복량 증가"
+  },
+  {
+    "id": "berry-farm",
+    "name": "열매밭",
+    "description": "매달 열매 추가 생산"
+  },
+  {
+    "id": "friendly-shop",
+    "name": "프렌들리숍",
+    "description": "매달 몬스터볼 추가 생산"
+  },
+  {
+    "id": "training-ground",
+    "name": "훈련장",
+    "description": "출전하지 않은 포켓몬도 경험치 획득"
+  },
+  {
+    "id": "defense",
+    "name": "방어 시설",
+    "description": "본거지 방어 보정"
+  },
+  {
+    "id": "research-lab",
+    "name": "연구 시설",
+    "description": "연구 레벨(일부 트레이너 퀘스트 조건)"
+  },
+  {
+    "id": "exchange",
+    "name": "교류 시설",
+    "description": "교환 진화 가능, 비용 감소"
+  }
+]
