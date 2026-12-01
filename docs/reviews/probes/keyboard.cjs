@@ -1,0 +1,23 @@
+const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+  const page = await browser.newPage({ viewport: {width:1366,height:900} });
+  await page.goto('http://localhost:4173/');
+  await page.getByRole('radio', { name: /^관동/ }).check();
+  await page.getByRole('radio', { name: /레드 \| 리프/ }).check();
+  await page.getByRole('radio', { name: '파이리' }).check();
+  await page.getByRole('button', { name: '게임 시작' }).click();
+  await page.getByRole('button', { name: '모의 전투' }).click();
+  const cell = page.getByRole('gridcell').first();
+  await cell.focus(); await page.keyboard.press('Enter');
+  const snap = await page.locator('.formation').ariaSnapshot();
+  console.log(snap.split('\n').slice(0,6).join('\n'));
+  const focusVisible = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle + ' ' + document.activeElement.className);
+  console.log('focused', focusVisible);
+  await page.keyboard.press('ArrowDown');
+  console.log('after ArrowDown active:', await page.evaluate(() => document.activeElement.getAttribute('aria-label')));
+  await page.getByRole('button', { name: '전투 시작' }).click();
+  await page.locator('canvas').waitFor();
+  console.log((await page.locator('.battle-view').ariaSnapshot()).split('\n').slice(0,12).join('\n'));
+  await browser.close();
+})();
