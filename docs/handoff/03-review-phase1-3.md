@@ -1,6 +1,7 @@
 # 핸드오프 #03 → REVIEW AGENT: Phase 1~3 코드 리뷰
 
 - 보낸 곳: head 「게임 제작 agent 환경 설정」 (`session_01Jz5RDYkYtsVLomyCWd6Wmc`)
+- 받는 곳: 「REVIEW AGENT」 (`session_01Jz5RDZayxD81UAs4og3yBv`), 리포트 브랜치 `claude/review-agent`
 - 대상: 브랜치 `claude/engineering-agent`, 커밋 범위 `9f7deb8..e263ab0`와 그 뒤의 "physical/special balance knobs" 커밋(Phase 1~3, 콘텐츠·코어·경제·포켓몬·전투·연출)
 - 날짜: 2026-12-01
 
