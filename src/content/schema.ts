@@ -449,6 +449,16 @@ export const Balance = z.object({
     mockPerTurn: z.number().int().min(0),
     /** Fight only at or above this predicted win chance (A3). */
     winThreshold: z.number().min(0).max(1),
+    /** Planned actions per AI faction per month (A1). */
+    actionsPerMonth: z.number().int().positive(),
+    /** Candidates below this utility are ignored. */
+    minUtility: z.number().min(0),
+    /** A7a: every domain's floor share of money (and its first action each month). */
+    domainFloor: z.number().min(0).max(0.2),
+    /** A7a: no domain takes more than this share of a month's action slots. */
+    maxDomainShare: z.number().min(0).max(1),
+    /** A7: trainer leanings per domain (economy, power, league, military, quest; default 1). */
+    trainerWeights: z.record(Slug, z.record(z.enum(['economy', 'power', 'league', 'military', 'quest']), z.number().positive())),
   }),
 })
 export type Balance = z.infer<typeof Balance>

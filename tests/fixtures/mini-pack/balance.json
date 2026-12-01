@@ -475,6 +475,11 @@
   "sharpness": 2,
   "mockBand": [0.35, 0.8],
   "mockPerTurn": 3,
-  "winThreshold": 0.6
+  "winThreshold": 0.6,
+  "actionsPerMonth": 6,
+  "minUtility": 0.05,
+  "domainFloor": 0.1,
+  "maxDomainShare": 0.5,
+  "trainerWeights": {}
  }
 }

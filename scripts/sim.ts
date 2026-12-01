@@ -15,6 +15,17 @@
 import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { playAiTurn } from '../src/ai/index.ts'
+import { DOMAINS, type TraceEntry } from '../src/ai/plan.ts'
+
+/** Share of planned AI actions per domain and faction (A7d). */
+function domainShares(trace: readonly TraceEntry[]): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {}
+  for (const f of [...new Set(trace.map(t => t.faction))].sort()) {
+    const mine = trace.filter(t => t.faction === f)
+    out[f] = Object.fromEntries(DOMAINS.map(d => [d, Math.round((mine.filter(t => t.domain === d).length / mine.length) * 1000) / 1000]))
+  }
+  return out
+}
 import { parseContentPack, type ContentPack } from '../src/content/load.ts'
 import { serialize } from '../src/core/serialize.ts'
 import type { GameLength, GameState } from '../src/core/types.ts'
@@ -122,7 +133,7 @@ function invariantViolations(state: GameState, pack: ContentPack): string[] {
   return out
 }
 
-interface Run { state: GameState; perTurn: number[]; levels: Record<string, number[]>; maxLevel: Record<string, number[]>; violations: string[]; slots: Record<string, number> }
+interface Run { state: GameState; perTurn: number[]; aiTurn: number[]; trace: TraceEntry[]; levels: Record<string, number[]>; maxLevel: Record<string, number[]>; violations: string[]; slots: Record<string, number> }
 
 function run(pack: ContentPack): Run {
   // The sim needs a nominal player slot; every faction is then handed to the AI.
@@ -136,6 +147,8 @@ function run(pack: ContentPack): Run {
     factions: created.factions.map(f => ({ ...f, controller: 'ai' as const, badges, league: { ...f.league, gymsBeaten: headStart(f.id) } })),
   }
   const perTurn: number[] = []
+  const aiTurn: number[] = []
+  const trace: TraceEntry[] = []
   const levels: Record<string, number[]> = {}
   const maxLevel: Record<string, number[]> = {}
   const violations: string[] = []
@@ -143,7 +156,9 @@ function run(pack: ContentPack): Run {
   for (let i = 0; i < turns && state.status === 'playing'; i++) {
     if (state.turn < 12) for (const f of state.factions) slots[f.id] = (slots[f.id] ?? 0) + monthlyEncounterSlots(state, f.id, pack)
     const t0 = performance.now()
-    state = advanceMonth(playAiTurn(state, pack, { mockBattles, mockEnemyLevel }), pack)
+    const planned = playAiTurn(state, pack, { mockBattles, mockEnemyLevel, trace })
+    aiTurn.push(performance.now() - t0)
+    state = advanceMonth(planned, pack)
     perTurn.push(performance.now() - t0)
     violations.push(...invariantViolations(state, pack))
     for (const f of state.factions) {
@@ -151,7 +166,7 @@ function run(pack: ContentPack): Run {
       ;(maxLevel[f.id] ??= []).push(Math.max(0, ...f.pokemon.map(p => p.level)))
     }
   }
-  return { state, perTurn, levels, maxLevel, violations, slots }
+  return { state, perTurn, aiTurn, trace, levels, maxLevel, violations, slots }
 }
 
 function monthOf(state: GameState, type: 'elite-four-cleared' | 'became-champion', faction: string): number | null {
@@ -243,7 +258,8 @@ const summary = {
   unownedNodes: state.nodes.filter(n => n.owner === null).length,
   ballSupply: Object.fromEntries(Object.entries(ballSupply(state)).map(([id, b]) => [id, { ...b, slotsY1: result.slots[id] ?? 0 }])),
   stateHash,
-  ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...result.perTurn)) },
+  ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...result.perTurn)), aiPerTurnMax: round(Math.max(0, ...result.aiTurn)) },
+  aiActions: domainShares(result.trace),
   deterministic,
   ...(values.report === 'levels' ? { levels: { top6Avg: result.levels, max: result.maxLevel } } : {}),
 }
@@ -277,6 +293,7 @@ if (values.json) {
   }])))
   console.log(`invariant violations: ${result.violations.length}${result.violations.length ? `\n  ${result.violations.slice(0, 5).join('\n  ')}` : ''}`)
   console.log(`state hash ${stateHash}${deterministic === null ? '' : ` · deterministic: ${deterministic}`}`)
-  console.log(`time: content load ${summary.ms.contentLoad}ms, sim ${summary.ms.total}ms, slowest turn ${summary.ms.perTurnMax}ms`)
+  console.log(`time: content load ${summary.ms.contentLoad}ms, sim ${summary.ms.total}ms, slowest turn ${summary.ms.perTurnMax}ms (AI ${summary.ms.aiPerTurnMax}ms)`)
+  console.log(`AI actions by domain: ${Object.entries(summary.aiActions).map(([f, d]) => `${f} ${Object.entries(d).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(' ')}`).join(' · ')}`)
 }
 if (deterministic === false || result.violations.length > 0) process.exitCode = 1

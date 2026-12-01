@@ -17,6 +17,7 @@ import { planFormation } from '../systems/battle/formation.ts'
 const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 import { adjacentNodes } from '../systems/league/army.ts'
 import { playConquest } from './conquest.ts'
+import { planMonth, type AiContext, type Domain, type Generator, type TraceEntry } from './plan.ts'
 
 function resolveEncounters(state: GameState, content: ContentPack, faction: FactionId): GameState {
   let s = state
@@ -31,13 +32,6 @@ function resolveEncounters(state: GameState, content: ContentPack, faction: Fact
 
 const BUILD_PRIORITY = ['training-ground', 'pokemon-center', 'berry-farm', 'friendly-shop'] as const
 
-function upgradeOneBuilding(state: GameState, content: ContentPack, faction: FactionId): GameState {
-  for (const building of BUILD_PRIORITY) {
-    const cmd = { type: 'upgrade-building' as const, faction, building }
-    if (commandBlocker(state, cmd, content) === null) return issueCommand(state, cmd, content)
-  }
-  return state
-}
 
 /** Best 6 battle-ready pokemon for a league battle, default roles, front column first. */
 function leagueOrder(state: GameState, content: ContentPack, faction: FactionId) {
@@ -103,6 +97,8 @@ export interface AiOptions {
   mockBattles?: number
   /** Sim only: opponent level for those mock battles, from the month (turn) and the team's average level. */
   mockEnemyLevel?: (turn: number, teamLevel: number) => number
+  /** Receives every planned action (sim reports, A7d). */
+  trace?: TraceEntry[]
 }
 
 /** Best 10 battle-ready pokemon; long-range ones go to the rear. */
@@ -116,15 +112,45 @@ function mockBattleOrder(state: GameState, content: ContentPack, faction: Factio
   return { type: 'mock-battle' as const, faction, tactic: 'aggressive' as const, units, ...(level ? { enemyLevel: Math.max(1, Math.min(100, level)) } : {}) }
 }
 
+/** 6A port of the placeholder behaviours as planner candidates (6B replaces each domain). */
+export const placeholderGenerators = (opts: AiOptions): Record<Domain, Generator> => ({
+  economy: (s, ctx) => BUILD_PRIORITY.map((building, i) => ({
+    domain: 'economy' as const, key: `build:${building}`, utility: 0.6 - i * 0.1,
+    cost: content_cost(s, ctx, building),
+    run: (st: GameState) => {
+      const cmd = { type: 'upgrade-building' as const, faction: ctx.faction, building }
+      return commandBlocker(st, cmd, ctx.content) === null ? issueCommand(st, cmd, ctx.content) : null
+    },
+  })),
+  power: (s, ctx) => s.encounters.some(e => e.faction === ctx.faction)
+    ? [{ domain: 'power' as const, key: 'capture:month', utility: 0.7, run: (st: GameState) => resolveEncounters(st, ctx.content, ctx.faction) }]
+    : [],
+  league: (_s, ctx) => (opts.league ?? true)
+    ? [{ domain: 'league' as const, key: 'league:month', utility: 0.6, run: (st: GameState) => changed(st, playLeague(st, ctx.content, ctx.faction)) }]
+    : [],
+  military: (_s, ctx) => (opts.conquest ?? true)
+    ? [{ domain: 'military' as const, key: 'military:month', utility: 0.6, run: (st: GameState) => changed(st, playConquest(st, ctx.content, ctx.faction)) }]
+    : [],
+  quest: () => [],
+})
+
+const changed = (before: GameState, after: GameState): GameState | null => (after === before ? null : after)
+
+function content_cost(s: GameState, ctx: AiContext, building: string): number {
+  const f = s.factions.find(x => x.id === ctx.faction)!
+  const level = f.buildings[building] ?? 0
+  return ctx.content.balance.buildings[building]?.costs[level]?.pokedollar ?? 0
+}
+
 /** Runs every AI faction's decisions for the current month (call before advanceMonth). */
 export function playAiTurn(state: GameState, content: ContentPack, opts: AiOptions = {}): GameState {
   let s = state
+  const generators = placeholderGenerators(opts)
   for (const f of state.factions) {
     if (f.controller !== 'ai' || f.defeated || s.status !== 'playing') continue
-    s = resolveEncounters(s, content, f.id)
-    s = upgradeOneBuilding(s, content, f.id)
-    if (opts.league ?? true) s = playLeague(s, content, f.id)
-    if (opts.conquest ?? true) s = playConquest(s, content, f.id)
+    const plan = planMonth(s, { content, faction: f.id, budget: { left: content.balance.ai.mockPerTurn } }, generators)
+    s = plan.state
+    opts.trace?.push(...plan.trace)
     for (let i = 0; i < (opts.mockBattles ?? 0); i++) {
       const cmd = mockBattleOrder(s, content, f.id, opts.mockEnemyLevel)
       if (commandBlocker(s, cmd, content) === null) s = issueCommand(s, cmd, content)

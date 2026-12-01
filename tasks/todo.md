@@ -406,8 +406,8 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ## Phase 6 (AI 진영) — `tasks/plan-phase6.md`, 핸드오프 #07
 ### 6A 기반
 - [x] AI-3 진형·역할 자동 배치(A4, `systems/battle/formation.ts`): 추천 배치·AI·수비 부대가 같이 쓴다. NPC는 row가 역할을 정한다
-- [ ] AI-1 골격: 관찰 → 목표 점수표 → 행동, 결정성, 1턴 시간 측정
-- [ ] AI-2 전력 평가와 모의 1회, 예측 정확도 리포트
+- [x] AI-1 골격(`ai/plan.ts`): 영역별 후보 → 하한 후 가중 선택, 영역 상한·돈 몫(A7a), 결정성, 1턴 AI 시간·영역 분포 sim 리포트
+- [x] AI-2 전력 평가와 모의 1회(`ai/strength.ts`), `npm run sim -- --ai-accuracy`
 - [ ] Checkpoint 6A 보고
 ### 6B 행동
 - [ ] AI-4 경제 · [ ] AI-5 전력 · [ ] AI-6 리그 · [ ] AI-7 군사(봉기 미진압 검증 포함) · [ ] AI-8 퀘스트
