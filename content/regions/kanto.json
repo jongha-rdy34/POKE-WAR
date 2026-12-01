@@ -1,0 +1,93 @@
+{
+  "id": "kanto",
+  "name": "관동",
+  "specialtyResource": "rare-candy",
+  "trait": {
+    "id": "training-ground",
+    "name": "수련의 땅",
+    "description": "포켓몬 경험치 보너스"
+  },
+  "nodes": [
+    {
+      "id": "pallet-town",
+      "name": "태초마을",
+      "kind": "town",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "viridian-city",
+      "name": "상록시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "pewter-city",
+      "name": "회색시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "cerulean-city",
+      "name": "블루시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "saffron-city",
+      "name": "노랑시티",
+      "kind": "city",
+      "capital": true,
+      "port": false
+    },
+    {
+      "id": "celadon-city",
+      "name": "무지개시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "vermilion-city",
+      "name": "갈색시티",
+      "kind": "city",
+      "capital": false,
+      "port": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "pallet-town",
+      "to": "viridian-city",
+      "kind": "land"
+    },
+    {
+      "from": "viridian-city",
+      "to": "pewter-city",
+      "kind": "land"
+    },
+    {
+      "from": "pewter-city",
+      "to": "cerulean-city",
+      "kind": "land"
+    },
+    {
+      "from": "cerulean-city",
+      "to": "saffron-city",
+      "kind": "land"
+    },
+    {
+      "from": "saffron-city",
+      "to": "celadon-city",
+      "kind": "land"
+    },
+    {
+      "from": "saffron-city",
+      "to": "vermilion-city",
+      "kind": "land"
+    }
+  ]
+}

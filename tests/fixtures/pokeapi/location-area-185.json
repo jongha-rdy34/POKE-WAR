@@ -1,0 +1,2088 @@
+{
+ "id": 185,
+ "name": "johto-route-29-area",
+ "pokemon_encounters": [
+  {
+   "pokemon": {
+    "name": "pidgey",
+    "url": "/api/v2/pokemon/16/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 110,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 110,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "rattata",
+    "url": "/api/v2/pokemon/19/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 15,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 25,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "exeggcute",
+    "url": "/api/v2/pokemon/102/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 40,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 10,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 5,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 5,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 5,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 5,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 40,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 10,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 5,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 5,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 5,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 5,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "sentret",
+    "url": "/api/v2/pokemon/161/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 80,
+     "encounter_details": [
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 80,
+     "encounter_details": [
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 5,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-day",
+         "url": "/api/v2/encounter-condition-value/4/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-morning",
+         "url": "/api/v2/encounter-condition-value/3/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "hoothoot",
+    "url": "/api/v2/pokemon/163/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 185,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 50,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 50,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 185,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 20,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        },
+        {
+         "name": "radio-off",
+         "url": "/api/v2/encounter-condition-value/14/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 4,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 4,
+       "chance": 1,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "time-night",
+         "url": "/api/v2/encounter-condition-value/5/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 50,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 50,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "ledyba",
+    "url": "/api/v2/pokemon/165/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 30,
+     "encounter_details": [
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 15,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 15,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "spinarak",
+    "url": "/api/v2/pokemon/167/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 30,
+     "encounter_details": [
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 15,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 4,
+       "max_level": 5,
+       "chance": 15,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-rare",
+         "url": "/api/v2/encounter-condition-value/193/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "pineco",
+    "url": "/api/v2/pokemon/204/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 30,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 15,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 15,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 30,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 15,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 2,
+       "max_level": 3,
+       "chance": 15,
+       "method": {
+        "name": "headbutt",
+        "url": "/api/v2/encounter-method/7/"
+       },
+       "condition_values": [
+        {
+         "name": "headbutt-tree-common",
+         "url": "/api/v2/encounter-condition-value/192/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "plusle",
+    "url": "/api/v2/pokemon/311/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 20,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-hoenn",
+         "url": "/api/v2/encounter-condition-value/15/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-hoenn",
+         "url": "/api/v2/encounter-condition-value/15/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 20,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-hoenn",
+         "url": "/api/v2/encounter-condition-value/15/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-hoenn",
+         "url": "/api/v2/encounter-condition-value/15/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "minun",
+    "url": "/api/v2/pokemon/312/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 20,
+     "encounter_details": [
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-hoenn",
+         "url": "/api/v2/encounter-condition-value/15/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-hoenn",
+         "url": "/api/v2/encounter-condition-value/15/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 20,
+     "encounter_details": [
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-hoenn",
+         "url": "/api/v2/encounter-condition-value/15/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-hoenn",
+         "url": "/api/v2/encounter-condition-value/15/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pokemon": {
+    "name": "shinx",
+    "url": "/api/v2/pokemon/403/"
+   },
+   "version_details": [
+    {
+     "version": {
+      "name": "heartgold",
+      "url": "/api/v2/version/15/"
+     },
+     "max_chance": 40,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-sinnoh",
+         "url": "/api/v2/encounter-condition-value/16/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-sinnoh",
+         "url": "/api/v2/encounter-condition-value/16/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-sinnoh",
+         "url": "/api/v2/encounter-condition-value/16/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-sinnoh",
+         "url": "/api/v2/encounter-condition-value/16/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    },
+    {
+     "version": {
+      "name": "soulsilver",
+      "url": "/api/v2/version/16/"
+     },
+     "max_chance": 40,
+     "encounter_details": [
+      {
+       "min_level": 2,
+       "max_level": 2,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-sinnoh",
+         "url": "/api/v2/encounter-condition-value/16/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-sinnoh",
+         "url": "/api/v2/encounter-condition-value/16/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-sinnoh",
+         "url": "/api/v2/encounter-condition-value/16/"
+        }
+       ],
+       "pokemon_details": null
+      },
+      {
+       "min_level": 3,
+       "max_level": 3,
+       "chance": 10,
+       "method": {
+        "name": "walk",
+        "url": "/api/v2/encounter-method/1/"
+       },
+       "condition_values": [
+        {
+         "name": "radio-sinnoh",
+         "url": "/api/v2/encounter-condition-value/16/"
+        }
+       ],
+       "pokemon_details": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -76,9 +76,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 - 간선은 원작 지리를 따른다. 관동↔성도는 육로 1~2개, 호연은 해로로만 연결한다.
 - 거점 ↔ PokeAPI location-area 매핑 파일로 출현표(종, 레벨 범위, 가중치)를 추출한다. 누락된 거점은 수작업으로 보충한다.
 **Acceptance criteria:**
-- [ ] 21개 거점이 스키마를 통과하고, 그래프가 연결되어 있다(해로 포함)
-- [ ] 모든 거점에 출현표가 있다(최소 3종)
-- [ ] 수도가 어느 거점인지 head 확인용 표가 PR 또는 보고에 들어 있다
+- [x] 21개 거점이 스키마를 통과하고, 그래프가 연결되어 있다(해로 포함)
+- [x] 모든 거점에 출현표가 있다(최소 3종)
+- [x] 수도가 어느 거점인지 head 확인용 표가 PR 또는 보고에 들어 있다
 **Verification:** `npm test -- regions`, 그래프 연결성 테스트
 **Dependencies:** T3, T4
 **Files:** `content/regions/{kanto,johto,hoenn}.json`, `content/encounter-map.json`, `scripts/content-build/encounters.ts`, `tests/content/regions.test.ts`

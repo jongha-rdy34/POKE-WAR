@@ -1,0 +1,196 @@
+{
+  "versions": {
+    "kanto": [
+      "firered",
+      "leafgreen"
+    ],
+    "johto": [
+      "heartgold",
+      "soulsilver"
+    ],
+    "hoenn": [
+      "emerald",
+      "ruby",
+      "sapphire"
+    ]
+  },
+  "nodes": {
+    "pallet-town": {
+      "region": "kanto",
+      "areas": [
+        "pallet-town-area",
+        "kanto-route-1-area",
+        "kanto-sea-route-21-area"
+      ]
+    },
+    "viridian-city": {
+      "region": "kanto",
+      "areas": [
+        "viridian-city-area",
+        "kanto-route-2-south-towards-viridian-city",
+        "kanto-route-22-area",
+        "viridian-forest-area"
+      ]
+    },
+    "pewter-city": {
+      "region": "kanto",
+      "areas": [
+        "pewter-city-area",
+        "kanto-route-3-area",
+        "mt-moon-1f",
+        "mt-moon-b2f"
+      ]
+    },
+    "cerulean-city": {
+      "region": "kanto",
+      "areas": [
+        "cerulean-city-area",
+        "kanto-route-4-area",
+        "kanto-route-24-area",
+        "kanto-route-25-area"
+      ]
+    },
+    "saffron-city": {
+      "region": "kanto",
+      "areas": [
+        "saffron-city-area",
+        "kanto-route-5-area",
+        "kanto-route-8-area"
+      ]
+    },
+    "celadon-city": {
+      "region": "kanto",
+      "areas": [
+        "celadon-city-area",
+        "kanto-route-7-area",
+        "kanto-route-16-area"
+      ]
+    },
+    "vermilion-city": {
+      "region": "kanto",
+      "areas": [
+        "vermilion-city-area",
+        "kanto-route-6-area",
+        "kanto-route-11-area",
+        "digletts-cave-area"
+      ]
+    },
+    "new-bark-town": {
+      "region": "johto",
+      "areas": [
+        "new-bark-town-area",
+        "johto-route-29-area"
+      ]
+    },
+    "cherrygrove-city": {
+      "region": "johto",
+      "areas": [
+        "cherrygrove-city-area",
+        "johto-route-30-area"
+      ]
+    },
+    "violet-city": {
+      "region": "johto",
+      "areas": [
+        "violet-city-area",
+        "johto-route-31-area",
+        "johto-route-32-area",
+        "sprout-tower-2f",
+        "ruins-of-alph-outside"
+      ]
+    },
+    "azalea-town": {
+      "region": "johto",
+      "areas": [
+        "azalea-town-area",
+        "johto-route-33-area",
+        "union-cave-1f",
+        "slowpoke-well-1f",
+        "ilex-forest-area"
+      ]
+    },
+    "goldenrod-city": {
+      "region": "johto",
+      "areas": [
+        "johto-route-34-area",
+        "johto-route-35-area",
+        "national-park-area"
+      ]
+    },
+    "ecruteak-city": {
+      "region": "johto",
+      "areas": [
+        "ecruteak-city-area",
+        "johto-route-36-area",
+        "johto-route-37-area",
+        "burned-tower-1f"
+      ]
+    },
+    "olivine-city": {
+      "region": "johto",
+      "areas": [
+        "olivine-city-area",
+        "johto-route-38-area",
+        "johto-route-39-area"
+      ]
+    },
+    "littleroot-town": {
+      "region": "hoenn",
+      "areas": [
+        "littleroot-town-area",
+        "hoenn-route-101-area",
+        "hoenn-route-103-area"
+      ]
+    },
+    "petalburg-city": {
+      "region": "hoenn",
+      "areas": [
+        "petalburg-city-area",
+        "hoenn-route-102-area",
+        "hoenn-route-104-area",
+        "petalburg-woods-area"
+      ]
+    },
+    "rustboro-city": {
+      "region": "hoenn",
+      "areas": [
+        "rustboro-city-area",
+        "hoenn-route-116-area",
+        "rusturf-tunnel-area"
+      ]
+    },
+    "mauville-city": {
+      "region": "hoenn",
+      "areas": [
+        "hoenn-route-110-area",
+        "hoenn-route-117-area",
+        "hoenn-route-118-area"
+      ]
+    },
+    "slateport-city": {
+      "region": "hoenn",
+      "areas": [
+        "slateport-city-area",
+        "hoenn-route-109-area",
+        "granite-cave-1f"
+      ]
+    },
+    "fortree-city": {
+      "region": "hoenn",
+      "areas": [
+        "fortree-city-area",
+        "hoenn-route-119-area",
+        "hoenn-route-120-area"
+      ]
+    },
+    "lilycove-city": {
+      "region": "hoenn",
+      "areas": [
+        "lilycove-city-area",
+        "hoenn-route-121-area",
+        "hoenn-route-122-area",
+        "mt-pyre-1f"
+      ]
+    }
+  }
+}

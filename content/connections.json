@@ -1,0 +1,27 @@
+[
+  {
+    "from": "viridian-city",
+    "to": "new-bark-town",
+    "kind": "land"
+  },
+  {
+    "from": "saffron-city",
+    "to": "goldenrod-city",
+    "kind": "land"
+  },
+  {
+    "from": "vermilion-city",
+    "to": "olivine-city",
+    "kind": "sea"
+  },
+  {
+    "from": "vermilion-city",
+    "to": "slateport-city",
+    "kind": "sea"
+  },
+  {
+    "from": "olivine-city",
+    "to": "lilycove-city",
+    "kind": "sea"
+  }
+]

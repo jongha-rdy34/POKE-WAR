@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { createPokeApi, type PokeApiSource } from './pokeapi.ts'
 import { MoveOverrides, MovesByType } from '../../src/content/schema.ts'
+import { buildEncounters, EncounterMap } from './encounters.ts'
 import { buildMoves, neededMoveIds } from './moves.ts'
 import { buildSpecies } from './species.ts'
 
@@ -21,7 +22,7 @@ const { values } = parseArgs({
   },
 })
 if (values.source !== 'mirror' && values.source !== 'live') throw new Error(`--source must be mirror|live`)
-const steps = new Set((values.only ?? 'species,moves').split(','))
+const steps = new Set((values.only ?? 'species,moves,encounters').split(','))
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'))
 
 const api = createPokeApi({
@@ -46,5 +47,11 @@ if (steps.has('moves')) {
   const table = MovesByType.parse(readJson('content/moves-by-type.json'))
   const overrides = MoveOverrides.parse(readJson('content/move-overrides.json'))
   write('moves.json', await buildMoves(api, neededMoveIds(table, overrides)))
+}
+if (steps.has('encounters')) {
+  const map = EncounterMap.parse(readJson('content/encounter-map.json'))
+  const { encounters, report } = await buildEncounters(api, map, MAX_DEX)
+  write('encounters.json', encounters)
+  console.table(report)
 }
 log(`done in ${((Date.now() - started) / 1000).toFixed(1)}s — cache hits ${api.stats().cacheHits}, network ${api.stats().network}`)

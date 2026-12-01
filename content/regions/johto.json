@@ -1,0 +1,98 @@
+{
+  "id": "johto",
+  "name": "성도",
+  "specialtyResource": "apricorn",
+  "trait": {
+    "id": "ball-craft",
+    "name": "볼 장인의 전통",
+    "description": "포획 성공률 보너스"
+  },
+  "nodes": [
+    {
+      "id": "new-bark-town",
+      "name": "연두마을",
+      "kind": "town",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "cherrygrove-city",
+      "name": "무궁시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "violet-city",
+      "name": "도라지시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "azalea-town",
+      "name": "고동마을",
+      "kind": "town",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "goldenrod-city",
+      "name": "금빛시티",
+      "kind": "city",
+      "capital": true,
+      "port": false
+    },
+    {
+      "id": "ecruteak-city",
+      "name": "인주시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "olivine-city",
+      "name": "담청시티",
+      "kind": "city",
+      "capital": false,
+      "port": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "new-bark-town",
+      "to": "cherrygrove-city",
+      "kind": "land"
+    },
+    {
+      "from": "cherrygrove-city",
+      "to": "violet-city",
+      "kind": "land"
+    },
+    {
+      "from": "violet-city",
+      "to": "azalea-town",
+      "kind": "land"
+    },
+    {
+      "from": "azalea-town",
+      "to": "goldenrod-city",
+      "kind": "land"
+    },
+    {
+      "from": "goldenrod-city",
+      "to": "ecruteak-city",
+      "kind": "land"
+    },
+    {
+      "from": "violet-city",
+      "to": "ecruteak-city",
+      "kind": "land"
+    },
+    {
+      "from": "ecruteak-city",
+      "to": "olivine-city",
+      "kind": "land"
+    }
+  ]
+}

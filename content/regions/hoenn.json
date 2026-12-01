@@ -1,0 +1,93 @@
+{
+  "id": "hoenn",
+  "name": "호연",
+  "specialtyResource": "evolution-stone",
+  "trait": {
+    "id": "sea-region",
+    "name": "바다의 지역",
+    "description": "해로 이동 단축, 항구 거점 방어 보너스"
+  },
+  "nodes": [
+    {
+      "id": "littleroot-town",
+      "name": "미로마을",
+      "kind": "town",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "petalburg-city",
+      "name": "등화도시",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "rustboro-city",
+      "name": "금탄도시",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "mauville-city",
+      "name": "보라시티",
+      "kind": "city",
+      "capital": true,
+      "port": false
+    },
+    {
+      "id": "slateport-city",
+      "name": "잿빛도시",
+      "kind": "city",
+      "capital": false,
+      "port": true
+    },
+    {
+      "id": "fortree-city",
+      "name": "검방울시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "lilycove-city",
+      "name": "해안시티",
+      "kind": "city",
+      "capital": false,
+      "port": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "littleroot-town",
+      "to": "petalburg-city",
+      "kind": "land"
+    },
+    {
+      "from": "petalburg-city",
+      "to": "rustboro-city",
+      "kind": "land"
+    },
+    {
+      "from": "rustboro-city",
+      "to": "mauville-city",
+      "kind": "land"
+    },
+    {
+      "from": "mauville-city",
+      "to": "slateport-city",
+      "kind": "land"
+    },
+    {
+      "from": "mauville-city",
+      "to": "fortree-city",
+      "kind": "land"
+    },
+    {
+      "from": "fortree-city",
+      "to": "lilycove-city",
+      "kind": "land"
+    }
+  ]
+}
