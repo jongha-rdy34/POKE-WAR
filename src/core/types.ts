@@ -68,8 +68,18 @@ export interface QuestProgress {
   /** Quest items held (e.g. the red orb from Archie). */
   items: string[]
   bossesDefeated: string[]
-  /** Forced hideout event already happened. */
-  hideoutsSpawned: boolean
+  /**
+   * Forced hideout event (T3), one record per target node: pending (not placed yet; retried
+   * every month, on a substitute node if the target is not ours), active (a force holds `node`),
+   * cleared (the faction stormed it). Codex I2.
+   */
+  hideouts: HideoutRecord[]
+}
+
+export interface HideoutRecord {
+  target: NodeId
+  node: NodeId | null
+  state: 'pending' | 'active' | 'cleared'
 }
 
 /**

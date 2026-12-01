@@ -19,12 +19,11 @@ import { gymTeam, resolveTeam, spreadLevels } from './teams.ts'
 type ChallengeGym = Extract<Command, { type: 'challenge-gym' }>
 type ChallengeLeague = Extract<Command, { type: 'challenge-league' }>
 
-/** Brendan/May ability "관장의 자녀" (data: trainers/brendan.json ability id). */
-const GYM_LEADERS_CHILD = 'gym-leaders-child'
 
 const factionOf = (s: GameState, id: string) => s.factions.find(f => f.id === id)!
 const patch = (s: GameState, id: string, fn: (f: Faction) => Faction): GameState => ({ ...s, factions: s.factions.map(f => (f.id === id ? fn(f) : f)) })
-const hasAbility = (f: Faction, ability: string, content: ContentPack) => content.trainers.find(t => t.id === f.trainerId)?.ability.id === ability
+/** Brendan/May "관장의 자녀" from balance.trainers: normal-type gyms clear without a battle (Codex N2). */
+const autoClears = (f: Faction, gym: Gym, content: ContentPack) => abilityValue(f, 'autoClearNormalGym', content) > 0 && gym.type === 'normal'
 
 function findGym(gymId: string, content: ContentPack): Gym | undefined {
   for (const l of Object.values(content.leagues)) {
@@ -50,8 +49,7 @@ export function validateGym(state: GameState, cmd: ChallengeGym, content: Conten
   if (f.league.gymsBeaten.includes(gym.id)) return 'gym already beaten'
   const shared = sharedChecks(state, f, content)
   if (shared) return shared
-  const autoClear = hasAbility(f, GYM_LEADERS_CHILD, content) && gym.type === 'normal'
-  return autoClear ? null : validateDeploy(state, cmd.faction, cmd.units, 'league', content)
+  return autoClears(f, gym, content) ? null : validateDeploy(state, cmd.faction, cmd.units, 'league', content)
 }
 
 function battleSetup(state: GameState, faction: string, tactic: Tactic, units: ChallengeGym['units'], npc: { species: string; level: number; shiny?: boolean }[], npcTactic: Tactic, prefix: string, content: ContentPack): BattleSetup {
@@ -69,7 +67,7 @@ function battleSetup(state: GameState, faction: string, tactic: Tactic, units: C
  */
 function fail(state: GameState, faction: string, stage: string, content: ContentPack, kind: 'gym' | 'league'): GameState {
   const f = factionOf(state, faction)
-  const noPenalty = kind === 'gym' && hasAbility(f, GYM_LEADERS_CHILD, content)
+  const noPenalty = kind === 'gym' && abilityValue(f, 'gymFailPenaltyWaived', content) > 0
   const have = f.resources.pokedollar ?? 0
   const penalty = noPenalty ? 0 : have - Math.floor(have * (1 - content.balance.league.failPenaltyPokedollar))
   const s = patch(state, faction, x => ({ ...x, resources: { ...x.resources, pokedollar: have - penalty } }))
@@ -91,7 +89,7 @@ export function challengeGymWithLogs(state: GameState, cmd: ChallengeGym, conten
     }))
     return { ...next, log: [...next.log, { turn: next.turn, type: 'gym-cleared', faction: cmd.faction, gymId: gym.id, leader: team.leader, badges: factionOf(next, cmd.faction).badges, auto }] }
   }
-  if (hasAbility(f0, GYM_LEADERS_CHILD, content) && gym.type === 'normal') return { state: win(s, true), logs: [] }
+  if (autoClears(f0, gym, content)) return { state: win(s, true), logs: [] }
 
   const setup = battleSetup(s, cmd.faction, cmd.tactic, cmd.units, team.members, 'defensive', `gym-${gym.id}`, content)
   const out = simulateBattle(setup, s.rng, content)

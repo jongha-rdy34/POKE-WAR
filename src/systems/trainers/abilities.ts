@@ -14,7 +14,7 @@
  *  - waterPowerBonus           water-type move power + x (Archie)
  *  - legendTensionGain         world tension + x when the quest legend is obtained (Maxie, Archie)
  *  - questResearchLevel        research lab level a quest step needs (default 3, T4)
- * Brendan/May's gym rules are keyed by ability id in league/challenge.ts.
+ *  - gymFailPenaltyWaived / autoClearNormalGym  no penalty for gym losses / normal gyms clear without a battle (Brendan)
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Faction } from '../../core/types.ts'

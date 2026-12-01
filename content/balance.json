@@ -451,7 +451,7 @@
   "uprising": {
     "minorThreshold": 40,
     "greatThreshold": 75,
-    "suppressRelief": 25,
+    "suppressRelief": 40,
     "minor": { "size": 6, "levelRatio": 0.9 },
     "great": { "nodes": 3, "size": 8, "levelRatio": 1.0, "legendLevelBonus": 5 }
   },
@@ -493,7 +493,10 @@
       "battleWinExpBonus": 0.3,
       "peacefulStabilityPenalty": 0.3
     },
-    "brendan": {},
+    "brendan": {
+      "gymFailPenaltyWaived": 1,
+      "autoClearNormalGym": 1
+    },
     "maxie": {
       "occupiedStabilityDecay": 3,
       "questResearchLevel": 3,

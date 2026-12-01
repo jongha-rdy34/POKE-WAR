@@ -118,14 +118,44 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     if (s && (s.isLegendary || s.isMythical)) legendCopies.set(p.species, (legendCopies.get(p.species) ?? 0) + 1)
   }
   for (const [sp, n] of legendCopies) if (n > 1) bad(`legend "${sp}" exists ${n} times`)
-  // Quests (phase 5C): the trainer's quest, a valid step, known bosses and items.
+  // Quests (phase 5C, Codex I4): the trainer's quest, and every passed step backed by evidence.
   for (const f of state.factions) {
-    if (!f.quest) continue
+    const expected = content.quests.find(x => x.trainer === f.trainerId)
+    if (!f.quest) { if (expected) bad(`faction "${f.id}": quest "${expected.id}" missing`); continue }
     const q = content.quests.find(x => x.id === f.quest!.id)
     if (!q || q.trainer !== f.trainerId) { bad(`faction "${f.id}": quest "${f.quest.id}" does not belong to its trainer`); continue }
-    if (f.quest.step > q.steps.length || f.quest.done !== (f.quest.step >= q.steps.length)) bad(`faction "${f.id}": quest step ${f.quest.step} is invalid`)
-    for (const b of f.quest.bossesDefeated) if (!content.bosses.some(x => x.id === b)) bad(`faction "${f.id}": unknown boss "${b}"`)
-    for (const it of f.quest.items) if (!content.bosses.some(x => x.drops === it)) bad(`faction "${f.id}": unknown quest item "${it}"`)
+    const qp = f.quest
+    const at = `faction "${f.id}" quest "${q.id}"`
+    if (qp.step > q.steps.length || qp.done !== (qp.step >= q.steps.length)) bad(`${at}: step ${qp.step} is invalid`)
+    const questBosses = new Set(q.steps.flatMap(st => (st.type === 'defeat-bosses' ? st.bosses : [])))
+    const dropOf = (item: string) => content.bosses.find(x => x.drops === item)
+    for (const b of qp.bossesDefeated) if (!questBosses.has(b)) bad(`${at}: boss "${b}" is not part of this quest`)
+    if (new Set(qp.bossesDefeated).size !== qp.bossesDefeated.length) bad(`${at}: a boss is recorded twice`)
+    for (const it of qp.items) {
+      const from = dropOf(it)
+      if (!from || !questBosses.has(from.id)) bad(`${at}: item "${it}" does not belong to this quest`)
+      else if (!qp.bossesDefeated.includes(from.id)) bad(`${at}: item "${it}" held without beating ${from.id}`)
+    }
+    const hideoutStep = q.steps.find(st => st.type === 'forced-hideouts')
+    for (const h of qp.hideouts) {
+      if (!hideoutStep || hideoutStep.type !== 'forced-hideouts' || !hideoutStep.nodes.includes(h.target)) bad(`${at}: unknown hideout target "${h.target}"`)
+      if (h.state === 'active' && !state.rebellions.some(r => r.kind === 'hideout' && r.nodeId === h.node && r.against === f.id)) bad(`${at}: active hideout at "${h.node}" has no force`)
+    }
+    // Evidence for every step already passed (irreversible facts only).
+    q.steps.slice(0, Math.min(qp.step, q.steps.length)).forEach((st, i) => {
+      const fail = (why: string) => bad(`${at}: step ${i + 1} (${st.type}) passed without ${why}`)
+      switch (st.type) {
+        case 'forced-hideouts': if (qp.hideouts.length !== st.nodes.length || qp.hideouts.some(h => h.state !== 'cleared')) fail('clearing every hideout'); break
+        case 'elite-four-any': if (f.league.eliteFourBest < 1 && !f.league.eliteFourCleared) fail('beating an elite four member'); break
+        case 'elite-four-cleared': if (!f.league.eliteFourCleared) fail('clearing the elite four'); break
+        case 'champion': if (!f.league.champion) fail('becoming champion'); break
+        case 'research-lab': if ((f.buildings['research-lab'] ?? 0) < (content.balance.trainers[f.trainerId]?.questResearchLevel ?? 3)) fail('the research lab level'); break
+        case 'defeat-bosses': if (!st.bosses.every(b => qp.bossesDefeated.includes(b))) fail('beating its bosses'); break
+        case 'offer-item': if (qp.items.includes(st.item) || !qp.bossesDefeated.includes(dropOf(st.item)?.id ?? '')) fail(`having offered "${st.item}"`); break
+      }
+    })
+    // A finished quest leaves its reward in the registry (or a substitute because another faction holds it).
+    if (qp.done && state.legends[q.reward] === undefined) bad(`${at}: done but reward "${q.reward}" is not in the legend registry`)
   }
   for (const f of state.factions) {
     for (const region of Object.keys(f.stability)) if (!content.regions.some(x => x.id === region)) bad(`faction "${f.id}": stability for unknown region "${region}"`)
@@ -254,6 +284,35 @@ function migrateV10(raw: Raw, content: ContentPack): Raw {
   return { ...raw, schemaVersion: 11, factions: factions.map((f: Raw) => ({ ...f, quest: initialQuest(String(f.trainerId), content) })) }
 }
 
+/**
+ * v11 → v12 (Codex I2): per-node hideout records replace the single "spawned" flag. Active
+ * hideout forces become active records; if the event had happened and none remain, the
+ * targets count as cleared.
+ */
+function migrateV11(raw: Raw, content: ContentPack): Raw {
+  const factions = Array.isArray(raw.factions) ? raw.factions : []
+  const forces = (Array.isArray(raw.rebellions) ? raw.rebellions : []) as Raw[]
+  return {
+    ...raw,
+    schemaVersion: 12,
+    factions: factions.map((f: Raw) => {
+      const q = f.quest as Raw | null | undefined
+      if (!q) return f
+      const { hideoutsSpawned, ...rest } = q
+      const step = content.quests.find(x => x.id === q.id)?.steps.find(st => st.type === 'forced-hideouts')
+      const targets = step && step.type === 'forced-hideouts' ? step.nodes : []
+      const active = forces.filter(r => r.kind === 'hideout' && r.against === f.id)
+      const hideouts = hideoutsSpawned
+        ? targets.map((target, i) => {
+          const r = active[i]
+          return r ? { target, node: String(r.nodeId), state: 'active' } : { target, node: null, state: 'cleared' }
+        })
+        : []
+      return { ...f, quest: { ...rest, hideouts } }
+    }),
+  }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
@@ -266,6 +325,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
       if (raw.schemaVersion === 8) raw = migrateV8(raw, content)
       if (raw.schemaVersion === 9) raw = migrateV9(raw, content)
       if (raw.schemaVersion === 10) raw = migrateV10(raw, content)
+      if (raw.schemaVersion === 11) raw = migrateV11(raw, content)
       text = JSON.stringify(raw)
     }
   } catch {

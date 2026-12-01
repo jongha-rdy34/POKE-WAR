@@ -153,7 +153,8 @@ export const GameStateSchema = z.object({
     stability: z.record(Id, z.number().min(0).max(100)),
     quest: z.object({
       id: Id, step: z.number().int().min(0).max(100), done: z.boolean(), items: z.array(Id).max(100),
-      bossesDefeated: z.array(Id).max(100), hideoutsSpawned: z.boolean(),
+      bossesDefeated: z.array(Id).max(100),
+      hideouts: z.array(z.object({ target: Id, node: Id.nullable(), state: z.enum(['pending', 'active', 'cleared']) })).max(20),
     }).nullable(),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1).max(100) })),

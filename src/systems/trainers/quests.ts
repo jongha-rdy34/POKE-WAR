@@ -39,7 +39,7 @@ export const questOf = (f: Faction, content: ContentPack): Quest | undefined => 
 /** Initial progress for a trainer, or null when the trainer has no quest. */
 export function initialQuest(trainerId: string, content: ContentPack): QuestProgress | null {
   const q = content.quests.find(x => x.trainer === trainerId)
-  return q ? { id: q.id, step: 0, done: false, items: [], bossesDefeated: [], hideoutsSpawned: false } : null
+  return q ? { id: q.id, step: 0, done: false, items: [], bossesDefeated: [], hideouts: [] } : null
 }
 
 export function currentStep(f: Faction, content: ContentPack): QuestStep | null {
@@ -91,20 +91,44 @@ export function claimChampionLegend(state: GameState, faction: FactionId, conten
   return state
 }
 
-function spawnHideouts(state: GameState, f: Faction, step: Extract<QuestStep, { type: 'forced-hideouts' }>, content: ContentPack): GameState {
+/** The node a hideout record should occupy now: its target if ours and free, else a free non-capital home node not used by another record. */
+function hideoutSite(state: GameState, f: Faction, target: NodeId, taken: Set<NodeId>, content: ContentPack): NodeId | null {
+  const free = (n: NodeId) => state.nodes.find(x => x.id === n)?.owner === f.id && !state.rebellions.some(r => r.nodeId === n) && !taken.has(n)
+  if (free(target)) return target
+  return state.nodes.filter(n => n.regionId === f.id && content.capitals[f.id] !== n.id && free(n.id)).map(n => n.id).sort()[0] ?? null
+}
+
+/** Places pending hideouts (target or substitute); records stay pending when no node is available. */
+function placeHideouts(state: GameState, f: Faction, step: Extract<QuestStep, { type: 'forced-hideouts' }>, content: ContentPack): GameState {
   const H = content.balance.quests.hideout
   const group = content.rebels.find(g => g.id === step.group)!
   const level = Math.max(1, Math.min(100, Math.round(topLevel(state, f.id) * H.levelRatio)))
-  const nodes = step.nodes.filter(n => state.nodes.find(x => x.id === n)?.owner === f.id && !state.rebellions.some(r => r.nodeId === n))
-  const forces: Rebellion[] = nodes.map(n => ({
-    id: `hideout-${f.id}-${n}`, kind: 'hideout', group: group.id, nodeId: n, against: f.id, legend: null,
-    units: Array.from({ length: H.size }, (_, i) => ({ species: group.species[(hash(state, n, String(i)) % group.species.length)]!, level })),
-  }))
-  return {
-    ...state,
-    rebellions: [...state.rebellions, ...forces],
-    log: [...state.log, { turn: state.turn, type: 'hideouts-appeared', faction: f.id, group: group.id, nodes }],
+  const records = f.quest!.hideouts.length ? f.quest!.hideouts : step.nodes.map(target => ({ target, node: null, state: 'pending' as const }))
+  const taken = new Set(records.flatMap(r => (r.state === 'active' && r.node ? [r.node] : [])))
+  const forces: Rebellion[] = []
+  const next = records.map(r => {
+    if (r.state !== 'pending') return r
+    const node = hideoutSite(state, f, r.target, taken, content)
+    if (!node) return r
+    taken.add(node)
+    forces.push({
+      id: `hideout-${f.id}-${node}-${state.turn}`, kind: 'hideout', group: group.id, nodeId: node, against: f.id, legend: null,
+      units: Array.from({ length: H.size }, (_, i) => ({ species: group.species[(hash(state, node, String(i)) % group.species.length)]!, level })),
+    })
+    return { ...r, node, state: 'active' as const }
+  })
+  let s = patch(state, f.id, x => ({ ...x, quest: { ...x.quest!, hideouts: next } }))
+  if (forces.length) {
+    s = { ...s, rebellions: [...s.rebellions, ...forces], log: [...s.log, { turn: s.turn, type: 'hideouts-appeared', faction: f.id, group: group.id, nodes: forces.map(x => x.nodeId) }] }
   }
+  return s
+}
+
+/** A hideout force is gone: cleared when its faction stormed it, otherwise it must be placed again. */
+export function hideoutRemoved(state: GameState, against: FactionId, node: NodeId, by: FactionId): GameState {
+  return patch(state, against, f => (f.quest
+    ? { ...f, quest: { ...f.quest, hideouts: f.quest.hideouts.map(h => (h.state === 'active' && h.node === node ? (by === against ? { ...h, state: 'cleared' as const } : { ...h, node: null, state: 'pending' as const }) : h)) } }
+    : f))
 }
 
 /** Is this step satisfied now? (May change the state: hideouts spawn, items are offered.) */
@@ -120,14 +144,12 @@ function evaluate(state: GameState, f: Faction, step: QuestStep, content: Conten
       return { state: patch(state, f.id, x => ({ ...x, quest: { ...x.quest!, items: x.quest!.items.filter(i => i !== step.item) } })), done: true }
     }
     case 'forced-hideouts': {
+      // Done only when every hideout actually appeared and was stormed by this faction (Codex I2).
       const at = abilityValue(f, 'rocketHideoutEventTurn', content, 1) - 1
-      if (!f.quest!.hideoutsSpawned) {
-        if (state.turn < at) return { state, done: false }
-        let s = spawnHideouts(state, f, step, content)
-        s = patch(s, f.id, x => ({ ...x, quest: { ...x.quest!, hideoutsSpawned: true } }))
-        return { state: s, done: false }
-      }
-      return { state, done: !state.rebellions.some(r => r.kind === 'hideout' && r.against === f.id) }
+      if (state.turn < at) return { state, done: false }
+      const s = placeHideouts(state, f, step, content)
+      const recs = factionOf(s, f.id).quest!.hideouts
+      return { state: s, done: recs.length === step.nodes.length && recs.every(h => h.state === 'cleared') }
     }
   }
 }

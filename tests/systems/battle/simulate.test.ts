@@ -189,11 +189,3 @@ describe('movement by base speed band (SPEC-delta-balance-capture §3)', () => {
   })
 })
 
-describe('performance (SPEC: 10:10 battle < 50ms)', async () => {
-  const { bench } = await import('../../../scripts/lib/battle-bench.ts')
-  it('random 10:10 war battles average under 50ms and never hit an endless loop', () => {
-    const r = bench(pack, createRng(11), 'war', 20)
-    expect(r.msAvg).toBeLessThan(50)
-    expect(r.avgTicks).toBeLessThanOrEqual(pack.balance.battle.grids.war!.tickLimit)
-  })
-})

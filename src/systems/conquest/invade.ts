@@ -149,6 +149,8 @@ export function captureNode(state: GameState, faction: FactionId, squadId: strin
   const from = ownerOf(state, node)
   let s: GameState = { ...state, nodes: state.nodes.map(n => (n.id === node ? { ...n, owner: faction } : n)) }
   s = patchSquad(s, faction, squadId, x => ({ ...x, nodeId: node, voyage: null }))
+  // Storming an own hideout: ownership does not change, so nobody's squads are broken up (Codex I1).
+  if (from === faction) return s
   if (from) {
     for (const sq of factionOf(s, from).squads.filter(x => x.nodeId === node && !x.voyage)) s = removeSquad(s, from, sq.id, true)
     const loser = factionOf(s, from)

@@ -58,7 +58,7 @@ function startMinor(state: GameState, content: ContentPack): GameState {
   for (const f of state.factions) {
     if (f.defeated) continue
     const guarded = new Set(f.squads.filter(q => !q.voyage).map(q => q.nodeId))
-    const options = s.nodes.filter(n => n.owner === f.id && content.capitals[n.regionId] !== n.id && !guarded.has(n.id) && (content.encounters[n.id]?.length ?? 0) > 0)
+    const options = s.nodes.filter(n => n.owner === f.id && content.capitals[n.regionId] !== n.id && !guarded.has(n.id) && !s.rebellions.some(r => r.nodeId === n.id) && (content.encounters[n.id]?.length ?? 0) > 0)
       .map(n => n.id).sort((a, b) => hash(s, f.id, a) - hash(s, f.id, b) || (a < b ? -1 : 1))
     const node = options[0]
     if (!node) continue

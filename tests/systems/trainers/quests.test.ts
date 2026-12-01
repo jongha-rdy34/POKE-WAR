@@ -5,7 +5,11 @@ import { serialize } from '../../../src/core/serialize.ts'
 import type { DeployOrder, Faction, GameState } from '../../../src/core/types.ts'
 import { makePokemon, recordDex } from '../../../src/systems/roster/pokemon.ts'
 import { advanceQuests, availableBosses, bossNode, challengeBossWithLogs, claimChampionLegend } from '../../../src/systems/trainers/quests.ts'
-import { advanceMonth, commandBlocker, newGame } from '../../../src/systems/index.ts'
+import { advanceMonth, commandBlocker, issueCommand, newGame } from '../../../src/systems/index.ts'
+import { recommendFormation } from '../../../src/systems/battle/deploy.ts'
+import { adjacentNodes } from '../../../src/systems/league/army.ts'
+import { checkRebels } from '../../../src/systems/unrest/rebels.ts'
+import { checkUprisings } from '../../../src/systems/unrest/uprising.ts'
 import { loadGame } from '../../../src/systems/save.ts'
 
 const pack = parseContentPack(readContentDir('content'))
@@ -48,6 +52,19 @@ function beatBosses(s0: GameState): GameState {
   return s
 }
 const completed = (s: GameState) => s.log.find(e => e.type === 'quest-completed')
+/** A strong squad next to `node` invades it (fresh month each time). */
+function storm(s0: GameState, node: string): GameState {
+  const from = adjacentNodes(node, pack).find(n => s0.nodes.find(x => x.id === n)?.owner === me(s0).id && !s0.rebellions.some(r => r.nodeId === n))!
+  const ids = me(s0).pokemon.filter(p => p.species === 'tyranitar').map(p => p.id)
+  let s = patchMe({ ...s0, turn: s0.turn }, f => ({ ...f, squads: [{ id: 'sq-x', nodeId: from, pokemonIds: ids, movedTurn: null, voyage: null }], nextSquadId: Math.max(f.nextSquadId, 2) }))
+  const units = recommendFormation(ids.map(id => ({ pokemonId: id, species: 'tyranitar' })), 'attacker', 'war', pack)
+  const cmd = { type: 'invade' as const, faction: me(s).id, squadId: 'sq-x', target: node, tactic: 'aggressive' as const, units }
+  expect(commandBlocker(s, cmd, pack)).toBeNull()
+  s = issueCommand(s, cmd, pack)
+  // Codex I1: the winning squad survives storming its own hideout.
+  expect(me(s).squads.find(q => q.id === 'sq-x')?.nodeId).toBe(node)
+  return patchMe(s, f => ({ ...f, squads: [] }))
+}
 
 describe('quests (R-3): every trainer has its quest at the start', () => {
   it.each(Object.keys(START))('%s', t => {
@@ -58,7 +75,7 @@ describe('quests (R-3): every trainer has its quest at the start', () => {
 })
 
 describe('the seven quest paths', () => {
-  it('Red: rocket hideouts at month 6 (Saffron, Celadon) → retake both → elite four → Giovanni → Mewtwo', () => {
+  it('Red: rocket hideouts at month 6 (Saffron, Celadon) → storm both → elite four → Giovanni → Mewtwo', () => {
     let s = strong(game('red'))
     s = advanceQuests({ ...s, turn: 4 }, pack)
     expect(s.rebellions).toEqual([])
@@ -66,9 +83,9 @@ describe('the seven quest paths', () => {
     const hideouts = s.rebellions.filter(r => r.kind === 'hideout')
     expect(hideouts.map(r => r.nodeId).sort()).toEqual(['celadon-city', 'saffron-city'])
     expect(s.nodes.find(n => n.id === 'saffron-city')!.owner).toBe('kanto') // the capital is not lost
-    // Hideouts can be attacked by the owner; moving a squad in is refused.
-    expect(commandBlocker(s, { type: 'move-squad', faction: 'kanto', squadId: 'x', to: 'saffron-city' }, pack)).not.toBeNull()
-    s = { ...s, rebellions: [] } // retaken (invasion of hideouts is covered in invasion tests below)
+    expect(me(s).quest!.hideouts.map(h => h.state)).toEqual(['active', 'active'])
+    for (const h of hideouts) s = storm(s, h.nodeId)
+    expect(me(s).quest!.hideouts.map(h => h.state)).toEqual(['cleared', 'cleared'])
     s = advanceQuests(s, pack)
     expect(me(s).quest!.step).toBe(1) // waiting for the elite four
     s = advanceQuests(patchMe(s, f => ({ ...f, league: { ...f.league, eliteFourCleared: true, eliteFourBest: 4 } })), pack)
@@ -76,6 +93,7 @@ describe('the seven quest paths', () => {
     s = beatBosses(s)
     expect(completed(s)).toMatchObject({ reward: 'mewtwo', substitute: false })
     expect(s.legends.mewtwo).toBe('kanto')
+    expect(loadGame(serialize(s), pack)).toEqual(s)
   })
 
   it('Giovanni: research lab Lv3 → champion → Mewtwo', () => {
@@ -158,5 +176,72 @@ describe('legends and rewards (R-4)', () => {
     let s = beatBosses(advanceQuests(strong(game('brendan'), { eliteFourBest: 1 }), pack))
     s = advanceMonth(s, pack)
     expect(loadGame(serialize(s), pack)).toEqual(s)
+  })
+})
+
+describe('Codex review #2 regressions', () => {
+  it('I2: hideout targets held by another faction → substitute home nodes; never passed without storming', () => {
+    let s = strong(game('red'))
+    s = { ...s, turn: 5, nodes: s.nodes.map(n => (n.id === 'celadon-city' || n.id === 'saffron-city' ? { ...n, owner: 'johto' } : n)) }
+    s = advanceQuests(s, pack)
+    const recs = me(s).quest!.hideouts
+    expect(recs.map(h => h.state)).toEqual(['active', 'active'])
+    for (const h of recs) {
+      expect(h.node).not.toBe(h.target)
+      expect(pack.nodeIndex[h.node!]!.regionId).toBe('kanto')
+      expect(pack.capitals.kanto).not.toBe(h.node)
+    }
+    s = advanceQuests({ ...s, turn: 6 }, pack)
+    expect(me(s).quest!.step).toBe(0)
+  })
+
+  it('I2: with no free node the records wait (pending) and retry the next month', () => {
+    let s = strong(game('red'))
+    const kantoNodes = new Set(pack.regions.find(r => r.id === 'kanto')!.nodes.map(n => n.id))
+    s = { ...s, turn: 5, nodes: s.nodes.map(n => (kantoNodes.has(n.id) && n.id !== pack.capitals.kanto ? { ...n, owner: 'johto' } : n)) }
+    s = advanceQuests(s, pack)
+    expect(me(s).quest!.hideouts.map(h => h.state)).toEqual(['active', 'pending']) // the capital is the only free target
+    s = { ...s, turn: 6, nodes: s.nodes.map(n => (n.id === 'pewter-city' ? { ...n, owner: 'kanto' } : n)) }
+    s = advanceQuests(s, pack)
+    expect(me(s).quest!.hideouts.map(h => h.state)).toEqual(['active', 'active'])
+    expect(me(s).quest!.step).toBe(0)
+  })
+
+  it('I3: rebels and minor uprisings never pick a node a hideout already holds', () => {
+    let s = advanceQuests({ ...strong(game('red')), turn: 5 }, pack)
+    // Only the hideout nodes would be eligible otherwise.
+    const kantoNodes = pack.regions.find(r => r.id === 'kanto')!.nodes.map(n => n.id)
+    s = { ...s, nodes: s.nodes.map(n => (kantoNodes.includes(n.id) && !['celadon-city', 'saffron-city'].includes(n.id) && n.id !== pack.capitals.kanto ? { ...n, owner: 'johto' } : n)) }
+    s = patchMe(s, f => ({ ...f, stability: { ...f.stability, kanto: 5 } }))
+    s = checkRebels(s, pack)
+    s = checkUprisings({ ...s, tension: { ...s.tension, value: 50 } }, pack)
+    const perNode = new Map<string, number>()
+    for (const r of s.rebellions) perNode.set(r.nodeId, (perNode.get(r.nodeId) ?? 0) + 1)
+    expect([...perNode.values()].every(n => n === 1)).toBe(true)
+  })
+
+  it('I4: quest saves need evidence for every passed step', () => {
+    const base = strong(game('maxie'), { eliteFourBest: 1 })
+    const bad = (fn: (f: Faction) => Faction) => () => loadGame(serialize(patchMe(base, fn)), pack)
+    expect(bad(f => ({ ...f, quest: { ...f.quest!, step: 2 } }))).toThrow(/passed without beating its bosses/)
+    expect(bad(f => ({ ...f, quest: { ...f.quest!, bossesDefeated: ['red'] } }))).toThrow(/not part of this quest/)
+    expect(bad(f => ({ ...f, quest: { ...f.quest!, items: ['red-orb'] } }))).toThrow(/held without beating archie/)
+    expect(bad(f => ({ ...f, quest: { ...f.quest!, items: ['blue-orb'], bossesDefeated: ['archie'] } }))).toThrow(/does not belong to this quest/)
+    expect(bad(f => ({ ...f, quest: { ...f.quest!, step: 4, done: true, bossesDefeated: ['archie'], items: [] }, buildings: { 'research-lab': 3 } }))).toThrow(/not in the legend registry/)
+    expect(bad(f => ({ ...f, quest: null }))).toThrow(/quest "ancient-awakening" missing/)
+    expect(bad(f => ({ ...f, league: { ...f.league, eliteFourBest: 0 }, quest: { ...f.quest!, step: 1 } }))).toThrow(/passed without beating an elite four member/)
+    const red = strong(game('red'))
+    expect(() => loadGame(serialize(patchMe(red, f => ({ ...f, quest: { ...f.quest!, step: 1 } }))), pack)).toThrow(/passed without clearing every hideout/)
+  })
+
+  it('v11 saves migrate: hideoutsSpawned → per-node records (active force → active, gone → cleared)', () => {
+    let s = advanceQuests({ ...strong(game('red')), turn: 5 }, pack)
+    s = storm(s, 'celadon-city')
+    const raw = JSON.parse(serialize(s))
+    raw.schemaVersion = 11
+    for (const f of raw.factions) if (f.quest) { delete f.quest.hideouts; f.quest.hideoutsSpawned = f.id === 'kanto' }
+    const loaded = loadGame(JSON.stringify(raw), pack)
+    expect(loaded.schemaVersion).toBe(12)
+    expect(me(loaded).quest!.hideouts.map(h => h.state).sort()).toEqual(['active', 'cleared'])
   })
 })

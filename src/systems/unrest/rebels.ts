@@ -15,6 +15,7 @@ import { createRng, int, weighted } from '../../core/rng.ts'
 import type { Faction, FactionId, GameState, NodeId, Rebellion, RegionId } from '../../core/types.ts'
 import { topLevel } from '../conquest/invade.ts'
 import { addStability } from './stability.ts'
+import { hideoutRemoved } from '../trainers/quests.ts'
 import { afterUprisingSuppressed } from './uprising.ts'
 
 function hashSeed(state: GameState, ...parts: string[]): number {
@@ -67,7 +68,8 @@ export function raiseRebellion(state: GameState, f: Faction, region: RegionId, n
 /** Non-capital nodes of `f` in `region` with no squad of `f` standing there, in a seeded order. */
 function seizable(state: GameState, f: Faction, region: RegionId, content: ContentPack): NodeId[] {
   const guarded = new Set(f.squads.filter(s => !s.voyage).map(s => s.nodeId))
-  const nodes = state.nodes.filter(n => n.owner === f.id && n.regionId === region && content.capitals[region] !== n.id && !guarded.has(n.id)).map(n => n.id)
+  // One force per node: skip nodes another force already holds (e.g. a hideout, Codex I3).
+  const nodes = state.nodes.filter(n => n.owner === f.id && n.regionId === region && content.capitals[region] !== n.id && !guarded.has(n.id) && !state.rebellions.some(r => r.nodeId === n.id)).map(n => n.id)
   const salt = hashSeed(state, 'order', f.id, region)
   return nodes.sort((a, b) => ((hashSeed(state, a) ^ salt) >>> 0) - ((hashSeed(state, b) ^ salt) >>> 0) || (a < b ? -1 : 1))
 }
@@ -104,5 +106,6 @@ export function suppressAt(state: GameState, attacker: FactionId, node: NodeId, 
   const region = content.nodeIndex[node]!.regionId
   if (r.kind === 'rebels' && r.against === attacker) s = addStability(s, attacker, region, content.balance.unrest.rebels.suppressBonus, content)
   else if (r.kind === 'uprising' || r.kind === 'great-uprising') s = afterUprisingSuppressed(s, attacker, r, content)
+  else if (r.kind === 'hideout' && r.against) s = hideoutRemoved(s, r.against, node, attacker)
   return s
 }
