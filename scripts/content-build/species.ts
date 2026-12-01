@@ -58,7 +58,23 @@ export function classifyLink(species: string, details: ApiEvolutionDetail[]): Ev
   }
   const first = details.find(d => d.trigger.name !== 'use-item') ?? details[0]
   const detail = first ? [first.trigger.name, describeConditions(first)].filter(Boolean).join(': ') : 'unknown'
-  return { species, trigger: 'other', detail }
+  const conditions = first?.trigger.name === 'level-up' ? structuredConditions(first) : undefined
+  return { species, trigger: 'other', detail, ...(conditions ? { conditions } : {}) }
+}
+
+function structuredConditions(d: ApiEvolutionDetail): NonNullable<EvolutionLink['conditions']> | undefined {
+  const r = d as Record<string, unknown>
+  const name = (v: unknown) => (v && typeof v === 'object' && 'name' in v ? String((v as { name: unknown }).name) : undefined)
+  const out: NonNullable<EvolutionLink['conditions']> = {}
+  if (typeof r.min_happiness === 'number') out.friendship = true
+  if (r.time_of_day === 'day' || r.time_of_day === 'night') out.timeOfDay = r.time_of_day
+  const move = name(r.known_move)
+  const item = name(r.held_item)
+  const party = name(r.party_species)
+  if (move) out.knownMove = move
+  if (item) out.heldItem = item
+  if (party) out.partySpecies = party
+  return Object.keys(out).length ? out : undefined
 }
 
 /** Evolution info for every species in a chain with dex <= maxDex. */

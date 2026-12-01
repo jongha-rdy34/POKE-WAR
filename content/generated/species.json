@@ -1551,7 +1551,10 @@
     {
      "species": "crobat",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160"
+     "detail": "level-up: min_happiness=160",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -3993,7 +3996,10 @@
     {
      "species": "lickilicky",
      "trigger": "other",
-     "detail": "level-up: known_move=rollout"
+     "detail": "level-up: known_move=rollout",
+     "conditions": {
+      "knownMove": "rollout"
+     }
     }
    ]
   },
@@ -4184,7 +4190,10 @@
     {
      "species": "blissey",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160"
+     "detail": "level-up: min_happiness=160",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -4223,7 +4232,10 @@
     {
      "species": "tangrowth",
      "trigger": "other",
-     "detail": "level-up: known_move=ancient-power"
+     "detail": "level-up: known_move=ancient-power",
+     "conditions": {
+      "knownMove": "ancient-power"
+     }
     }
    ]
   },
@@ -4925,12 +4937,20 @@
     {
      "species": "espeon",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160, time_of_day=day"
+     "detail": "level-up: min_happiness=160, time_of_day=day",
+     "conditions": {
+      "friendship": true,
+      "timeOfDay": "day"
+     }
     },
     {
      "species": "umbreon",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160, time_of_day=night"
+     "detail": "level-up: min_happiness=160, time_of_day=night",
+     "conditions": {
+      "friendship": true,
+      "timeOfDay": "night"
+     }
     },
     {
      "species": "leafeon",
@@ -6347,7 +6367,10 @@
     {
      "species": "pikachu",
      "trigger": "other",
-     "detail": "level-up: min_happiness=220"
+     "detail": "level-up: min_happiness=220",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -6386,7 +6409,10 @@
     {
      "species": "clefairy",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160"
+     "detail": "level-up: min_happiness=160",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -6426,7 +6452,10 @@
     {
      "species": "jigglypuff",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160"
+     "detail": "level-up: min_happiness=160",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -6465,7 +6494,10 @@
     {
      "species": "togetic",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160"
+     "detail": "level-up: min_happiness=160",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -7016,7 +7048,10 @@
     {
      "species": "ambipom",
      "trigger": "other",
-     "detail": "level-up: known_move=double-hit"
+     "detail": "level-up: known_move=double-hit",
+     "conditions": {
+      "knownMove": "double-hit"
+     }
     }
    ]
   },
@@ -7128,7 +7163,10 @@
     {
      "species": "yanmega",
      "trigger": "other",
-     "detail": "level-up: known_move=ancient-power"
+     "detail": "level-up: known_move=ancient-power",
+     "conditions": {
+      "knownMove": "ancient-power"
+     }
     }
    ]
   },
@@ -7627,7 +7665,11 @@
     {
      "species": "gliscor",
      "trigger": "other",
-     "detail": "level-up: held_item=razor-fang, time_of_day=night"
+     "detail": "level-up: held_item=razor-fang, time_of_day=night",
+     "conditions": {
+      "timeOfDay": "night",
+      "heldItem": "razor-fang"
+     }
     }
    ]
   },
@@ -7909,7 +7951,11 @@
     {
      "species": "weavile",
      "trigger": "other",
-     "detail": "level-up: held_item=razor-claw, time_of_day=night"
+     "detail": "level-up: held_item=razor-claw, time_of_day=night",
+     "conditions": {
+      "timeOfDay": "night",
+      "heldItem": "razor-claw"
+     }
     }
    ]
   },
@@ -8134,7 +8180,10 @@
     {
      "species": "mamoswine",
      "trigger": "other",
-     "detail": "level-up: known_move=ancient-power"
+     "detail": "level-up: known_move=ancient-power",
+     "conditions": {
+      "knownMove": "ancient-power"
+     }
     }
    ]
   },
@@ -10970,7 +11019,10 @@
     {
      "species": "marill",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160"
+     "detail": "level-up: min_happiness=160",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -14876,7 +14928,11 @@
     {
      "species": "roselia",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160, time_of_day=day"
+     "detail": "level-up: min_happiness=160, time_of_day=day",
+     "conditions": {
+      "friendship": true,
+      "timeOfDay": "day"
+     }
     }
    ]
   },
@@ -15641,7 +15697,10 @@
     {
      "species": "lopunny",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160"
+     "detail": "level-up: min_happiness=160",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -15852,7 +15911,11 @@
     {
      "species": "chimecho",
      "trigger": "other",
-     "detail": "level-up: min_happiness=220, time_of_day=night"
+     "detail": "level-up: min_happiness=220, time_of_day=night",
+     "conditions": {
+      "friendship": true,
+      "timeOfDay": "night"
+     }
     }
    ]
   },
@@ -16039,7 +16102,10 @@
     {
      "species": "sudowoodo",
      "trigger": "other",
-     "detail": "level-up: known_move=mimic"
+     "detail": "level-up: known_move=mimic",
+     "conditions": {
+      "knownMove": "mimic"
+     }
     }
    ]
   },
@@ -16079,7 +16145,10 @@
     {
      "species": "mr-mime",
      "trigger": "other",
-     "detail": "level-up: known_move=mimic"
+     "detail": "level-up: known_move=mimic",
+     "conditions": {
+      "knownMove": "mimic"
+     }
     }
    ]
   },
@@ -16118,7 +16187,11 @@
     {
      "species": "chansey",
      "trigger": "other",
-     "detail": "level-up: held_item=oval-stone, time_of_day=day"
+     "detail": "level-up: held_item=oval-stone, time_of_day=day",
+     "conditions": {
+      "timeOfDay": "day",
+      "heldItem": "oval-stone"
+     }
     }
    ]
   },
@@ -16339,7 +16412,10 @@
     {
      "species": "snorlax",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160"
+     "detail": "level-up: min_happiness=160",
+     "conditions": {
+      "friendship": true
+     }
     }
    ]
   },
@@ -16378,7 +16454,11 @@
     {
      "species": "lucario",
      "trigger": "other",
-     "detail": "level-up: min_happiness=160, time_of_day=day"
+     "detail": "level-up: min_happiness=160, time_of_day=day",
+     "conditions": {
+      "friendship": true,
+      "timeOfDay": "day"
+     }
     }
    ]
   },
@@ -16777,7 +16857,10 @@
     {
      "species": "mantine",
      "trigger": "other",
-     "detail": "level-up: party_species=remoraid"
+     "detail": "level-up: party_species=remoraid",
+     "conditions": {
+      "partySpecies": "remoraid"
+     }
     }
    ]
   },

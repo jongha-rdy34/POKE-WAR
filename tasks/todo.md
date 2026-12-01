@@ -212,6 +212,16 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 
 ## Phase 3: Battle & Battle View
 
+### E1: 특수 조건 진화 — 함께한 기간 방식 (SPEC 해결된 질문 9)
+**Description:** 친밀도·시간대·기술 조건 진화 26건을 월 처리에서 자동 판정한다. 포켓몬 개체에 획득 턴(`acquiredTurn`)을 기록한다. 친밀도 = 보유 개월 ≥ max(최소, 기본 − 연구 시설 레벨 × 단축) + 레벨 기본값. 시간대 = 달 홀짝. 기술·지닌 도구·동료 종 조건 = 레벨로 대체. 수치는 `balance.evolution`.
+**Acceptance criteria:**
+- [x] 연구 시설 Lv0/Lv3/Lv5에서 골뱃→크로뱃 시점이 계산값과 같다
+- [x] 이브이→에브이/블래키가 달 홀짝으로 갈린다
+- [x] 기술·도구 조건은 레벨 대체, 토중몬→껍질몬(shed)은 지원하지 않음
+**Verification:** `npm test -- special-evolution`
+**Dependencies:** Checkpoint 2
+**Files:** `scripts/content-build/species.ts`, `content/generated/species.json`, `src/systems/roster/special-evolution.ts`, `tests/systems/special-evolution.test.ts`
+
 ### T16: 전투 계약 (`spec/SPEC-battle.md` 초안)
 **Description:** 다음 내용을 기획서 초안과 TypeScript 타입으로 작성한다.
 - 격자 크기, 진영 칸, 틱 속도

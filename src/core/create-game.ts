@@ -2,8 +2,8 @@ import type { ContentPack } from '../content/load.ts'
 import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
-/** Bumped once for phase 2 state additions (dev period: one bump per phase). */
-export const SCHEMA_VERSION = 2
+/** Bumped once per phase while in development (3 = phase 3: acquiredTurn, battle state). */
+export const SCHEMA_VERSION = 3
 
 export interface NewGameOptions {
   seed: number

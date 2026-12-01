@@ -47,6 +47,8 @@ export interface PokemonInstance {
   hp: number
   /** Turn on which it fainted (cannot fight the following month), or null. */
   faintedTurn: number | null
+  /** Turn it joined the faction (friendship evolutions count months held). */
+  acquiredTurn: number
 }
 
 export interface MapNode {

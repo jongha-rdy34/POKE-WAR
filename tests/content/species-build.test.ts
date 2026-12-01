@@ -25,7 +25,8 @@ describe('analyzeChain', () => {
     const to = Object.fromEntries(chain.eevee!.to.map(l => [l.species, l]))
     expect(to.vaporeon).toEqual({ species: 'vaporeon', trigger: 'stone', item: 'water-stone' })
     expect(to.leafeon).toEqual({ species: 'leafeon', trigger: 'stone', item: 'leaf-stone' })
-    expect(to.espeon?.trigger).toBe('other')
+    expect(to.espeon).toMatchObject({ trigger: 'other', conditions: { friendship: true, timeOfDay: 'day' } })
+    expect(to.umbreon).toMatchObject({ trigger: 'other', conditions: { friendship: true, timeOfDay: 'night' } })
     expect(to.sylveon).toBeUndefined() // dex 700
     expect(chain.sylveon).toBeUndefined()
     expect(chain.eevee).toMatchObject({ stage: 1, maxStage: 2 })
@@ -59,11 +60,17 @@ describe('analyzeChain: gen 1–4 mechanics win over later-game alternatives', (
     expect(to.slowking).toEqual({ species: 'slowking', trigger: 'trade', item: 'kings-rock' })
   })
 
-  it('happiny: oval stone is a held item → other, not a stone evolution', () => {
+  it('happiny: oval stone is a held item → other with structured conditions', () => {
     const chain = analyzeChain(fx('evolution-chain-51'), 493)
     const link = chain.happiny!.to[0]!
     expect(link.trigger).toBe('other')
     expect(link.detail).toMatch(/oval-stone/)
+    expect(link.conditions).toEqual({ heldItem: 'oval-stone', timeOfDay: 'day' })
+  })
+
+  it('chansey → blissey: friendship only', () => {
+    const chain = analyzeChain(fx('evolution-chain-51'), 493)
+    expect(chain.chansey!.to[0]).toMatchObject({ trigger: 'other', conditions: { friendship: true } })
   })
 
   it('phione and manaphy are unrelated roots (link without evolution details)', () => {

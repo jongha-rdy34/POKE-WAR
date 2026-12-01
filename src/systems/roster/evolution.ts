@@ -13,7 +13,7 @@ import { expForLevel, levelForExp, MAX_LEVEL } from './exp.ts'
 import { maxHp } from './stats.ts'
 
 /** Keeps damage taken: HP moves by the change in max HP; fainted stays at 0. */
-function changeForm(mon: PokemonInstance, species: string, level: number, content: ContentPack): PokemonInstance {
+export function changeForm(mon: PokemonInstance, species: string, level: number, content: ContentPack): PokemonInstance {
   const before = maxHp(content.species[mon.species]!, mon.level, content.balance)
   const after = maxHp(content.species[species]!, level, content.balance)
   return { ...mon, species, level, hp: mon.hp === 0 ? 0 : Math.max(1, mon.hp + after - before) }

@@ -26,6 +26,14 @@ export const EvolutionLink = z.object({
   item: Slug.optional(),
   /** Free-text PokeAPI condition for `other` (friendship, time of day…). */
   detail: z.string().optional(),
+  /** Structured conditions of an `other` (level-up) evolution; SPEC 해결된 질문 9 maps them to game rules. */
+  conditions: z.object({
+    friendship: z.boolean().optional(),
+    timeOfDay: z.enum(['day', 'night']).optional(),
+    knownMove: Slug.optional(),
+    heldItem: Slug.optional(),
+    partySpecies: Slug.optional(),
+  }).optional(),
 })
 
 export const Species = z.object({
@@ -238,6 +246,16 @@ export const Balance = z.object({
     stoneAlternativePokedollar: z.number().int().positive(),
     /** Trade evolution via the exchange building: cost × exchange effect (discount by level). */
     tradePokedollar: z.number().int().positive(),
+    /** Friendship evolutions (SPEC 해결된 질문 9): months held ≥ max(min, base − perLevel × research-lab level). */
+    friendshipBaseMonths: z.number().int().min(0),
+    friendshipMinMonths: z.number().int().min(0),
+    friendshipMonthsPerResearchLevel: z.number().min(0),
+    /** Level a friendship evolution also needs (none of them has its own level condition). */
+    friendshipMinLevel: z.number().int().min(1).max(100),
+    /** Which calendar months count as day; the others are night (time-of-day evolutions). */
+    dayMonths: z.enum(['odd', 'even']),
+    /** Level that replaces known-move, held-item and party-species conditions. */
+    conditionLevel: z.number().int().min(1).max(100),
   }),
   recovery: z.object({
     /** Monthly HP recovery as a fraction of max HP (pokemon-center effect is added). */

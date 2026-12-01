@@ -239,7 +239,13 @@
     "stoneResource": "evolution-stone",
     "stoneCost": 1,
     "stoneAlternativePokedollar": 1500,
-    "tradePokedollar": 500
+    "tradePokedollar": 500,
+    "friendshipBaseMonths": 6,
+    "friendshipMinMonths": 1,
+    "friendshipMonthsPerResearchLevel": 1,
+    "friendshipMinLevel": 15,
+    "dayMonths": "odd",
+    "conditionLevel": 30
   },
   "recovery": {
     "monthlyRate": 0.25

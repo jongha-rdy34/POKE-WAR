@@ -10,6 +10,7 @@ import { attemptCapture, generateEncounters, skipEncounter } from './roster/capt
 import { evolvePokemon, useRareCandy } from './roster/evolution.ts'
 import { releasePokemon } from './roster/pokemon.ts'
 import { monthlyRecovery } from './roster/recovery.ts'
+import { specialEvolutions } from './roster/special-evolution.ts'
 import { idleTraining } from './roster/training.ts'
 import { grantStarters } from './roster/starters.ts'
 
@@ -17,8 +18,8 @@ export const SYSTEM_HOOKS: TurnHooks = {
   income: [(s, c) => collectIncome(s, c, buildingYield), payUpkeep],
   // Encounters for the month that starts after this one.
   events: [(s, c) => generateEncounters(s, c, s.turn + 1)],
-  // After battles (phase 3): idle training, then monthly recovery.
-  'movement-battle': [idleTraining, monthlyRecovery],
+  // After battles (phase 3): idle training, special-condition evolutions, then monthly recovery.
+  'movement-battle': [idleTraining, specialEvolutions, monthlyRecovery],
 }
 
 export const COMMAND_HANDLERS: CommandHandlers = {
