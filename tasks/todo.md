@@ -276,9 +276,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T20: battle-view 기본
 **Description:** PixiJS로 격자를 그리고, 스프라이트를 올린다(아군 후면, 적 정면). 스프라이트를 못 불러오면 아이콘으로 대체한다. `BattleLog`를 재생해 이동 트윈과 HP 바를 보여 준다. 재생 컨트롤은 1x/2x/4x, 일시정지, 건너뛰기다. 이 화면은 로그만 읽는다.
 **Acceptance criteria:**
-- [ ] 10:10 로그를 끝까지 재생하면 최종 HP가 로그와 같다
-- [ ] 건너뛰면 즉시 결과 화면이 나온다
-- [ ] 내장 GPU 노트북에서 30fps 이상(FPS 표시 디버그 토글)
+- [x] 10:10 로그를 끝까지 재생하면 최종 HP가 로그와 같다
+- [x] 건너뛰면 즉시 결과 화면이 나온다
+- [x] 내장 GPU 노트북에서 30fps 이상(FPS 표시 디버그 토글)
 **Verification:** 브라우저 수동 확인, 로그 재생 단위 테스트(재생 상태 계산 부분)
 **Dependencies:** T16 (T17~T19와 병렬 가능, 고정 로그 픽스처로 개발)
 **Files:** `src/battle-view/BattleScene.ts`, `src/battle-view/playback.ts`, `src/battle-view/BattleView.tsx`, `tests/battle-view/playback.test.ts`

@@ -1,0 +1,101 @@
+/**
+ * Pure playback model: what the battle looks like at a (fractional) tick.
+ * BattleScene renders it; no Pixi here so it can be unit tested in Node.
+ */
+import type { BattleEvent, BattleLog, Cell } from '../systems/battle/types.ts'
+
+/** Ticks a one-tile move animation takes. */
+export const TWEEN_TICKS = 6
+/** Ticks an attack effect stays on screen. */
+export const EFFECT_TICKS = 8
+/** Ticks a fainted/withdrawn unit fades before disappearing. */
+export const FADE_TICKS = 10
+
+export interface UnitFrame {
+  unit: number
+  x: number
+  y: number
+  hp: number
+  maxHp: number
+  visible: boolean
+  fainting: boolean
+}
+
+export interface EffectFrame {
+  unit: number
+  target: number
+  move: string
+  area: boolean
+  from: Cell
+  to: Cell
+  /** 0..1 */
+  progress: number
+}
+
+export interface Frame {
+  tick: number
+  units: UnitFrame[]
+  effects: EffectFrame[]
+}
+
+export interface Playback {
+  duration: number
+  at(tick: number): Frame
+}
+
+export function createPlayback(log: BattleLog): Playback {
+  const events: BattleEvent[] = log.events
+  const lastTick = events.at(-1)?.tick ?? 0
+  const duration = Math.max(log.result.ticks, lastTick) + FADE_TICKS
+
+  return {
+    duration,
+    at(tick: number): Frame {
+      const pos: Cell[] = log.units.map(u => u.start)
+      const tween: ({ from: Cell; to: Cell; start: number } | null)[] = log.units.map(() => null)
+      const hp = log.units.map(u => u.hpStart)
+      const gone: (number | null)[] = log.units.map(() => null)
+      const effects: EffectFrame[] = []
+      for (const e of events) {
+        if (e.tick > tick) break
+        switch (e.type) {
+          case 'move':
+            tween[e.unit] = { from: e.from, to: e.to, start: e.tick }
+            pos[e.unit] = e.to
+            break
+          case 'damage':
+            hp[e.target] = e.hpAfter
+            break
+          case 'faint':
+          case 'withdraw':
+            gone[e.unit] = e.tick
+            break
+          case 'use-move':
+            if (tick - e.tick < EFFECT_TICKS) {
+              effects.push({ unit: e.unit, target: e.target, move: e.move, area: e.area, from: pos[e.unit]!, to: pos[e.target]!, progress: (tick - e.tick) / EFFECT_TICKS })
+            }
+            break
+          case 'miss':
+            break
+        }
+      }
+      const units = log.units.map((u, i): UnitFrame => {
+        const t = tween[i]
+        let x = pos[i]!.x
+        let y = pos[i]!.y
+        if (t && tick - t.start < TWEEN_TICKS) {
+          const k = Math.max(0, (tick - t.start) / TWEEN_TICKS)
+          x = t.from.x + (t.to.x - t.from.x) * k
+          y = t.from.y + (t.to.y - t.from.y) * k
+        }
+        const goneAt = gone[i] ?? null
+        return {
+          unit: i, x, y, hp: hp[i]!, maxHp: u.maxHp,
+          fainting: goneAt !== null && tick - goneAt < FADE_TICKS,
+          visible: goneAt === null || tick - goneAt < FADE_TICKS,
+        }
+      })
+      return { tick, units, effects }
+    },
+  }
+}
