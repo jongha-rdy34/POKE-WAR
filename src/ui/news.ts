@@ -1,0 +1,60 @@
+/**
+ * 소식지 (C4): the event log as Korean news. No new save data: the player sees everything about
+ * its own faction and the public events (league, invasions, capitals) of the others.
+ */
+import type { ContentPack } from '../content/load.ts'
+import type { GameEvent, GameState } from '../core/types.ts'
+
+export interface NewsItem {
+  turn: number
+  faction: string | null
+  text: string
+  mine: boolean
+}
+
+/** Events everyone hears about. */
+const PUBLIC = new Set<GameEvent['type']>([
+  'gym-cleared', 'elite-four-cleared', 'became-champion', 'invasion', 'node-captured', 'capital-lost', 'capital-recovered', 'faction-defeated', 'game-ended', 'squad-sailed',
+])
+
+export function newsText(e: GameEvent, content: ContentPack): string | null {
+  const region = (id: string | null | undefined) => (id ? content.regions.find(r => r.id === id)?.name ?? id : '주인 없음')
+  const node = (id: string) => content.nodeIndex[id]?.node.name ?? id
+  const sp = (id: string) => content.species[id]?.name.ko ?? id
+  switch (e.type) {
+    case 'gym-cleared': return `${region(e.faction)}: ${e.leader}에게 이겨 배지 ${e.badges}개${e.auto ? ' (도전 없이 클리어)' : ''}`
+    case 'elite-four-cleared': return `${region(e.faction)}: 사천왕 통과 — 이제 다른 지역을 침공할 수 있다`
+    case 'became-champion': return `${region(e.faction)}: ${e.defeated}을(를) 꺾고 챔피언이 되었다`
+    case 'invasion': return `${region(e.faction)}의 부대가 ${node(e.nodeId)}(${region(e.defender)})를 침공해 ${e.won ? '승리' : '패배'}${e.garrison ? ' (수비대와 교전)' : ''}${e.won && !e.champion ? ' · 비챔피언 침공' : ''}`
+    case 'node-captured': return `${node(e.nodeId)}: ${region(e.from)} → ${region(e.faction)} 점령`
+    case 'capital-lost': return `${region(e.faction)}: 수도 ${node(e.nodeId)} 함락! ${e.deadline + 1}턴 말까지 되찾지 못하면 패배`
+    case 'capital-recovered': return `${region(e.faction)}: 수도 ${node(e.nodeId)} 탈환`
+    case 'faction-defeated': return `${region(e.faction)} 진영 패배`
+    case 'squad-sailed': return `${region(e.faction)}의 부대가 ${node(e.from)}에서 ${node(e.to)}(으)로 출항 (${e.arriveTurn + 1}턴 말 도착)`
+    case 'squad-formed': return `부대 편성 (${node(e.nodeId)})`
+    case 'squad-moved': return `부대 이동: ${node(e.from)} → ${node(e.to)}`
+    case 'squad-disbanded': return e.defeated ? '부대가 패배해 흩어졌다' : '부대 해산'
+    case 'capture-succeeded': return `${sp(e.species)} Lv${e.level} 포획`
+    case 'evolved': return `${sp(e.from)} → ${sp(e.to)} 진화`
+    case 'league-challenge-failed': return `도전 실패 · 포켓달러 −${e.penalty}`
+    case 'building-upgraded': return `${content.buildings.find(b => b.id === e.building)?.name ?? e.building} Lv${e.level}`
+    case 'game-ended': return e.reason === 'conquest' ? `${region(e.winner)}의 정복 승리` : e.reason === 'defeat' ? '패배 — 수도를 되찾지 못했다' : '기한 종료'
+    default: return null
+  }
+}
+
+/** News of the last `months` months, newest first. */
+export function newsItems(game: GameState, content: ContentPack, months = 3): NewsItem[] {
+  const me = game.factions.find(f => f.controller === 'player')?.id ?? null
+  const since = game.turn - months + 1
+  const out: NewsItem[] = []
+  for (const e of game.log) {
+    if (e.turn < since) continue
+    const faction = 'faction' in e ? e.faction : null
+    const mine = faction === me || (e.type === 'invasion' && e.defender === me) || (e.type === 'node-captured' && e.from === me)
+    if (!mine && !PUBLIC.has(e.type)) continue
+    const text = newsText(e, content)
+    if (text) out.push({ turn: e.turn, faction, text, mine })
+  }
+  return out.reverse()
+}

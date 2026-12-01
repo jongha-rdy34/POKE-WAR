@@ -94,6 +94,27 @@ describe('C1 squads', () => {
   })
 })
 
+describe('C5 recommended formation', () => {
+  it('rear at the back column, hold in the middle, assault at the front (mirrored for the defender)', () => {
+    const g = pack.balance.battle.grids.war!
+    const members = [{ pokemonId: 'a', species: 'machamp' }, { pokemonId: 'b', species: 'alakazam' }, { pokemonId: 'c', species: 'snorlax' }]
+    const roles = { a: 'assault', b: 'rear', c: 'hold' } as const
+    const att = recommendFormation(members, 'attacker', 'war', pack, roles)
+    expect(att.map(o => o.cell.x)).toEqual([g.deployColumns - 1, 0, Math.round((g.deployColumns - 1) / 2)])
+    const def = recommendFormation(members, 'defender', 'war', pack, roles)
+    expect(def.map(o => o.cell.x)).toEqual([g.width - g.deployColumns, g.width - 1, g.width - 1 - Math.round((g.deployColumns - 1) / 2)])
+    // Default roles from move reach: alakazam (range 4) goes to the back.
+    expect(recommendFormation([members[1]!], 'attacker', 'war', pack)[0]).toMatchObject({ role: 'rear', cell: { x: 0 } })
+  })
+
+  it('spills to the next column when one is full and never reuses a cell', () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({ pokemonId: `r${i}`, species: 'alakazam' }))
+    const out = recommendFormation(many, 'attacker', 'war', pack)
+    expect(new Set(out.map(o => `${o.cell.x},${o.cell.y}`)).size).toBe(10)
+    expect(out.filter(o => o.cell.x === 0)).toHaveLength(pack.balance.battle.grids.war!.height)
+  })
+})
+
 describe('C2 invasions', () => {
   it('another region needs the elite four; retaking own-region nodes does not', () => {
     const s = withSquadAt(strong(), 'viridian-city')

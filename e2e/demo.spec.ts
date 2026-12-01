@@ -4,7 +4,7 @@ test('new game → month → mock battle replay → result → map', async ({ pa
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
 
-  await page.goto('/')
+  await page.goto('/?dev=1')
   await expect(page.getByRole('note')).toContainText('비공식·비영리 팬게임')
 
   // New game: Kanto, Red/Leaf, Charmander, 24 months.

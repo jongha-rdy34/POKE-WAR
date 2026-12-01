@@ -10,6 +10,8 @@ export const TWEEN_TICKS = 6
 export const DASH_TICKS = 2
 /** Ticks an attack effect stays on screen. */
 export const EFFECT_TICKS = 8
+/** Ticks a type-matchup caption floats above the target. */
+export const CAPTION_TICKS = 12
 /** Ticks a fainted/withdrawn unit fades before disappearing. */
 export const FADE_TICKS = 10
 
@@ -37,10 +39,26 @@ export interface EffectFrame {
   progress: number
 }
 
+/** Type-matchup caption over a unit (C5 상성 문구). */
+export interface CaptionFrame {
+  unit: number
+  kind: 'super' | 'weak' | 'immune' | 'miss'
+  /** 0..1 */
+  progress: number
+}
+
+export const CAPTION_TEXT: Record<CaptionFrame['kind'], string> = {
+  super: '효과가 굉장했다!',
+  weak: '효과가 별로인 듯하다…',
+  immune: '효과가 없다',
+  miss: '빗나갔다',
+}
+
 export interface Frame {
   tick: number
   units: UnitFrame[]
   effects: EffectFrame[]
+  captions: CaptionFrame[]
 }
 
 export interface Playback {
@@ -62,6 +80,10 @@ export function createPlayback(log: BattleLog): Playback {
       const hp = log.units.map(u => u.hpStart)
       const gone: (number | null)[] = log.units.map(() => null)
       const effects: EffectFrame[] = []
+      const captions: CaptionFrame[] = []
+      const caption = (unit: number, kind: CaptionFrame['kind'], at: number) => {
+        if (tick - at < CAPTION_TICKS) captions.push({ unit, kind, progress: (tick - at) / CAPTION_TICKS })
+      }
       for (const e of events) {
         if (e.tick > tick) break
         switch (e.type) {
@@ -78,6 +100,9 @@ export function createPlayback(log: BattleLog): Playback {
             break
           case 'damage':
             hp[e.target] = e.hpAfter
+            if (e.effectiveness === 0) caption(e.target, 'immune', e.tick)
+            else if (e.effectiveness > 1) caption(e.target, 'super', e.tick)
+            else if (e.effectiveness < 1) caption(e.target, 'weak', e.tick)
             break
           case 'faint':
           case 'withdraw':
@@ -89,6 +114,7 @@ export function createPlayback(log: BattleLog): Playback {
             }
             break
           case 'miss':
+            caption(e.target, 'miss', e.tick)
             break
         }
       }
@@ -115,7 +141,7 @@ export function createPlayback(log: BattleLog): Playback {
           trailFrom: moving && t?.dash ? t.path[0]! : null,
         }
       })
-      return { tick, units, effects }
+      return { tick, units, effects, captions }
     },
   }
 }

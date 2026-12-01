@@ -69,3 +69,43 @@ describe('ui store: league flow (L5)', () => {
     if (s.screen === 'battle-result') expect(s.game.factions.find(f => f.id === 'kanto')!.badges).toBe(1)
   })
 })
+
+describe('ui store: invasion flow (C4)', () => {
+  const setup = async (node: string) => {
+    const { makePokemon } = await import('../../src/systems/roster/pokemon.ts')
+    const pack = parseContentPack(readContentDir('content'))
+    let s: UiState = reduce({ screen: 'new-game' }, { type: 'start', options: { seed: 8, playerRegion: 'kanto', playerTrainer: 'giovanni', gender: 'male', length: 24 } })
+    if (s.screen !== 'map') throw new Error('map')
+    const strong = Array.from({ length: 6 }, (_, i) => makePokemon(`m${i}`, 'mewtwo', 95, pack))
+    s = { ...s, game: { ...s.game, factions: s.game.factions.map(f => (f.id === 'kanto'
+      ? { ...f, pokemon: strong, league: { ...f.league, eliteFourCleared: true }, squads: [{ id: 'sq-kanto-1', nodeId: node, pokemonIds: strong.map(p => p.id), movedTurn: null, voyage: null }], nextSquadId: 2 }
+      : f)) } }
+    return { s, units: strong.map((p, i) => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 2, y: i } })) }
+  }
+
+  it('land: pre-battle → battle → result, and the node is ours', async () => {
+    const { s: s0, units } = await setup('viridian-city')
+    let s = reduce(s0, { type: 'open-pre-battle', purpose: { kind: 'invasion', squadId: 'sq-kanto-1', target: 'new-bark-town' } })
+    expect(s.screen).toBe('pre-battle')
+    s = reduce(s, { type: 'start-battle', units, tactic: 'aggressive' })
+    expect(s.screen).toBe('battle')
+    s = reduce(s, { type: 'battle-finished' })
+    expect(s.screen).toBe('battle-result')
+    if (s.screen === 'battle-result') expect(s.game.nodes.find(n => n.id === 'new-bark-town')!.owner).toBe('kanto')
+  })
+
+  it('sea: sets sail without a replay and shows the result screen', async () => {
+    const { s: s0, units } = await setup('vermilion-city')
+    let s = reduce(s0, { type: 'open-pre-battle', purpose: { kind: 'invasion', squadId: 'sq-kanto-1', target: 'olivine-city' } })
+    s = reduce(s, { type: 'start-battle', units, tactic: 'aggressive' })
+    expect(s.screen).toBe('battle-result')
+    if (s.screen === 'battle-result') expect(s.game.factions.find(f => f.id === 'kanto')!.squads[0]!.voyage?.to).toBe('olivine-city')
+  })
+
+  it('a blocked invasion (units outside the squad) stays on pre-battle with the reason', async () => {
+    const { s: s0 } = await setup('viridian-city')
+    let s = reduce(s0, { type: 'open-pre-battle', purpose: { kind: 'invasion', squadId: 'sq-kanto-1', target: 'new-bark-town' } })
+    s = reduce(s, { type: 'start-battle', units: [{ pokemonId: 'nope', role: 'assault', cell: { x: 0, y: 0 } }], tactic: 'aggressive' })
+    expect(s).toMatchObject({ screen: 'pre-battle', error: expect.stringMatching(/not in the squad/) })
+  })
+})

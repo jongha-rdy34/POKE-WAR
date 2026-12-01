@@ -9,7 +9,7 @@ import { battleMove } from '../content/moves.ts'
 import type { BattleLog } from '../systems/battle/types.ts'
 import { EffectLayer } from './effects/EffectLayer.ts'
 import { TYPE_COLORS } from './effects/kinds.ts'
-import type { Frame } from './playback.ts'
+import { CAPTION_TEXT, type Frame } from './playback.ts'
 
 interface UnitView {
   root: Container
@@ -22,6 +22,8 @@ export class BattleScene {
   private readonly units: UnitView[] = []
   private readonly effects: EffectLayer
   private readonly trails = new Graphics()
+  private readonly captionLayer = new Container()
+  private readonly captionPool: Text[] = []
   private readonly app: Application
   private readonly log: BattleLog
   private readonly content: ContentPack
@@ -45,6 +47,7 @@ export class BattleScene {
       return { type: m.type, kind: battleMove(m, content) }
     })
     app.stage.addChild(this.effects.root)
+    app.stage.addChild(this.captionLayer)
   }
 
   private drawGrid(): Graphics {
@@ -118,6 +121,27 @@ export class BattleScene {
       v.hpBar.rect(4, 2, w * ratio, 5).fill({ color: ratio > 0.5 ? 0x4cd964 : ratio > 0.2 ? 0xffcc00 : 0xff3b30 })
     })
     this.effects.render(frame.effects)
+    this.renderCaptions(frame)
+  }
+
+  /** Type-matchup captions float up over the target and fade (C5). Text objects are pooled. */
+  private renderCaptions(frame: Frame): void {
+    frame.captions.forEach((c, i) => {
+      let t = this.captionPool[i]
+      if (!t) {
+        t = new Text({ text: '', style: { fill: 0xffffff, fontSize: Math.max(11, Math.round(this.cell * 0.2)), fontWeight: '700', stroke: { color: 0x000000, width: 3 } } })
+        t.anchor.set(0.5, 1)
+        this.captionPool.push(t)
+        this.captionLayer.addChild(t)
+      }
+      const u = frame.units[c.unit]!
+      t.text = CAPTION_TEXT[c.kind]
+      t.style.fill = c.kind === 'super' ? 0xffd34d : c.kind === 'immune' || c.kind === 'miss' ? 0xc8ccd4 : 0x9fc2ff
+      t.visible = true
+      t.alpha = 1 - c.progress * 0.8
+      t.position.set(u.x * this.cell + this.cell / 2, u.y * this.cell - c.progress * this.cell * 0.4 + 4)
+    })
+    for (let i = frame.captions.length; i < this.captionPool.length; i++) this.captionPool[i]!.visible = false
   }
 
   get ticker() {

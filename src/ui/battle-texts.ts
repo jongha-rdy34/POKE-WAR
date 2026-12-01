@@ -1,5 +1,6 @@
 import type { ContentPack } from '../content/load.ts'
 import type { GameState } from '../core/types.ts'
+import { adjacentNodes } from '../systems/league/army.ts'
 import { gymTeam } from '../systems/league/teams.ts'
 import type { BattlePurpose } from './store.ts'
 
@@ -19,5 +20,16 @@ export function battleTexts(purpose: BattlePurpose, game: GameState, content: Co
     }
     case 'league':
       return { title: '사천왕 → 챔피언 도전', description: '사천왕 4연전 후 챔피언과 싸웁니다. 체력은 연전 동안 이어지고, 지면 그 자리에서 끝납니다.' }
+    case 'invasion': {
+      const node = content.nodeIndex[purpose.target]?.node
+      const owner = game.nodes.find(n => n.id === purpose.target)?.owner
+      const region = content.regions.find(r => r.id === owner)?.name ?? '주인 없음'
+      const squad = player.squads.find(s => s.id === purpose.squadId)
+      const bySea = !!squad && !adjacentNodes(squad.nodeId, content).includes(purpose.target)
+      return {
+        title: `침공: ${node?.name ?? purpose.target} (${region})`,
+        description: `이기면 거점을 점령하고 부대가 들어갑니다. 전쟁 전투(최대 10마리)이고, 이 부대의 포켓몬만 출전합니다.${bySea ? ' 해로 침공이라 지금 출항하고, 도착하는 달 말에 이 진형으로 싸웁니다.' : ''}`,
+      }
+    }
   }
 }

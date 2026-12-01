@@ -46,7 +46,8 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .battle-controls button[aria-pressed="true"] { background: #c0392b; color: #fff; border-color: #c0392b; }
 .battle-time, .fps { font-variant-numeric: tabular-nums; font-size: 0.85rem; }
 .formation { display: grid; gap: 4px; max-width: 360px; }
-.slot { min-height: 40px; padding: 2px; font-size: 0.8rem; background: #22324a; color: #fff; border-color: #3a4b66; }
+.slot { min-height: 48px; padding: 2px; font-size: 0.75rem; background: #22324a; color: #fff; border-color: #3a4b66; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.slot img { image-rendering: pixelated; pointer-events: none; }
 .slot.moving { outline: 3px solid #f7d02c; }
 .pre-battle select { margin-left: 6px; }
 .tag.army { background: #fff3cd; color: #7a5600; }
@@ -60,3 +61,16 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .gender.male { color: #2a6fd6; }
 .gender.female { color: #d63a6f; }
 .gender.genderless { color: #6b7280; }
+.scout-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.scout-list li { display: flex; align-items: center; gap: 4px; font-size: 0.85rem; }
+.squads { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.squad { border: 1px solid #d5d9e0; border-radius: 6px; padding: 6px 8px; }
+.squad-members { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 0.85rem; margin: 4px 0; }
+.squad-members .fainted { color: #8a5a00; text-decoration: line-through; }
+.squad-actions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tag.squad { background: #e8eefb; color: #23407a; }
+.tag.squad.mine { background: #23407a; color: #fff; }
+.news ul { list-style: none; padding: 0; margin: 0; max-height: 220px; overflow-y: auto; font-size: 0.85rem; }
+.news li { padding: 2px 0; border-bottom: 1px solid #eef0f3; }
+.news li.mine { font-weight: 600; }
+.game-over { border: 2px solid #c0392b; }

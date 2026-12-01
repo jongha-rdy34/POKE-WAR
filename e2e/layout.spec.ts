@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function newGame(page: Page) {
-  await page.goto('/')
+  await page.goto('/?dev=1')
   await page.getByRole('radio', { name: /^관동/ }).check()
   await page.getByRole('radio', { name: /레드 \| 리프/ }).check()
   await page.getByRole('radio', { name: '파이리' }).check()

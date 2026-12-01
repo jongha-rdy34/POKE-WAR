@@ -7,7 +7,10 @@ import { Buildings } from '../panels/Buildings.tsx'
 import { Encounters } from '../modals/Encounter.tsx'
 import { adjacentNodes } from '../../systems/league/army.ts'
 import { League } from '../panels/League.tsx'
+import { GameOver } from '../panels/GameOver.tsx'
+import { News } from '../panels/News.tsx'
 import { Roster } from '../panels/Roster.tsx'
+import { Squads } from '../panels/Squads.tsx'
 import type { BattlePurpose } from '../store.ts'
 
 interface Props {
@@ -16,7 +19,8 @@ interface Props {
   onNextMonth: () => void
   onQuit: () => void
   onCommand: (cmd: Command) => void
-  onMockBattle: () => void
+  /** Dev only (`?dev=1`): mock battles are hidden from normal play (review N13). */
+  onMockBattle?: () => void
   onChallenge: (purpose: BattlePurpose) => void
 }
 
@@ -39,7 +43,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
         <span>턴 {game.turn}{game.length === 'unlimited' ? '' : ` / ${game.length}`}</span>
         {game.status === 'ended' && <span className="ended">게임 종료</span>}
         <button type="button" className="primary" onClick={onNextMonth} disabled={game.status === 'ended'}>다음 달</button>
-        <button type="button" onClick={onMockBattle} disabled={game.status === 'ended'}>모의 전투</button>
+        {onMockBattle && <button type="button" onClick={onMockBattle} disabled={game.status === 'ended'}>모의 전투</button>}
         <button type="button" onClick={onQuit}>새 게임</button>
       </header>
 
@@ -50,9 +54,12 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
         </p>
       )}
 
+      <GameOver content={content} game={game} />
+      <News content={content} game={game} />
       {player && <Encounters content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <Roster content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <League content={content} game={game} faction={player} onChallenge={onChallenge} />}
+      {player && <Squads content={content} game={game} faction={player} onCommand={onCommand} onInvade={onChallenge} />}
       {player && <Buildings content={content} game={game} faction={player} onCommand={onCommand} />}
 
       <div className="regions">
@@ -69,6 +76,11 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
                   {node.port && <span className="tag port">항구</span>}
                   {game.factions.filter(f => f.armyNodeId === node.id).map(f => (
                     <span key={f.id} className="tag army">본대: {trainerName(f.trainerId)}</span>
+                  ))}
+                  {game.factions.flatMap(f => f.squads.filter(s => s.nodeId === node.id && !s.voyage).map(s => ({ f, s }))).map(({ f, s }) => (
+                    <span key={s.id} className={`tag squad${f.id === player?.id ? ' mine' : ''}`}>
+                      부대: {regionName(f.id)} {s.pokemonIds.length}마리
+                    </span>
                   ))}
                   {player && player.armyMovedTurn !== game.turn && adjacentNodes(player.armyNodeId, content).includes(node.id) && ownerOf(node.id) === player.id && (
                     <button type="button" className="small" aria-label={`본대를 ${node.name}(으)로 이동`} onClick={() => onCommand({ type: 'move-army', faction: player.id, to: node.id })}>

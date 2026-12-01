@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type DragEvent, type ReactNode } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import type { BattleKind, BattleRole, BattleTactic, DeployOrder, GameState, GridCell } from '../../core/types.ts'
-import { defaultRole as roleFor } from '../../systems/battle/deploy.ts'
+import { defaultRole as roleFor, recommendFormation } from '../../systems/battle/deploy.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
 import { Reason } from '../components/Reason.tsx'
 import { reasonKo } from '../reasons.ts'
@@ -26,6 +26,10 @@ interface Props {
   title: string
   description: string
   error?: string
+  /** Only these pokemon may fight (an invading squad); default: every ready pokemon. */
+  candidates?: readonly string[]
+  /** Extra panel next to the formation (scouting report). */
+  aside?: ReactNode
   onStart: (units: DeployOrder[], tactic: BattleTactic) => void
   onCancel: () => void
 }
@@ -38,15 +42,16 @@ function deployCells(columns: number, rows: number): GridCell[] {
 }
 const key = (c: GridCell) => `${c.x},${c.y}`
 
-export function PreBattle({ content, game, kind, title, description, error, onStart, onCancel }: Props) {
+export function PreBattle({ content, game, kind, title, description, error, candidates, aside, onStart, onCancel }: Props) {
   const grid = content.balance.battle.grids[kind]!
   const player = game.factions.find(f => f.controller === 'player')!
-  const ready = player.pokemon.filter(p => canBattle(p, game.turn))
+  const ready = player.pokemon.filter(p => canBattle(p, game.turn) && (!candidates || candidates.includes(p.id)))
   const defaultRole = (species: string): BattleRole => roleFor(species, content)
   const cells = useMemo(() => deployCells(grid.deployColumns, grid.height), [grid.deployColumns, grid.height])
 
+  // C5: initial placement by role (rear at the back, assault at the front).
   const [orders, setOrders] = useState<DeployOrder[]>(() =>
-    ready.slice(0, grid.maxUnits).map((p, i) => ({ pokemonId: p.id, role: defaultRole(p.species), cell: cells[i]! })))
+    recommendFormation(ready.slice(0, grid.maxUnits).map(p => ({ pokemonId: p.id, species: p.species })), 'attacker', kind, content))
   const [tactic, setTactic] = useState<BattleTactic>('aggressive')
   const [moving, setMoving] = useState<string | null>(null)
 
@@ -57,6 +62,26 @@ export function PreBattle({ content, game, kind, title, description, error, onSt
     const free = cells.find(c => !os.some(o => key(o.cell) === key(c)))!
     return [...os, { pokemonId: id, role: defaultRole(player.pokemon.find(p => p.id === id)!.species), cell: free }]
   })
+  const placeAt = (id: string, c: GridCell) => {
+    const mover = orders.find(o => o.pokemonId === id)
+    if (!mover) return
+    const here = orders.find(o => key(o.cell) === key(c))
+    setOrders(os => os.map(o => {
+      if (o.pokemonId === id) return { ...o, cell: c }
+      if (here && o.pokemonId === here.pokemonId) return { ...o, cell: mover.cell } // swap
+      return o
+    }))
+  }
+  const recommend = () => setOrders(os => recommendFormation(
+    os.map(o => ({ pokemonId: o.pokemonId, species: player.pokemon.find(p => p.id === o.pokemonId)!.species })), 'attacker', kind, content,
+    Object.fromEntries(os.map(o => [o.pokemonId, o.role]))))
+  const onDrop = (e: DragEvent, c: GridCell) => {
+    e.preventDefault()
+    const id = e.dataTransfer.getData('text/plain')
+    if (id) placeAt(id, c)
+    setMoving(null)
+  }
+  const sprite = (id: string) => content.species[player.pokemon.find(p => p.id === id)!.species]!.sprites.front
   const clickCell = (c: GridCell) => {
     const here = orders.find(o => key(o.cell) === key(c))
     if (!moving) {
@@ -103,7 +128,8 @@ export function PreBattle({ content, game, kind, title, description, error, onSt
       </fieldset>
 
       <fieldset className="choice">
-        <legend>진형 (칸을 눌러 포켓몬을 고른 뒤 옮길 칸을 누르세요 · 오른쪽이 최전열)</legend>
+        <legend>진형 (끌어다 놓거나, 칸을 눌러 고른 뒤 옮길 칸을 누르세요 · 오른쪽이 최전열)</legend>
+        <button type="button" className="small" onClick={recommend}>역할대로 배치</button>
         {/* Plain buttons (review I6): a real ARIA grid would need roving focus and arrow keys. */}
         <div className="formation" style={{ gridTemplateColumns: `repeat(${grid.deployColumns}, 1fr)` }} role="group" aria-label="진형 칸">
           {Array.from({ length: grid.height }, (_, y) =>
@@ -112,14 +138,19 @@ export function PreBattle({ content, game, kind, title, description, error, onSt
               const selected = !!o && o.pokemonId === moving
               return (
                 <button key={`${x},${y}`} type="button" className={`slot${selected ? ' moving' : ''}`} aria-pressed={selected}
-                  aria-label={`${x + 1}열 ${y + 1}행${o ? `: ${name(o.pokemonId)}` : ': 빈 칸'}${selected ? ' (옮길 포켓몬)' : ''}`} onClick={() => clickCell({ x, y })}>
-                  {o ? name(o.pokemonId) : ''}
+                  aria-label={`${x + 1}열 ${y + 1}행${o ? `: ${name(o.pokemonId)}` : ': 빈 칸'}${selected ? ' (옮길 포켓몬)' : ''}`} onClick={() => clickCell({ x, y })}
+                  draggable={!!o} onDragStart={e => { if (o) e.dataTransfer.setData('text/plain', o.pokemonId) }}
+                  onDragOver={e => e.preventDefault()} onDrop={e => onDrop(e, { x, y })}>
+                  {o && <img src={sprite(o.pokemonId)} alt="" width={32} height={32} draggable={false} />}
+                  {o ? <span>{name(o.pokemonId)}</span> : ''}
                 </button>
               )
             }))}
         </div>
         <p className="hint" aria-live="polite">{moving ? `${name(moving)}을(를) 옮길 칸을 누르세요.` : ''}</p>
       </fieldset>
+
+      {aside}
 
       <fieldset className="choice">
         <legend>작전</legend>

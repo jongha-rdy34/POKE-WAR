@@ -6,13 +6,14 @@ import type { NewGameOptions } from '../core/create-game.ts'
 import type { BattleKind, BattleTactic, Command, DeployOrder, GameState } from '../core/types.ts'
 import { mockBattleWithLog } from '../systems/battle/mock.ts'
 import type { BattleLog } from '../systems/battle/types.ts'
+import { invadeWithLog } from '../systems/conquest/invade.ts'
 import { challengeGymWithLogs, challengeLeagueWithLogs } from '../systems/league/challenge.ts'
 import { advanceMonth, commandBlocker, issueCommand, newGame } from '../systems/index.ts'
 
 /** What the pre-battle screen is preparing. */
-export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string } | { kind: 'league' }
+export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string } | { kind: 'league' } | { kind: 'invasion'; squadId: string; target: string }
 
-export const purposeKind = (p: BattlePurpose): BattleKind => (p.kind === 'mock' ? 'mock' : 'league')
+export const purposeKind = (p: BattlePurpose): BattleKind => (p.kind === 'mock' ? 'mock' : p.kind === 'invasion' ? 'war' : 'league')
 
 /** Last battle(s) stay in UI state only (never in the save; SPEC-battle §11). A league run has several. */
 export interface LastBattle {
@@ -47,6 +48,7 @@ function commandFor(purpose: BattlePurpose, faction: string, units: DeployOrder[
     case 'mock': return { type: 'mock-battle', faction, tactic, units }
     case 'gym': return { type: 'challenge-gym', faction, gymId: purpose.gymId, tactic, units }
     case 'league': return { type: 'challenge-league', faction, tactic, units }
+    case 'invasion': return { type: 'invade', faction, squadId: purpose.squadId, target: purpose.target, tactic, units }
   }
 }
 
@@ -58,6 +60,11 @@ function run(game: GameState, cmd: Command, content: ContentPack): { state: Game
     }
     case 'challenge-gym': return challengeGymWithLogs(game, cmd, content)
     case 'challenge-league': return challengeLeagueWithLogs(game, cmd, content)
+    case 'invade': {
+      // Sea invasions set sail now and fight when they land (no replay).
+      const r = invadeWithLog(game, cmd, content)
+      return { state: r.state, logs: r.log ? [r.log] : [] }
+    }
     default: throw new Error(`not a battle command: ${cmd.type}`)
   }
 }
@@ -80,7 +87,7 @@ export function uiReducer(content: ContentPack) {
         if (blocker) return { ...state, error: blocker }
         const r = run(state.game, cmd, content)
         const battle: LastBattle = { purpose: state.purpose, logs: r.logs, before: state.game }
-        // Auto-cleared gyms have no battle to replay.
+        // Auto-cleared gyms and sea voyages have no battle to replay.
         return r.logs.length === 0 ? { screen: 'battle-result', game: r.state, battle } : { screen: 'battle', game: r.state, battle, index: 0 }
       }
       case 'battle-finished':

@@ -17,10 +17,12 @@ export function BattleResult({ content, game, battle, onBack }: Props) {
   const mine = ids.map(id => ({ pokemonId: id, fainted: battle.logs.some(l => l.units.some(u => u.pokemonId === id && u.fainted)) }))
   const last = battle.logs.at(-1)
   const won = last ? last.result.winner === 'attacker' : true
-  const events = game.log.slice(battle.before.log.length).filter(e => e.type === 'gym-cleared' || e.type === 'league-challenge-failed' || e.type === 'elite-four-member-defeated' || e.type === 'became-champion')
+  const sailing = !last && battle.purpose.kind === 'invasion'
+  const events = game.log.slice(battle.before.log.length).filter(e => e.type === 'gym-cleared' || e.type === 'league-challenge-failed' || e.type === 'elite-four-member-defeated' || e.type === 'became-champion' || e.type === 'node-captured' || e.type === 'squad-sailed')
+  const node = (id: string) => content.nodeIndex[id]?.node.name ?? id
   return (
     <section aria-labelledby="result-title" className="panel">
-      <h2 id="result-title">{won ? '승리' : '패배'} {last && <small>{last.result.reason === 'wipeout' ? '전멸' : '시간 종료'} · {Math.ceil(last.result.ticks / last.ticksPerSecond)}초{battle.logs.length > 1 ? ` · ${battle.logs.length}연전` : ''}</small>}</h2>
+      <h2 id="result-title">{sailing ? '출항' : won ? '승리' : '패배'} {last && <small>{last.result.reason === 'wipeout' ? '전멸' : '시간 종료'} · {Math.ceil(last.result.ticks / last.ticksPerSecond)}초{battle.logs.length > 1 ? ` · ${battle.logs.length}연전` : ''}</small>}</h2>
       {events.length > 0 && (
         <ul className="result-events">
           {events.map((e, i) => (
@@ -29,6 +31,8 @@ export function BattleResult({ content, game, battle, onBack }: Props) {
               {e.type === 'league-challenge-failed' && `도전 실패 · 포켓달러 −${e.penalty}`}
               {e.type === 'elite-four-member-defeated' && `사천왕 ${e.name} 격파`}
               {e.type === 'became-champion' && `챔피언 ${e.defeated}에게 승리! 챔피언이 되었다`}
+              {e.type === 'node-captured' && `${node(e.nodeId)} 점령!`}
+              {e.type === 'squad-sailed' && `${node(e.to)}(으)로 출항했다. ${e.arriveTurn + 1}턴 말에 도착해 싸운다.`}
             </li>
           ))}
         </ul>

@@ -58,3 +58,28 @@ describe('playback (pure replay of a BattleLog)', () => {
     }
   })
 })
+
+describe('type-matchup captions (C5)', async () => {
+  const { CAPTION_TICKS, CAPTION_TEXT } = await import('../../src/battle-view/playback.ts')
+  const log = (effectiveness: number, miss = false) => ({
+    ...LOG_1V1,
+    events: [
+      miss
+        ? { tick: 10, type: 'miss' as const, unit: 0, target: 1 }
+        : { tick: 10, type: 'damage' as const, unit: 0, target: 1, amount: 5, hpAfter: Math.max(0, LOG_1V1.units[1]!.hpStart - 5), effectiveness },
+    ],
+  })
+
+  it('shows a caption over the target for super effective, not very effective, no effect and misses', () => {
+    expect(createPlayback(log(2)).at(11).captions).toEqual([{ unit: 1, kind: 'super', progress: 1 / CAPTION_TICKS }])
+    expect(createPlayback(log(0.5)).at(11).captions[0]!.kind).toBe('weak')
+    expect(createPlayback(log(0)).at(11).captions[0]!.kind).toBe('immune')
+    expect(createPlayback(log(1, true)).at(11).captions[0]!.kind).toBe('miss')
+    expect(createPlayback(log(1)).at(11).captions).toEqual([])
+    expect(CAPTION_TEXT.super).toBe('효과가 굉장했다!')
+  })
+
+  it('fades out after CAPTION_TICKS', () => {
+    expect(createPlayback(log(2)).at(10 + CAPTION_TICKS).captions).toEqual([])
+  })
+})

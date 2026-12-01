@@ -6,6 +6,7 @@ import { BattleResult } from './screens/BattleResult.tsx'
 import { MapView } from './screens/MapView.tsx'
 import { PreBattle } from './screens/PreBattle.tsx'
 import { NewGame } from './screens/NewGame.tsx'
+import { Scouting } from './panels/Scouting.tsx'
 import { battleTexts } from './battle-texts.ts'
 import { purposeKind, useUiStore } from './store.ts'
 
@@ -15,7 +16,10 @@ const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then
 export function App() {
   const content = useMemo(() => loadBundledContent(), [])
   const [ui, dispatch] = useUiStore(content)
-  const debug = new URLSearchParams(window.location.search).get('debug')
+  const params = new URLSearchParams(window.location.search)
+  const debug = params.get('debug')
+  // Mock battles are a dev tool (review N13): only with ?dev=1.
+  const dev = params.get('dev') === '1'
 
   return (
     <main className="app">
@@ -30,6 +34,10 @@ export function App() {
       ) : ui.screen === 'pre-battle' ? (
         <PreBattle content={content} game={ui.game} kind={purposeKind(ui.purpose)} {...battleTexts(ui.purpose, ui.game, content)}
           {...(ui.error ? { error: ui.error } : {})}
+          {...(ui.purpose.kind === 'invasion' ? {
+            candidates: ui.game.factions.find(f => f.controller === 'player')!.squads.find(s => s.id === (ui.purpose as { squadId: string }).squadId)?.pokemonIds ?? [],
+            aside: <Scouting content={content} game={ui.game} target={ui.purpose.target} />,
+          } : {})}
           onStart={(units, tactic) => dispatch({ type: 'start-battle', units, tactic })}
           onCancel={() => dispatch({ type: 'back-to-map' })} />
       ) : ui.screen === 'battle' ? (
@@ -46,7 +54,7 @@ export function App() {
           onNextMonth={() => dispatch({ type: 'next-month' })}
           onQuit={() => dispatch({ type: 'quit' })}
           onCommand={command => dispatch({ type: 'command', command })}
-          onMockBattle={() => dispatch({ type: 'open-pre-battle', purpose: { kind: 'mock' } })}
+          {...(dev ? { onMockBattle: () => dispatch({ type: 'open-pre-battle', purpose: { kind: 'mock' } }) } : {})}
           onChallenge={purpose => dispatch({ type: 'open-pre-battle', purpose })}
         />
       )}

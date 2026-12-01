@@ -39,6 +39,17 @@ const REASONS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
   [/two pokemon on the same cell/, '한 칸에 두 마리'],
   [/outside the deploy zone/, '배치 구역 밖'],
   [/no open encounter/, '이미 끝난 조우'],
+  [/squad limit (\d+)/, m => `부대 상한 ${m[1]}개`],
+  [/is in another squad/, '다른 부대에 있는 포켓몬'],
+  [/is not in the squad/, '이 부대의 포켓몬이 아님'],
+  [/at sea/, '항해 중'],
+  [/already acted this month/, '이번 달 이미 행동함'],
+  [/is not adjacent to the squad/, '부대와 인접하지 않음'],
+  [/squads move only inside own territory/, '내 영토 안에서만 이동(적 거점은 침공)'],
+  [/invading another region needs the elite four/, '다른 지역 침공은 사천왕 통과 후'],
+  [/already ours/, '이미 내 거점'],
+  [/no territory to muster/, '부대를 편성할 거점이 없음'],
+  [/faction is defeated/, '패배한 진영'],
   [/already at max/, '최대치'],
 ]
 
