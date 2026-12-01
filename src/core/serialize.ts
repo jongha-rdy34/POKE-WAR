@@ -86,6 +86,9 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('capital-lost'), faction: Id, nodeId: Id, deadline: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('capital-recovered'), faction: Id, nodeId: Id }),
   z.object({ turn: z.number().int(), type: z.literal('faction-defeated'), faction: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('stability-changed'), faction: Id, region: Id, from: z.number(), to: z.number() }),
+  z.object({ turn: z.number().int(), type: z.literal('rebellion-started'), faction: Id, region: Id, nodeId: Id, group: Id, defected: z.boolean() }),
+  z.object({ turn: z.number().int(), type: z.literal('rebellion-suppressed'), faction: Id, nodeId: Id, group: Id, against: Id.nullable() }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.enum(['length-reached', 'conquest', 'defeat']), winner: Id.nullable().optional() }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -138,6 +141,7 @@ export const GameStateSchema = z.object({
     capitalLostTurn: TurnNo.nullable(),
     defeated: z.boolean(),
     dex: z.array(Id).max(10_000),
+    stability: z.record(Id, z.number().min(0).max(100)),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1).max(100) })),
   nextPokemonId: z.number().int().positive().max(MAX_VALUE),
@@ -147,6 +151,15 @@ export const GameStateSchema = z.object({
     winner: Id.nullable(),
     scores: z.record(z.string(), z.number().min(-MAX_VALUE).max(MAX_VALUE)),
   }).nullable(),
+  rebellions: z.array(z.object({
+    id: Id,
+    kind: z.enum(['rebels', 'uprising', 'great-uprising']),
+    group: Id,
+    nodeId: Id,
+    against: Id.nullable(),
+    units: z.array(z.object({ species: Id, level: z.number().int().min(1).max(100) })).max(20),
+    legend: Id.nullable(),
+  })).max(1000),
   encounters: z.array(z.object({
     id: Id, faction: Id, nodeId: Id, species: Id, level: z.number().int().min(1).max(100), guaranteed: z.boolean(), gender: Gender,
   })),

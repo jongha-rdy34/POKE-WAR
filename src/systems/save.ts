@@ -92,6 +92,23 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     for (const p of f.pokemon) if (!f.dex.includes(p.species)) bad(`faction "${f.id}": owned species "${p.species}" missing from the dex`)
     if (f.squads.length > content.balance.conquest.squadCap.champion) bad(`faction "${f.id}": ${f.squads.length} squads`)
   }
+  // Rebels and uprisings (phase 5): known nodes and species, one force per node, node unowned.
+  const rebelNodes = new Set<string>()
+  for (const r of state.rebellions) {
+    const at = `rebellion "${r.id}"`
+    if (!content.nodeIndex[r.nodeId]) bad(`${at}: unknown node "${r.nodeId}"`)
+    if (rebelNodes.has(r.nodeId)) bad(`${at}: two forces on node "${r.nodeId}"`)
+    rebelNodes.add(r.nodeId)
+    if (state.nodes.find(n => n.id === r.nodeId)?.owner) bad(`${at}: node "${r.nodeId}" still has an owner`)
+    if (r.against !== null && !factionIds.has(r.against)) bad(`${at}: unknown faction "${r.against}"`)
+    if (r.kind === 'rebels' && !content.rebels.some(g => g.id === r.group)) bad(`${at}: unknown rebel group "${r.group}"`)
+    for (const u of r.units) if (!content.species[u.species]) bad(`${at}: unknown species "${u.species}"`)
+    if (r.legend !== null && !content.species[r.legend]) bad(`${at}: unknown legend "${r.legend}"`)
+  }
+  for (const f of state.factions) {
+    for (const region of Object.keys(f.stability)) if (!content.regions.some(x => x.id === region)) bad(`faction "${f.id}": stability for unknown region "${region}"`)
+    if (f.stability[f.id] === undefined) bad(`faction "${f.id}": no stability for its home region`)
+  }
   if (state.nextPokemonId < maxPk + 1) bad(`nextPokemonId ${state.nextPokemonId} would reuse id pk-${maxPk}`)
 
   const expectedNodes = Object.keys(content.nodeIndex)
@@ -168,6 +185,23 @@ function migrateV7(raw: Raw): Raw {
   }
 }
 
+/** v8 → v9 (phase 5A): stability per held region (home at the start value, occupied at occupiedStart); no rebels. */
+function migrateV8(raw: Raw, content: ContentPack): Raw {
+  const factions = Array.isArray(raw.factions) ? raw.factions : []
+  const nodes = Array.isArray(raw.nodes) ? raw.nodes as Raw[] : []
+  return {
+    ...raw,
+    schemaVersion: 9,
+    rebellions: [],
+    factions: factions.map((f: Raw) => {
+      const held = new Set(nodes.filter(n => n.owner === f.id).map(n => String(n.regionId)))
+      held.add(String(f.id))
+      const stability = Object.fromEntries([...held].sort().map(r => [r, r === f.id ? content.balance.economy.stability.start : content.balance.unrest.occupiedStart]))
+      return { ...f, stability }
+    }),
+  }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
@@ -177,6 +211,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
       if (raw.schemaVersion === 5) raw = migrateV5(raw, content)
       if (raw.schemaVersion === 6) raw = migrateV6(raw)
       if (raw.schemaVersion === 7) raw = migrateV7(raw)
+      if (raw.schemaVersion === 8) raw = migrateV8(raw, content)
       text = JSON.stringify(raw)
     }
   } catch {

@@ -391,6 +391,22 @@ export const Balance = z.object({
     capitalRecoveryTurns: z.number().int().positive(),
     score: z.object({ perNode: NonNeg, perSpecies: NonNeg, perBadge: NonNeg }),
   }),
+  /** Stability and rebels (phase 5A, `unrest`). Monthly changes per faction × region. */
+  unrest: z.object({
+    /** Stability of a region when a faction first takes a node there. */
+    occupiedStart: z.number().min(0).max(100),
+    monthly: z.object({
+      /** Per occupied node (averaged over the region); trainer abilities may override for ports / non-ports. */
+      occupiedDecay: NonNeg,
+      berryShortage: NonNeg,
+      nonChampionInvasion: NonNeg,
+      leagueWin: NonNeg,
+      peaceful: NonNeg,
+    }),
+    rebelThreshold: z.number().min(0).max(100),
+    defectThreshold: z.number().min(0).max(100),
+    rebels: z.object({ size: z.number().int().positive(), levelRatio: z.number().positive(), suppressBonus: NonNeg }),
+  }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */
@@ -399,3 +415,16 @@ export const Balance = z.object({
 export type Balance = z.infer<typeof Balance>
 
 export const Connections = z.array(Edge)
+
+/** A rebel group (phase 5A): rises in its region; trainer filters swap groups (Giovanni → Kanto resistance). */
+export const RebelGroup = z.object({
+  id: Slug,
+  name: z.string().min(1),
+  region: Slug,
+  /** Only when the region's faction is led by one of these trainers. */
+  onlyTrainers: z.array(Slug).optional(),
+  /** Never when the region's faction is led by one of these trainers. */
+  excludeTrainers: z.array(Slug).optional(),
+  species: z.array(Slug).min(1),
+})
+export type RebelGroup = z.infer<typeof RebelGroup>

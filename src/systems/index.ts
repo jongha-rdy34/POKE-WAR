@@ -8,6 +8,8 @@ import { mockBattle } from './battle/mock.ts'
 import { invade, landVoyages } from './conquest/invade.ts'
 import { disbandSquad, formSquad, moveSquad, setSquad } from './conquest/squads.ts'
 import { checkVictory } from './conquest/victory.ts'
+import { checkRebels } from './unrest/rebels.ts'
+import { updateStability } from './unrest/stability.ts'
 import { moveArmy } from './league/army.ts'
 import { challengeGym, challengeLeague } from './league/challenge.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
@@ -26,6 +28,8 @@ export const SYSTEM_HOOKS: TurnHooks = {
   events: [(s, c) => generateEncounters(s, c, s.turn + 1)],
   // Voyages land (sea invasions), then idle training, special-condition evolutions, monthly recovery.
   'movement-battle': [landVoyages, idleTraining, specialEvolutions, monthlyRecovery],
+  // Stability, then rebels (phase 5A).
+  'stability-tension': [updateStability, checkRebels],
   // Capitals, conquest and the final score (phase 4C).
   'quests-victory': [checkVictory],
 }

@@ -4,10 +4,11 @@
  *    the faction is defeated (the player's defeat ends the game).
  *  - Conquest: one faction holds every other region's capital.
  *  - Deadline: at the last month the highest score wins.
- * Score = nodes × 10 + 도감 (species ever owned) + badges × 5 (+ average stability, phase 5 — 0 until then).
+ * Score = nodes × 10 + 도감 (species ever owned) + badges × 5 + average stability (SPEC, U9).
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { FactionId, GameResult, GameState } from '../../core/types.ts'
+import { averageStability } from '../unrest/stability.ts'
 import { ownerOf, patchFaction } from './squads.ts'
 
 export function scoreOf(state: GameState, faction: FactionId, content: ContentPack): number {
@@ -15,7 +16,7 @@ export function scoreOf(state: GameState, faction: FactionId, content: ContentPa
   const f = state.factions.find(x => x.id === faction)!
   const nodes = state.nodes.filter(n => n.owner === faction).length
   const species = f.dex.length
-  return nodes * S.perNode + species * S.perSpecies + f.badges * S.perBadge
+  return nodes * S.perNode + species * S.perSpecies + f.badges * S.perBadge + Math.round(averageStability(f))
 }
 
 export function scores(state: GameState, content: ContentPack): Record<FactionId, number> {

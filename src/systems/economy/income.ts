@@ -17,9 +17,9 @@ export function nodeYield(nodeId: NodeId, content: ContentPack): Resources {
   return { ...e.nodeYield, [region.specialtyResource]: e.specialtyPerNode }
 }
 
-/** Stability hook: fixed at balance.economy.stability.start until the unrest module (phase 5). */
-export function regionStability(_state: GameState, _regionId: RegionId, content: ContentPack): number {
-  return content.balance.economy.stability.start
+/** The faction's stability in a region (unrest, phase 5A); home default when not tracked yet. */
+export function regionStability(faction: Faction, regionId: RegionId, content: ContentPack): number {
+  return faction.stability[regionId] ?? (regionId === faction.id ? content.balance.economy.stability.start : content.balance.unrest.occupiedStart)
 }
 
 export function productionFactor(stability: number, balance: Balance): number {
@@ -35,7 +35,7 @@ function factionIncome(state: GameState, faction: Faction, content: ContentPack,
   let raw: Resources = {}
   for (const node of state.nodes) {
     if (node.owner !== faction.id) continue
-    const factor = productionFactor(regionStability(state, node.regionId, content), content.balance)
+    const factor = productionFactor(regionStability(faction, node.regionId, content), content.balance)
     const y = nodeYield(node.id, content)
     raw = addResources(raw, Object.fromEntries(Object.entries(y).map(([k, v]) => [k, v * factor])))
   }

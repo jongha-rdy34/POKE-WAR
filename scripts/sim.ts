@@ -212,6 +212,7 @@ const summary = {
     }]
   })),
   result: state.result,
+  rebellions: state.rebellions.length,
   ballSupply: Object.fromEntries(Object.entries(ballSupply(state)).map(([id, b]) => [id, { ...b, slotsY1: result.slots[id] ?? 0 }])),
   stateHash,
   ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...result.perTurn)) },

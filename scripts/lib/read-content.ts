@@ -16,6 +16,7 @@ export function readContentDir(dir: string): RawContentPack {
   return {
     species: readJson(join(dir, 'generated/species.json')),
     ...(existsSync(join(dir, 'custom-species.json')) ? { customSpecies: readJson(join(dir, 'custom-species.json')) } : {}),
+    ...(existsSync(join(dir, 'rebels.json')) ? { rebels: readJson(join(dir, 'rebels.json')) } : {}),
     moves: readJson(join(dir, 'generated/moves.json')),
     encounters: readJson(join(dir, 'generated/encounters.json')),
     movesByType: readJson(join(dir, 'moves-by-type.json')),

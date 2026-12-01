@@ -5,7 +5,7 @@
 import { z } from 'zod'
 import {
   Balance, BuildingDef, Connections, League, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
-  Species, Trainer,
+  RebelGroup, Species, Trainer,
   type Edge, type RegionNode,
 } from './schema.ts'
 
@@ -13,6 +13,8 @@ export interface RawContentPack {
   species: unknown
   /** Hand-made species outside PokeAPI (partner Pikachu). */
   customSpecies?: unknown
+  /** Rebel groups (phase 5A); absent = none. */
+  rebels?: unknown
   moves: unknown
   movesByType: unknown
   moveOverrides: unknown
@@ -44,6 +46,7 @@ export interface ContentPack {
   nodeIndex: Record<string, { node: RegionNode; regionId: string }>
   /** regionId → capital nodeId. */
   capitals: Record<string, string>
+  rebels: RebelGroup[]
 }
 
 export class ContentError extends Error {
@@ -84,6 +87,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const trainers = raw.trainers.map((t, i) => check(Trainer, t, `trainers[${i}]`)).filter(t => t !== undefined)
   const leagueList = raw.leagues.map((l, i) => check(League, l, `leagues[${i}]`)).filter(l => l !== undefined)
   const balance = check(Balance, raw.balance, 'balance')
+  const rebels = raw.rebels === undefined ? [] : (check(z.array(RebelGroup), raw.rebels, 'rebels') ?? [])
 
   // Abort before cross-reference checks if shapes are wrong (avoids noisy follow-ups).
   if (issues.length > 0 || !balance) throw new ContentError(issues)
@@ -212,7 +216,14 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   })
 
   if (issues.length > 0) throw new ContentError(issues)
-  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals }
+  rebels.forEach((g, i) => {
+    if (!regions.some(r => r.id === g.region)) issues.push(`rebels[${i}].region: unknown region "${g.region}"`)
+    g.species.forEach((sp, j) => { if (!species[sp]) issues.push(`rebels[${i}].species[${j}]: unknown species "${sp}"`) })
+    for (const t of [...(g.onlyTrainers ?? []), ...(g.excludeTrainers ?? [])]) if (!trainers.some(x => x.id === t)) issues.push(`rebels[${i}]: unknown trainer "${t}"`)
+  })
+  if (issues.length > 0) throw new ContentError(issues)
+
+  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals, rebels }
 }
 
 function indexUnique<T extends { id: string }>(items: T[], root: string, issues: string[]): Record<string, T> {

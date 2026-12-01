@@ -15,6 +15,7 @@ interface SimSummary {
   ms: { total: number; perTurnMax: number }
   deterministic: boolean | null
   invariantViolations: number
+  rebellions: number
   levels?: { top6Avg: Record<string, number[]> }
 }
 
@@ -23,7 +24,8 @@ describe('npm run sim (headless, Node only)', () => {
     const { json } = sim('--seed', '1', '--turns', '36')
     expect(json).toMatchObject({ seed: 1, turns: 36, status: 'ended' })
     expect(json.factions.map(f => f.id).sort()).toEqual(['hoenn', 'johto', 'kanto'])
-    expect(json.factions.reduce((s, f) => s + f.nodes, 0)).toBe(30)
+    // Every node is held by a faction or by rebels.
+    expect(json.factions.reduce((s, f) => s + f.nodes, 0) + json.rebellions).toBe(30)
   })
 
   it('reports levels and holds the invariants (resources >= 0, roster <= cap)', () => {

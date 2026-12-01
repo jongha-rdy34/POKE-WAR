@@ -238,10 +238,11 @@ describe('C3 victory and defeat', () => {
     expect(s.result).toMatchObject({ reason: 'conquest', winner: 'kanto' })
   })
 
-  it('deadline: the highest score wins (nodes × 10 + 도감 + badges × 5)', () => {
+  it('deadline: the highest score wins (nodes × 10 + 도감 + badges × 5 + average stability)', () => {
     let s: GameState = { ...take(fresh(), 'viridian-city', 'johto'), length: 24 }
     s = { ...s, turn: 23 }
-    const expected = s.nodes.filter(n => n.owner === 'johto').length * 10 + johto(s).dex.length + johto(s).badges * 5
+    const stab = Object.values(johto(s).stability)
+    const expected = s.nodes.filter(n => n.owner === 'johto').length * 10 + johto(s).dex.length + johto(s).badges * 5 + Math.round(stab.reduce((a, b) => a + b, 0) / stab.length)
     expect(scoreOf(s, 'johto', pack)).toBe(expected)
     s = advanceMonth(s, pack)
     expect(s.status).toBe('ended')

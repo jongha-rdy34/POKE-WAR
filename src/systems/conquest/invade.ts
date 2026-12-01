@@ -17,6 +17,7 @@ import type { BattleLog, BattleSetup } from '../battle/types.ts'
 import { buildingEffect } from '../economy/buildings.ts'
 import { adjacentNodes } from '../league/army.ts'
 import { canBattle } from '../roster/recovery.ts'
+import { rebellionAt, suppressAt } from '../unrest/rebels.ts'
 import { factionOf, findSquad, ownerOf, patchFaction, patchSquad, removeSquad, sail, seaNeighbours, squadReady } from './squads.ts'
 
 type Invade = Extract<Command, { type: 'invade' }>
@@ -47,6 +48,9 @@ export interface Defenders {
 export function defendersAt(state: GameState, node: NodeId, content: ContentPack): Defenders {
   const owner = ownerOf(state, node)
   const g = content.balance.battle.grids.war!
+  // Rebels or an uprising hold the node (phase 5): they fight as an NPC force.
+  const held = rebellionAt(state, node)
+  if (held) return { faction: null, stationed: [], garrison: held.units.map(u => ({ ...u })) }
   if (owner) {
     const f = factionOf(state, owner)
     const ids = f.squads.filter(s => s.nodeId === node && !s.voyage).flatMap(s => s.pokemonIds)
@@ -83,6 +87,8 @@ function eligibility(state: GameState, faction: FactionId, target: NodeId, conte
   if (owner === faction) return 'the node is already ours'
   const region = content.nodeIndex[target]?.regionId
   if (!region) return `unknown node "${target}"`
+  // Rebels that rose against this faction may always be put down.
+  if (rebellionAt(state, target)?.against === faction) return null
   if (region !== faction && !factionOf(state, faction).league.eliteFourCleared) return 'invading another region needs the elite four cleared'
   return null
 }
@@ -125,8 +131,8 @@ export function resolveInvasion(state: GameState, faction: FactionId, squadId: s
   const out = simulateBattle(setup, s.rng, content)
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: faction, defender: def.faction }, content)
   const won = out.log.result.winner === 'attacker'
-  s = { ...s, log: [...s.log, { turn: s.turn, type: 'invasion', faction, defender: def.faction, nodeId: target, won, champion, garrison: def.stationed.length === 0 }] }
-  if (won) s = captureNode(s, faction, squadId, target)
+  s = { ...s, log: [...s.log, { turn: s.turn, type: 'invasion', faction, defender: def.faction, nodeId: target, won, champion, garrison: def.stationed.length === 0 && !rebellionAt(state, target) }] }
+  if (won) s = captureNode(suppressAt(s, faction, target, content), faction, squadId, target)
   return { state: s, log: out.log }
 }
 

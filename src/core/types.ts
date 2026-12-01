@@ -54,6 +54,25 @@ export interface Faction {
    * Kept after release; counts toward the final score (CX5).
    */
   dex: string[]
+  /** Stability 0–100 per region this faction holds (home region always; occupied regions from their first capture). */
+  stability: Record<RegionId, number>
+}
+
+/**
+ * Hostile neutral force holding a node (phase 5): rebels (stability < 30), defections (< 10),
+ * uprisings of wild pokemon (5B). The node has no owner while it stands.
+ */
+export interface Rebellion {
+  id: string
+  kind: 'rebels' | 'uprising' | 'great-uprising'
+  /** Rebel group id (content/rebels.json) or 'wild' for uprisings. */
+  group: string
+  nodeId: NodeId
+  /** Faction it rose against (the node's owner when it appeared), or null. */
+  against: FactionId | null
+  units: { species: string; level: number }[]
+  /** Great uprising: the ownerless legendary leading it. */
+  legend: string | null
 }
 
 /** A war squad: the trainer commands up to 10 pokemon (SPEC 부대). */
@@ -175,6 +194,8 @@ export interface GameState {
   /** World-tension counters (effects arrive with the unrest module, phase 5). */
   tension: { battles: number; fainted: number }
   result: GameResult | null
+  /** Rebels and uprisings holding nodes. */
+  rebellions: Rebellion[]
   log: GameEvent[]
 }
 
@@ -239,4 +260,7 @@ export type GameEvent =
   | { turn: number; type: 'capital-lost'; faction: FactionId; nodeId: NodeId; deadline: number }
   | { turn: number; type: 'capital-recovered'; faction: FactionId; nodeId: NodeId }
   | { turn: number; type: 'faction-defeated'; faction: FactionId }
+  | { turn: number; type: 'stability-changed'; faction: FactionId; region: RegionId; from: number; to: number }
+  | { turn: number; type: 'rebellion-started'; faction: FactionId; region: RegionId; nodeId: NodeId; group: string; defected: boolean }
+  | { turn: number; type: 'rebellion-suppressed'; faction: FactionId; nodeId: NodeId; group: string; against: FactionId | null }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' | 'conquest' | 'defeat'; winner?: FactionId | null }

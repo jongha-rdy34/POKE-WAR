@@ -1,0 +1,102 @@
+[
+  {
+    "id": "team-rocket",
+    "name": "로켓단",
+    "region": "kanto",
+    "excludeTrainers": [
+      "giovanni"
+    ],
+    "species": [
+      "rattata",
+      "raticate",
+      "zubat",
+      "golbat",
+      "ekans",
+      "arbok",
+      "koffing",
+      "weezing",
+      "grimer",
+      "muk",
+      "drowzee",
+      "meowth"
+    ]
+  },
+  {
+    "id": "kanto-resistance",
+    "name": "관동 저항군",
+    "region": "kanto",
+    "onlyTrainers": [
+      "giovanni"
+    ],
+    "species": [
+      "growlithe",
+      "arcanine",
+      "pidgeotto",
+      "machoke",
+      "primeape",
+      "nidorino",
+      "nidorina",
+      "electabuzz",
+      "tauros",
+      "kangaskhan"
+    ]
+  },
+  {
+    "id": "rocket-remnant",
+    "name": "로켓단 잔당",
+    "region": "johto",
+    "species": [
+      "rattata",
+      "raticate",
+      "zubat",
+      "golbat",
+      "koffing",
+      "weezing",
+      "murkrow",
+      "houndour",
+      "houndoom",
+      "grimer",
+      "muk"
+    ]
+  },
+  {
+    "id": "team-magma",
+    "name": "마그마단",
+    "region": "hoenn",
+    "excludeTrainers": [
+      "maxie"
+    ],
+    "species": [
+      "poochyena",
+      "mightyena",
+      "numel",
+      "camerupt",
+      "zubat",
+      "golbat",
+      "slugma",
+      "magcargo",
+      "torkoal",
+      "baltoy"
+    ]
+  },
+  {
+    "id": "team-aqua",
+    "name": "아쿠아단",
+    "region": "hoenn",
+    "excludeTrainers": [
+      "archie"
+    ],
+    "species": [
+      "poochyena",
+      "mightyena",
+      "carvanha",
+      "sharpedo",
+      "zubat",
+      "golbat",
+      "tentacool",
+      "tentacruel",
+      "wailmer",
+      "corphish"
+    ]
+  }
+]

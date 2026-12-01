@@ -440,6 +440,13 @@
     "capitalRecoveryTurns": 3,
     "score": { "perNode": 10, "perSpecies": 1, "perBadge": 5 }
   },
+  "unrest": {
+    "occupiedStart": 50,
+    "monthly": { "occupiedDecay": 5, "berryShortage": 10, "nonChampionInvasion": 15, "leagueWin": 20, "peaceful": 3 },
+    "rebelThreshold": 30,
+    "defectThreshold": 10,
+    "rebels": { "size": 6, "levelRatio": 0.9, "suppressBonus": 10 }
+  },
   "regions": {
     "kanto": {
       "expBonus": 0.2
@@ -478,6 +485,7 @@
       "legendTensionGain": 20
     },
     "archie": {
+      "portOccupiedDecay": 0,
       "waterPowerBonus": 0.1,
       "questResearchLevel": 3,
       "legendTensionGain": 20

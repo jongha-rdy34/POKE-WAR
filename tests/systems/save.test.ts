@@ -139,7 +139,8 @@ describe('loadGame (review I2: semantic save validation)', () => {
     const migrated = loadGame(v5, pack)
     // Captured pokemon got their encounter's gender, which a v5 save no longer knows: only the
     // rest must match, and the filled genders must be valid and deterministic.
-    const strip = (g: GameState) => ({ ...g, factions: g.factions.map(f => ({ ...f, pokemon: f.pokemon.map(p => ({ ...p, gender: null })) })) })
+    // Stability history is not in a v5 save either: it restarts from the default values.
+    const strip = (g: GameState) => ({ ...g, factions: g.factions.map(f => ({ ...f, stability: {}, pokemon: f.pokemon.map(p => ({ ...p, gender: null })) })) })
     expect(strip(migrated)).toEqual(strip(s))
     expect(migrated.encounters).toEqual(s.encounters)
     expect(saveIssues(migrated, pack)).toEqual([])

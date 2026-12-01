@@ -36,7 +36,7 @@ describe('도감 (CX5)', () => {
     const r = addPokemon(s, 'kanto', 'rattata', 5, pack)
     s = issueCommand(r.state, { type: 'release-pokemon', faction: 'kanto', pokemonId: r.pokemonId! }, pack)
     const S = pack.balance.conquest.score
-    expect(scoreOf(s, 'kanto', pack)).toBe(s.nodes.filter(n => n.owner === 'kanto').length * S.perNode + 3 * S.perSpecies + 0)
+    expect(scoreOf(s, 'kanto', pack)).toBe(s.nodes.filter(n => n.owner === 'kanto').length * S.perNode + 3 * S.perSpecies + 0 + kanto(s).stability.kanto!)
   })
 
   it('a v7 save gets a dex from the species it currently owns', () => {

@@ -3,7 +3,7 @@ import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
 /** Bumped once per phase while in development (4 = phase 4: node levels, league, conquest). */
-export const SCHEMA_VERSION = 8
+export const SCHEMA_VERSION = 9
 
 export interface NewGameOptions {
   seed: number
@@ -57,7 +57,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
   for (const region of content.regions) {
     const capital = content.capitals[region.id]!
     if (region.id === playerRegion.id) {
-      factions.push({ id: region.id, trainerId: trainer.id, gender: opts.gender, controller: 'player', resources: startResources(content), homeNodeId: trainer.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0, ...armyAt(trainer.startNodeId ?? capital) })
+      factions.push({ id: region.id, trainerId: trainer.id, gender: opts.gender, controller: 'player', resources: startResources(content), homeNodeId: trainer.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0, ...armyAt(trainer.startNodeId ?? capital), stability: { [region.id]: content.balance.economy.stability.start } })
       continue
     }
     const candidates = content.trainers.filter(t => t.region === region.id)
@@ -65,7 +65,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     const t = pick(rng, candidates)
     const g = pick(t.rng, GENDERS)
     rng = g.rng
-    factions.push({ id: region.id, trainerId: t.value.id, gender: g.value, controller: 'ai', resources: startResources(content), homeNodeId: t.value.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0, ...armyAt(t.value.startNodeId ?? capital) })
+    factions.push({ id: region.id, trainerId: t.value.id, gender: g.value, controller: 'ai', resources: startResources(content), homeNodeId: t.value.startNodeId ?? capital, pokemon: [], buildings: {}, badges: 0, ...armyAt(t.value.startNodeId ?? capital), stability: { [region.id]: content.balance.economy.stability.start } })
   }
 
   const nodes: MapNode[] = content.regions.flatMap(region =>
@@ -85,6 +85,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     encounters: [],
     tension: { battles: 0, fainted: 0 },
     result: null,
+    rebellions: [],
     log: [{ turn: 0, type: 'game-started', seed: opts.seed, playerFaction: playerRegion.id }],
   }
 }
