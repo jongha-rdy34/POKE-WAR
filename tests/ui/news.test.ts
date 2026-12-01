@@ -48,8 +48,12 @@ describe('소식지 (C4)', () => {
       { turn: 0, type: 'game-ended', reason: 'conquest', winner: 'kanto' },
       { turn: 0, type: 'rebellion-started', faction: 'kanto', region: 'kanto', nodeId: 'pewter-city', group: 'team-rocket', defected: false },
       { turn: 0, type: 'rebellion-suppressed', faction: 'kanto', nodeId: 'pewter-city', group: 'team-rocket', against: 'kanto' },
+      { turn: 0, type: 'uprising-started', kind: 'great', nodes: ['viridian-city'], legend: 'articuno', tension: 76 },
+      { turn: 0, type: 'uprising-ended', faction: 'kanto', tension: 51 },
+      { turn: 0, type: 'legend-claimed', faction: 'kanto', species: 'articuno', via: 'great-uprising' },
     ]
     for (const e of events) expect(newsText(e, pack)).toMatch(/[가-힣]/)
-    expect(newsText(events.at(-2)!, pack)).toMatch(/로켓단이\(가\) 회색시티를 점거했다/)
+    expect(newsText(events.at(-5)!, pack)).toMatch(/로켓단이\(가\) 회색시티를 점거했다/)
+    expect(newsText(events.at(-3)!, pack)).toMatch(/대봉기! 전설 프리져/)
   })
 })

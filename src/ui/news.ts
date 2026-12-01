@@ -15,7 +15,7 @@ export interface NewsItem {
 /** Events everyone hears about. */
 const PUBLIC = new Set<GameEvent['type']>([
   'gym-cleared', 'elite-four-cleared', 'became-champion', 'invasion', 'node-captured', 'capital-lost', 'capital-recovered', 'faction-defeated', 'game-ended', 'squad-sailed',
-  'rebellion-started', 'rebellion-suppressed',
+  'rebellion-started', 'rebellion-suppressed', 'uprising-started', 'uprising-ended', 'legend-claimed',
 ])
 
 export function newsText(e: GameEvent, content: ContentPack): string | null {
@@ -34,6 +34,11 @@ export function newsText(e: GameEvent, content: ContentPack): string | null {
     case 'faction-defeated': return `${region(e.faction)} 진영 패배`
     case 'rebellion-started': return `${region(e.faction)}: ${group(e.group)}이(가) ${node(e.nodeId)}${e.defected ? '에서 이탈해 반란군에 넘어갔다' : '를 점거했다 (반란)'}`
     case 'rebellion-suppressed': return `${region(e.faction)}이(가) ${node(e.nodeId)}의 ${group(e.group)}을(를) 진압했다`
+    case 'uprising-started': return e.kind === 'great'
+      ? `대봉기! 전설 ${sp(e.legend ?? '')}이(가) 야생 대군을 이끌고 ${e.nodes.map(node).join(', ')}에 나타났다 (긴장도 ${Math.round(e.tension)}) — 봉기 중 휴전`
+      : `소봉기! 야생 포켓몬이 ${e.nodes.map(node).join(', ')}를 점거했다 (긴장도 ${Math.round(e.tension)}) — 봉기 중 휴전`
+    case 'uprising-ended': return `${region(e.faction)}이(가) 마지막 봉기를 진압했다. 긴장도 ${Math.round(e.tension)}`
+    case 'legend-claimed': return `${region(e.faction)}이(가) 전설 ${sp(e.species)}을(를) 얻었다`
     case 'stability-changed': return e.to < e.from && Math.floor(e.from / 10) !== Math.floor(e.to / 10) && e.to < 50 ? `${region(e.region)} 안정도 ${Math.round(e.to)}로 하락` : null
     case 'squad-sailed': return `${region(e.faction)}의 부대가 ${node(e.from)}에서 ${node(e.to)}(으)로 출항 (${e.arriveTurn + 1}턴 말 도착)`
     case 'squad-formed': return `부대 편성 (${node(e.nodeId)})`

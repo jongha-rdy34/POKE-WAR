@@ -26,6 +26,7 @@ export function loadBundledContent(): ContentPack {
     species: file(generated, 'species.json'),
     customSpecies: file(root, 'custom-species.json'),
     rebels: file(root, 'rebels.json'),
+    legends: file(root, 'legends.json'),
     moves: file(generated, 'moves.json'),
     encounters: file(generated, 'encounters.json'),
     movesByType: file(root, 'moves-by-type.json'),

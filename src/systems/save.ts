@@ -7,7 +7,7 @@
 import type { ContentPack } from '../content/load.ts'
 import { deserialize, SaveError } from '../core/serialize.ts'
 import type { GameState } from '../core/types.ts'
-import { encounterGender, rosterCap, seededGender } from './roster/pokemon.ts'
+import { encounterGender, rosterCap, rosterCount, seededGender } from './roster/pokemon.ts'
 import { expForLevel, MAX_LEVEL } from './roster/exp.ts'
 import { maxHp } from './roster/stats.ts'
 
@@ -51,7 +51,7 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     if (f.badges > 8) bad(`${at}: ${f.badges} badges (max 8)`)
     if (f.league.eliteFourBest > 4) bad(`${at}: elite four progress ${f.league.eliteFourBest} (max 4)`)
     if (f.league.champion && !f.league.eliteFourCleared) bad(`${at}: champion without clearing the elite four`)
-    if (f.pokemon.length > rosterCap(f, content.balance)) bad(`${at}: ${f.pokemon.length} pokemon exceed the roster cap ${rosterCap(f, content.balance)}`)
+    if (rosterCount(f, content) > rosterCap(f, content.balance)) bad(`${at}: ${rosterCount(f, content)} pokemon exceed the roster cap ${rosterCap(f, content.balance)}`)
 
     for (const p of f.pokemon) {
       const pat = `${at} pokemon "${p.id}"`
@@ -105,6 +105,18 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     for (const u of r.units) if (!content.species[u.species]) bad(`${at}: unknown species "${u.species}"`)
     if (r.legend !== null && !content.species[r.legend]) bad(`${at}: unknown legend "${r.legend}"`)
   }
+  // Legend registry (T6): known legendary species, claimed by a known faction, one owned copy at most.
+  for (const [sp, owner] of Object.entries(state.legends)) {
+    const s = content.species[sp]
+    if (!s || !(s.isLegendary || s.isMythical)) bad(`legend registry: "${sp}" is not a legendary species`)
+    if (!factionIds.has(owner)) bad(`legend registry: unknown faction "${owner}" for "${sp}"`)
+  }
+  const legendCopies = new Map<string, number>()
+  for (const f of state.factions) for (const p of f.pokemon) {
+    const s = content.species[p.species]
+    if (s && (s.isLegendary || s.isMythical)) legendCopies.set(p.species, (legendCopies.get(p.species) ?? 0) + 1)
+  }
+  for (const [sp, n] of legendCopies) if (n > 1) bad(`legend "${sp}" exists ${n} times`)
   for (const f of state.factions) {
     for (const region of Object.keys(f.stability)) if (!content.regions.some(x => x.id === region)) bad(`faction "${f.id}": stability for unknown region "${region}"`)
     if (f.stability[f.id] === undefined) bad(`faction "${f.id}": no stability for its home region`)
@@ -202,6 +214,30 @@ function migrateV8(raw: Raw, content: ContentPack): Raw {
   }
 }
 
+/**
+ * v9 → v10 (phase 5B): tension value rebuilt from the counters (per battle + per fainted, no
+ * legend history), legend registry from the legendary pokemon each faction owns.
+ */
+function migrateV9(raw: Raw, content: ContentPack): Raw {
+  const T = content.balance.battle.tension
+  const t = (raw.tension ?? {}) as Raw
+  const battles = typeof t.battles === 'number' ? t.battles : 0
+  const fainted = typeof t.fainted === 'number' ? t.fainted : 0
+  const legends: Record<string, string> = {}
+  for (const f of (Array.isArray(raw.factions) ? raw.factions : []) as Raw[]) {
+    for (const p of (Array.isArray(f.pokemon) ? f.pokemon : []) as Raw[]) {
+      const sp = content.species[String(p.species)]
+      if (sp && (sp.isLegendary || sp.isMythical) && legends[sp.id] === undefined) legends[sp.id] = String(f.id)
+    }
+  }
+  return {
+    ...raw,
+    schemaVersion: 10,
+    tension: { battles, fainted, value: Math.min(100, Math.round((battles * T.perBattle + fainted * T.perFainted) * 10) / 10) },
+    legends,
+  }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
@@ -212,6 +248,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
       if (raw.schemaVersion === 6) raw = migrateV6(raw)
       if (raw.schemaVersion === 7) raw = migrateV7(raw)
       if (raw.schemaVersion === 8) raw = migrateV8(raw, content)
+      if (raw.schemaVersion === 9) raw = migrateV9(raw, content)
       text = JSON.stringify(raw)
     }
   } catch {

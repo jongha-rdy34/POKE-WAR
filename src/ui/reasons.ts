@@ -50,6 +50,7 @@ const REASONS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
   [/already ours/, '이미 내 거점'],
   [/no territory to muster/, '부대를 편성할 거점이 없음'],
   [/faction is defeated/, '패배한 진영'],
+  [/truce during an uprising/, '봉기 중 휴전'],
   [/already at max/, '최대치'],
 ]
 

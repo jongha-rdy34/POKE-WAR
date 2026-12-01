@@ -80,7 +80,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
                     <span key={f.id} className="tag army">본대: {trainerName(f.trainerId)}</span>
                   ))}
                   {game.rebellions.filter(r => r.nodeId === node.id).map(r => (
-                    <span key={r.id} className="tag rebels">{content.rebels.find(g => g.id === r.group)?.name ?? '야생 포켓몬'} {r.units.length}마리</span>
+                    <span key={r.id} className="tag rebels">{r.kind === 'rebels' ? (content.rebels.find(g => g.id === r.group)?.name ?? r.group) : r.kind === 'great-uprising' ? '대봉기' : '소봉기'}{r.legend ? `(${content.species[r.legend]?.name.ko})` : ''} {r.units.length}마리</span>
                   ))}
                   {game.factions.flatMap(f => f.squads.filter(s => s.nodeId === node.id && !s.voyage).map(s => ({ f, s }))).map(({ f, s }) => (
                     <span key={s.id} className={`tag squad${f.id === player?.id ? ' mine' : ''}`}>

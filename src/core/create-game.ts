@@ -3,7 +3,7 @@ import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
 /** Bumped once per phase while in development (4 = phase 4: node levels, league, conquest). */
-export const SCHEMA_VERSION = 9
+export const SCHEMA_VERSION = 10
 
 export interface NewGameOptions {
   seed: number
@@ -83,9 +83,10 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     nodes,
     nextPokemonId: 1,
     encounters: [],
-    tension: { battles: 0, fainted: 0 },
+    tension: { battles: 0, fainted: 0, value: 0 },
     result: null,
     rebellions: [],
+    legends: {},
     log: [{ turn: 0, type: 'game-started', seed: opts.seed, playerFaction: playerRegion.id }],
   }
 }

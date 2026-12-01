@@ -134,9 +134,10 @@ describe('applyBattleResult', () => {
 
   it('counts battles and fainted pokemon for world tension (not for mock battles)', () => {
     const s = applyBattleResult(withTeam(start(), team(20)), log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 10 }), sides, pack)
-    expect(s.tension).toEqual({ battles: 1, fainted: 1 })
+    const T = pack.balance.battle.tension
+    expect(s.tension).toEqual({ battles: 1, fainted: 1, value: T.perBattle + T.perFainted })
     const m = applyBattleResult(withTeam(start(), team(20)), log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 10, kind: 'mock' }), sides, pack)
-    expect(m.tension).toEqual({ battles: 0, fainted: 0 })
+    expect(m.tension).toEqual({ battles: 0, fainted: 0, value: 0 })
   })
 
   it('pokemon that fought this month get no idle training exp', () => {

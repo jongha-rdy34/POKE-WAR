@@ -11,7 +11,7 @@ import type { CommandHandler } from '../../core/commands.ts'
 import type { Command, FactionId, GameEvent, GameState, PokemonInstance, Resources } from '../../core/types.ts'
 import { buildingEffect, buildingLevel } from '../economy/buildings.ts'
 import { expForLevel, levelForExp, MAX_LEVEL } from './exp.ts'
-import { addPokemon, recordDex, rosterCap } from './pokemon.ts'
+import { addPokemon, recordDex, rosterCap, rosterCount } from './pokemon.ts'
 import { maxHp } from './stats.ts'
 
 /** Keeps damage taken: HP moves by the change in max HP; fainted stays at 0. */
@@ -98,7 +98,7 @@ function shedLinks(species: string, content: ContentPack): string[] {
  */
 function shedPokemon(state: GameState, factionId: FactionId, species: string, level: number, content: ContentPack): GameState {
   const f = state.factions.find(x => x.id === factionId)!
-  if ((f.resources.pokeballs ?? 0) < 1 || f.pokemon.length >= rosterCap(f, content.balance)) return state
+  if ((f.resources.pokeballs ?? 0) < 1 || rosterCount(f, content) >= rosterCap(f, content.balance)) return state
   const paid: GameState = { ...state, factions: state.factions.map(x => (x.id === factionId ? { ...x, resources: { ...x.resources, pokeballs: x.resources.pokeballs! - 1 } } : x)) }
   return addPokemon(paid, factionId, species, level, content).state
 }

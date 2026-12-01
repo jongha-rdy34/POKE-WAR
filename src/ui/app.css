@@ -80,3 +80,5 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .gauges meter { width: 160px; }
 .tag.warn { background: #fff1d6; color: #8a5a00; }
 .tag.rebels { background: #5b1f1f; color: #fff; }
+.tension { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.tension meter { width: 160px; }

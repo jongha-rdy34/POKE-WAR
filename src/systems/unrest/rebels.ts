@@ -15,6 +15,7 @@ import { createRng, int, weighted } from '../../core/rng.ts'
 import type { Faction, FactionId, GameState, NodeId, Rebellion, RegionId } from '../../core/types.ts'
 import { topLevel } from '../conquest/invade.ts'
 import { addStability } from './stability.ts'
+import { afterUprisingSuppressed } from './uprising.ts'
 
 function hashSeed(state: GameState, ...parts: string[]): number {
   let h = (state.seed ^ Math.imul(state.turn + 7, 0x9e3779b1)) >>> 0
@@ -102,5 +103,6 @@ export function suppressAt(state: GameState, attacker: FactionId, node: NodeId, 
   }
   const region = content.nodeIndex[node]!.regionId
   if (r.kind === 'rebels' && r.against === attacker) s = addStability(s, attacker, region, content.balance.unrest.rebels.suppressBonus, content)
+  else if (r.kind !== 'rebels') s = afterUprisingSuppressed(s, attacker, r, content)
   return s
 }

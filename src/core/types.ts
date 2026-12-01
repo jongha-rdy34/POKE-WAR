@@ -191,11 +191,13 @@ export interface GameState {
   nextPokemonId: number
   /** Wild encounters open this month; unresolved ones expire at month end. */
   encounters: Encounter[]
-  /** World-tension counters (effects arrive with the unrest module, phase 5). */
-  tension: { battles: number; fainted: number }
+  /** World tension (SPEC 세계 긴장도): `value` 0–100 drives uprisings; battles/fainted are running counts. */
+  tension: { battles: number; fainted: number; value: number }
   result: GameResult | null
   /** Rebels and uprisings holding nodes. */
   rebellions: Rebellion[]
+  /** World legend registry (T6): legendary species → faction that claimed it. One of each in the world. */
+  legends: Record<string, FactionId>
   log: GameEvent[]
 }
 
@@ -263,4 +265,7 @@ export type GameEvent =
   | { turn: number; type: 'stability-changed'; faction: FactionId; region: RegionId; from: number; to: number }
   | { turn: number; type: 'rebellion-started'; faction: FactionId; region: RegionId; nodeId: NodeId; group: string; defected: boolean }
   | { turn: number; type: 'rebellion-suppressed'; faction: FactionId; nodeId: NodeId; group: string; against: FactionId | null }
+  | { turn: number; type: 'uprising-started'; kind: 'minor' | 'great'; nodes: NodeId[]; legend: string | null; tension: number }
+  | { turn: number; type: 'uprising-ended'; faction: FactionId; tension: number }
+  | { turn: number; type: 'legend-claimed'; faction: FactionId; species: string; via: string }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' | 'conquest' | 'defeat'; winner?: FactionId | null }

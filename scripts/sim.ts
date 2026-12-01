@@ -19,7 +19,7 @@ import { serialize } from '../src/core/serialize.ts'
 import type { GameLength, GameState } from '../src/core/types.ts'
 import { advanceMonth, newGame } from '../src/systems/index.ts'
 import { monthlyEncounterSlots } from '../src/systems/roster/capture.ts'
-import { rosterCap } from '../src/systems/roster/pokemon.ts'
+import { rosterCap, rosterCount } from '../src/systems/roster/pokemon.ts'
 import { bench, physicalVsSpecial } from './lib/battle-bench.ts'
 import { readContentDir } from './lib/read-content.ts'
 import { saveIssues } from '../src/systems/save.ts'
@@ -98,7 +98,7 @@ function invariantViolations(state: GameState, pack: ContentPack): string[] {
   const out: string[] = []
   for (const f of state.factions) {
     for (const [k, v] of Object.entries(f.resources)) if (v < 0) out.push(`turn ${state.turn} ${f.id}: ${k} = ${v}`)
-    if (f.pokemon.length > rosterCap(f, pack.balance)) out.push(`turn ${state.turn} ${f.id}: roster ${f.pokemon.length} > cap`)
+    if (rosterCount(f, pack) > rosterCap(f, pack.balance)) out.push(`turn ${state.turn} ${f.id}: roster ${rosterCount(f, pack)} > cap`)
   }
   // Everything a loaded save must satisfy (squads, ids, HP, nodes…) must hold during play too.
   // (The sim hands the player slot to the AI, so the one-player-faction rule does not apply.)
@@ -218,6 +218,10 @@ const summary = {
     }]
   })),
   result: state.result,
+  tension: state.tension.value,
+  uprisings: state.log.filter(e => e.type === 'uprising-started').map(e => (e.type === 'uprising-started' ? { month: e.turn + 1, kind: e.kind, legend: e.legend, nodes: e.nodes.length } : null)),
+  uprisingsEnded: state.log.filter(e => e.type === 'uprising-ended').map(e => e.turn + 1),
+  legends: state.legends,
   rebellions: state.rebellions.length,
   ballSupply: Object.fromEntries(Object.entries(ballSupply(state)).map(([id, b]) => [id, { ...b, slotsY1: result.slots[id] ?? 0 }])),
   stateHash,
@@ -245,6 +249,7 @@ if (values.json) {
   }])))
   console.log('\nConquest (invasions tried / won / vs garrison, first invasion month, nodes lost, capital lost, defeated):')
   console.table(summary.conquest)
+  console.log(`tension ${state.tension.value} · uprisings ${JSON.stringify(summary.uprisings)} · ended ${JSON.stringify(summary.uprisingsEnded)} · legends ${JSON.stringify(state.legends)}`)
   console.log(`result: ${state.result ? `${state.result.reason} · winner ${state.result.winner ?? '-'} · scores ${JSON.stringify(state.result.scores)}` : '-'}`)
   console.log('\nPokeball supply (gained by income / spent on capture attempts):')
   console.table(Object.fromEntries(Object.entries(summary.ballSupply).map(([id, b]) => [id, {

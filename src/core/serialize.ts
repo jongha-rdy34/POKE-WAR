@@ -89,6 +89,9 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('stability-changed'), faction: Id, region: Id, from: z.number(), to: z.number() }),
   z.object({ turn: z.number().int(), type: z.literal('rebellion-started'), faction: Id, region: Id, nodeId: Id, group: Id, defected: z.boolean() }),
   z.object({ turn: z.number().int(), type: z.literal('rebellion-suppressed'), faction: Id, nodeId: Id, group: Id, against: Id.nullable() }),
+  z.object({ turn: z.number().int(), type: z.literal('uprising-started'), kind: z.enum(['minor', 'great']), nodes: z.array(Id), legend: Id.nullable(), tension: z.number() }),
+  z.object({ turn: z.number().int(), type: z.literal('uprising-ended'), faction: Id, tension: z.number() }),
+  z.object({ turn: z.number().int(), type: z.literal('legend-claimed'), faction: Id, species: Id, via: z.string() }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.enum(['length-reached', 'conquest', 'defeat']), winner: Id.nullable().optional() }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -145,7 +148,7 @@ export const GameStateSchema = z.object({
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1).max(100) })),
   nextPokemonId: z.number().int().positive().max(MAX_VALUE),
-  tension: z.object({ battles: z.number().int().min(0).max(MAX_VALUE), fainted: z.number().int().min(0).max(MAX_VALUE) }),
+  tension: z.object({ battles: z.number().int().min(0).max(MAX_VALUE), fainted: z.number().int().min(0).max(MAX_VALUE), value: z.number().min(0).max(100) }),
   result: z.object({
     reason: z.enum(['conquest', 'score', 'defeat']),
     winner: Id.nullable(),
@@ -160,6 +163,7 @@ export const GameStateSchema = z.object({
     units: z.array(z.object({ species: Id, level: z.number().int().min(1).max(100) })).max(20),
     legend: Id.nullable(),
   })).max(1000),
+  legends: z.record(Id, Id),
   encounters: z.array(z.object({
     id: Id, faction: Id, nodeId: Id, species: Id, level: z.number().int().min(1).max(100), guaranteed: z.boolean(), gender: Gender,
   })),

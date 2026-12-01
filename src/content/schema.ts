@@ -277,7 +277,7 @@ export const Balance = z.object({
       expRateByLength: z.object({ short: NonNeg, standard: NonNeg, long: NonNeg }),
     }),
     /** World-tension counters (effects in phase 5). */
-    tension: z.object({ perBattle: NonNeg, perFainted: NonNeg }),
+    tension: z.object({ perBattle: NonNeg, perFainted: NonNeg, /** Per battle with a legendary on any side (SPEC, T7). */ perLegendBattle: NonNeg }),
   }),
   economy: z.object({
     /** Common resources produced by every owned node each month. */
@@ -407,6 +407,15 @@ export const Balance = z.object({
     defectThreshold: z.number().min(0).max(100),
     rebels: z.object({ size: z.number().int().positive(), levelRatio: z.number().positive(), suppressBonus: NonNeg }),
   }),
+  /** World tension uprisings (phase 5B, `unrest` ②). */
+  uprising: z.object({
+    minorThreshold: z.number().min(0).max(100),
+    greatThreshold: z.number().min(0).max(100),
+    /** Tension relief when every uprising force is put down. */
+    suppressRelief: NonNeg,
+    minor: z.object({ size: z.number().int().positive(), levelRatio: z.number().positive() }),
+    great: z.object({ nodes: z.number().int().positive(), size: z.number().int().positive(), levelRatio: z.number().positive(), legendLevelBonus: z.number().int() }),
+  }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */
@@ -428,3 +437,10 @@ export const RebelGroup = z.object({
   species: z.array(Slug).min(1),
 })
 export type RebelGroup = z.infer<typeof RebelGroup>
+
+/** Legendary pokemon roles (phase 5B/5C): uprising leaders and quest rewards (registry: one of each). */
+export const Legends = z.object({
+  /** Ownerless legends that may lead a great uprising (not quest rewards). */
+  uprisingCandidates: z.array(Slug).min(1),
+})
+export type Legends = z.infer<typeof Legends>

@@ -379,11 +379,11 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] U-4 점수에 평균 안정도, UI 게이지·경고·소식지
 - [x] Checkpoint 5A 보고(반란 빈도, 점령지 유지)
 ### 5B 긴장도와 봉기
-- [ ] B-1 긴장도 누적과 UI
-- [ ] B-2 소봉기
-- [ ] B-3 대봉기, 전설 등록부
-- [ ] B-4 봉기 중 휴전, 소식지
-- [ ] Checkpoint 5B 보고
+- [x] B-1 긴장도 누적과 UI
+- [x] B-2 소봉기
+- [x] B-3 대봉기, 전설 등록부
+- [x] B-4 봉기 중 휴전, 소식지
+- [x] Checkpoint 5B 보고
 ### 5C 트레이너
 - [ ] R-1 능력 7종 데이터 구동
 - [ ] R-2 특수 보스 NPC(엔트리 초안 → 04-league-draft)

@@ -59,6 +59,18 @@ export function battleExp(mon: PokemonInstance, species: Species, koLevels: read
   return capExp(mon, species, Math.round(exp - mon.exp), content)
 }
 
+/**
+ * World tension after a real battle (SPEC, plan U5/T7): +perBattle, +perFainted per fainted
+ * pokemon, +perLegendBattle when a legendary fought on either side; capped at 100, no decay.
+ */
+export function addTension(t: GameState['tension'], log: BattleLog, content: ContentPack): GameState['tension'] {
+  const T = content.balance.battle.tension
+  const fainted = log.units.filter(u => u.fainted).length
+  const legend = log.units.some(u => content.species[u.species]?.isLegendary || content.species[u.species]?.isMythical)
+  const value = Math.min(100, Math.round((t.value + T.perBattle + T.perFainted * fainted + (legend ? T.perLegendBattle : 0)) * 10) / 10)
+  return { battles: t.battles + 1, fainted: t.fainted + fainted, value }
+}
+
 export function applyBattleResult(state: GameState, log: BattleLog, sides: Record<Side, FactionId | null>, content: ContentPack): GameState {
   // Levels of the enemies each side knocked out (a fainted unit of side X was knocked out by the other side).
   const knockedOut = (side: Side) => log.units.filter(u => u.side !== side && u.fainted).map(u => u.level)
@@ -83,7 +95,7 @@ export function applyBattleResult(state: GameState, log: BattleLog, sides: Recor
   const counts = log.kind !== 'mock'
   return {
     ...s,
-    tension: counts ? { battles: s.tension.battles + 1, fainted: s.tension.fainted + log.units.filter(u => u.fainted).length } : s.tension,
+    tension: counts ? addTension(s.tension, log, content) : s.tension,
     log: [...s.log, { turn: s.turn, type: 'battle-resolved', kind: log.kind, attacker: sides.attacker, defender: sides.defender, winner: log.result.winner, reason: log.result.reason }],
   }
 }

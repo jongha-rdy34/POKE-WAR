@@ -13,6 +13,11 @@ export function recordDex(f: Faction, species: readonly string[]): Faction {
   return fresh.length ? { ...f, dex: [...new Set([...f.dex, ...fresh])].sort() } : f
 }
 
+/** Pokemon that count toward the roster cap: legendaries do not (they are unique and must be claimable). */
+export function rosterCount(faction: Faction, content: ContentPack): number {
+  return faction.pokemon.filter(p => !(content.species[p.species]?.isLegendary || content.species[p.species]?.isMythical)).length
+}
+
 export function rosterCap(faction: Faction, balance: Balance): number {
   return balance.roster.baseCap + faction.badges * balance.roster.capPerBadge
 }
@@ -67,7 +72,8 @@ export function makePokemon(id: string, species: string, level: number, content:
 export function addPokemon(state: GameState, factionId: FactionId, species: string, level: number, content: ContentPack, gender?: PokemonGender): { state: GameState; added: boolean; pokemonId?: string } {
   const faction = state.factions.find(f => f.id === factionId)
   if (!faction) throw new Error(`unknown faction "${factionId}"`)
-  if (faction.pokemon.length >= rosterCap(faction, content.balance)) {
+  const legendary = content.species[species]?.isLegendary || content.species[species]?.isMythical
+  if (!legendary && rosterCount(faction, content) >= rosterCap(faction, content.balance)) {
     return { state: { ...state, log: [...state.log, { turn: state.turn, type: 'roster-full', faction: factionId, species }] }, added: false }
   }
   const id = `pk-${state.nextPokemonId}`

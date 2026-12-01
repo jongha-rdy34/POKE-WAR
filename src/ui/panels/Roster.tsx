@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import type { Command, Faction, GameState } from '../../core/types.ts'
 import { commandBlocker } from '../../systems/index.ts'
-import { rosterCap } from '../../systems/roster/pokemon.ts'
+import { rosterCap, rosterCount } from '../../systems/roster/pokemon.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 import { Gender } from '../components/Gender.tsx'
 import { Reason } from '../components/Reason.tsx'
@@ -22,7 +22,7 @@ export function Roster({ content, game, faction, onCommand }: Props) {
   const [releasing, setReleasing] = useState<string | null>(null)
   return (
     <section className="panel" aria-labelledby="roster-title">
-      <h3 id="roster-title">보유 포켓몬 <small>{faction.pokemon.length} / {rosterCap(faction, content.balance)}</small></h3>
+      <h3 id="roster-title">보유 포켓몬 <small>{rosterCount(faction, content)} / {rosterCap(faction, content.balance)}{faction.pokemon.length > rosterCount(faction, content) ? ` (+전설 ${faction.pokemon.length - rosterCount(faction, content)})` : ''}</small></h3>
       <ul className="roster">
         {faction.pokemon.map(p => {
           const sp = content.species[p.species]!

@@ -383,7 +383,8 @@
   },
   "tension": {
    "perBattle": 1,
-   "perFainted": 0.5
+   "perFainted": 0.5,
+      "perLegendBattle": 10
   }
  },
  "trainers": {
@@ -448,6 +449,13 @@
     "rebelThreshold": 30,
     "defectThreshold": 10,
     "rebels": { "size": 6, "levelRatio": 0.9, "suppressBonus": 10 }
+  },
+  "uprising": {
+    "minorThreshold": 40,
+    "greatThreshold": 75,
+    "suppressRelief": 25,
+    "minor": { "size": 6, "levelRatio": 0.9 },
+    "great": { "nodes": 3, "size": 8, "levelRatio": 1.0, "legendLevelBonus": 5 }
   },
   "regions": {
   "kanto": {

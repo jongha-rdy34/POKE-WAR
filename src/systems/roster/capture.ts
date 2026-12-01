@@ -8,7 +8,7 @@ import type { CommandHandler } from '../../core/commands.ts'
 import { chance, int, pick, weighted, type Draw, type RngState } from '../../core/rng.ts'
 import type { Command, Encounter, Faction, GameEvent, GameState } from '../../core/types.ts'
 import { buildingLevel, canAfford, payCost } from '../economy/buildings.ts'
-import { addPokemon, encounterGender, rosterCap } from './pokemon.ts'
+import { addPokemon, encounterGender, rosterCap, rosterCount } from './pokemon.ts'
 
 export function wildLevel(rng: RngState, entry: EncounterEntry, monthsElapsed: number, balance: Balance): Draw<number> {
   const c = balance.capture
@@ -101,7 +101,7 @@ export const attemptCapture: CommandHandler<Attempt> = {
     if (!ownEncounter(state, cmd)) return `no open encounter "${cmd.encounterId}" for this faction`
     const f = state.factions.find(x => x.id === cmd.faction)!
     if ((f.resources.pokeballs ?? 0) < 1) return 'not enough pokeballs'
-    if (f.pokemon.length >= rosterCap(f, content.balance)) return 'roster full'
+    if (rosterCount(f, content) >= rosterCap(f, content.balance)) return 'roster full'
     return null
   },
   apply(state, cmd, content) {
