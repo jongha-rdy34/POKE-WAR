@@ -345,4 +345,5 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] RF4 (I4) 분기 진화: 개체 숨은 값 variant(0~1), 배루키 공/방 비교, 개무소·성별 조건 variant, 기타 detail 목록 보고
 - [x] RF5 (I5) 방출 확인 단계
 - [x] RF6 (I6) 진형 격자 접근성(버튼 역할, aria-pressed), 비활성 사유 한국어 표시 공용화
-- [ ] Nit 처리(같은 파일을 만질 때), 남은 항목 목록 보고
+- [x] Nit 처리: N3·N6·N10·N11·N12·N14·N15 완료, 남은 N1·N2·N4·N5·N7·N8·N9·N13은 보고서에 목록
+- [x] RF 보충 보고 (head)
