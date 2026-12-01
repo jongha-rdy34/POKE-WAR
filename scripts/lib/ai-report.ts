@@ -24,6 +24,8 @@ export interface FactionMetrics {
   buildings: Record<string, number>
   invasions: number
   firstInvasionMonth: number | null
+  /** First invasion of another faction's node (not rebels, uprisings or hideouts). */
+  firstWarMonth: number | null
   questDone: boolean
   eliteFourMonth: number | null
   occupied: number
@@ -80,6 +82,7 @@ export function gameMetrics(seed: number, state: GameState, trace: readonly Trac
       buildings: Object.fromEntries(Object.entries(buildings).map(([k, v]) => [k, v / Math.max(1, builds.length)])),
       invasions: inv.length,
       firstInvasionMonth: inv[0] ? inv[0].turn + 1 : null,
+      firstWarMonth: (() => { const w = inv.find(e => e.type === 'invasion' && e.defender !== null && e.defender !== f.id); return w ? w.turn + 1 : null })(),
       questDone: state.log.some(e => e.type === 'quest-completed' && e.faction === f.id),
       eliteFourMonth: (() => { const e = state.log.find(x => x.type === 'elite-four-cleared' && x.faction === f.id); return e ? e.turn + 1 : null })(),
       occupied: occupiedNodes.length,
@@ -131,6 +134,8 @@ export function printReport(games: GameMetrics[]): { failures: string[] } {
   const gamesWithInvasion = games.filter(g => g.factions.some(f => f.invasions > 0)).length
   const occupied = all.reduce((a, f) => a + f.occupied, 0)
   console.log(`invasions: ${gamesWithInvasion}/${games.length} games have one · total ${all.reduce((a, f) => a + f.invasions, 0)} · first invasion month per faction (when any): min ${Math.min(...firsts)} median ${firsts.sort((a, b) => a - b)[Math.floor(firsts.length / 2)] ?? '-'} max ${Math.max(...firsts)} · factions that never invaded ${all.length - firsts.length}/${all.length}`)
+  const wars = all.map(f => f.firstWarMonth).filter((x): x is number => x !== null).sort((a, b) => a - b)
+  console.log(`wars (invading another faction): ${games.filter(g => g.factions.some(f => f.firstWarMonth !== null)).length}/${games.length} games · first per faction: ${wars.length ? `min ${wars[0]} median ${wars[Math.floor(wars.length / 2)]} max ${wars.at(-1)}` : '-'} · ${wars.length}/${all.length} factions`)
   console.log(`elite four cleared: ${all.filter(f => f.eliteFourMonth !== null).length}/${all.length} factions · months ${all.map(f => f.eliteFourMonth).filter(x => x !== null).sort((a, b) => a! - b!).join(',')}`)
   console.log(`quests completed: ${all.filter(f => f.questDone).length} (${(all.filter(f => f.questDone).length / games.length).toFixed(2)} per game) · by trainer ${trainers.map(t => `${t} ${all.filter(f => f.trainer === t && f.questDone).length}/${all.filter(f => f.trainer === t).length}`).join(' ')}`)
   console.log(`garrison: ${all.reduce((a, f) => a + f.garrisoned, 0)}/${occupied} occupied nodes guarded at the end · rebels started ${all.reduce((a, f) => a + f.rebellions, 0)}, own rebels put down ${all.reduce((a, f) => a + f.suppressedOwnRebels, 0)}`)

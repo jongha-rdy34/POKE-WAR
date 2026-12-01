@@ -4,6 +4,7 @@ import { parseContentPack } from '../../../src/content/load.ts'
 import { createRng } from '../../../src/core/rng.ts'
 import { gymTeam, resolveTeam, spreadLevels, tierFor } from '../../../src/systems/league/teams.ts'
 import { npcUnits } from '../../../src/systems/battle/deploy.ts'
+import { rowRole } from '../../../src/systems/battle/formation.ts'
 
 const pack = parseContentPack(readContentDir('content'))
 const L = pack.balance.league
@@ -85,6 +86,13 @@ describe('fixed NPC formations (P5R R6)', () => {
   const g = pack.balance.battle.grids.league!
   const colOf = (x: number) => g.width - 1 - x // defender: 0 = back edge
 
+  it('row roles: front assault, back rear; mid melee skirmishers assault, mid ranged support hold', () => {
+    expect(rowRole('front', 'snorlax', pack)).toBe('assault')
+    expect(rowRole('back', 'alakazam', pack)).toBe('rear')
+    expect(rowRole('mid', 'scyther', pack)).toBe('assault')
+    expect(rowRole('mid', 'espeon', pack)).toBe('hold')
+  })
+
   it('league grid: 3 deploy columns, same 6-column gap as the war grid', () => {
     const war = pack.balance.battle.grids.war!
     expect(g.deployColumns).toBe(3)
@@ -104,11 +112,11 @@ describe('fixed NPC formations (P5R R6)', () => {
       const team = resolveTeam(b.team, createRng(1), null)
       const units = npcUnits(team.members.map(m => ({ ...m, level: 60 })), 'defender', 'league', b.id, pack)
       const want = { back: 0, mid: 1, front: 2 }
-      const role = { back: 'rear', mid: 'hold', front: 'assault' }
       units.forEach((u, i) => {
-        expect(colOf(u.cell.x), `${b.id} ${u.species}`).toBe(want[team.members[i]!.row!])
-        // The row sets the role (head decision after P5R; plan-phase6 A4).
-        expect(u.role, `${b.id} ${u.species}`).toBe(role[team.members[i]!.row!])
+        const row = team.members[i]!.row!
+        expect(colOf(u.cell.x), `${b.id} ${u.species}`).toBe(want[row])
+        // The row sets the role (balance.battle.formationRoles; head decision: mid splits by reach).
+        expect(u.role, `${b.id} ${u.species}`).toBe(rowRole(row, u.species, pack))
       })
       expect(new Set(units.map(u => `${u.cell.x},${u.cell.y}`)).size).toBe(units.length)
     }

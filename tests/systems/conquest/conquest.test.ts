@@ -4,6 +4,7 @@ import { parseContentPack } from '../../../src/content/load.ts'
 import { serialize } from '../../../src/core/serialize.ts'
 import type { Command, DeployOrder, GameState, PokemonInstance } from '../../../src/core/types.ts'
 import { recommendFormation } from '../../../src/systems/battle/deploy.ts'
+import { speciesProfile } from '../../../src/systems/battle/formation.ts'
 import { defendersAt, defenseFactor, invadeWithLog } from '../../../src/systems/conquest/invade.ts'
 import { seaTravelTurns, squadCap } from '../../../src/systems/conquest/squads.ts'
 import { checkVictory, scoreOf } from '../../../src/systems/conquest/victory.ts'
@@ -95,6 +96,7 @@ describe('C1 squads', () => {
 })
 
 describe('C5 / A4 recommended formation', () => {
+  // Mid row roles follow balance.battle.formationRoles.
   const g = pack.balance.battle.grids.war!
   const col = (x: number) => x // attacker: 0 = back edge
 
@@ -117,7 +119,8 @@ describe('C5 / A4 recommended formation', () => {
     expect(row('snorlax')).toEqual([2, 'assault'])
     expect(row('alakazam')).toEqual([0, 'rear'])
     expect(out.filter(o => o.cell.x === 0).every(o => o.role === 'rear')).toBe(true)
-    expect(out.filter(o => o.cell.x === 1).every(o => o.role === 'hold')).toBe(true)
+    // Mid: melee skirmishers charge (assault), ranged support holds (head decision, formationRoles).
+    for (const o of out.filter(o => o.cell.x === 1)) expect(o.role).toBe(speciesProfile(members.find(m => m.pokemonId === o.pokemonId)!.species, pack).ranged ? 'hold' : 'assault')
   })
 
   it('all-ranged team: the two sturdiest still hold the front; every cell unique; deterministic', () => {

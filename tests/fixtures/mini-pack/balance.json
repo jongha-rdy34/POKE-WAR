@@ -346,7 +346,7 @@
    }
   },
   "holdAdvance": 3,
-  "formationRoles": { "front": "assault", "midMelee": "hold", "midRanged": "hold", "back": "rear" },
+  "formationRoles": { "front": "assault", "midMelee": "assault", "midRanged": "hold", "back": "rear" },
   "tactics": {
    "aggressive": {
     "dealt": 1.1,

@@ -4,7 +4,8 @@
  *  - front (전열): melee and sturdy, two or more when the team has at least three members
  *  - mid (중열): fast melee skirmishers, or ranged support
  *  - back (후열): the team's main ranged damage dealers
- * Role follows the row (balance.battle.formationRoles; approved: front assault, mid hold, back rear).
+ * Role follows the row (balance.battle.formationRoles): front assault, mid melee assault, mid ranged
+ * hold, back rear (head decision during 6B: a holding melee skirmisher never reaches the enemy).
  * Columns: back = the side's back edge, front = its deploy front, mid = between (with two deploy
  * columns mid shares the front column). A full column spills to the next column in priority order.
  * Deterministic: ties break on pokemon id.

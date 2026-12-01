@@ -408,8 +408,9 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] AI-3 진형·역할 자동 배치(A4, `systems/battle/formation.ts`): 추천 배치·AI·수비 부대가 같이 쓴다. NPC는 row가 역할을 정한다
 - [x] AI-1 골격(`ai/plan.ts`): 영역별 후보 → 하한 후 가중 선택, 영역 상한·돈 몫(A7a), 결정성, 1턴 AI 시간·영역 분포 sim 리포트
 - [x] AI-2 전력 평가와 모의 1회(`ai/strength.ts`), `npm run sim -- --ai-accuracy`
-- [ ] Checkpoint 6A 보고
+- [x] Checkpoint 6A 보고
 ### 6B 행동
-- [ ] AI-4 경제 · [ ] AI-5 전력 · [ ] AI-6 리그 · [ ] AI-7 군사(봉기 미진압 검증 포함) · [ ] AI-8 퀘스트
-- [ ] AI-9 성향 가중치 + A7a 영역 하한 · A7b 연패 억제 · A7c 수확 체감 · A7d sim 리포트
-- [ ] Checkpoint 6B 보고 후 멈춤
+- [x] AI-4 경제(`ai/domains/economy.ts`) · AI-5 전력(`power.ts`) · AI-6 리그(`league.ts`) · AI-7 군사(`military.ts`, 봉기 진압 검증 포함) · AI-8 퀘스트(`quest.ts`)
+- [x] AI-9 성향 가중치(`balance.ai.trainerWeights`) + A7a 하한·상한·돈 몫 · A7b 연패 억제(로그 기반, 리그는 전투 단위) · A7c 수확 체감 · A7d `npm run sim -- --seeds 10`
+- [x] 결정 반영: 중열 근접 = assault, 중열 원거리 = hold (`balance.battle.formationRoles`)
+- [x] Checkpoint 6B 보고 후 멈춤

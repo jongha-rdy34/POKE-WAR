@@ -268,7 +268,7 @@ export const Balance = z.object({
     holdAdvance: z.number().int().min(0),
     /**
      * Role per formation row (plan-phase6 A4). Mid splits by reach: melee skirmishers / ranged support.
-     * Approved default: front assault, mid hold, back rear.
+     * Head decision (6B): front assault, mid melee assault, mid ranged hold, back rear.
      */
     formationRoles: z.object({ front: z.enum(['assault', 'hold', 'rear']), midMelee: z.enum(['assault', 'hold', 'rear']), midRanged: z.enum(['assault', 'hold', 'rear']), back: z.enum(['assault', 'hold', 'rear']) }),
     tactics: z.record(z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), z.object({ dealt: z.number().positive(), taken: z.number().positive() })),
