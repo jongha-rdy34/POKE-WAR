@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest'
+import { readContentDir } from '../../scripts/lib/read-content.ts'
+import { parseContentPack } from '../../src/content/load.ts'
+import { SaveError, serialize } from '../../src/core/serialize.ts'
+import type { GameState } from '../../src/core/types.ts'
+import { advanceMonth, issueCommand, newGame } from '../../src/systems/index.ts'
+import { loadGame, saveIssues } from '../../src/systems/save.ts'
+
+const pack = parseContentPack(readContentDir('content'))
+const fresh = (): GameState => newGame({ seed: 11, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'bulbasaur' }, pack)
+function played(): GameState {
+  let s = fresh()
+  for (let i = 0; i < 4; i++) {
+    for (const e of s.encounters.filter(x => x.faction === 'kanto')) s = issueCommand(s, { type: 'attempt-capture', faction: 'kanto', encounterId: e.id }, pack)
+    s = advanceMonth(s, pack)
+  }
+  return s
+}
+const kanto = (s: GameState) => s.factions.find(f => f.id === 'kanto')!
+const edit = (s: GameState, f: (raw: GameState) => void): string => {
+  const raw = JSON.parse(serialize(s)) as GameState
+  f(raw)
+  return JSON.stringify(raw)
+}
+const loadErr = (json: string): string => {
+  try { loadGame(json, pack) } catch (e) { expect(e).toBeInstanceOf(SaveError); return (e as Error).message }
+  throw new Error('expected the save to be rejected')
+}
+
+describe('loadGame (review I2: semantic save validation)', () => {
+  it('accepts saves the game produced and round-trips them', () => {
+    for (const s of [fresh(), played()]) {
+      expect(saveIssues(s, pack)).toEqual([])
+      expect(loadGame(serialize(s), pack)).toEqual(s)
+    }
+  })
+
+  it('rejects unknown species, nodes, trainers, buildings and resources', () => {
+    const s = played()
+    expect(loadErr(edit(s, r => { kanto(r).pokemon[0]!.species = 'missingno' }))).toMatch(/unknown species "missingno"/)
+    expect(loadErr(edit(s, r => { kanto(r).homeNodeId = 'atlantis' }))).toMatch(/unknown home node/)
+    expect(loadErr(edit(s, r => { kanto(r).armyNodeId = 'atlantis' }))).toMatch(/unknown army node/)
+    expect(loadErr(edit(s, r => { kanto(r).trainerId = 'nobody' }))).toMatch(/unknown trainer/)
+    expect(loadErr(edit(s, r => { kanto(r).buildings = { casino: 1 } }))).toMatch(/unknown building "casino"/)
+    expect(loadErr(edit(s, r => { kanto(r).buildings = { 'berry-farm': 99 } }))).toMatch(/above max/)
+    expect(loadErr(edit(s, r => { kanto(r).resources.gold = 5 }))).toMatch(/unknown resource "gold"/)
+    expect(loadErr(edit(s, r => { kanto(r).league.gymsBeaten = ['nowhere-gym'] }))).toMatch(/unknown gym/)
+  })
+
+  it('rejects a save without exactly one player faction', () => {
+    expect(loadErr(edit(fresh(), r => { for (const f of r.factions) f.controller = 'ai' }))).toMatch(/exactly one player/)
+    expect(loadErr(edit(fresh(), r => { for (const f of r.factions) f.controller = 'player' }))).toMatch(/exactly one player/)
+    expect(loadErr(edit(fresh(), r => { r.factions.push({ ...r.factions[0]!, controller: 'ai' }) }))).toMatch(/duplicate faction/)
+  })
+
+  it('rejects duplicate pokemon ids and a nextPokemonId that would reuse an id', () => {
+    const s = played()
+    expect(loadErr(edit(s, r => { kanto(r).pokemon.push({ ...kanto(r).pokemon[0]! }) }))).toMatch(/duplicate pokemon id/)
+    expect(loadErr(edit(s, r => { r.nextPokemonId = 1 }))).toMatch(/nextPokemonId/)
+  })
+
+  it('rejects impossible pokemon values', () => {
+    const s = played()
+    expect(loadErr(edit(s, r => { kanto(r).pokemon[0]!.hp = 9999 }))).toMatch(/hp 9999 is above max/)
+    expect(loadErr(edit(s, r => { kanto(r).pokemon[0]!.hp = -1 }))).toMatch(/hp/)
+    expect(loadErr(edit(s, r => { kanto(r).pokemon[0]!.acquiredTurn = 999 }))).toMatch(/future/)
+    expect(loadErr(edit(s, r => { const f = kanto(r); f.pokemon = Array.from({ length: 200 }, (_, i) => ({ ...f.pokemon[0]!, id: `x-${i}` })) }))).toMatch(/roster cap/)
+  })
+
+  it('rejects negative or non-finite resources (JSON 1e999 parses as Infinity)', () => {
+    const s = fresh()
+    expect(loadErr(edit(s, r => { kanto(r).resources.pokedollar = -5 }))).toMatch(/pokedollar/)
+    const inf = serialize(s).replace(/"pokedollar":\d+/, '"pokedollar":1e999')
+    expect(inf).toContain('1e999')
+    expect(loadErr(inf)).toMatch(/pokedollar/)
+  })
+
+  it('rejects broken map and encounter references', () => {
+    const s = fresh()
+    expect(loadErr(edit(s, r => { r.nodes[0]!.owner = 'team-rocket' }))).toMatch(/unknown faction "team-rocket"/)
+    expect(loadErr(edit(s, r => { r.nodes[0]!.regionId = r.nodes[0]!.regionId === 'kanto' ? 'johto' : 'kanto' }))).toMatch(/is in region/)
+    expect(loadErr(edit(s, r => { r.nodes[0]!.level = 9 }))).toMatch(/level 9 is above max/)
+    expect(loadErr(edit(s, r => { r.nodes.pop() }))).toMatch(/is missing/)
+    expect(loadErr(edit(s, r => { r.nodes.push({ ...r.nodes[0]! }) }))).toMatch(/duplicate node/)
+    expect(s.encounters.length).toBeGreaterThan(0)
+    expect(loadErr(edit(s, r => { r.encounters[0]!.species = 'missingno' }))).toMatch(/encounter .* unknown species/)
+    expect(loadErr(edit(s, r => { r.encounters[0]!.nodeId = 'atlantis' }))).toMatch(/encounter .* unknown node/)
+    expect(loadErr(edit(s, r => { r.encounters.push({ ...r.encounters[0]! }) }))).toMatch(/duplicate id/)
+  })
+
+  it('rejects league state that cannot happen and a turn past the end', () => {
+    const s = fresh()
+    expect(loadErr(edit(s, r => { kanto(r).league.champion = true }))).toMatch(/champion without/)
+    expect(loadErr(edit(s, r => { kanto(r).badges = 9 }))).toMatch(/badges/)
+    expect(loadErr(edit(s, r => { r.turn = 40 }))).toMatch(/past the game length/)
+  })
+
+  it('lists every problem at once', () => {
+    const msg = loadErr(edit(played(), r => { kanto(r).pokemon[0]!.species = 'missingno'; kanto(r).trainerId = 'nobody' }))
+    expect(msg).toMatch(/missingno/)
+    expect(msg).toMatch(/nobody/)
+  })
+})
