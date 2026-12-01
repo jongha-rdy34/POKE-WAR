@@ -230,7 +230,7 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 - 타깃팅 규칙, 이동 규칙, 범위기 판정, 종료 조건(전멸 또는 시간 제한)
 **Acceptance criteria:**
 - [x] 문서와 `src/systems/battle/types.ts`가 일치한다
-- [ ] **head 세션 검토와 승인 후에만 T17 이후를 진행한다**
+- [x] **head 세션 검토와 승인 후에만 T17 이후를 진행한다**
 **Verification:** head 승인
 **Dependencies:** Checkpoint 2
 **Files:** `spec/SPEC-battle.md`, `src/systems/battle/types.ts`
@@ -239,8 +239,8 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T17: 타입 상성표와 데미지 공식
 **Description:** 18타입 상성표와 SPEC의 데미지 공식을 만든다. 공식에는 자속 보정, 역할·작전 보정, 지휘관 보정, 난수를 넣는다.
 **Acceptance criteria:**
-- [ ] 상성 테스트: 이중 타입 4배, 무효 0배
-- [ ] 기준 케이스 3개의 데미지 범위가 손계산과 같다
+- [x] 상성 테스트: 이중 타입 4배, 무효 0배
+- [x] 기준 케이스 3개의 데미지 범위가 손계산과 같다
 **Verification:** `npm test -- damage`
 **Dependencies:** T16
 **Files:** `src/systems/battle/type-chart.ts`, `src/systems/battle/damage.ts`, `tests/systems/battle/damage.test.ts`

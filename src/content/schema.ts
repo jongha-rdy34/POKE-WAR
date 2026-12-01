@@ -185,6 +185,39 @@ export const Balance = z.object({
     monthsPerYear: z.number().int().positive(),
   }),
   start: z.object({ resources: z.record(Slug, NonNeg) }),
+  /** Grid battle tuning (spec/SPEC-battle.md). */
+  battle: z.object({
+    ticksPerSecond: z.number().int().positive(),
+    grids: z.record(z.enum(['war', 'league', 'mock']), z.object({
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      deployColumns: z.number().int().positive(),
+      maxUnits: z.number().int().positive(),
+      tickLimit: z.number().int().positive(),
+    })),
+    /** Ticks per tile = clamp(round(base − speed × speedFactor), min, max). */
+    movement: z.object({ base: z.number().positive(), speedFactor: NonNeg, min: z.number().int().positive(), max: z.number().int().positive() }),
+    stab: z.number().positive(),
+    rollMin: z.number().min(0).max(1),
+    useAccuracy: z.boolean(),
+    areaRadius: z.number().int().min(0),
+    areaMultiplier: z.number().positive(),
+    roles: z.record(z.enum(['assault', 'hold', 'rear']), z.object({ dealt: z.number().positive(), taken: z.number().positive() })),
+    /** Hold units do not advance more than this many columns past their deploy zone. */
+    holdAdvance: z.number().int().min(0),
+    tactics: z.record(z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), z.object({ dealt: z.number().positive(), taken: z.number().positive() })),
+    preserveHpThreshold: z.number().min(0).max(1),
+    exp: z.object({
+      base: NonNeg,
+      catchUp: NonNeg,
+      lossMultiplier: NonNeg,
+      faintMultiplier: NonNeg,
+      kindMultiplier: z.record(z.enum(['war', 'league', 'mock']), NonNeg),
+      maxLevelsPerBattle: z.number().int().positive(),
+    }),
+    /** World-tension counters (effects in phase 5). */
+    tension: z.object({ perBattle: NonNeg, perFainted: NonNeg }),
+  }),
   economy: z.object({
     /** Common resources produced by every owned node each month. */
     nodeYield: z.record(Slug, NonNeg),

@@ -266,6 +266,93 @@
    "all-other-pokemon"
   ]
  },
+ "battle": {
+  "ticksPerSecond": 10,
+  "grids": {
+   "war": {
+    "width": 12,
+    "height": 8,
+    "deployColumns": 3,
+    "maxUnits": 10,
+    "tickLimit": 900
+   },
+   "league": {
+    "width": 10,
+    "height": 6,
+    "deployColumns": 2,
+    "maxUnits": 6,
+    "tickLimit": 600
+   },
+   "mock": {
+    "width": 12,
+    "height": 8,
+    "deployColumns": 3,
+    "maxUnits": 10,
+    "tickLimit": 900
+   }
+  },
+  "movement": {
+   "base": 14,
+   "speedFactor": 0.06,
+   "min": 5,
+   "max": 14
+  },
+  "stab": 1.5,
+  "rollMin": 0.85,
+  "useAccuracy": true,
+  "areaRadius": 1,
+  "areaMultiplier": 0.75,
+  "roles": {
+   "assault": {
+    "dealt": 1.1,
+    "taken": 1.1
+   },
+   "hold": {
+    "dealt": 1.0,
+    "taken": 1.0
+   },
+   "rear": {
+    "dealt": 0.95,
+    "taken": 0.85
+   }
+  },
+  "holdAdvance": 3,
+  "tactics": {
+   "aggressive": {
+    "dealt": 1.1,
+    "taken": 1.05
+   },
+   "defensive": {
+    "dealt": 0.95,
+    "taken": 0.9
+   },
+   "type-advantage": {
+    "dealt": 1.0,
+    "taken": 1.0
+   },
+   "preserve": {
+    "dealt": 1.0,
+    "taken": 1.0
+   }
+  },
+  "preserveHpThreshold": 0.3,
+  "exp": {
+   "base": 0.25,
+   "catchUp": 0.5,
+   "lossMultiplier": 0.5,
+   "faintMultiplier": 0.5,
+   "kindMultiplier": {
+    "war": 1.0,
+    "league": 1.2,
+    "mock": 1.0
+   },
+   "maxLevelsPerBattle": 5
+  },
+  "tension": {
+   "perBattle": 1,
+   "perFainted": 0.5
+  }
+ },
  "trainers": {
   "red": {
    "gymBallBundle": 5
