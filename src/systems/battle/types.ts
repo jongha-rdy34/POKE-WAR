@@ -53,7 +53,8 @@ export type BattleEvent =
   | { tick: number; type: 'use-move'; unit: UnitIndex; move: string; target: UnitIndex; area: boolean }
   | { tick: number; type: 'miss'; unit: UnitIndex; target: UnitIndex }
   | { tick: number; type: 'damage'; unit: UnitIndex; target: UnitIndex; amount: number; hpAfter: number; effectiveness: number }
-  | { tick: number; type: 'faint'; unit: UnitIndex }
+  /** `by` = the unit that landed the knock-out (exp goes to it, SPEC-delta-balance-capture §1). */
+  | { tick: number; type: 'faint'; unit: UnitIndex; by: UnitIndex }
   | { tick: number; type: 'withdraw'; unit: UnitIndex }
 
 export interface BattleUnitSummary {

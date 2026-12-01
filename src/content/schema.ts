@@ -220,6 +220,10 @@ export const Balance = z.object({
       faintMultiplier: NonNeg,
       kindMultiplier: z.record(z.enum(['war', 'league', 'mock']), NonNeg),
       maxLevelsPerBattle: z.number().int().positive(),
+      /** Higher per-battle level cap for low levels (first-year acceleration). */
+      lowLevelCap: z.object({ belowLevel: z.number().int().positive(), levels: z.number().int().positive() }),
+      /** Share of the team's knock-out base exp given to participants without a knock-out (default 0). */
+      participantShare: NonNeg,
     }),
     /** World-tension counters (effects in phase 5). */
     tension: z.object({ perBattle: NonNeg, perFainted: NonNeg }),

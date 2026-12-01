@@ -19,69 +19,104 @@ const withTeam = (s: GameState, mons: ReturnType<typeof makePokemon>[], building
   ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, pokemon: mons, buildings } : f)),
 })
 
-/** A minimal log: johto unit 0 (attacker) vs NPC unit 1 (defender). */
-function log(opts: { level: number; enemyLevel: number; winner: 'attacker' | 'defender'; hpEnd: number; fainted?: boolean; kind?: BattleLog['kind'] }): BattleLog {
-  return {
-    kind: opts.kind ?? 'war', grid: { width: 12, height: 8 }, ticksPerSecond: 10, events: [],
-    units: [
-      { unit: 0, side: 'attacker', pokemonId: 'm', species: 'totodile', level: opts.level, maxHp: 100, hpStart: 100, hpEnd: opts.hpEnd, start: { x: 0, y: 0 }, fainted: !!opts.fainted, withdrawn: false, moves: [] },
-      { unit: 1, side: 'defender', pokemonId: 'npc-1', species: 'rattata', level: opts.enemyLevel, maxHp: 100, hpStart: 100, hpEnd: 0, start: { x: 11, y: 0 }, fainted: true, withdrawn: false, moves: [] },
-    ],
-    result: { winner: opts.winner, reason: 'wipeout', ticks: 100 },
+/**
+ * A minimal log: johto units 'm' (unit 0) and 'n' (unit 1, never lands a KO) vs `enemies` NPC units.
+ * Unit 0 knocks out the first `kos` enemies.
+ */
+function log(opts: { level: number; enemyLevel: number; winner: 'attacker' | 'defender'; hpEnd: number; fainted?: boolean; kind?: BattleLog['kind']; kos?: number; enemies?: number }): BattleLog {
+  const enemies = opts.enemies ?? 1
+  const kos = opts.kos ?? 1
+  const ally = (unit: number, id: string, hpEnd: number, fainted: boolean) => ({ unit, side: 'attacker' as const, pokemonId: id, species: 'totodile', level: opts.level, maxHp: 100, hpStart: 100, hpEnd, start: { x: 0, y: unit }, fainted, withdrawn: false, moves: [] })
+  const units = [
+    ally(0, 'm', opts.hpEnd, !!opts.fainted),
+    ally(1, 'n', 50, false),
+    ...Array.from({ length: enemies }, (_, i) => ({ unit: 2 + i, side: 'defender' as const, pokemonId: `npc-${i}`, species: 'rattata', level: opts.enemyLevel, maxHp: 100, hpStart: 100, hpEnd: i < kos ? 0 : 40, start: { x: 11, y: i }, fainted: i < kos, withdrawn: false, moves: [] })),
+  ]
+  const events: BattleLog['events'] = []
+  for (let i = 0; i < kos; i++) {
+    events.push({ tick: 10 + i, type: 'damage', unit: 0, target: 2 + i, amount: 100, hpAfter: 0, effectiveness: 1 })
+    events.push({ tick: 10 + i, type: 'faint', unit: 2 + i, by: 0 })
   }
+  return { kind: opts.kind ?? 'war', grid: { width: 12, height: 8 }, ticksPerSecond: 10, events, units, result: { winner: opts.winner, reason: 'wipeout', ticks: 100 } }
 }
 const sides = { attacker: 'johto', defender: null } as const
-const mon = (s: GameState) => johto(s).pokemon.find(p => p.id === 'm')!
+const mon = (s: GameState, id = 'm') => johto(s).pokemon.find(p => p.id === id)!
+const team = (level: number) => [makePokemon('m', 'totodile', level, pack), makePokemon('n', 'totodile', level, pack)]
 
-describe('battleExp (SPEC-battle §10 with R1)', () => {
-  it('win against a stronger side adds the catch-up term', () => {
+describe('battleExp (SPEC-delta-balance-capture §1: knock-outs only)', () => {
+  it('a unit that knocked nobody out gets no battle exp (participant share defaults to 0)', () => {
+    let s = withTeam(start(), team(20))
+    const before = mon(s, 'n').exp
+    s = applyBattleResult(s, log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 50 }), sides, pack)
+    expect(X.participantShare).toBe(0)
+    expect(mon(s, 'n').exp).toBe(before)
+    expect(mon(s, 'm').exp).toBeGreaterThan(before)
+  })
+
+  it('two knock-outs give more than one', () => {
+    const m = makePokemon('m', 'totodile', 20, pack)
+    const one = battleExp(m, pack.species.totodile!, [22], { won: true, fainted: false, kind: 'war' }, 0, pack)
+    const two = battleExp(m, pack.species.totodile!, [22, 22], { won: true, fainted: false, kind: 'war' }, 0, pack)
+    expect(two).toBeGreaterThan(one)
+    expect(battleExp(m, pack.species.totodile!, [], { won: true, fainted: false, kind: 'war' }, 0, pack)).toBe(0)
+  })
+
+  it('catch-up only on victory (R1); a loss gives the base share × loss multiplier per knock-out', () => {
     const m = makePokemon('m', 'totodile', 10, pack)
-    const win = battleExp(m, pack.species.totodile!, 30, { won: true, fainted: false, kind: 'war' }, 0, pack)
-    const loss = battleExp(m, pack.species.totodile!, 30, { won: false, fainted: false, kind: 'war' }, 0, pack)
+    const win = battleExp(m, pack.species.totodile!, [30], { won: true, fainted: false, kind: 'war' }, 0, pack)
+    const loss = battleExp(m, pack.species.totodile!, [30], { won: false, fainted: false, kind: 'war' }, 0, pack)
     const next = expForLevel('medium-slow', 11) - expForLevel('medium-slow', 10)
     expect(loss).toBe(Math.round(X.base * next * X.lossMultiplier))
     expect(win).toBeGreaterThan(loss * 2)
   })
 
-  it('R1: a low-level team losing to a high-level side grows at most maxLevelsPerBattle', () => {
-    let s = withTeam(start(), [makePokemon('m', 'totodile', 5, pack)])
-    s = applyBattleResult(s, log({ level: 5, enemyLevel: 60, winner: 'defender', hpEnd: 0, fainted: true }), sides, pack)
-    expect(mon(s).level).toBeLessThanOrEqual(5 + X.maxLevelsPerBattle)
-    expect(mon(s).level).toBeLessThanOrEqual(6) // loss: base share only
+  it('level cap per battle: +8 below Lv30, +5 from Lv30', () => {
+    let low = withTeam(start(), team(10))
+    low = applyBattleResult(low, log({ level: 10, enemyLevel: 60, winner: 'attacker', hpEnd: 50, kos: 3, enemies: 3 }), sides, pack)
+    expect(mon(low).level).toBe(10 + X.lowLevelCap.levels)
+    let high = withTeam(start(), team(30))
+    high = applyBattleResult(high, log({ level: 30, enemyLevel: 80, winner: 'attacker', hpEnd: 50, kos: 3, enemies: 3 }), sides, pack)
+    expect(mon(high).level).toBe(30 + X.maxLevelsPerBattle)
   })
 
-  it('R1: even a win is capped at +maxLevelsPerBattle levels', () => {
-    let s = withTeam(start(), [makePokemon('m', 'totodile', 5, pack)])
-    s = applyBattleResult(s, log({ level: 5, enemyLevel: 60, winner: 'attacker', hpEnd: 50 }), sides, pack)
-    expect(mon(s).level).toBe(5 + X.maxLevelsPerBattle)
+  it('a loss against much stronger enemies stays small even with a knock-out', () => {
+    let s = withTeam(start(), team(10))
+    s = applyBattleResult(s, log({ level: 10, enemyLevel: 60, winner: 'defender', hpEnd: 0, fainted: true }), sides, pack)
+    expect(mon(s).level).toBeLessThanOrEqual(11)
+  })
+
+  it('starting pokemon are Lv10 (SPEC-delta §1)', () => {
+    expect(pack.balance.roster.starterLevel).toBe(10)
+    expect(johto(start()).pokemon.every(p => p.level === 10)).toBe(true)
   })
 })
 
 describe('applyBattleResult', () => {
   it('keeps the HP left after battle and marks fainted pokemon', () => {
-    let s = withTeam(start(), [makePokemon('m', 'totodile', 20, pack)])
+    let s = withTeam(start(), team(20))
     s = applyBattleResult(s, log({ level: 20, enemyLevel: 20, winner: 'defender', hpEnd: 0, fainted: true }), sides, pack)
     expect(mon(s)).toMatchObject({ hp: 0, faintedTurn: s.turn, lastBattleTurn: s.turn })
-    let t = withTeam(start(), [makePokemon('m', 'totodile', 20, pack)])
+    let t = withTeam(start(), team(20))
     t = applyBattleResult(t, log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 17 }), sides, pack)
     expect(mon(t).hp).toBeGreaterThan(0)
     expect(mon(t).faintedTurn).toBeNull()
   })
 
   it('counts battles and fainted pokemon for world tension (not for mock battles)', () => {
-    const s = applyBattleResult(withTeam(start(), [makePokemon('m', 'totodile', 20, pack)]), log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 10 }), sides, pack)
+    const s = applyBattleResult(withTeam(start(), team(20)), log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 10 }), sides, pack)
     expect(s.tension).toEqual({ battles: 1, fainted: 1 })
-    const m = applyBattleResult(withTeam(start(), [makePokemon('m', 'totodile', 20, pack)]), log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 10, kind: 'mock' }), sides, pack)
+    const m = applyBattleResult(withTeam(start(), team(20)), log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 10, kind: 'mock' }), sides, pack)
     expect(m.tension).toEqual({ battles: 0, fainted: 0 })
   })
 
   it('pokemon that fought this month get no idle training exp', () => {
-    let s = withTeam(start(), [makePokemon('m', 'totodile', 20, pack), makePokemon('idle', 'totodile', 20, pack)], { 'training-ground': 3 })
+    let s = withTeam(start(), [...team(20), makePokemon('idle', 'totodile', 20, pack)], { 'training-ground': 3 })
     s = applyBattleResult(s, log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 10 }), sides, pack)
     const before = johto(s).pokemon.map(p => p.exp)
     const after = johto(idleTraining(s, pack)).pokemon.map(p => p.exp)
     expect(after[0]).toBe(before[0])
-    expect(after[1]).toBeGreaterThan(before[1]!)
+    expect(after[1]).toBe(before[1]) // fought (no KO) → still no idle training
+    expect(after[2]).toBeGreaterThan(before[2]!)
   })
 })
 

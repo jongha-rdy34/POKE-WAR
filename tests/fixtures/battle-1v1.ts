@@ -28,7 +28,7 @@ export const LOG_1V1: BattleLog = {
     { tick: 9, type: 'miss', unit: 1, target: 0 },
     { tick: 12, type: 'use-move', unit: 0, move: 'fire-blast', target: 1, area: false },
     { tick: 12, type: 'damage', unit: 0, target: 1, amount: 70, hpAfter: 0, effectiveness: 1 },
-    { tick: 12, type: 'faint', unit: 1 },
+    { tick: 12, type: 'faint', unit: 1, by: 0 },
   ],
   result: { winner: 'attacker', reason: 'wipeout', ticks: 12 },
 }

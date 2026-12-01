@@ -349,7 +349,12 @@
     "league": 1.2,
     "mock": 1.0
    },
-   "maxLevelsPerBattle": 5
+   "maxLevelsPerBattle": 5,
+   "lowLevelCap": {
+    "belowLevel": 30,
+    "levels": 8
+   },
+   "participantShare": 0
   },
   "tension": {
    "perBattle": 1,

@@ -105,7 +105,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       if (t.hp === 0) {
         t.onField = false
         t.fainted = true
-        events.push({ tick, type: 'faint', unit: t.idx })
+        events.push({ tick, type: 'faint', unit: t.idx, by: u.idx })
       }
     }
   }
