@@ -93,9 +93,15 @@ export const MoveOverrides = z.object({
     range: z.number().int().positive().optional(),
     cooldownTicks: z.number().int().positive().optional(),
     area: z.boolean().optional(),
+    /** Dash to the target before hitting, invulnerable until the hit (Volt Tackle, SPEC-delta-partner-moves §3). */
+    dash: z.boolean().optional(),
+    /** Multiplies the derived cooldown (Volt Tackle: 1 / 1.5). */
+    cooldownFactor: z.number().positive().optional(),
   })),
   /** Per-species signature moves that replace the type-table result. */
   species: z.record(Slug, z.array(Slug).min(1).max(2)),
+  /** Moves that replace the species' moves once its faction is champion (partner Pikachu → Volt Tackle). */
+  championSpecies: z.record(Slug, z.array(Slug).min(1).max(2)).optional(),
 })
 export type MoveOverrides = z.infer<typeof MoveOverrides>
 

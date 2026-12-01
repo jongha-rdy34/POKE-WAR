@@ -39,7 +39,7 @@ export function ownUnits(state: GameState, faction: FactionId, units: readonly D
   return units.flatMap(u => {
     const mon = f.pokemon.find(p => p.id === u.pokemonId)
     if (!mon || !canBattle(mon, state.turn)) return []
-    return [{ pokemonId: mon.id, species: mon.species, level: mon.level, hp: mon.hp, role: u.role, cell: u.cell }]
+    return [{ pokemonId: mon.id, species: mon.species, level: mon.level, hp: mon.hp, role: u.role, cell: u.cell, ...(f.league.champion ? { champion: true } : {}) }]
   })
 }
 

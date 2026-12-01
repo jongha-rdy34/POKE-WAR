@@ -38,6 +38,10 @@
     },
     "poltergeist": {
       "contact": false
+    },
+    "volt-tackle": {
+      "dash": true,
+      "cooldownFactor": 0.6667
     }
   },
   "species": {
@@ -67,6 +71,14 @@
     ],
     "geodude": [
       "rock-throw"
+    ],
+    "pikachu-partner": [
+      "thunderbolt"
+    ]
+  },
+  "championSpecies": {
+    "pikachu-partner": [
+      "volt-tackle"
     ]
   }
 }

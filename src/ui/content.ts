@@ -24,6 +24,7 @@ const sortedValues = (map: Record<string, unknown>): unknown[] =>
 export function loadBundledContent(): ContentPack {
   const raw: RawContentPack = {
     species: file(generated, 'species.json'),
+    customSpecies: file(root, 'custom-species.json'),
     moves: file(generated, 'moves.json'),
     encounters: file(generated, 'encounters.json'),
     movesByType: file(root, 'moves-by-type.json'),

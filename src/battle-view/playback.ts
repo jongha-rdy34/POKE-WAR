@@ -6,6 +6,8 @@ import type { BattleEvent, BattleLog, Cell } from '../systems/battle/types.ts'
 
 /** Ticks a one-tile move animation takes. */
 export const TWEEN_TICKS = 6
+/** Ticks a dash (Volt Tackle) takes on screen: much faster than walking. */
+export const DASH_TICKS = 2
 /** Ticks an attack effect stays on screen. */
 export const EFFECT_TICKS = 8
 /** Ticks a fainted/withdrawn unit fades before disappearing. */
@@ -19,6 +21,9 @@ export interface UnitFrame {
   maxHp: number
   visible: boolean
   fainting: boolean
+  /** Mid-dash: the scene draws a speed trail from `trailFrom`. */
+  dashing: boolean
+  trailFrom: Cell | null
 }
 
 export interface EffectFrame {
@@ -53,7 +58,7 @@ export function createPlayback(log: BattleLog): Playback {
     at(tick: number): Frame {
       const pos: Cell[] = log.units.map(u => u.start)
       // Tiles moved in the same tick form one path animated over TWEEN_TICKS.
-      const tween: ({ path: Cell[]; start: number } | null)[] = log.units.map(() => null)
+      const tween: ({ path: Cell[]; start: number; ticks: number; dash: boolean } | null)[] = log.units.map(() => null)
       const hp = log.units.map(u => u.hpStart)
       const gone: (number | null)[] = log.units.map(() => null)
       const effects: EffectFrame[] = []
@@ -62,11 +67,15 @@ export function createPlayback(log: BattleLog): Playback {
         switch (e.type) {
           case 'move': {
             const t = tween[e.unit]
-            if (t && t.start === e.tick) t.path.push(e.to)
-            else tween[e.unit] = { path: [e.from, e.to], start: e.tick }
+            if (t && t.start === e.tick && !t.dash) t.path.push(e.to)
+            else tween[e.unit] = { path: [e.from, e.to], start: e.tick, ticks: TWEEN_TICKS, dash: false }
             pos[e.unit] = e.to
             break
           }
+          case 'dash':
+            tween[e.unit] = { path: [e.from, e.to], start: e.tick, ticks: DASH_TICKS, dash: true }
+            pos[e.unit] = e.to
+            break
           case 'damage':
             hp[e.target] = e.hpAfter
             break
@@ -87,8 +96,9 @@ export function createPlayback(log: BattleLog): Playback {
         const t = tween[i]
         let x = pos[i]!.x
         let y = pos[i]!.y
-        if (t && tick - t.start < TWEEN_TICKS) {
-          const along = Math.max(0, (tick - t.start) / TWEEN_TICKS) * (t.path.length - 1)
+        const moving = !!t && tick - t.start < t.ticks
+        if (t && moving) {
+          const along = Math.max(0, (tick - t.start) / t.ticks) * (t.path.length - 1)
           const seg = Math.min(t.path.length - 2, Math.floor(along))
           const k = along - seg
           const a = t.path[seg]!
@@ -101,6 +111,8 @@ export function createPlayback(log: BattleLog): Playback {
           unit: i, x, y, hp: hp[i]!, maxHp: u.maxHp,
           fainting: goneAt !== null && tick - goneAt < FADE_TICKS,
           visible: goneAt === null || tick - goneAt < FADE_TICKS,
+          dashing: moving && !!t?.dash,
+          trailFrom: moving && t?.dash ? t.path[0]! : null,
         }
       })
       return { tick, units, effects }

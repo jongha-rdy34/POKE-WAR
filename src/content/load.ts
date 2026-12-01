@@ -11,6 +11,8 @@ import {
 
 export interface RawContentPack {
   species: unknown
+  /** Hand-made species outside PokeAPI (partner Pikachu). */
+  customSpecies?: unknown
   moves: unknown
   movesByType: unknown
   moveOverrides: unknown
@@ -67,7 +69,10 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     return undefined
   }
 
-  const speciesList = check(z.array(Species), raw.species, 'species') ?? []
+  const speciesList = [
+    ...(check(z.array(Species), raw.species, 'species') ?? []),
+    ...(raw.customSpecies === undefined ? [] : (check(z.array(Species), raw.customSpecies, 'customSpecies') ?? [])),
+  ]
   const moveList = check(z.array(Move), raw.moves, 'moves') ?? []
   const movesByType = check(MovesByType, raw.movesByType, 'movesByType') ?? {}
   const moveOverrides = check(MoveOverrides, raw.moveOverrides, 'moveOverrides') ?? { moves: {}, species: {} }

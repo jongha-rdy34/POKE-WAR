@@ -21,6 +21,7 @@ export class BattleScene {
   readonly cell: number
   private readonly units: UnitView[] = []
   private readonly effects: EffectLayer
+  private readonly trails = new Graphics()
   private readonly app: Application
   private readonly log: BattleLog
   private readonly content: ContentPack
@@ -31,6 +32,7 @@ export class BattleScene {
     this.content = content
     this.cell = Math.floor(Math.min(app.screen.width / log.grid.width, app.screen.height / log.grid.height))
     app.stage.addChild(this.drawGrid())
+    app.stage.addChild(this.trails)
     const unitLayer = new Container()
     app.stage.addChild(unitLayer)
     for (const u of log.units) {
@@ -96,7 +98,15 @@ export class BattleScene {
   }
 
   render(frame: Frame): void {
+    this.trails.clear()
     frame.units.forEach((u, i) => {
+      if (u.dashing && u.trailFrom) {
+        // Speed streak behind a dashing unit (Volt Tackle).
+        const half = this.cell / 2
+        this.trails.moveTo(u.trailFrom.x * this.cell + half, u.trailFrom.y * this.cell + half)
+          .lineTo(u.x * this.cell + half, u.y * this.cell + half)
+          .stroke({ color: 0xffe14d, width: Math.max(3, this.cell * 0.18), alpha: 0.7 })
+      }
       const v = this.units[i]!
       v.root.visible = u.visible
       v.root.alpha = u.fainting ? 0.4 : 1

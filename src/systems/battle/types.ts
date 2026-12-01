@@ -23,6 +23,8 @@ export interface BattleUnitSetup {
   cell: Cell
   /** Display only: shiny sprite (no stat change). */
   shiny?: boolean
+  /** Owner faction is champion: champion-only moves replace the species' moves (partner Pikachu). */
+  champion?: boolean
 }
 
 export interface BattleSide {
@@ -52,6 +54,8 @@ export type UnitIndex = number
 
 export type BattleEvent =
   | { tick: number; type: 'move'; unit: UnitIndex; from: Cell; to: Cell }
+  /** Dash move (Volt Tackle): straight to a cell next to the target, ignoring movement limits. */
+  | { tick: number; type: 'dash'; unit: UnitIndex; from: Cell; to: Cell; target: UnitIndex }
   | { tick: number; type: 'use-move'; unit: UnitIndex; move: string; target: UnitIndex; area: boolean }
   | { tick: number; type: 'miss'; unit: UnitIndex; target: UnitIndex }
   | { tick: number; type: 'damage'; unit: UnitIndex; target: UnitIndex; amount: number; hpAfter: number; effectiveness: number }

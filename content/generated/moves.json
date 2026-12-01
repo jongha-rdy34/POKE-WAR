@@ -1224,6 +1224,18 @@
   "target": "selected-pokemon"
  },
  {
+  "id": "volt-tackle",
+  "name": {
+   "ko": "볼트태클",
+   "en": "Volt Tackle"
+  },
+  "type": "electric",
+  "damageClass": "physical",
+  "power": 120,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
   "id": "water-gun",
   "name": {
    "ko": "물대포",

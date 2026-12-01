@@ -45,7 +45,9 @@ export function pickTableMove(tables: Pick<ContentPack, 'movesByType'>, type: Po
   return undefined
 }
 
-export function movesForSpecies(species: Species, content: MoveTables): string[] {
+export function movesForSpecies(species: Species, content: MoveTables, champion = false): string[] {
+  const championMoves = champion ? content.moveOverrides.championSpecies?.[species.id] : undefined
+  if (championMoves) return [...championMoves]
   const override = content.moveOverrides.species[species.id]
   if (override) return [...override]
   const stage = tableStage(species.evolution.stage, species.evolution.maxStage)
@@ -68,6 +70,8 @@ export interface BattleMove {
   range: number
   cooldownTicks: number
   area: boolean
+  /** Dashes next to the target from any distance; invulnerable until the hit. */
+  dash: boolean
 }
 
 export function battleMove(move: Move, content: Pick<ContentPack, 'moveOverrides' | 'balance'>): BattleMove {
@@ -85,7 +89,8 @@ export function battleMove(move: Move, content: Pick<ContentPack, 'moveOverrides
     accuracy: move.accuracy,
     contact,
     range: o.range ?? derivedRange,
-    cooldownTicks: o.cooldownTicks ?? derivedCooldown,
+    cooldownTicks: o.cooldownTicks ?? Math.max(1, Math.round(derivedCooldown * (o.cooldownFactor ?? 1))),
     area: o.area ?? b.areaTargets.includes(move.target),
+    dash: o.dash ?? false,
   }
 }

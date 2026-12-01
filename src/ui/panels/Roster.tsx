@@ -33,7 +33,7 @@ export function Roster({ content, game, faction, onCommand }: Props) {
               <Gender gender={p.gender} />
               <span>Lv{p.level}</span>
               <span>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</span>
-              {(() => { const i = speciesInfo(sp, content); return <span className="mon-info">{i.types} · {i.moves} · {i.evolution}</span> })()}
+              {(() => { const i = speciesInfo(sp, content, faction.league.champion); return <span className="mon-info">{i.types} · {i.moves} · {i.evolution}</span> })()}
               {(faction.resources[content.balance.roster.rareCandyResource] ?? 0) > 0 && (() => {
                 const cmd: Command = { type: 'use-rare-candy', faction: faction.id, pokemonId: p.id }
                 const blocker = commandBlocker(game, cmd, content)

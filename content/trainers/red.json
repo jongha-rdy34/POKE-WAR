@@ -10,7 +10,7 @@
   "startNodeId": "pallet-town",
   "starters": {
     "fixed": [
-      "pikachu"
+      "pikachu-partner"
     ],
     "choice": [
       "charmander",

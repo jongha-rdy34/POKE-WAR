@@ -9,9 +9,9 @@ export const TYPE_KO: Record<PokemonType, string> = {
 }
 
 /** "불꽃·비행 · 불대문자, 에어슬래시 · Lv36 → 리자몽" style summary (backlog [4단계] 포켓몬 정보). */
-export function speciesInfo(species: Species, content: ContentPack): { types: string; moves: string; evolution: string } {
+export function speciesInfo(species: Species, content: ContentPack, champion = false): { types: string; moves: string; evolution: string } {
   const types = species.types.map(t => TYPE_KO[t]).join('·')
-  const moves = movesForSpecies(species, content).map(id => content.moves[id]?.name.ko ?? id).join(', ')
+  const moves = movesForSpecies(species, content, champion).map(id => content.moves[id]?.name.ko ?? id).join(', ')
   const evolution = species.evolution.to.map(l => {
     const to = content.species[l.species]?.name.ko ?? l.species
     switch (l.trigger) {
@@ -21,7 +21,7 @@ export function speciesInfo(species: Species, content: ContentPack): { types: st
       case 'other': return `${l.conditions?.friendship ? '함께한 기간' : '특수 조건'}${l.conditions?.timeOfDay ? (l.conditions.timeOfDay === 'day' ? '·낮' : '·밤') : ''} → ${to}`
     }
   }).join(' / ')
-  return { types, moves, evolution: evolution || '최종 진화' }
+  return { types, moves, evolution: evolution || (species.evolution.stage === 1 ? '진화하지 않음' : '최종 진화') }
 }
 
 /** Gender mark for lists (SPEC-delta-exp-gender §2); genderless shows "무성". */

@@ -37,6 +37,8 @@ interface Unit {
   fainted: boolean
   withdrawn: boolean
   shiny: boolean
+  /** Dashing: takes no damage until its dash move hits (SPEC-delta-partner-moves §3). */
+  invulnerable: boolean
 }
 
 /** Range band of a move by its reach (SPEC-delta §2): melee ≤ range.melee < mid ≤ range.mid < long. */
@@ -115,6 +117,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
           continue
         }
       }
+      if (t.invulnerable) continue
       const theirs = sides[t.side]
       const modifier =
         B.roles[u.role]!.dealt * B.tactics[mine.tactic]!.dealt * mine.modifiers.damageDealt * (1 + (mine.modifiers.typePower?.[move.type] ?? 0)) *
@@ -158,6 +161,32 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
 
     // 2. Attack with a ready move that reaches a target.
     const ready = u.moves.filter((_, i) => u.moveReady[i]! <= tick)
+    // 2a. Dash move (Volt Tackle): from any distance, straight next to the target, then hit.
+    const dash = ready.find(m => m.dash)
+    if (dash) {
+      const landing = (e: Unit): Cell | null => {
+        const around = [{ x: -1, y: 0 }, { x: 1, y: 0 }, { x: 0, y: -1 }, { x: 0, y: 1 }]
+          .map(d => ({ x: e.cell.x + d.x, y: e.cell.y + d.y })).filter(isFree)
+        around.sort((a, b) => distance(u.cell, a) - distance(u.cell, b) || a.y - b.y || a.x - b.x)
+        return around[0] ?? null
+      }
+      const adjacent = enemies.filter(e => distance(u.cell, e.cell) <= dash.range)
+      const pool = adjacent.length ? adjacent : enemies.filter(e => landing(e) !== null)
+      const picked = pickTarget(chooser(u), pool.map(view), side.tactic === 'type-advantage')
+      if (picked) {
+        const t = units[picked.idx]!
+        if (distance(u.cell, t.cell) > dash.range) {
+          const to = landing(t)!
+          events.push({ tick, type: 'dash', unit: u.idx, from: u.cell, to, target: t.idx })
+          u.cell = to
+          u.prev = null
+        }
+        u.invulnerable = true
+        attack(u, tick, dash, t)
+        u.invulnerable = false
+        return
+      }
+    }
     const reachable = enemies.filter(e => ready.some(m => distance(u.cell, e.cell) <= m.range))
     const target = pickTarget(chooser(u), reachable.map(view), side.tactic === 'type-advantage')
     if (target) {
@@ -253,9 +282,9 @@ function buildUnits(setup: BattleSetup, grid: GridSpec & { maxUnits?: number }, 
       if (out.some(o => sameCell(o.start, u.cell))) throw new BattleSetupError(`two units on cell ${u.cell.x},${u.cell.y}`)
       const stats = computeStats(species, u.level, content.balance)
       if (u.hp <= 0) throw new BattleSetupError(`${u.pokemonId} has no HP`)
-      const moves = movesForSpecies(species, content).map(id => battleMove(content.moves[id]!, content))
+      const moves = movesForSpecies(species, content, !!u.champion).map(id => battleMove(content.moves[id]!, content))
       out.push({
-        idx: out.length, side, pokemonId: u.pokemonId, species: u.species, types: species.types, level: u.level, stats, shiny: !!u.shiny,
+        idx: out.length, side, pokemonId: u.pokemonId, species: u.species, types: species.types, level: u.level, stats, shiny: !!u.shiny, invulnerable: false,
         maxHp: stats.hp, hpStart: Math.min(u.hp, stats.hp), hp: Math.min(u.hp, stats.hp), start: u.cell, cell: u.cell, prev: null,
         role: u.role, moves, moveReady: moves.map(() => 0),
         tiles: tilesForSpeed(species.baseStats.speed, content),

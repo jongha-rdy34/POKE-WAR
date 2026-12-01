@@ -1,0 +1,38 @@
+[
+  {
+    "id": "pikachu-partner",
+    "dex": 25,
+    "name": {
+      "ko": "파트너 피카츄",
+      "en": "Partner Pikachu"
+    },
+    "types": [
+      "electric"
+    ],
+    "baseStats": {
+      "hp": 45,
+      "attack": 120,
+      "defense": 50,
+      "spAttack": 120,
+      "spDefense": 60,
+      "speed": 120
+    },
+    "captureRate": 190,
+    "genderRate": 4,
+    "growthRate": "medium",
+    "isLegendary": false,
+    "isMythical": false,
+    "evolution": {
+      "stage": 1,
+      "maxStage": 1,
+      "from": null,
+      "to": []
+    },
+    "sprites": {
+      "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+      "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/25.png",
+      "frontShiny": null,
+      "backShiny": null
+    }
+  }
+]
