@@ -341,7 +341,7 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ### RF: 리뷰 수정 묶음 (REVIEW AGENT Phase 1~3 리뷰 → head 지시)
 - [ ] RF1 (I1) 전투 화면을 창 높이·리사이즈에 맞춤(1280×720·1366×768에서 재생 컨트롤이 보임), HiDPI
 - [x] RF2 (I2) 세이브 불러오기 콘텐츠·불변식 교차 검증 + 악성 세이브 테스트
-- [ ] RF3 (I3) 살아남은 변이 7개를 잡는 테스트, RNG를 소비하는 세이브 왕복 테스트
+- [x] RF3 (I3) 살아남은 변이 7개를 잡는 테스트, RNG를 소비하는 세이브 왕복 테스트
 - [ ] RF4 (I4) 분기 진화: 개체 숨은 값 variant(0~1), 배루키 공/방 비교, 개무소·성별 조건 variant, 기타 detail 목록 보고
 - [ ] RF5 (I5) 방출 확인 단계
 - [ ] RF6 (I6) 진형 격자 접근성(버튼 역할, aria-pressed), 비활성 사유 한국어 표시 공용화

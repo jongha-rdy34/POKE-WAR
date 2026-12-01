@@ -3,6 +3,7 @@ import { readContentDir } from '../../scripts/lib/read-content.ts'
 import { parseContentPack } from '../../src/content/load.ts'
 import { SaveError, serialize } from '../../src/core/serialize.ts'
 import type { GameState } from '../../src/core/types.ts'
+import { playAiTurn } from '../../src/ai/index.ts'
 import { advanceMonth, issueCommand, newGame } from '../../src/systems/index.ts'
 import { loadGame, saveIssues } from '../../src/systems/save.ts'
 
@@ -93,6 +94,16 @@ describe('loadGame (review I2: semantic save validation)', () => {
     expect(loadErr(edit(s, r => { kanto(r).league.champion = true }))).toMatch(/champion without/)
     expect(loadErr(edit(s, r => { kanto(r).badges = 9 }))).toMatch(/badges/)
     expect(loadErr(edit(s, r => { r.turn = 40 }))).toMatch(/past the game length/)
+  })
+
+  it('save mid-game → load → continue equals an uninterrupted game (real systems, RNG consumed)', () => {
+    const month = (s: GameState) => advanceMonth(playAiTurn(s, pack, { mockBattles: 1 }), pack)
+    const months = (s: GameState, n: number) => { for (let i = 0; i < n; i++) s = month(s); return s }
+    const half = months(fresh(), 3)
+    expect(half.rng).not.toEqual(fresh().rng)
+    expect(half.log.some(e => e.type === 'battle-resolved')).toBe(true)
+    const resumed = months(loadGame(serialize(half), pack), 3)
+    expect(resumed).toEqual(months(fresh(), 6))
   })
 
   it('lists every problem at once', () => {
