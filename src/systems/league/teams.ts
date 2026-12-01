@@ -43,16 +43,21 @@ export function gymTeam(gym: Gym, badges: number, playerTrainer: string, balance
 }
 
 /** Resolves elite four / champion entries. `playerStarter` answers counterStarter (dropped if unknown). */
-export function resolveTeam(entries: readonly TeamEntry[], rng: RngState, playerStarter: string | null): { species: string[]; rng: RngState } {
+export function resolveTeam(entries: readonly TeamEntry[], rng: RngState, playerStarter: string | null): { species: string[]; shiny: boolean[]; rng: RngState } {
   let r = rng
   const species: string[] = []
+  const shiny: boolean[] = []
   for (const e of entries) {
+    shiny[species.length] = false
     if (typeof e === 'string') species.push(e)
-    else if ('oneOf' in e) {
+    else if ('shiny' in e) {
+      shiny[species.length] = true
+      species.push(e.species)
+    } else if ('oneOf' in e) {
       const p = pick(r, e.oneOf)
       r = p.rng
       species.push(p.value)
     } else if (playerStarter && e.counterStarter[playerStarter]) species.push(e.counterStarter[playerStarter])
   }
-  return { species, rng: r }
+  return { species, shiny: species.map((_, i) => shiny[i] ?? false), rng: r }
 }

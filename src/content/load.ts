@@ -184,6 +184,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     const entry = (e: League['eliteFour'][number]['team'][number], where: string) => {
       if (typeof e === 'string') speciesIn(e, where)
       else if ('oneOf' in e) e.oneOf.forEach(x => speciesIn(x, where))
+      else if ('shiny' in e) speciesIn(e.species, where)
       else Object.entries(e.counterStarter).forEach(([k, v]) => { speciesIn(k, where); speciesIn(v, where) })
     }
     const seenNodes = new Set<string>()

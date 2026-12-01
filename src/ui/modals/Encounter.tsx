@@ -2,6 +2,7 @@ import type { ContentPack } from '../../content/load.ts'
 import type { Command, Faction, GameEvent, GameState } from '../../core/types.ts'
 import { captureChance } from '../../systems/roster/capture.ts'
 import { commandBlocker } from '../../systems/index.ts'
+import { Gender } from '../components/Gender.tsx'
 import { Reason } from '../components/Reason.tsx'
 import { speciesInfo } from '../labels.ts'
 
@@ -39,6 +40,7 @@ export function Encounters({ content, game, faction, onCommand }: Props) {
               <li key={e.id}>
                 <img src={sp.sprites.front} alt="" width={48} height={48} loading="lazy" />
                 <span className="mon-name">{sp.name.ko}</span>
+                <Gender gender={e.gender} />
                 <span>Lv{e.level}</span>
                 <small>{content.nodeIndex[e.nodeId]?.node.name}{e.guaranteed ? ' · 확정' : ''} · {pct}%</small>
                 {(() => { const i = speciesInfo(sp, content); return <span className="mon-info">{i.types} · {i.moves} · {i.evolution}</span> })()}

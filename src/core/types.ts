@@ -70,11 +70,15 @@ export interface PokemonInstance {
   /** Last turn it fought (no idle training that month), or null. */
   lastBattleTurn: number | null
   /**
-   * Hidden per-pokemon value in [0, 1), fixed from the game seed when it joins
-   * (stands in for gender and personality in branch evolutions, review I4).
+   * Hidden per-pokemon value in [0, 1), fixed from the game seed when it joins. Picks
+   * non-gender branch evolutions (Wurmple, Tyrogue; SPEC-delta-exp-gender §2).
    */
   variant: number
+  /** From the original gender ratio, fixed from the seed when it joins (SPEC-delta-exp-gender §2). */
+  gender: PokemonGender
 }
+
+export type PokemonGender = 'male' | 'female' | 'genderless'
 
 /** Battle vocabulary shared by commands and the battle module (spec/SPEC-battle.md). */
 export type BattleRole = 'assault' | 'hold' | 'rear'
@@ -107,6 +111,8 @@ export interface Encounter {
   level: number
   /** Guaranteed-capture event (SPEC 확정 포획 이벤트). */
   guaranteed: boolean
+  /** Shown before capture; the captured pokemon keeps it. */
+  gender: PokemonGender
 }
 
 export type GameStatus = 'playing' | 'ended'

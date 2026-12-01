@@ -88,9 +88,10 @@ describe('toSpecies', () => {
     expect(s).toMatchObject({
       id: 'charizard', dex: 6, name: { ko: '리자몽', en: 'Charizard' }, types: ['fire', 'flying'],
       baseStats: { hp: 78, attack: 84, defense: 78, spAttack: 109, spDefense: 85, speed: 100 },
-      captureRate: 45, growthRate: 'medium-slow', evolution: { stage: 3, maxStage: 3, from: 'charmeleon' },
+      captureRate: 45, genderRate: 1, growthRate: 'medium-slow', evolution: { stage: 3, maxStage: 3, from: 'charmeleon' },
     })
     expect(s.sprites.front).toMatch(/sprites\/pokemon\/6\.png$/)
     expect(s.sprites.back).toMatch(/back\/6\.png$/)
+    expect(s.sprites.frontShiny).toMatch(/shiny\/6\.png$/)
   })
 })

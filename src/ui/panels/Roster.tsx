@@ -4,6 +4,7 @@ import type { Command, Faction, GameState } from '../../core/types.ts'
 import { commandBlocker } from '../../systems/index.ts'
 import { rosterCap } from '../../systems/roster/pokemon.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
+import { Gender } from '../components/Gender.tsx'
 import { Reason } from '../components/Reason.tsx'
 import { speciesInfo } from '../labels.ts'
 
@@ -29,6 +30,7 @@ export function Roster({ content, game, faction, onCommand }: Props) {
             <li key={p.id}>
               <img src={sp.sprites.front} alt="" width={48} height={48} loading="lazy" />
               <span className="mon-name">{sp.name.ko}</span>
+              <Gender gender={p.gender} />
               <span>Lv{p.level}</span>
               <span>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</span>
               {(() => { const i = speciesInfo(sp, content); return <span className="mon-info">{i.types} · {i.moves} · {i.evolution}</span> })()}

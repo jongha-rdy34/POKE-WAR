@@ -23,3 +23,10 @@ export function speciesInfo(species: Species, content: ContentPack): { types: st
   }).join(' / ')
   return { types, moves, evolution: evolution || '최종 진화' }
 }
+
+/** Gender mark for lists (SPEC-delta-exp-gender §2); genderless shows "무성". */
+export const GENDER_LABEL = {
+  male: { mark: '♂', name: '수컷' },
+  female: { mark: '♀', name: '암컷' },
+  genderless: { mark: '–', name: '무성' },
+} as const

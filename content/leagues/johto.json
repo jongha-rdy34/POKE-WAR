@@ -247,17 +247,15 @@
     "silver": {
       "name": "심향",
       "team": [
-        {
-          "oneOf": [
-            "meganium",
-            "typhlosion",
-            "feraligatr"
-          ]
-        },
+        "typhlosion",
         "ampharos",
-        "togekiss",
         "azumarill",
-        "snorlax"
+        "tyranitar",
+        {
+          "species": "gyarados",
+          "shiny": true
+        },
+        "donphan"
       ]
     }
   }

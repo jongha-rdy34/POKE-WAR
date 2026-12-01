@@ -255,8 +255,7 @@
     "friendshipMonthsPerResearchLevel": 1,
     "friendshipMinLevel": 15,
     "dayMonths": "odd",
-    "conditionLevel": 30,
-    "femaleRatio": { "combee": 0.125, "burmy": 0.5 }
+    "conditionLevel": 30
   },
   "recovery": {
     "monthlyRate": 0.25
@@ -369,10 +368,8 @@
     },
     "preserveHpThreshold": 0.3,
     "exp": {
-      "base": 0.25,
-      "catchUp": 0.5,
-      "lossMultiplier": 0.5,
-      "faintMultiplier": 0.5,
+      "perKnockOut": 1.0,
+      "levelDiff": { "floorAt": 10, "floor": 0.25 },
       "kindMultiplier": {
         "war": 1.0,
         "league": 1.2,
@@ -382,8 +379,7 @@
       "lowLevelCap": {
         "belowLevel": 30,
         "levels": 8
-      },
-      "participantShare": 0
+      }
     },
     "tension": {
       "perBattle": 1,
@@ -418,12 +414,12 @@
       }
     ],
     "eliteFourLevels": [
-      50,
-      56
+      48,
+      54
     ],
     "championLevels": [
-      58,
-      62
+      54,
+      60
     ],
     "gymReward": {
       "pokedollar": 500,

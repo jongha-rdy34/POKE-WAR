@@ -52,7 +52,7 @@ export function validateGym(state: GameState, cmd: ChallengeGym, content: Conten
   return autoClear ? null : validateDeploy(state, cmd.faction, cmd.units, 'league', content)
 }
 
-function battleSetup(state: GameState, faction: string, tactic: Tactic, units: ChallengeGym['units'], npc: { species: string; level: number }[], npcTactic: Tactic, prefix: string, content: ContentPack): BattleSetup {
+function battleSetup(state: GameState, faction: string, tactic: Tactic, units: ChallengeGym['units'], npc: { species: string; level: number; shiny?: boolean }[], npcTactic: Tactic, prefix: string, content: ContentPack): BattleSetup {
   const f = factionOf(state, faction)
   return {
     kind: 'league',
@@ -115,7 +115,7 @@ export function challengeLeagueWithLogs(state: GameState, cmd: ChallengeLeague, 
     const team = resolveTeam(opp.team, s.rng, factionOf(s, cmd.faction).starterSpecies)
     const levels = spreadLevels(opp.kind === 'e4' ? L.eliteFourLevels : L.championLevels, team.species.length)
     s = { ...s, rng: team.rng }
-    const setup = battleSetup(s, cmd.faction, cmd.tactic, cmd.units, team.species.map((sp, k) => ({ species: sp, level: levels[k]! })), 'type-advantage', `league-${opp.index}`, content)
+    const setup = battleSetup(s, cmd.faction, cmd.tactic, cmd.units, team.species.map((sp, k) => ({ species: sp, level: levels[k]!, shiny: team.shiny[k]! })), 'type-advantage', `league-${opp.index}`, content)
     if (setup.attacker.units.length === 0) return { state: fail(s, cmd.faction, `league:${opp.name}`, content), logs }
     const out = simulateBattle(setup, s.rng, content)
     s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)

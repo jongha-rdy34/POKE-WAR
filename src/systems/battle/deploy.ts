@@ -44,11 +44,11 @@ export function ownUnits(state: GameState, faction: FactionId, units: readonly D
 }
 
 /** NPC team at full HP, placed column by column from the side's back edge, default roles. */
-export function npcUnits(members: readonly { species: string; level: number }[], side: Side, kind: BattleKind, idPrefix: string, content: ContentPack): BattleUnitSetup[] {
+export function npcUnits(members: readonly { species: string; level: number; shiny?: boolean }[], side: Side, kind: BattleKind, idPrefix: string, content: ContentPack): BattleUnitSetup[] {
   const g = content.balance.battle.grids[kind]!
   return members.map((m, i) => {
     const col = Math.floor(i / g.height)
     const cell: Cell = { x: side === 'attacker' ? col : g.width - 1 - col, y: i % g.height }
-    return { pokemonId: `${idPrefix}-${i}`, species: m.species, level: m.level, hp: maxHp(content.species[m.species]!, m.level, content.balance), role: defaultRole(m.species, content), cell }
+    return { pokemonId: `${idPrefix}-${i}`, species: m.species, level: m.level, hp: maxHp(content.species[m.species]!, m.level, content.balance), role: defaultRole(m.species, content), cell, ...(m.shiny ? { shiny: true } : {}) }
   })
 }

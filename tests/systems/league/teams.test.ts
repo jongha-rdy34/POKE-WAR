@@ -61,11 +61,18 @@ describe('gym teams by badge tier (SPEC-start-and-league §3)', () => {
 })
 
 describe('elite four and champion entries', () => {
+  it('silver run champion (SPEC-delta-exp-gender §3): six fixed members with a shiny gyarados', () => {
+    const t = resolveTeam(pack.leagues.johto!.champions.silver!.team, createRng(1), null)
+    expect(t.species).toEqual(['typhlosion', 'ampharos', 'azumarill', 'tyranitar', 'gyarados', 'donphan'])
+    expect(t.shiny).toEqual([false, false, false, false, true, false])
+    expect(pack.species.gyarados!.sprites.frontShiny).toMatch(/shiny\/130\.png$/)
+  })
+
   it('oneOf picks deterministically from the seed; counterStarter answers the player starter', () => {
-    const silverChamp = pack.leagues.johto!.champions.silver!.team
-    const a = resolveTeam(silverChamp, createRng(1), null)
-    expect(a.species[0] && ['meganium', 'typhlosion', 'feraligatr']).toContain(a.species[0])
-    expect(resolveTeam(silverChamp, createRng(1), null).species).toEqual(a.species)
+    const oneOf = [{ oneOf: ['meganium', 'typhlosion', 'feraligatr'] }]
+    const a = resolveTeam(oneOf, createRng(1), null)
+    expect(['meganium', 'typhlosion', 'feraligatr']).toContain(a.species[0])
+    expect(resolveTeam(oneOf, createRng(1), null).species).toEqual(a.species)
     const green = pack.leagues.kanto!.champions.red!.team
     expect(resolveTeam(green, createRng(1), 'charmander').species.at(-1)).toBe('blastoise')
     expect(resolveTeam(green, createRng(1), 'bulbasaur').species.at(-1)).toBe('charizard')

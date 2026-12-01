@@ -7,7 +7,7 @@
 import type { ContentPack } from '../content/load.ts'
 import { deserialize, SaveError } from '../core/serialize.ts'
 import type { GameState } from '../core/types.ts'
-import { rosterCap } from './roster/pokemon.ts'
+import { encounterGender, rosterCap, seededGender } from './roster/pokemon.ts'
 import { maxHp } from './roster/stats.ts'
 
 /** Every way the state contradicts the content pack or the game's invariants (empty = valid). */
@@ -62,6 +62,10 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
       if (!sp) { bad(`${pat}: unknown species "${p.species}"`); continue }
       const hpMax = maxHp(sp, p.level, content.balance)
       if (p.hp > hpMax) bad(`${pat}: hp ${p.hp} is above max ${hpMax}`)
+      const rate = sp.genderRate
+      if ((rate < 0) !== (p.gender === 'genderless') || (rate === 0 && p.gender === 'female') || (rate === 8 && p.gender === 'male')) {
+        bad(`${pat}: gender ${p.gender} is impossible for ${p.species}`)
+      }
       if (p.acquiredTurn > state.turn) bad(`${pat}: acquired in the future (turn ${p.acquiredTurn})`)
     }
   }
@@ -92,9 +96,41 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
   return issues
 }
 
-/** Parses and fully validates a save; throws SaveError listing every problem found. */
+type Raw = Record<string, unknown>
+
+/**
+ * v5 → v6 (SPEC-delta-exp-gender §2): pokemon and open encounters get a gender, seeded the
+ * same way new ones are. Unknown species are left for validation to report.
+ */
+function migrateV5(raw: Raw, content: ContentPack): Raw {
+  const seed = typeof raw.seed === 'number' ? raw.seed : 0
+  const known = (species: unknown): species is string => typeof species === 'string' && !!content.species[species]
+  const factions = Array.isArray(raw.factions) ? raw.factions : []
+  return {
+    ...raw,
+    schemaVersion: 6,
+    factions: factions.map((f: Raw) => ({
+      ...f,
+      pokemon: (Array.isArray(f.pokemon) ? f.pokemon : []).map((p: Raw, i: number) => {
+        const n = /^pk-(\d+)$/.exec(String(p.id))
+        return known(p.species) ? { ...p, gender: seededGender(seed, n ? Number(n[1]) : i, p.species, content) } : p
+      }),
+    })),
+    encounters: (Array.isArray(raw.encounters) ? raw.encounters : []).map((e: Raw) =>
+      (known(e.species) ? { ...e, gender: encounterGender(seed, String(e.id), e.species, content) } : e)),
+  }
+}
+
+/** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
-  const state = deserialize(json)
+  let text = json
+  try {
+    const raw = JSON.parse(json) as Raw | null
+    if (raw && typeof raw === 'object' && raw.schemaVersion === 5) text = JSON.stringify(migrateV5(raw, content))
+  } catch {
+    // deserialize reports invalid JSON
+  }
+  const state = deserialize(text)
   const issues = saveIssues(state, content)
   if (issues.length) throw new SaveError(`Save does not match the game content:\n${issues.map(i => `  - ${i}`).join('\n')}`)
   return state

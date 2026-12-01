@@ -36,6 +36,7 @@ interface Unit {
   onField: boolean
   fainted: boolean
   withdrawn: boolean
+  shiny: boolean
 }
 
 /** Range band of a move by its reach (SPEC-delta §2): melee ≤ range.melee < mid ≤ range.mid < long. */
@@ -229,7 +230,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       ticksPerSecond: B.ticksPerSecond,
       units: units.map(u => ({
         unit: u.idx, side: u.side, pokemonId: u.pokemonId, species: u.species, level: u.level, maxHp: u.maxHp,
-        hpStart: u.hpStart, hpEnd: u.hp, start: u.start, fainted: u.fainted, withdrawn: u.withdrawn, moves: u.moves.map(m => m.id),
+        hpStart: u.hpStart, hpEnd: u.hp, start: u.start, fainted: u.fainted, withdrawn: u.withdrawn, moves: u.moves.map(m => m.id), ...(u.shiny ? { shiny: true } : {}),
       })),
       events,
       result: { winner, reason, ticks },
@@ -254,7 +255,7 @@ function buildUnits(setup: BattleSetup, grid: GridSpec & { maxUnits?: number }, 
       if (u.hp <= 0) throw new BattleSetupError(`${u.pokemonId} has no HP`)
       const moves = movesForSpecies(species, content).map(id => battleMove(content.moves[id]!, content))
       out.push({
-        idx: out.length, side, pokemonId: u.pokemonId, species: u.species, types: species.types, level: u.level, stats,
+        idx: out.length, side, pokemonId: u.pokemonId, species: u.species, types: species.types, level: u.level, stats, shiny: !!u.shiny,
         maxHp: stats.hp, hpStart: Math.min(u.hp, stats.hp), hp: Math.min(u.hp, stats.hp), start: u.cell, cell: u.cell, prev: null,
         role: u.role, moves, moveReady: moves.map(() => 0),
         tiles: tilesForSpeed(species.baseStats.speed, content),

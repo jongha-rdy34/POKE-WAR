@@ -55,6 +55,12 @@
     ],
     "pikachu": [
       "thunderbolt"
+    ],
+    "slowpoke": [
+      "confusion"
+    ],
+    "geodude": [
+      "rock-throw"
     ]
   }
 }

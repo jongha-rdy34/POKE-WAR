@@ -8,7 +8,7 @@ import type { CommandHandler } from '../../core/commands.ts'
 import { chance, int, pick, weighted, type Draw, type RngState } from '../../core/rng.ts'
 import type { Command, Encounter, Faction, GameEvent, GameState } from '../../core/types.ts'
 import { buildingLevel, canAfford, payCost } from '../economy/buildings.ts'
-import { addPokemon, rosterCap } from './pokemon.ts'
+import { addPokemon, encounterGender, rosterCap } from './pokemon.ts'
 
 export function wildLevel(rng: RngState, entry: EncounterEntry, monthsElapsed: number, balance: Balance): Draw<number> {
   const c = balance.capture
@@ -35,7 +35,8 @@ export function generateEncounters(state: GameState, content: ContentPack, month
       const entry = weighted(rng, content.encounters[nodeId]!.map(e => ({ item: e, weight: e.weight })))
       const level = wildLevel(entry.rng, entry.value, monthsElapsed, content.balance)
       rng = level.rng
-      encounters.push({ id: `en-${monthsElapsed}-${f.id}-${i++}`, faction: f.id, nodeId, species: entry.value.species, level: level.value, guaranteed })
+      const id = `en-${monthsElapsed}-${f.id}-${i++}`
+      encounters.push({ id, faction: f.id, nodeId, species: entry.value.species, level: level.value, guaranteed, gender: encounterGender(state.seed, id, entry.value.species, content) })
     }
     // SPEC-delta-balance-capture §5: each owned node gives `level` encounters a month.
     for (const n of owned) for (let k = 0; k < n.level; k++) drawAt(n.id, false)
@@ -115,7 +116,7 @@ export const attemptCapture: CommandHandler<Attempt> = {
       factions: state.factions.map(f => (f.id === cmd.faction ? { ...f, resources: { ...f.resources, pokeballs: f.resources.pokeballs! - 1 } } : f)),
     }
     if (!success) return { ...s, log: [...s.log, { turn: s.turn, type: 'capture-failed', faction: cmd.faction, species: enc.species, level: enc.level }] }
-    const added = addPokemon(s, cmd.faction, enc.species, enc.level, content)
+    const added = addPokemon(s, cmd.faction, enc.species, enc.level, content, enc.gender)
     s = added.state
     return { ...s, log: [...s.log, { turn: s.turn, type: 'capture-succeeded', faction: cmd.faction, species: enc.species, level: enc.level, pokemonId: added.pokemonId! }] }
   },

@@ -11,7 +11,7 @@ import type { CommandHandler } from '../../core/commands.ts'
 import type { Command, FactionId, GameEvent, GameState, PokemonInstance, Resources } from '../../core/types.ts'
 import { buildingEffect, buildingLevel } from '../economy/buildings.ts'
 import { expForLevel, levelForExp, MAX_LEVEL } from './exp.ts'
-import { computeStats, maxHp } from './stats.ts'
+import { maxHp } from './stats.ts'
 
 /** Keeps damage taken: HP moves by the change in max HP; fainted stays at 0. */
 export function changeForm(mon: PokemonInstance, species: string, level: number, content: ContentPack): PokemonInstance {
@@ -33,41 +33,25 @@ function detailOf(link: EvolutionLink): Record<string, string> {
   return Object.fromEntries((link.detail ?? '').split(',').map(p => p.trim().split('=')).filter(kv => kv.length === 2).map(([k, v]) => [k!.trim(), v!.trim()]))
 }
 
-/** Female when the hidden variant is below the species' original female ratio (balance, default 0.5). */
-export function isFemale(mon: PokemonInstance, content: ContentPack): boolean {
-  return mon.variant < (content.balance.evolution.femaleRatio?.[mon.species] ?? 0.5)
-}
-
-/**
- * Sign of Attack − Defense for Tyrogue's branch. Stats use the fixed IV/EV (SPEC), so the
- * real comparison ties for equal base stats; a tie is split by the hidden variant into
- * thirds (> / < / =) so every branch stays reachable.
- */
-export function physicalBalance(mon: PokemonInstance, content: ContentPack): -1 | 0 | 1 {
-  const st = computeStats(content.species[mon.species]!, mon.level, content.balance)
-  if (st.attack !== st.defense) return st.attack > st.defense ? 1 : -1
-  return mon.variant < 1 / 3 ? 1 : mon.variant < 2 / 3 ? -1 : 0
-}
-
 /** Whether the link's stat/gender conditions hold for this pokemon (level and item are checked elsewhere). */
-export function conditionsMet(mon: PokemonInstance, link: EvolutionLink, content: ContentPack): boolean {
+export function conditionsMet(mon: PokemonInstance, link: EvolutionLink): boolean {
   const d = detailOf(link)
-  if (d.relative_physical_stats !== undefined && Number(d.relative_physical_stats) !== physicalBalance(mon, content)) return false
-  if (d.gender !== undefined && (d.gender === '1') !== isFemale(mon, content)) return false
+  // relative_physical_stats (Tyrogue) is ignored: no IV/EV, so its branch is random by variant.
+  if (d.gender === '1' && mon.gender !== 'female') return false
+  if (d.gender === '2' && mon.gender !== 'male') return false
   return true
 }
 
 const genderReason = (link: EvolutionLink) => (detailOf(link).gender === '1' ? 'only female pokemon evolve this way' : 'only male pokemon evolve this way')
 
 /**
- * The level evolution this pokemon takes now, or null (review I4). Conditions from PokeAPI:
- *  - relative_physical_stats=1/-1/0 → Attack >, <, = Defense (physicalBalance)
- *  - gender=1 (female) / gender=2 (male) → isFemale
- * Several unconditioned links at once (Wurmple: personality) → picked by variant in equal shares.
+ * The level evolution this pokemon takes now, or null (SPEC-delta-exp-gender §2).
+ *  - gender=1 (female) / gender=2 (male) → the pokemon's gender (Combee, Burmy)
+ * Several remaining links at once (Wurmple, Tyrogue) → picked by variant in equal shares.
  */
 export function levelEvolution(mon: PokemonInstance, content: ContentPack): string | null {
   const open = content.species[mon.species]!.evolution.to.filter(l => l.trigger === 'level' && l.minLevel !== undefined && mon.level >= l.minLevel)
-  const allowed = open.filter(l => conditionsMet(mon, l, content))
+  const allowed = open.filter(l => conditionsMet(mon, l))
   if (allowed.length === 0) return null
   return allowed[Math.min(allowed.length - 1, Math.floor(mon.variant * allowed.length))]!.species
 }
@@ -111,7 +95,7 @@ function evolveCost(state: GameState, cmd: Evolve, content: ContentPack): { cost
     case 'level':
       return { reason: 'evolves by level (gain exp)' }
     case 'stone':
-      if (!conditionsMet(mon, link, content)) return { reason: genderReason(link) }
+      if (!conditionsMet(mon, link)) return { reason: genderReason(link) }
       if (have(E.stoneResource) >= E.stoneCost) return { cost: { [E.stoneResource]: E.stoneCost } }
       if (have('pokedollar') >= E.stoneAlternativePokedollar) return { cost: { pokedollar: E.stoneAlternativePokedollar } }
       return { reason: 'needs an evolution stone or pokedollars for the alternative' }

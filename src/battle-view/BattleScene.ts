@@ -34,7 +34,7 @@ export class BattleScene {
     const unitLayer = new Container()
     app.stage.addChild(unitLayer)
     for (const u of log.units) {
-      const view = this.makeUnit(u.species, u.side === 'attacker')
+      const view = this.makeUnit(u.species, u.side === 'attacker', !!u.shiny)
       unitLayer.addChild(view.root)
       this.units.push(view)
     }
@@ -58,7 +58,7 @@ export class BattleScene {
     return g
   }
 
-  private makeUnit(speciesId: string, ally: boolean): UnitView {
+  private makeUnit(speciesId: string, ally: boolean, shiny: boolean): UnitView {
     const species = this.content.species[speciesId]!
     const root = new Container()
     const body = new Container()
@@ -69,7 +69,9 @@ export class BattleScene {
     label.anchor.set(0.5)
     label.position.set(this.cell / 2, this.cell / 2)
     body.addChild(icon, label)
-    const url = ally ? (species.sprites.back ?? species.sprites.front) : species.sprites.front
+    const sp = species.sprites
+    const front = (shiny && sp.frontShiny) || sp.front
+    const url = ally ? ((shiny && sp.backShiny) || sp.back || front) : front
     void this.loadSprite(url).then(tex => {
       if (!tex || body.destroyed) return
       const sprite = new Sprite(tex)

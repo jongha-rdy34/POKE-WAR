@@ -21,6 +21,8 @@ export interface BattleUnitSetup {
   role: Role
   /** Must be a deploy cell of the unit's side (see SPEC-battle §격자). */
   cell: Cell
+  /** Display only: shiny sprite (no stat change). */
+  shiny?: boolean
 }
 
 export interface BattleSide {
@@ -70,6 +72,8 @@ export interface BattleUnitSummary {
   fainted: boolean
   withdrawn: boolean
   moves: string[]
+  /** Display only: shiny sprite. */
+  shiny?: boolean
 }
 
 export type BattleEndReason = 'wipeout' | 'time-limit'

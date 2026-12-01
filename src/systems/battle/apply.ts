@@ -1,20 +1,15 @@
 /**
- * Applies a finished battle to the game state (SPEC-battle §10, SPEC-delta-balance-capture §1):
- * persistent HP, fainted marker, exp for knock-outs only (catch-up on victory, per-battle level cap,
- * higher cap below Lv30), "fought this month" marker and world-tension counters.
+ * Applies a finished battle to the game state (SPEC-battle §10, SPEC-delta-exp-gender §1):
+ * persistent HP, fainted marker, exp for every deployed pokemon in proportion to the enemies the
+ * side knocked out (per-battle level cap, higher below Lv30), "fought this month" marker and
+ * world-tension counters.
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Species } from '../../content/schema.ts'
 import type { FactionId, GameState, PokemonInstance } from '../../core/types.ts'
 import { gainExp } from '../roster/evolution.ts'
-import { expForLevel, MAX_LEVEL } from '../roster/exp.ts'
+import { expForLevel, levelForExp, MAX_LEVEL } from '../roster/exp.ts'
 import type { BattleKind, BattleLog, Side } from './types.ts'
-
-export interface ExpContext {
-  won: boolean
-  fainted: boolean
-  kind: BattleKind
-}
 
 function levelCap(level: number, content: ContentPack): number {
   const X = content.balance.battle.exp
@@ -26,46 +21,47 @@ function capExp(mon: PokemonInstance, species: Species, raw: number, content: Co
   return Math.max(0, Math.min(raw, cap))
 }
 
-const multiplier = (ctx: ExpContext, content: ContentPack) => {
-  const X = content.balance.battle.exp
-  return (ctx.won ? 1 : X.lossMultiplier) * (X.kindMultiplier[ctx.kind] ?? 1) * (ctx.fainted ? X.faintMultiplier : 1)
-}
-
-/** Base exp share per knock-out: base × exp to the next level. */
-function baseShare(mon: PokemonInstance, species: Species, content: ContentPack): number {
-  const curve = (l: number) => expForLevel(species.growthRate, l)
-  return content.balance.battle.exp.base * (curve(mon.level + 1) - curve(mon.level))
+/**
+ * Level-difference factor for one knocked-out enemy: 1 when it is not below us, falling linearly
+ * to `floor` when it is `floorAt` or more levels below (no farming weak enemies).
+ */
+export function levelDiffFactor(myLevel: number, enemyLevel: number, content: ContentPack): number {
+  const D = content.balance.battle.exp.levelDiff
+  const below = myLevel - enemyLevel
+  if (below <= 0) return 1
+  if (below >= D.floorAt) return D.floor
+  return 1 - (1 - D.floor) * (below / D.floorAt)
 }
 
 /**
- * Exp for one unit from the levels of the enemies it knocked out (one entry per knock-out).
- * Region bonus included; capped per battle.
+ * Exp for one deployed unit: each enemy its side knocked out is worth "one level at the level
+ * reached so far" × perKnockOut × level-difference factor, so N knock-outs of equal-level enemies
+ * give about N levels. Win or loss and fainting do not matter. Battle-kind multiplier and region
+ * bonus included; capped per battle.
  */
-export function battleExp(mon: PokemonInstance, species: Species, koLevels: readonly number[], ctx: ExpContext, regionBonus: number, content: ContentPack): number {
+export function battleExp(mon: PokemonInstance, species: Species, koLevels: readonly number[], kind: BattleKind, regionBonus: number, content: ContentPack): number {
   if (mon.level >= MAX_LEVEL || koLevels.length === 0) return 0
   const X = content.balance.battle.exp
   const curve = (l: number) => expForLevel(species.growthRate, l)
-  let raw = 0
+  const mult = (X.kindMultiplier[kind] ?? 1) * (1 + regionBonus)
+  let exp = mon.exp
   for (const lv of koLevels) {
-    raw += baseShare(mon, species, content) + (ctx.won ? X.catchUp * Math.max(0, curve(lv) - mon.exp) : 0)
+    const level = Math.min(MAX_LEVEL - 1, levelForExp(species.growthRate, exp))
+    exp += X.perKnockOut * (curve(level + 1) - curve(level)) * levelDiffFactor(mon.level, lv, content) * mult
   }
-  return capExp(mon, species, Math.round(raw * multiplier(ctx, content) * (1 + regionBonus)), content)
+  return capExp(mon, species, Math.round(exp - mon.exp), content)
 }
 
 export function applyBattleResult(state: GameState, log: BattleLog, sides: Record<Side, FactionId | null>, content: ContentPack): GameState {
-  const X = content.balance.battle.exp
-  const kos = new Map<number, number[]>() // killer unit → levels of the units it knocked out
-  for (const e of log.events) {
-    if (e.type !== 'faint') continue
-    kos.set(e.by, [...(kos.get(e.by) ?? []), log.units[e.unit]!.level])
-  }
+  // Levels of the enemies each side knocked out (a fainted unit of side X was knocked out by the other side).
+  const knockedOut = (side: Side) => log.units.filter(u => u.side !== side && u.fainted).map(u => u.level)
   let s: GameState = state
   for (const side of ['attacker', 'defender'] as const) {
     const factionId = sides[side]
     if (!factionId) continue
     const bonus = content.balance.regions[factionId]?.expBonus ?? 0
     const ours = log.units.filter(x => x.side === side)
-    const teamKos = ours.reduce((n, u) => n + (kos.get(u.unit)?.length ?? 0), 0)
+    const kos = knockedOut(side)
     for (const u of ours) {
       const faction = s.factions.find(f => f.id === factionId)!
       const mon = faction.pokemon.find(p => p.id === u.pokemonId)
@@ -73,11 +69,7 @@ export function applyBattleResult(state: GameState, log: BattleLog, sides: Recor
       const updated: PokemonInstance = { ...mon, hp: u.hpEnd, lastBattleTurn: s.turn, faintedTurn: u.fainted ? s.turn : mon.faintedTurn }
       s = { ...s, factions: s.factions.map(f => (f.id === factionId ? { ...f, pokemon: f.pokemon.map(p => (p.id === mon.id ? updated : p)) } : f)) }
       const species = content.species[mon.species]!
-      const ctx = { won: log.result.winner === side, fainted: u.fainted, kind: log.kind }
-      const mine = kos.get(u.unit) ?? []
-      const exp = mine.length > 0
-        ? battleExp(updated, species, mine, ctx, bonus, content)
-        : capExp(updated, species, Math.round(X.participantShare * teamKos * baseShare(updated, species, content) * multiplier(ctx, content) * (1 + bonus)), content)
+      const exp = battleExp(updated, species, kos, log.kind, bonus, content)
       s = gainExp(s, factionId, mon.id, exp, content, true)
     }
   }

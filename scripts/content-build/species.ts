@@ -131,11 +131,15 @@ export function toSpecies(rawSpecies: unknown, rawPokemon: unknown, chain: Recor
     types: [...pk.types].sort((a, b) => a.slot - b.slot).map(t => t.type.name),
     baseStats,
     captureRate: sp.capture_rate,
+    genderRate: sp.gender_rate,
     growthRate: sp.growth_rate.name,
     isLegendary: sp.is_legendary,
     isMythical: sp.is_mythical,
     evolution,
-    sprites: { front: pk.sprites.front_default, back: pk.sprites.back_default },
+    sprites: {
+      front: pk.sprites.front_default, back: pk.sprites.back_default,
+      frontShiny: pk.sprites.front_shiny, backShiny: pk.sprites.back_shiny,
+    },
   })
 }
 

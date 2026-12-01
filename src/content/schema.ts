@@ -51,6 +51,8 @@ export const Species = z.object({
     speed: z.number().int().positive(),
   }),
   captureRate: z.number().int().min(0).max(255),
+  /** Original gender ratio in eighths female (PokeAPI gender_rate); -1 = genderless. */
+  genderRate: z.number().int().min(-1).max(8),
   growthRate: GrowthRate,
   isLegendary: z.boolean(),
   isMythical: z.boolean(),
@@ -62,7 +64,7 @@ export const Species = z.object({
     from: Slug.nullable(),
     to: z.array(EvolutionLink),
   }),
-  sprites: z.object({ front: z.url(), back: z.url().nullable() }),
+  sprites: z.object({ front: z.url(), back: z.url().nullable(), frontShiny: z.url().nullable(), backShiny: z.url().nullable() }),
 })
 export type Species = z.infer<typeof Species>
 
@@ -184,6 +186,8 @@ export const TeamEntry = z.union([
   Slug,
   z.object({ oneOf: z.array(Slug).min(1) }),
   z.object({ counterStarter: z.record(Slug, Slug) }),
+  /** A fixed member shown with its shiny sprite (same stats; SPEC-delta-exp-gender §3). */
+  z.object({ species: Slug, shiny: z.literal(true) }),
 ])
 export type TeamEntry = z.infer<typeof TeamEntry>
 
@@ -253,16 +257,14 @@ export const Balance = z.object({
     tactics: z.record(z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), z.object({ dealt: z.number().positive(), taken: z.number().positive() })),
     preserveHpThreshold: z.number().min(0).max(1),
     exp: z.object({
-      base: NonNeg,
-      catchUp: NonNeg,
-      lossMultiplier: NonNeg,
-      faintMultiplier: NonNeg,
+      /** Levels' worth of exp per knocked-out enemy (at the receiver's current level). */
+      perKnockOut: NonNeg,
+      /** Enemy `floorAt`+ levels below the receiver → ×floor; linear in between (SPEC-delta-exp-gender §1). */
+      levelDiff: z.object({ floorAt: z.number().int().positive(), floor: z.number().min(0).max(1) }),
       kindMultiplier: z.record(z.enum(['war', 'league', 'mock']), NonNeg),
       maxLevelsPerBattle: z.number().int().positive(),
       /** Higher per-battle level cap for low levels (first-year acceleration). */
       lowLevelCap: z.object({ belowLevel: z.number().int().positive(), levels: z.number().int().positive() }),
-      /** Share of the team's knock-out base exp given to participants without a knock-out (default 0). */
-      participantShare: NonNeg,
     }),
     /** World-tension counters (effects in phase 5). */
     tension: z.object({ perBattle: NonNeg, perFainted: NonNeg }),
@@ -346,11 +348,6 @@ export const Balance = z.object({
     dayMonths: z.enum(['odd', 'even']),
     /** Level that replaces known-move, held-item and party-species conditions. */
     conditionLevel: z.number().int().min(1).max(100),
-    /**
-     * Original female ratio per species for gender-conditioned evolutions (review I4):
-     * a pokemon counts as female when its hidden `variant` < ratio. Missing → 0.5.
-     */
-    femaleRatio: z.record(Slug, z.number().min(0).max(1)).optional(),
   }),
   recovery: z.object({
     /** Monthly HP recovery as a fraction of max HP (pokemon-center effect is added). */

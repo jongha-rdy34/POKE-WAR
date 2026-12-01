@@ -7,7 +7,7 @@ import { miniPack } from '../helpers.ts'
 
 const pack = miniPack()
 const start = () => createGame({ seed: 1, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36 }, pack)
-const mon = (id: string): PokemonInstance => ({ id, species: 'pidgey', level: 5, exp: 0, hp: 10, faintedTurn: null, acquiredTurn: 0, lastBattleTurn: null, variant: 0 })
+const mon = (id: string): PokemonInstance => ({ id, species: 'pidgey', level: 5, exp: 0, hp: 10, faintedTurn: null, acquiredTurn: 0, lastBattleTurn: null, variant: 0, gender: 'male' })
 const faction = (s: GameState, id: string) => s.factions.find(f => f.id === id)!
 
 describe('nodeYield', () => {

@@ -43,46 +43,55 @@ const sides = { attacker: 'johto', defender: null } as const
 const mon = (s: GameState, id = 'm') => johto(s).pokemon.find(p => p.id === id)!
 const team = (level: number) => [makePokemon('m', 'totodile', level, pack), makePokemon('n', 'totodile', level, pack)]
 
-describe('battleExp (SPEC-delta-balance-capture §1: knock-outs only)', () => {
-  it('a unit that knocked nobody out gets no battle exp (participant share defaults to 0)', () => {
-    let s = withTeam(start(), team(20))
-    const before = mon(s, 'n').exp
-    s = applyBattleResult(s, log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 50 }), sides, pack)
-    expect(X.participantShare).toBe(0)
-    expect(mon(s, 'n').exp).toBe(before)
-    expect(mon(s, 'm').exp).toBeGreaterThan(before)
+describe('battleExp (SPEC-delta-exp-gender §1: every deployed pokemon, by enemies knocked out)', () => {
+  const levelsGained = (o: { level: number; enemyLevel: number; kos: number; enemies: number; winner: 'attacker' | 'defender'; fainted?: boolean }) => {
+    let s = withTeam(start(), team(o.level))
+    s = applyBattleResult(s, log({ level: o.level, enemyLevel: o.enemyLevel, winner: o.winner, hpEnd: o.fainted ? 0 : 50, fainted: !!o.fainted, kos: o.kos, enemies: o.enemies }), sides, pack)
+    return { m: mon(s, 'm').level - o.level, n: mon(s, 'n').level - o.level }
+  }
+
+  it('user example: 3 knocked out and lost ≈ +3 levels; all 8 knocked out and won ≈ +8 levels', () => {
+    const lost = levelsGained({ level: 20, enemyLevel: 20, kos: 3, enemies: 8, winner: 'defender' })
+    expect(Math.abs(lost.m - 3)).toBeLessThanOrEqual(1)
+    const won = levelsGained({ level: 20, enemyLevel: 20, kos: 8, enemies: 8, winner: 'attacker' })
+    expect(Math.abs(won.m - 8)).toBeLessThanOrEqual(1)
   })
 
-  it('two knock-outs give more than one', () => {
+  it('every deployed pokemon gets the same share, even without a knock-out or when fainted', () => {
+    const g = levelsGained({ level: 20, enemyLevel: 20, kos: 2, enemies: 4, winner: 'attacker', fainted: true })
+    expect(g.m).toBeGreaterThan(0)
+    expect(g.n).toBe(g.m)
+  })
+
+  it('no knock-outs → no exp; win or loss does not change the amount', () => {
     const m = makePokemon('m', 'totodile', 20, pack)
-    const one = battleExp(m, pack.species.totodile!, [22], { won: true, fainted: false, kind: 'war' }, 0, pack)
-    const two = battleExp(m, pack.species.totodile!, [22, 22], { won: true, fainted: false, kind: 'war' }, 0, pack)
-    expect(two).toBeGreaterThan(one)
-    expect(battleExp(m, pack.species.totodile!, [], { won: true, fainted: false, kind: 'war' }, 0, pack)).toBe(0)
+    expect(battleExp(m, pack.species.totodile!, [], 'war', 0, pack)).toBe(0)
+    expect(levelsGained({ level: 20, enemyLevel: 20, kos: 0, enemies: 2, winner: 'defender' }).m).toBe(0)
+    expect(levelsGained({ level: 20, enemyLevel: 20, kos: 2, enemies: 2, winner: 'attacker' }).m)
+      .toBe(levelsGained({ level: 20, enemyLevel: 20, kos: 2, enemies: 3, winner: 'defender' }).m)
   })
 
-  it('catch-up only on victory (R1); a loss gives the base share × loss multiplier per knock-out', () => {
-    const m = makePokemon('m', 'totodile', 10, pack)
-    const win = battleExp(m, pack.species.totodile!, [30], { won: true, fainted: false, kind: 'war' }, 0, pack)
-    const loss = battleExp(m, pack.species.totodile!, [30], { won: false, fainted: false, kind: 'war' }, 0, pack)
-    const next = expForLevel('medium-slow', 11) - expForLevel('medium-slow', 10)
-    expect(loss).toBe(Math.round(X.base * next * X.lossMultiplier))
-    expect(win).toBeGreaterThan(loss * 2)
+  it('weak enemies give less: 10+ levels below → ×floor, linear in between, never above ×1', () => {
+    const m = makePokemon('m', 'totodile', 30, pack)
+    const one = (lv: number) => battleExp(m, pack.species.totodile!, [lv], 'war', 0, pack)
+    const next = expForLevel('medium-slow', 31) - expForLevel('medium-slow', 30)
+    expect(one(30)).toBe(Math.round(X.perKnockOut * next))
+    expect(one(40)).toBe(one(30))
+    expect(one(20)).toBe(Math.round(X.perKnockOut * next * X.levelDiff.floor))
+    expect(one(5)).toBe(one(20))
+    expect(one(25)).toBeGreaterThan(one(20))
+    expect(one(25)).toBeLessThan(one(30))
+  })
+
+  it('league battles give ×1.2', () => {
+    const m = makePokemon('m', 'totodile', 30, pack)
+    const war = battleExp(m, pack.species.totodile!, [30], 'war', 0, pack)
+    expect(Math.abs(battleExp(m, pack.species.totodile!, [30], 'league', 0, pack) - war * X.kindMultiplier.league!)).toBeLessThanOrEqual(1)
   })
 
   it('level cap per battle: +8 below Lv30, +5 from Lv30', () => {
-    let low = withTeam(start(), team(10))
-    low = applyBattleResult(low, log({ level: 10, enemyLevel: 60, winner: 'attacker', hpEnd: 50, kos: 3, enemies: 3 }), sides, pack)
-    expect(mon(low).level).toBe(10 + X.lowLevelCap.levels)
-    let high = withTeam(start(), team(30))
-    high = applyBattleResult(high, log({ level: 30, enemyLevel: 80, winner: 'attacker', hpEnd: 50, kos: 3, enemies: 3 }), sides, pack)
-    expect(mon(high).level).toBe(30 + X.maxLevelsPerBattle)
-  })
-
-  it('a loss against much stronger enemies stays small even with a knock-out', () => {
-    let s = withTeam(start(), team(10))
-    s = applyBattleResult(s, log({ level: 10, enemyLevel: 60, winner: 'defender', hpEnd: 0, fainted: true }), sides, pack)
-    expect(mon(s).level).toBeLessThanOrEqual(11)
+    expect(levelsGained({ level: 10, enemyLevel: 60, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(X.lowLevelCap.levels)
+    expect(levelsGained({ level: 30, enemyLevel: 80, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(X.maxLevelsPerBattle)
   })
 
   it('starting pokemon are Lv10 (SPEC-delta §1)', () => {
@@ -115,7 +124,7 @@ describe('applyBattleResult', () => {
     const before = johto(s).pokemon.map(p => p.exp)
     const after = johto(idleTraining(s, pack)).pokemon.map(p => p.exp)
     expect(after[0]).toBe(before[0])
-    expect(after[1]).toBe(before[1]) // fought (no KO) → still no idle training
+    expect(after[1]).toBe(before[1]) // fought → no idle training
     expect(after[2]).toBeGreaterThan(before[2]!)
   })
 })

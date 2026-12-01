@@ -347,3 +347,9 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] RF6 (I6) 진형 격자 접근성(버튼 역할, aria-pressed), 비활성 사유 한국어 표시 공용화
 - [x] Nit 처리: N3·N6·N10·N11·N12·N14·N15 완료, 남은 N1·N2·N4·N5·N7·N8·N9·N13은 보고서에 목록
 - [x] RF 보충 보고 (head)
+
+### 델타: 경험치 재정의 · 성별 · 엔트리 (`spec/SPEC-delta-exp-gender.md`)
+- [x] 경험치: 출전 전원, 쓰러뜨린 적 수 × 1레벨 분량 × 레벨차 보정, 상한 유지, participantShare·따라잡기·막타제 제거 (+SPEC-battle §10, N4 문구 통일)
+- [x] 성별: 원작 gender_rate, 시드로 결정, 조우·보유 UI 표시, 성별 진화, 배루키 무작위(variant), schemaVersion 6 + v5 세이브 마이그레이션
+- [x] 실버 판 챔피언 엔트리 + 이로치(`shiny`), 대표기 야돈 염동력·꼬마돌 돌떨구기, 사천왕 48~54·챔피언 54~60
+- [x] sim 레벨 리포트 재측정 → head 요약

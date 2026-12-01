@@ -106,6 +106,28 @@ describe('loadGame (review I2: semantic save validation)', () => {
     expect(resumed).toEqual(months(fresh(), 6))
   })
 
+  it('rejects a gender the species cannot have', () => {
+    const s = played()
+    expect(loadErr(edit(s, r => { const p = kanto(r).pokemon[0]!; p.species = 'magnemite'; p.gender = 'male'; p.hp = 1 }))).toMatch(/gender male is impossible/)
+  })
+
+  it('migrates a v5 save: pokemon and encounters get their seeded gender', () => {
+    const s = played()
+    const v5 = edit(s, r => {
+      (r as { schemaVersion: number }).schemaVersion = 5
+      for (const f of r.factions) for (const p of f.pokemon) delete (p as Partial<typeof p>).gender
+      for (const e of r.encounters) delete (e as Partial<typeof e>).gender
+    })
+    const migrated = loadGame(v5, pack)
+    // Captured pokemon got their encounter's gender, which a v5 save no longer knows: only the
+    // rest must match, and the filled genders must be valid and deterministic.
+    const strip = (g: GameState) => ({ ...g, factions: g.factions.map(f => ({ ...f, pokemon: f.pokemon.map(p => ({ ...p, gender: null })) })) })
+    expect(strip(migrated)).toEqual(strip(s))
+    expect(migrated.encounters).toEqual(s.encounters)
+    expect(saveIssues(migrated, pack)).toEqual([])
+    expect(loadGame(v5, pack)).toEqual(migrated)
+  })
+
   it('lists every problem at once', () => {
     const msg = loadErr(edit(played(), r => { kanto(r).pokemon[0]!.species = 'missingno'; kanto(r).trainerId = 'nobody' }))
     expect(msg).toMatch(/missingno/)

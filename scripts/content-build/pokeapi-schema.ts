@@ -8,6 +8,8 @@ export const ApiSpecies = z.object({
   id: z.number().int(),
   name: z.string(),
   capture_rate: z.number().int(),
+  /** Eighths female; -1 = genderless. */
+  gender_rate: z.number().int().min(-1).max(8),
   growth_rate: NamedRef,
   is_legendary: z.boolean(),
   is_mythical: z.boolean(),
@@ -21,7 +23,10 @@ export const ApiPokemon = z.object({
   id: z.number().int(),
   types: z.array(z.object({ slot: z.number(), type: NamedRef })),
   stats: z.array(z.object({ base_stat: z.number().int(), stat: NamedRef })),
-  sprites: z.object({ front_default: z.string().nullable(), back_default: z.string().nullable() }),
+  sprites: z.object({
+    front_default: z.string().nullable(), back_default: z.string().nullable(),
+    front_shiny: z.string().nullable(), back_shiny: z.string().nullable(),
+  }),
 })
 export type ApiPokemon = z.infer<typeof ApiPokemon>
 

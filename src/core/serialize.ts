@@ -15,6 +15,7 @@ export class SaveError extends Error {
 
 const Uint32 = z.number().int().min(0).max(0xffffffff)
 const Id = z.string().min(1)
+const Gender = z.enum(['male', 'female', 'genderless'])
 
 const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('pass'), faction: Id }),
@@ -89,6 +90,7 @@ export const GameStateSchema = z.object({
       acquiredTurn: z.number().int(),
       lastBattleTurn: z.number().int().nullable(),
       variant: z.number().min(0).lt(1),
+      gender: Gender,
     })),
     buildings: z.record(z.string(), z.number().int().min(1)),
     badges: z.number().int().min(0),
@@ -107,7 +109,7 @@ export const GameStateSchema = z.object({
   nextPokemonId: z.number().int().positive(),
   tension: z.object({ battles: z.number().int().min(0), fainted: z.number().int().min(0) }),
   encounters: z.array(z.object({
-    id: Id, faction: Id, nodeId: Id, species: Id, level: z.number().int().min(1).max(100), guaranteed: z.boolean(),
+    id: Id, faction: Id, nodeId: Id, species: Id, level: z.number().int().min(1).max(100), guaranteed: z.boolean(), gender: Gender,
   })),
   log: z.array(EventSchema),
 }) satisfies z.ZodType<GameState>

@@ -101,6 +101,8 @@ describe('real content: representative move table', async () => {
   it('delta examples: ekans uses poison-sting; the krabby line uses physical moves', () => {
     const t = { ...tables, balance: BalanceSchema.parse(read('content/balance.json')) }
     expect(movesForSpecies(species.ekans!, t)).toEqual(['poison-sting'])
+    expect(movesForSpecies(species.slowpoke!, t)).toEqual(['confusion'])
+    expect(movesForSpecies(species.geodude!, t)).toEqual(['rock-throw'])
     for (const id of movesForSpecies(species.krabby!, t)) expect(moves[id]!.damageClass).toBe('physical')
     for (const id of movesForSpecies(species.kingler!, t)) expect(moves[id]!.damageClass).toBe('physical')
   })
