@@ -15,9 +15,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T1: 프로젝트 스캐폴드
 **Description:** Vite + React + TypeScript(strict) 프로젝트를 만든다. Vitest, ESLint를 설정하고, SPEC의 폴더 구조와 npm 스크립트를 만든다. 첫 화면에는 제목과 "비공식·비영리 팬게임, 닌텐도·게임프리크·포켓몬컴퍼니와 무관" 고지를 띄운다.
 **Acceptance criteria:**
-- [ ] `npm run dev / build / preview / test / typecheck / lint`가 동작한다
-- [ ] `src/core|systems|ai`에서 DOM, React, Pixi를 import하면 lint가 실패한다(규칙으로 막음)
-- [ ] `.gitignore`에 `node_modules`, `dist`, `.cache`가 있다
+- [x] `npm run dev / build / preview / test / typecheck / lint`가 동작한다
+- [x] `src/core|systems|ai`에서 DOM, React, Pixi를 import하면 lint가 실패한다(규칙으로 막음)
+- [x] `.gitignore`에 `node_modules`, `dist`, `.cache`가 있다
 **Verification:** 공통 검증 명령 통과, 브라우저에서 고지 화면 확인
 **Dependencies:** None
 **Files:** `package.json`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, `src/main.tsx`, `src/ui/App.tsx`, `tests/smoke.test.ts`

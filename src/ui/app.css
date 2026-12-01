@@ -1,0 +1,4 @@
+:root { font-family: system-ui, sans-serif; color: #1d2330; background: #f4f5f7; }
+body { margin: 0; }
+.app { max-width: 960px; margin: 0 auto; padding: 16px; }
+.disclaimer { font-size: 0.85rem; color: #5a6272; border-left: 3px solid #c0392b; padding-left: 8px; }

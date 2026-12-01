@@ -2,3 +2,8 @@ node_modules/
 .claude/settings.local.json
 .claude-plugin/types/
 mods/*/.claude-plugin/types/
+dist/
+.cache/
+coverage/
+test-results/
+playwright-report/
