@@ -104,7 +104,12 @@ describe('fixed NPC formations (P5R R6)', () => {
       const team = resolveTeam(b.team, createRng(1), null)
       const units = npcUnits(team.members.map(m => ({ ...m, level: 60 })), 'defender', 'league', b.id, pack)
       const want = { back: 0, mid: 1, front: 2 }
-      units.forEach((u, i) => expect(colOf(u.cell.x), `${b.id} ${u.species}`).toBe(want[team.members[i]!.row!]))
+      const role = { back: 'rear', mid: 'hold', front: 'assault' }
+      units.forEach((u, i) => {
+        expect(colOf(u.cell.x), `${b.id} ${u.species}`).toBe(want[team.members[i]!.row!])
+        // The row sets the role (head decision after P5R; plan-phase6 A4).
+        expect(u.role, `${b.id} ${u.species}`).toBe(role[team.members[i]!.row!])
+      })
       expect(new Set(units.map(u => `${u.cell.x},${u.cell.y}`)).size).toBe(units.length)
     }
   })

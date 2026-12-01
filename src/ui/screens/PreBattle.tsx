@@ -49,7 +49,7 @@ export function PreBattle({ content, game, kind, title, description, error, cand
   const defaultRole = (species: string): BattleRole => roleFor(species, content)
   const cells = useMemo(() => deployCells(grid.deployColumns, grid.height), [grid.deployColumns, grid.height])
 
-  // C5: initial placement by role (rear at the back, assault at the front).
+  // Initial placement by the A4 formation rule (front sturdy melee, back ranged dealers).
   const [orders, setOrders] = useState<DeployOrder[]>(() =>
     recommendFormation(ready.slice(0, grid.maxUnits).map(p => ({ pokemonId: p.id, species: p.species })), 'attacker', kind, content))
   const [tactic, setTactic] = useState<BattleTactic>('aggressive')
@@ -73,8 +73,7 @@ export function PreBattle({ content, game, kind, title, description, error, cand
     }))
   }
   const recommend = () => setOrders(os => recommendFormation(
-    os.map(o => ({ pokemonId: o.pokemonId, species: player.pokemon.find(p => p.id === o.pokemonId)!.species })), 'attacker', kind, content,
-    Object.fromEntries(os.map(o => [o.pokemonId, o.role]))))
+    os.map(o => ({ pokemonId: o.pokemonId, species: player.pokemon.find(p => p.id === o.pokemonId)!.species })), 'attacker', kind, content))
   const onDrop = (e: DragEvent, c: GridCell) => {
     e.preventDefault()
     const id = e.dataTransfer.getData('text/plain')

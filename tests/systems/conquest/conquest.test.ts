@@ -94,24 +94,45 @@ describe('C1 squads', () => {
   })
 })
 
-describe('C5 recommended formation', () => {
-  it('rear at the back column, hold in the middle, assault at the front (mirrored for the defender)', () => {
-    const g = pack.balance.battle.grids.war!
+describe('C5 / A4 recommended formation', () => {
+  const g = pack.balance.battle.grids.war!
+  const col = (x: number) => x // attacker: 0 = back edge
+
+  it('chosen roles pin rows: rear at the back, hold in the middle, assault at the front (mirrored for the defender)', () => {
     const members = [{ pokemonId: 'a', species: 'machamp' }, { pokemonId: 'b', species: 'alakazam' }, { pokemonId: 'c', species: 'snorlax' }]
     const roles = { a: 'assault', b: 'rear', c: 'hold' } as const
     const att = recommendFormation(members, 'attacker', 'war', pack, roles)
-    expect(att.map(o => o.cell.x)).toEqual([g.deployColumns - 1, 0, Math.round((g.deployColumns - 1) / 2)])
+    expect(att.map(o => o.cell.x)).toEqual([g.deployColumns - 1, 0, 1])
     const def = recommendFormation(members, 'defender', 'war', pack, roles)
-    expect(def.map(o => o.cell.x)).toEqual([g.width - g.deployColumns, g.width - 1, g.width - 1 - Math.round((g.deployColumns - 1) / 2)])
-    // Default roles from move reach: alakazam (range 4) goes to the back.
-    expect(recommendFormation([members[1]!], 'attacker', 'war', pack)[0]).toMatchObject({ role: 'rear', cell: { x: 0 } })
+    expect(def.map(o => o.cell.x)).toEqual([g.width - g.deployColumns, g.width - 1, g.width - 2])
   })
 
-  it('spills to the next column when one is full and never reuses a cell', () => {
-    const many = Array.from({ length: 10 }, (_, i) => ({ pokemonId: `r${i}`, species: 'alakazam' }))
+  it('A4: sturdy melee in front (two or more), ranged dealers at the back, the rest in the middle', () => {
+    const members = ['snorlax', 'machamp', 'alakazam', 'gengar', 'jolteon', 'scyther', 'golem', 'starmie', 'arcanine'].map((species, i) => ({ pokemonId: `p${i}`, species }))
+    const out = recommendFormation(members, 'attacker', 'war', pack)
+    const row = (sp: string) => { const o = out[members.findIndex(m => m.species === sp)]!; return [col(o.cell.x), o.role] }
+    const front = out.filter(o => o.cell.x === g.deployColumns - 1)
+    expect(front.length).toBeGreaterThanOrEqual(2)
+    expect(front.every(o => o.role === 'assault')).toBe(true)
+    expect(row('snorlax')).toEqual([2, 'assault'])
+    expect(row('alakazam')).toEqual([0, 'rear'])
+    expect(out.filter(o => o.cell.x === 0).every(o => o.role === 'rear')).toBe(true)
+    expect(out.filter(o => o.cell.x === 1).every(o => o.role === 'hold')).toBe(true)
+  })
+
+  it('all-ranged team: the two sturdiest still hold the front; every cell unique; deterministic', () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({ pokemonId: `r${i}`, species: i % 2 ? 'alakazam' : 'starmie' }))
     const out = recommendFormation(many, 'attacker', 'war', pack)
     expect(new Set(out.map(o => `${o.cell.x},${o.cell.y}`)).size).toBe(10)
-    expect(out.filter(o => o.cell.x === 0)).toHaveLength(pack.balance.battle.grids.war!.height)
+    expect(out.filter(o => o.cell.x === g.deployColumns - 1).length).toBeGreaterThanOrEqual(2)
+    expect(recommendFormation(many, 'attacker', 'war', pack)).toEqual(out)
+  })
+
+  it('a full column spills to the next one', () => {
+    const tanks = Array.from({ length: 10 }, (_, i) => ({ pokemonId: `t${i}`, species: 'snorlax' }))
+    const out = recommendFormation(tanks, 'attacker', 'war', pack, Object.fromEntries(tanks.map(t => [t.pokemonId, 'assault' as const])))
+    expect(out.filter(o => o.cell.x === g.deployColumns - 1)).toHaveLength(g.height)
+    expect(new Set(out.map(o => `${o.cell.x},${o.cell.y}`)).size).toBe(10)
   })
 })
 

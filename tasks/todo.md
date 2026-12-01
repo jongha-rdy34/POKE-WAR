@@ -402,3 +402,14 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] R6 특수 보스 최종 엔트리와 고정 진형(row/y). 리그 격자 12×6, 배치 3열. 04-league-draft 갱신
 - [x] N1 중복된 성능 테스트 제거 · N2 휘웅의 면제·자동 통과를 능력 데이터로 옮김
 - [x] 성능 원인 분석(war 벤치 최댓값)
+
+## Phase 6 (AI 진영) — `tasks/plan-phase6.md`, 핸드오프 #07
+### 6A 기반
+- [x] AI-3 진형·역할 자동 배치(A4, `systems/battle/formation.ts`): 추천 배치·AI·수비 부대가 같이 쓴다. NPC는 row가 역할을 정한다
+- [ ] AI-1 골격: 관찰 → 목표 점수표 → 행동, 결정성, 1턴 시간 측정
+- [ ] AI-2 전력 평가와 모의 1회, 예측 정확도 리포트
+- [ ] Checkpoint 6A 보고
+### 6B 행동
+- [ ] AI-4 경제 · [ ] AI-5 전력 · [ ] AI-6 리그 · [ ] AI-7 군사(봉기 미진압 검증 포함) · [ ] AI-8 퀘스트
+- [ ] AI-9 성향 가중치 + A7a 영역 하한 · A7b 연패 억제 · A7c 수확 체감 · A7d sim 리포트
+- [ ] Checkpoint 6B 보고 후 멈춤

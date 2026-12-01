@@ -32,7 +32,10 @@ describe('npm run sim (headless, Node only)', () => {
   it('reports levels and holds the invariants (resources >= 0, roster <= cap)', () => {
     const { json } = sim('--seed', '3', '--turns', '36', '--report', 'levels', '--badges', '2')
     expect(json.invariantViolations).toBe(0)
-    expect(json.levels!.top6Avg.kanto).toHaveLength(36)
+    // One entry per month played (a conquest victory may end the game before month 36).
+    const months = json.levels!.top6Avg.kanto!.length
+    expect(months).toBeGreaterThanOrEqual(24)
+    for (const series of Object.values(json.levels!.top6Avg)) expect(series).toHaveLength(months)
   })
 
   it('determinism check: same seed → same final state hash', () => {

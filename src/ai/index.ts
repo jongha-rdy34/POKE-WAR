@@ -8,11 +8,10 @@
  *  - conquest (./conquest.ts): squads and invasions after the elite four.
  */
 import type { ContentPack } from '../content/load.ts'
-import type { BattleRole, FactionId, GameState } from '../core/types.ts'
-import { battleMove, movesForSpecies } from '../content/moves.ts'
+import type { FactionId, GameState } from '../core/types.ts'
 import { commandBlocker, issueCommand } from '../systems/index.ts'
 import { canBattle } from '../systems/roster/recovery.ts'
-import { defaultRole } from '../systems/battle/deploy.ts'
+import { planFormation } from '../systems/battle/formation.ts'
 
 /** Locale-independent id order (review N12: localeCompare depends on ICU). */
 const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
@@ -44,11 +43,11 @@ function upgradeOneBuilding(state: GameState, content: ContentPack, faction: Fac
 function leagueOrder(state: GameState, content: ContentPack, faction: FactionId) {
   const f = state.factions.find(x => x.id === faction)!
   const g = content.balance.battle.grids.league!
-  return f.pokemon
+  const best = f.pokemon
     .filter(p => canBattle(p, state.turn))
     .sort((a, b) => b.level - a.level || byId(a.id, b.id))
     .slice(0, g.maxUnits)
-    .map((p, i) => ({ pokemonId: p.id, role: defaultRole(p.species, content), cell: { x: g.deployColumns - 1 - Math.floor(i / g.height), y: i % g.height } }))
+  return planFormation(best.map(p => ({ pokemonId: p.id, species: p.species })), 'attacker', 'league', content)
 }
 
 /** Next step from `from` toward `goal` through own nodes (BFS), or null. */
@@ -111,11 +110,7 @@ function mockBattleOrder(state: GameState, content: ContentPack, faction: Factio
   const f = state.factions.find(x => x.id === faction)!
   const g = content.balance.battle.grids.mock!
   const ready = f.pokemon.filter(p => canBattle(p, state.turn)).sort((a, b) => b.level - a.level || byId(a.id, b.id)).slice(0, g.maxUnits)
-  const units = ready.map((p, i) => {
-    const range = Math.max(0, ...movesForSpecies(content.species[p.species]!, content).map(id => battleMove(content.moves[id]!, content).range))
-    const role: BattleRole = range >= 3 ? 'rear' : 'assault'
-    return { pokemonId: p.id, role, cell: { x: g.deployColumns - 1 - Math.floor(i / g.height), y: i % g.height } }
-  })
+  const units = planFormation(ready.map(p => ({ pokemonId: p.id, species: p.species })), 'attacker', 'mock', content)
   const teamLevel = ready.length ? Math.round(ready.reduce((a, p) => a + p.level, 0) / ready.length) : 1
   const level = enemyLevel?.(state.turn, teamLevel)
   return { type: 'mock-battle' as const, faction, tactic: 'aggressive' as const, units, ...(level ? { enemyLevel: Math.max(1, Math.min(100, level)) } : {}) }

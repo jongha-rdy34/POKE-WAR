@@ -5,6 +5,7 @@ import { battleMove, movesForSpecies } from '../../content/moves.ts'
 import type { BattleKind, BattleRole, DeployOrder, FactionId, GameState } from '../../core/types.ts'
 import { canBattle } from '../roster/recovery.ts'
 import { maxHp } from '../roster/stats.ts'
+import { planFormation, ROW_ROLE, rowColumn } from './formation.ts'
 import { inDeployZone, sameCell } from './grid.ts'
 import type { BattleUnitSetup, Cell, Side } from './types.ts'
 
@@ -47,20 +48,20 @@ export function ownUnits(state: GameState, faction: FactionId, units: readonly D
 export interface NpcMember { species: string; level: number; shiny?: boolean; row?: FormationRow; y?: number }
 
 /**
- * NPC team at full HP, default roles. Members with a fixed row (P5R R6) stand there first
+ * NPC team at full HP. A fixed row also sets the role (front = assault, mid = hold, back = rear;
+ * head decision after P5R); members without one take the range-based default role. Members with a fixed row (P5R R6) stand there first
  * (back = the side's back edge, front = its deploy front, mid = between; `y` when free, else the
  * first free grid row); the rest fill column by column from the back edge.
  */
 export function npcUnits(members: readonly NpcMember[], side: Side, kind: BattleKind, idPrefix: string, content: ContentPack): BattleUnitSetup[] {
   const g = content.balance.battle.grids[kind]!
-  const rowCol: Record<FormationRow, number> = { back: 0, mid: Math.floor((g.deployColumns - 1) / 2), front: g.deployColumns - 1 }
   const used = new Set<string>()
   const take = (col: number, y: number) => used.add(`${col},${y}`)
   const free = (col: number, y: number) => !used.has(`${col},${y}`)
   const at: ({ col: number; y: number } | null)[] = members.map(() => null)
   members.forEach((m, i) => {
     if (!m.row) return
-    const col = rowCol[m.row]
+    const col = rowColumn(m.row, g.deployColumns)
     const y = m.y !== undefined && m.y < g.height && free(col, m.y) ? m.y : Array.from({ length: g.height }, (_, k) => k).find(k => free(col, k))
     if (y === undefined) return
     take(col, y)
@@ -82,35 +83,11 @@ export function npcUnits(members: readonly NpcMember[], side: Side, kind: Battle
   return members.map((m, i) => {
     const { col, y } = at[i]!
     const cell: Cell = { x: side === 'attacker' ? col : g.width - 1 - col, y }
-    return { pokemonId: `${idPrefix}-${i}`, species: m.species, level: m.level, hp: maxHp(content.species[m.species]!, m.level, content.balance), role: defaultRole(m.species, content), cell, ...(m.shiny ? { shiny: true } : {}) }
+    return { pokemonId: `${idPrefix}-${i}`, species: m.species, level: m.level, hp: maxHp(content.species[m.species]!, m.level, content.balance), role: m.row ? ROW_ROLE[m.row] : defaultRole(m.species, content), cell, ...(m.shiny ? { shiny: true } : {}) }
   })
 }
 
-/**
- * Recommended formation by role (C5): rear units on the back column, hold in the middle,
- * assault on the front; rows fill top to bottom, spilling to the next column when one is full.
- */
-export function recommendFormation(members: readonly { pokemonId: string; species: string }[], side: Side, kind: BattleKind, content: ContentPack, roles: Record<string, BattleRole> = {}): DeployOrder[] {
-  const g = content.balance.battle.grids[kind]!
-  const rank: Record<BattleRole, number> = { rear: 0, hold: 1, assault: 2 }
-  // Column 0 = back, deployColumns - 1 = front (mirrored for the defender).
-  const wanted = (r: BattleRole) => Math.round((rank[r] / 2) * (g.deployColumns - 1))
-  const used = new Set<string>()
-  const toX = (col: number) => (side === 'attacker' ? col : g.width - 1 - col)
-  return members.slice(0, g.maxUnits).map(m => {
-    const role = roles[m.pokemonId] ?? defaultRole(m.species, content)
-    const start = wanted(role)
-    // Nearest column to the wanted one with a free row.
-    const cols = Array.from({ length: g.deployColumns }, (_, c) => c).sort((a, b) => Math.abs(a - start) - Math.abs(b - start) || a - b)
-    for (const col of cols) {
-      for (let y = 0; y < g.height; y++) {
-        const key = `${col},${y}`
-        if (!used.has(key)) {
-          used.add(key)
-          return { pokemonId: m.pokemonId, role, cell: { x: toX(col), y } }
-        }
-      }
-    }
-    throw new Error('formation: more units than deploy cells')
-  })
+/** Recommended formation (plan-phase6 A4, ./formation.ts); `roles` pin members' rows by role. */
+export function recommendFormation(members: readonly { pokemonId: string; species: string }[], side: Side, kind: BattleKind, content: ContentPack, roles: Partial<Record<string, BattleRole>> = {}): DeployOrder[] {
+  return planFormation(members, side, kind, content, roles)
 }
