@@ -4,6 +4,7 @@
  *                  [--report levels] [--badges N] [--mock-battles N]
  *   npm run sim -- --battle-bench [--battles 200]
  *   npm run sim -- --ai-accuracy [--battles 200]   (AI-2: predicted vs real battle outcomes)
+ *   npm run sim -- --seeds 10 [--seed 1] [--turns 36]   (phase 6 AI report over many games, A7d)
  * --mock-battles N: each AI faction fights N mock battles per month against the reference
  *            opponent curve of SPEC-battle §10 (stand-in for the league schedule until phase 4).
  * --mock-enemy reference | ahead:N — opponent level = reference curve, or min(reference, team avg + N)
@@ -34,6 +35,7 @@ import { monthlyEncounterSlots } from '../src/systems/roster/capture.ts'
 import { rosterCap, rosterCount } from '../src/systems/roster/pokemon.ts'
 import { bench, physicalVsSpecial } from './lib/battle-bench.ts'
 import { aiAccuracy } from './lib/ai-accuracy.ts'
+import { gameMetrics, printReport, type GameMetrics } from './lib/ai-report.ts'
 import { readContentDir } from './lib/read-content.ts'
 import { saveIssues } from '../src/systems/save.ts'
 import { createRng } from '../src/core/rng.ts'
@@ -52,11 +54,13 @@ const { values } = parseArgs({
     'mock-battles': { type: 'string', default: '0' },
     'mock-enemy': { type: 'string', default: 'reference' },
     'check-determinism': { type: 'boolean', default: false },
+    seeds: { type: 'string' },
     json: { type: 'boolean', default: false },
   },
 })
 
 const seed = Number(values.seed)
+const seedArg = seed
 const turns = Number(values.turns)
 const badges = Number(values.badges)
 const length: GameLength = values.length === 'unlimited' ? 'unlimited' : (Number(values.length) as 24 | 36)
@@ -135,10 +139,12 @@ function invariantViolations(state: GameState, pack: ContentPack): string[] {
 
 interface Run { state: GameState; perTurn: number[]; aiTurn: number[]; trace: TraceEntry[]; levels: Record<string, number[]>; maxLevel: Record<string, number[]>; violations: string[]; slots: Record<string, number> }
 
-function run(pack: ContentPack): Run {
-  // The sim needs a nominal player slot; every faction is then handed to the AI.
+function run(pack: ContentPack, seed = seedArg): Run {
+  // The sim needs a nominal player slot; every faction is then handed to the AI. The slot's
+  // trainer rotates with the seed so multi-seed runs cover every trainer.
   const region = pack.regions[0]!
-  const trainer = pack.trainers.find(t => t.region === region.id)!
+  const options = pack.trainers.filter(t => t.region === region.id)
+  const trainer = options[seed % options.length]!
   const created = newGame({ seed, playerRegion: region.id, playerTrainer: trainer.id, gender: 'male', length, starterChoice: trainer.starters.choice[0] }, pack)
   // --badges N: a head start of N badges counts the first N gyms (by unlock order) as beaten.
   const headStart = (id: string) => [...(pack.leagues[id]?.gyms ?? [])].sort((a, b) => a.unlockBadges - b.unlockBadges).slice(0, badges).map(g => g.id)
@@ -195,6 +201,20 @@ function ballSupply(state: GameState) {
 
 const hash = (s: GameState) => createHash('sha256').update(serialize(s)).digest('hex').slice(0, 16)
 const round = (x: number) => Math.round(x * 100) / 100
+
+if (values.seeds) {
+  // AI report over many games (plan-phase6 검증 기준, A7d): seeds seed … seed + N − 1.
+  const games: GameMetrics[] = []
+  for (let k = 0; k < Number(values.seeds); k++) {
+    const r = run(content, seed + k)
+    games.push(gameMetrics(seed + k, r.state, r.trace, Math.max(0, ...r.aiTurn), content))
+    if (r.violations.length) console.log(`seed ${seed + k}: ${r.violations.length} invariant violations`)
+  }
+  if (values.json) console.log(JSON.stringify(games))
+  const { failures } = printReport(games)
+  process.exitCode = failures.length ? 1 : 0
+  process.exit()
+}
 
 const t0 = performance.now()
 const result = run(content)

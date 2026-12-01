@@ -1,0 +1,144 @@
+/**
+ * Phase 6 AI report over finished sim games (plan-phase6 "검증 기준", A7d):
+ * per trainer — action share per domain, longest losing streak per battle class, how often a
+ * streak of three or more happened, building investment shares; per game — invasions, first
+ * invasion month, quests completed, garrison ratio, rebels / uprisings started vs put down,
+ * winner. Failure flags (A7d): a domain above 60% of a trainer's actions, or 3+ losing streaks
+ * in more than a fifth of that trainer's games.
+ */
+import type { ContentPack } from '../../src/content/load.ts'
+import type { GameState } from '../../src/core/types.ts'
+import { outcomes, type BattleClass } from '../../src/ai/memory.ts'
+import { DOMAINS, type TraceEntry } from '../../src/ai/plan.ts'
+
+const CLASSES: BattleClass[] = ['gym', 'league', 'boss', 'war']
+
+export interface FactionMetrics {
+  faction: string
+  trainer: string
+  actions: number
+  domains: Record<string, number>
+  longestStreak: Record<BattleClass, number>
+  /** Separate runs of 3+ losses in a row (any class; league counted per battle). */
+  streaks3: number
+  buildings: Record<string, number>
+  invasions: number
+  firstInvasionMonth: number | null
+  questDone: boolean
+  eliteFourMonth: number | null
+  occupied: number
+  garrisoned: number
+  rebellions: number
+  suppressedOwnRebels: number
+}
+
+export interface GameMetrics {
+  seed: number
+  months: number
+  winner: string | null
+  factions: FactionMetrics[]
+  /** Uprising forces raised (nodes) and put down. */
+  uprisings: number
+  uprisingsEnded: number
+  aiMsMax: number
+}
+
+export function gameMetrics(seed: number, state: GameState, trace: readonly TraceEntry[], aiMsMax: number, content: ContentPack): GameMetrics {
+  const factions = state.factions.map((f): FactionMetrics => {
+    const mine = trace.filter(t => t.faction === f.id)
+    const outs = outcomes(state, f.id)
+    const longest = Object.fromEntries(CLASSES.map(c => {
+      let run = 0
+      let best = 0
+      for (const o of outs.filter(x => x.cls === c)) {
+        run = o.won ? 0 : run + 1
+        best = Math.max(best, run)
+      }
+      return [c, best]
+    })) as Record<BattleClass, number>
+    let streaks3 = 0
+    for (const c of CLASSES) {
+      let run = 0
+      for (const o of outs.filter(x => x.cls === c)) {
+        run = o.won ? 0 : run + 1
+        if (run === 3) streaks3++
+      }
+    }
+    const builds = state.log.filter(e => e.type === 'building-upgraded' && e.faction === f.id)
+    const buildings: Record<string, number> = {}
+    for (const e of builds) if (e.type === 'building-upgraded') buildings[e.building] = (buildings[e.building] ?? 0) + 1
+    const inv = state.log.filter(e => e.type === 'invasion' && e.faction === f.id)
+    const occupiedNodes = state.nodes.filter(n => n.owner === f.id && n.regionId !== f.id)
+    const guarded = new Set(f.squads.filter(q => !q.voyage).map(q => q.nodeId))
+    return {
+      faction: f.id,
+      trainer: f.trainerId,
+      actions: mine.length,
+      domains: Object.fromEntries(DOMAINS.map(d => [d, mine.length ? mine.filter(t => t.domain === d).length / mine.length : 0])),
+      longestStreak: longest,
+      streaks3,
+      buildings: Object.fromEntries(Object.entries(buildings).map(([k, v]) => [k, v / Math.max(1, builds.length)])),
+      invasions: inv.length,
+      firstInvasionMonth: inv[0] ? inv[0].turn + 1 : null,
+      questDone: state.log.some(e => e.type === 'quest-completed' && e.faction === f.id),
+      eliteFourMonth: (() => { const e = state.log.find(x => x.type === 'elite-four-cleared' && x.faction === f.id); return e ? e.turn + 1 : null })(),
+      occupied: occupiedNodes.length,
+      garrisoned: occupiedNodes.filter(n => guarded.has(n.id)).length,
+      rebellions: state.log.filter(e => e.type === 'rebellion-started' && e.faction === f.id).length,
+      suppressedOwnRebels: state.log.filter(e => e.type === 'rebellion-suppressed' && e.faction === f.id && e.against === f.id).length,
+    }
+  })
+  const end = state.log.find(e => e.type === 'game-ended')
+  return {
+    seed,
+    months: state.turn,
+    winner: end && end.type === 'game-ended' ? end.winner ?? null : null,
+    factions,
+    uprisings: state.log.reduce((a, e) => a + (e.type === 'uprising-started' ? e.nodes.length : 0), 0),
+    uprisingsEnded: state.log.filter(e => e.type === 'rebellion-suppressed' && e.group === 'wild').length,
+    aiMsMax: aiMsMax,
+  }
+  void content
+}
+
+const pct = (x: number) => `${Math.round(x * 100)}%`
+const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
+
+export function printReport(games: GameMetrics[]): { failures: string[] } {
+  const all = games.flatMap(g => g.factions)
+  const trainers = [...new Set(all.map(f => f.trainer))].sort()
+  const failures: string[] = []
+  console.log(`\nAI report · ${games.length} games · months ${games.map(g => g.months).join(',')}`)
+  console.log('A7d action share by domain, losing streaks, building investment (per trainer):')
+  const rows: Record<string, Record<string, string>> = {}
+  for (const t of trainers) {
+    const fs = all.filter(f => f.trainer === t)
+    const share = Object.fromEntries(DOMAINS.map(d => [d, avg(fs.map(f => f.domains[d]!))]))
+    const streakGames = fs.filter(f => f.streaks3 > 0).length
+    const topBuilding = Object.entries(fs.reduce<Record<string, number>>((acc, f) => { for (const [k, v] of Object.entries(f.buildings)) acc[k] = (acc[k] ?? 0) + v / fs.length; return acc }, {})).sort((a, b) => b[1] - a[1])[0]
+    rows[t] = {
+      games: String(fs.length),
+      ...Object.fromEntries(DOMAINS.map(d => [d, pct(share[d]!)])),
+      'max streak g/l/b/w': CLASSES.map(c => Math.max(0, ...fs.map(f => f.longestStreak[c]))).join('/'),
+      '3+ streak games': `${streakGames}/${fs.length}`,
+      'top building': topBuilding ? `${topBuilding[0]} ${pct(topBuilding[1])}` : '-',
+    }
+    for (const d of DOMAINS) if (share[d]! > 0.6) failures.push(`${t}: ${d} ${pct(share[d]!)} of actions (> 60%)`)
+    if (streakGames / fs.length > 0.2) failures.push(`${t}: 3+ losing streaks in ${streakGames}/${fs.length} games`)
+  }
+  console.table(rows)
+  const firsts = all.map(f => f.firstInvasionMonth).filter((x): x is number => x !== null)
+  const gamesWithInvasion = games.filter(g => g.factions.some(f => f.invasions > 0)).length
+  const occupied = all.reduce((a, f) => a + f.occupied, 0)
+  console.log(`invasions: ${gamesWithInvasion}/${games.length} games have one · total ${all.reduce((a, f) => a + f.invasions, 0)} · first invasion month per faction (when any): min ${Math.min(...firsts)} median ${firsts.sort((a, b) => a - b)[Math.floor(firsts.length / 2)] ?? '-'} max ${Math.max(...firsts)} · factions that never invaded ${all.length - firsts.length}/${all.length}`)
+  console.log(`elite four cleared: ${all.filter(f => f.eliteFourMonth !== null).length}/${all.length} factions · months ${all.map(f => f.eliteFourMonth).filter(x => x !== null).sort((a, b) => a! - b!).join(',')}`)
+  console.log(`quests completed: ${all.filter(f => f.questDone).length} (${(all.filter(f => f.questDone).length / games.length).toFixed(2)} per game) · by trainer ${trainers.map(t => `${t} ${all.filter(f => f.trainer === t && f.questDone).length}/${all.filter(f => f.trainer === t).length}`).join(' ')}`)
+  console.log(`garrison: ${all.reduce((a, f) => a + f.garrisoned, 0)}/${occupied} occupied nodes guarded at the end · rebels started ${all.reduce((a, f) => a + f.rebellions, 0)}, own rebels put down ${all.reduce((a, f) => a + f.suppressedOwnRebels, 0)}`)
+  console.log(`uprising forces: ${games.reduce((a, g) => a + g.uprisings, 0)} nodes seized, ${games.reduce((a, g) => a + g.uprisingsEnded, 0)} put down`)
+  const winners: Record<string, number> = {}
+  for (const g of games) winners[g.winner ?? 'none'] = (winners[g.winner ?? 'none'] ?? 0) + 1
+  console.log(`winners: ${Object.entries(winners).map(([k, v]) => `${k} ${v}`).join(' · ')} · AI turn max ${Math.max(...games.map(g => g.aiMsMax)).toFixed(0)}ms`)
+  console.log(failures.length ? `A7d FAIL:\n  ${failures.join('\n  ')}` : 'A7d: pass')
+  if (gamesWithInvasion < games.length) failures.push(`invasions missing in ${games.length - gamesWithInvasion} games`)
+  return { failures }
+}
