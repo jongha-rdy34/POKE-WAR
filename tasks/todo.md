@@ -62,9 +62,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 - 스크립트로 기술의 위력, 타입, 분류, 대상, 한국어 이름을 받는다.
 - 사거리, 쿨타임, 범위를 SPEC 규칙대로 파생하고, 예외는 덮어쓰기 파일로 관리한다.
 **Acceptance criteria:**
-- [ ] 18개 타입 × 3단계 표가 채워져 있다
-- [ ] 진화하지 않는 종은 최종 단계 표를 쓰고, 2단계 진화 계열은 1단계 → 최종 단계 표를 쓴다(SPEC Open Question의 제안대로 구현하고 `SPEC-battle.md`에 적는다)
-- [ ] 종마다 배우는 기술을 결정하는 함수가 있고, 테스트에 리자몽 = 불대문자 + 에어슬래시가 있다
+- [x] 18개 타입 × 3단계 표가 채워져 있다
+- [x] 진화하지 않는 종은 최종 단계 표를 쓰고, 2단계 진화 계열은 1단계 → 최종 단계 표를 쓴다(SPEC Open Question의 제안대로 구현하고 `SPEC-battle.md`에 적는다)
+- [x] 종마다 배우는 기술을 결정하는 함수가 있고, 테스트에 리자몽 = 불대문자 + 에어슬래시가 있다
 **Verification:** `npm test -- moves`
 **Dependencies:** T3, T4
 **Files:** `content/moves-by-type.json`, `content/move-overrides.json`, `scripts/content-build/moves.ts`, `src/content/moves.ts`, `tests/content/moves.test.ts`

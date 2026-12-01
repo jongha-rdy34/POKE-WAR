@@ -1,0 +1,650 @@
+[
+ {
+  "id": "acid",
+  "name": {
+   "ko": "용해액",
+   "en": "Acid"
+  },
+  "type": "poison",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "all-opponents"
+ },
+ {
+  "id": "air-slash",
+  "name": {
+   "ko": "에어슬래시",
+   "en": "Air Slash"
+  },
+  "type": "flying",
+  "damageClass": "special",
+  "power": 75,
+  "accuracy": 95,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "bite",
+  "name": {
+   "ko": "물기",
+   "en": "Bite"
+  },
+  "type": "dark",
+  "damageClass": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "blizzard",
+  "name": {
+   "ko": "눈보라",
+   "en": "Blizzard"
+  },
+  "type": "ice",
+  "damageClass": "special",
+  "power": 110,
+  "accuracy": 70,
+  "target": "all-opponents"
+ },
+ {
+  "id": "body-slam",
+  "name": {
+   "ko": "누르기",
+   "en": "Body Slam"
+  },
+  "type": "normal",
+  "damageClass": "physical",
+  "power": 85,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "brick-break",
+  "name": {
+   "ko": "깨뜨리다",
+   "en": "Brick Break"
+  },
+  "type": "fighting",
+  "damageClass": "physical",
+  "power": 75,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "bug-bite",
+  "name": {
+   "ko": "벌레먹기",
+   "en": "Bug Bite"
+  },
+  "type": "bug",
+  "damageClass": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "bug-buzz",
+  "name": {
+   "ko": "벌레의야단법석",
+   "en": "Bug Buzz"
+  },
+  "type": "bug",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "close-combat",
+  "name": {
+   "ko": "인파이트",
+   "en": "Close Combat"
+  },
+  "type": "fighting",
+  "damageClass": "physical",
+  "power": 120,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "confusion",
+  "name": {
+   "ko": "염동력",
+   "en": "Confusion"
+  },
+  "type": "psychic",
+  "damageClass": "special",
+  "power": 50,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "crunch",
+  "name": {
+   "ko": "깨물어부수기",
+   "en": "Crunch"
+  },
+  "type": "dark",
+  "damageClass": "physical",
+  "power": 80,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "dazzling-gleam",
+  "name": {
+   "ko": "매지컬샤인",
+   "en": "Dazzling Gleam"
+  },
+  "type": "fairy",
+  "damageClass": "special",
+  "power": 80,
+  "accuracy": 100,
+  "target": "all-opponents"
+ },
+ {
+  "id": "dig",
+  "name": {
+   "ko": "구멍파기",
+   "en": "Dig"
+  },
+  "type": "ground",
+  "damageClass": "physical",
+  "power": 80,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "dragon-pulse",
+  "name": {
+   "ko": "용의파동",
+   "en": "Dragon Pulse"
+  },
+  "type": "dragon",
+  "damageClass": "special",
+  "power": 85,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "earthquake",
+  "name": {
+   "ko": "지진",
+   "en": "Earthquake"
+  },
+  "type": "ground",
+  "damageClass": "physical",
+  "power": 100,
+  "accuracy": 100,
+  "target": "all-other-pokemon"
+ },
+ {
+  "id": "ember",
+  "name": {
+   "ko": "불꽃세례",
+   "en": "Ember"
+  },
+  "type": "fire",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "energy-ball",
+  "name": {
+   "ko": "에너지볼",
+   "en": "Energy Ball"
+  },
+  "type": "grass",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "fairy-wind",
+  "name": {
+   "ko": "요정의바람",
+   "en": "Fairy Wind"
+  },
+  "type": "fairy",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "fire-blast",
+  "name": {
+   "ko": "불대문자",
+   "en": "Fire Blast"
+  },
+  "type": "fire",
+  "damageClass": "special",
+  "power": 110,
+  "accuracy": 85,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "flamethrower",
+  "name": {
+   "ko": "화염방사",
+   "en": "Flamethrower"
+  },
+  "type": "fire",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "gunk-shot",
+  "name": {
+   "ko": "더스트슈트",
+   "en": "Gunk Shot"
+  },
+  "type": "poison",
+  "damageClass": "physical",
+  "power": 120,
+  "accuracy": 80,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "gust",
+  "name": {
+   "ko": "바람일으키기",
+   "en": "Gust"
+  },
+  "type": "flying",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "headbutt",
+  "name": {
+   "ko": "박치기",
+   "en": "Headbutt"
+  },
+  "type": "normal",
+  "damageClass": "physical",
+  "power": 70,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "hydro-pump",
+  "name": {
+   "ko": "하이드로펌프",
+   "en": "Hydro Pump"
+  },
+  "type": "water",
+  "damageClass": "special",
+  "power": 110,
+  "accuracy": 80,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "ice-beam",
+  "name": {
+   "ko": "냉동빔",
+   "en": "Ice Beam"
+  },
+  "type": "ice",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "iron-head",
+  "name": {
+   "ko": "아이언헤드",
+   "en": "Iron Head"
+  },
+  "type": "steel",
+  "damageClass": "physical",
+  "power": 80,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "iron-tail",
+  "name": {
+   "ko": "아이언테일",
+   "en": "Iron Tail"
+  },
+  "type": "steel",
+  "damageClass": "physical",
+  "power": 100,
+  "accuracy": 75,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "karate-chop",
+  "name": {
+   "ko": "태권당수",
+   "en": "Karate Chop"
+  },
+  "type": "fighting",
+  "damageClass": "physical",
+  "power": 50,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "lick",
+  "name": {
+   "ko": "핥기",
+   "en": "Lick"
+  },
+  "type": "ghost",
+  "damageClass": "physical",
+  "power": 30,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "metal-claw",
+  "name": {
+   "ko": "메탈클로",
+   "en": "Metal Claw"
+  },
+  "type": "steel",
+  "damageClass": "physical",
+  "power": 50,
+  "accuracy": 95,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "moonblast",
+  "name": {
+   "ko": "문포스",
+   "en": "Moonblast"
+  },
+  "type": "fairy",
+  "damageClass": "special",
+  "power": 95,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "mud-shot",
+  "name": {
+   "ko": "머드샷",
+   "en": "Mud Shot"
+  },
+  "type": "ground",
+  "damageClass": "special",
+  "power": 55,
+  "accuracy": 95,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "night-slash",
+  "name": {
+   "ko": "깜짝베기",
+   "en": "Night Slash"
+  },
+  "type": "dark",
+  "damageClass": "physical",
+  "power": 70,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "outrage",
+  "name": {
+   "ko": "역린",
+   "en": "Outrage"
+  },
+  "type": "dragon",
+  "damageClass": "physical",
+  "power": 120,
+  "accuracy": 100,
+  "target": "random-opponent"
+ },
+ {
+  "id": "powder-snow",
+  "name": {
+   "ko": "눈싸라기",
+   "en": "Powder Snow"
+  },
+  "type": "ice",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "all-opponents"
+ },
+ {
+  "id": "psybeam",
+  "name": {
+   "ko": "환상빔",
+   "en": "Psybeam"
+  },
+  "type": "psychic",
+  "damageClass": "special",
+  "power": 65,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "psychic",
+  "name": {
+   "ko": "사이코키네시스",
+   "en": "Psychic"
+  },
+  "type": "psychic",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "rock-slide",
+  "name": {
+   "ko": "스톤샤워",
+   "en": "Rock Slide"
+  },
+  "type": "rock",
+  "damageClass": "physical",
+  "power": 75,
+  "accuracy": 90,
+  "target": "all-opponents"
+ },
+ {
+  "id": "rock-throw",
+  "name": {
+   "ko": "돌떨구기",
+   "en": "Rock Throw"
+  },
+  "type": "rock",
+  "damageClass": "physical",
+  "power": 50,
+  "accuracy": 90,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "shadow-ball",
+  "name": {
+   "ko": "섀도볼",
+   "en": "Shadow Ball"
+  },
+  "type": "ghost",
+  "damageClass": "special",
+  "power": 80,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "shadow-punch",
+  "name": {
+   "ko": "섀도펀치",
+   "en": "Shadow Punch"
+  },
+  "type": "ghost",
+  "damageClass": "physical",
+  "power": 60,
+  "accuracy": null,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "signal-beam",
+  "name": {
+   "ko": "시그널빔",
+   "en": "Signal Beam"
+  },
+  "type": "bug",
+  "damageClass": "special",
+  "power": 75,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "sludge-bomb",
+  "name": {
+   "ko": "오물폭탄",
+   "en": "Sludge Bomb"
+  },
+  "type": "poison",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "solar-beam",
+  "name": {
+   "ko": "솔라빔",
+   "en": "Solar Beam"
+  },
+  "type": "grass",
+  "damageClass": "special",
+  "power": 120,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "stone-edge",
+  "name": {
+   "ko": "스톤에지",
+   "en": "Stone Edge"
+  },
+  "type": "rock",
+  "damageClass": "physical",
+  "power": 100,
+  "accuracy": 80,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "surf",
+  "name": {
+   "ko": "파도타기",
+   "en": "Surf"
+  },
+  "type": "water",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "all-other-pokemon"
+ },
+ {
+  "id": "tackle",
+  "name": {
+   "ko": "몸통박치기",
+   "en": "Tackle"
+  },
+  "type": "normal",
+  "damageClass": "physical",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "thunder",
+  "name": {
+   "ko": "번개",
+   "en": "Thunder"
+  },
+  "type": "electric",
+  "damageClass": "special",
+  "power": 110,
+  "accuracy": 70,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "thunder-shock",
+  "name": {
+   "ko": "전기쇼크",
+   "en": "Thunder Shock"
+  },
+  "type": "electric",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "thunderbolt",
+  "name": {
+   "ko": "10만볼트",
+   "en": "Thunderbolt"
+  },
+  "type": "electric",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "twister",
+  "name": {
+   "ko": "회오리",
+   "en": "Twister"
+  },
+  "type": "dragon",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "all-opponents"
+ },
+ {
+  "id": "vine-whip",
+  "name": {
+   "ko": "덩굴채찍",
+   "en": "Vine Whip"
+  },
+  "type": "grass",
+  "damageClass": "physical",
+  "power": 45,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "water-gun",
+  "name": {
+   "ko": "물대포",
+   "en": "Water Gun"
+  },
+  "type": "water",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "wing-attack",
+  "name": {
+   "ko": "날개치기",
+   "en": "Wing Attack"
+  },
+  "type": "flying",
+  "damageClass": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ }
+]

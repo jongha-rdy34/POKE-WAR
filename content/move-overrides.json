@@ -1,0 +1,20 @@
+{
+  "moves": {
+    "rock-throw": {
+      "contact": false
+    },
+    "rock-slide": {
+      "contact": false
+    },
+    "stone-edge": {
+      "contact": false
+    },
+    "gunk-shot": {
+      "contact": false
+    },
+    "earthquake": {
+      "contact": false
+    }
+  },
+  "species": {}
+}

@@ -1,0 +1,92 @@
+{
+  "normal": [
+    "tackle",
+    "headbutt",
+    "body-slam"
+  ],
+  "fire": [
+    "ember",
+    "flamethrower",
+    "fire-blast"
+  ],
+  "water": [
+    "water-gun",
+    "surf",
+    "hydro-pump"
+  ],
+  "grass": [
+    "vine-whip",
+    "energy-ball",
+    "solar-beam"
+  ],
+  "electric": [
+    "thunder-shock",
+    "thunderbolt",
+    "thunder"
+  ],
+  "ice": [
+    "powder-snow",
+    "ice-beam",
+    "blizzard"
+  ],
+  "fighting": [
+    "karate-chop",
+    "brick-break",
+    "close-combat"
+  ],
+  "poison": [
+    "acid",
+    "sludge-bomb",
+    "gunk-shot"
+  ],
+  "ground": [
+    "mud-shot",
+    "dig",
+    "earthquake"
+  ],
+  "flying": [
+    "gust",
+    "wing-attack",
+    "air-slash"
+  ],
+  "psychic": [
+    "confusion",
+    "psybeam",
+    "psychic"
+  ],
+  "bug": [
+    "bug-bite",
+    "signal-beam",
+    "bug-buzz"
+  ],
+  "rock": [
+    "rock-throw",
+    "rock-slide",
+    "stone-edge"
+  ],
+  "ghost": [
+    "lick",
+    "shadow-punch",
+    "shadow-ball"
+  ],
+  "dragon": [
+    "twister",
+    "dragon-pulse",
+    "outrage"
+  ],
+  "dark": [
+    "bite",
+    "night-slash",
+    "crunch"
+  ],
+  "steel": [
+    "metal-claw",
+    "iron-head",
+    "iron-tail"
+  ],
+  "fairy": [
+    "fairy-wind",
+    "dazzling-gleam",
+    "moonblast"
+  ]
+}

@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path'
 export type PokeApiSource = 'mirror' | 'live'
 
 export interface PokeApi {
+  /** `/api/v2/<resource>/<id>/` or a resource list `/api/v2/<resource>/`. The mirror only serves numeric ids. */
   get(path: string): Promise<unknown>
   stats(): { cacheHits: number; network: number }
 }
@@ -27,7 +28,8 @@ export interface PokeApiOptions {
 
 const BASE: Record<PokeApiSource, (path: string) => string> = {
   mirror: path => `https://raw.githubusercontent.com/PokeAPI/api-data/master/data${path}index.json`,
-  live: path => `https://pokeapi.co${path}`,
+  // Resource lists (`/api/v2/move/`) are paginated on the live API.
+  live: path => (/^\/api\/v2\/[a-z-]+\/$/.test(path) ? `https://pokeapi.co${path}?limit=100000` : `https://pokeapi.co${path}`),
 }
 
 /** Normalizes `/api/v2/x/1/`, `https://pokeapi.co/api/v2/x/1/` and missing slashes. */
