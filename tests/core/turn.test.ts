@@ -25,7 +25,7 @@ describe('createGame', () => {
     const johto = s.factions.find(f => f.id === 'johto')!
     expect(johto.controller).toBe('ai')
     expect(johto.trainerId).toBe('ethan')
-    expect(s.nodes.find(n => n.id === 'route-22')).toEqual({ id: 'route-22', regionId: 'kanto', owner: 'kanto' })
+    expect(s.nodes.find(n => n.id === 'route-22')).toEqual({ id: 'route-22', regionId: 'kanto', owner: 'kanto', level: 1 })
     expect(s.log[0]).toMatchObject({ type: 'game-started', seed: 42, playerFaction: 'kanto' })
   })
 

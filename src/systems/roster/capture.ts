@@ -7,6 +7,7 @@ import type { Balance, EncounterEntry, Species } from '../../content/schema.ts'
 import type { CommandHandler } from '../../core/commands.ts'
 import { chance, int, pick, weighted, type Draw, type RngState } from '../../core/rng.ts'
 import type { Command, Encounter, Faction, GameEvent, GameState } from '../../core/types.ts'
+import { buildingLevel, canAfford, payCost } from '../economy/buildings.ts'
 import { addPokemon, rosterCap } from './pokemon.ts'
 
 export function wildLevel(rng: RngState, entry: EncounterEntry, monthsElapsed: number, balance: Balance): Draw<number> {
@@ -29,24 +30,62 @@ export function generateEncounters(state: GameState, content: ContentPack, month
     const owned = state.nodes.filter(n => n.owner === f.id && (content.encounters[n.id]?.length ?? 0) > 0)
     if (owned.length === 0) continue
 
-    const draw = (guaranteed: boolean, i: number) => {
-      const node = pick(rng, owned)
-      const entry = weighted(node.rng, content.encounters[node.value.id]!.map(e => ({ item: e, weight: e.weight })))
+    let i = 0
+    const drawAt = (nodeId: string, guaranteed: boolean) => {
+      const entry = weighted(rng, content.encounters[nodeId]!.map(e => ({ item: e, weight: e.weight })))
       const level = wildLevel(entry.rng, entry.value, monthsElapsed, content.balance)
       rng = level.rng
-      encounters.push({ id: `en-${monthsElapsed}-${f.id}-${i}`, faction: f.id, nodeId: node.value.id, species: entry.value.species, level: level.value, guaranteed })
+      encounters.push({ id: `en-${monthsElapsed}-${f.id}-${i++}`, faction: f.id, nodeId, species: entry.value.species, level: level.value, guaranteed })
     }
-    for (let i = 0; i < c.encountersPerMonth; i++) draw(false, i)
+    // SPEC-delta-balance-capture §5: each owned node gives `level` encounters a month.
+    for (const n of owned) for (let k = 0; k < n.level; k++) drawAt(n.id, false)
     const special = chance(rng, c.guaranteedEventChance)
     rng = special.rng
-    if (special.value) draw(true, c.encountersPerMonth)
+    if (special.value) {
+      const node = pick(rng, owned)
+      rng = node.rng
+      drawAt(node.value.id, true)
+    }
   }
   return { ...state, rng, encounters, log }
 }
 
+/** Encounters this faction gets each month (sum of owned node levels with an encounter table). */
+export function monthlyEncounterSlots(state: GameState, factionId: string, content: ContentPack): number {
+  return state.nodes.filter(n => n.owner === factionId && (content.encounters[n.id]?.length ?? 0) > 0).reduce((a, n) => a + n.level, 0)
+}
+
 export function captureChance(species: Species, faction: Faction, content: ContentPack): number {
+  const c = content.balance.capture
   const bonus = content.balance.regions[faction.id]?.captureBonus ?? 0
-  return Math.min(1, (species.captureRate / 255) * content.balance.capture.ballModifier * (1 + bonus))
+  const base = c.floor + (c.ceiling - c.floor) * (species.captureRate / 255)
+  const shop = buildingLevel(faction, 'friendly-shop') * c.shopBonusPerLevel
+  return Math.min(1, base * c.ballModifier * (1 + bonus) + shop)
+}
+
+type UpgradeNode = Extract<Command, { type: 'upgrade-node' }>
+
+export const upgradeNode: CommandHandler<UpgradeNode> = {
+  validate(state, cmd, content) {
+    const node = state.nodes.find(n => n.id === cmd.nodeId)
+    if (!node) return `unknown node "${cmd.nodeId}"`
+    if (node.owner !== cmd.faction) return 'node is not yours'
+    const cost = content.balance.capture.nodeLevelCosts[node.level - 1]
+    if (!cost) return `already at max level ${content.balance.capture.nodeLevelCosts.length + 1}`
+    const f = state.factions.find(x => x.id === cmd.faction)!
+    if (!canAfford(f.resources, cost)) return 'not enough resources'
+    return null
+  },
+  apply(state, cmd, content) {
+    const node = state.nodes.find(n => n.id === cmd.nodeId)!
+    const cost = content.balance.capture.nodeLevelCosts[node.level - 1]!
+    return {
+      ...state,
+      nodes: state.nodes.map(n => (n.id === cmd.nodeId ? { ...n, level: n.level + 1 } : n)),
+      factions: state.factions.map(f => (f.id === cmd.faction ? { ...f, resources: payCost(f.resources, cost) } : f)),
+      log: [...state.log, { turn: state.turn, type: 'node-upgraded', faction: cmd.faction, nodeId: cmd.nodeId, level: node.level + 1 }],
+    }
+  },
 }
 
 type Attempt = Extract<Command, { type: 'attempt-capture' }>

@@ -23,6 +23,7 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('attempt-capture'), faction: Id, encounterId: z.string() }),
   z.object({ type: z.literal('skip-encounter'), faction: Id, encounterId: z.string() }),
   z.object({ type: z.literal('evolve'), faction: Id, pokemonId: z.string(), into: z.string() }),
+  z.object({ type: z.literal('upgrade-node'), faction: Id, nodeId: z.string() }),
   z.object({ type: z.literal('use-rare-candy'), faction: Id, pokemonId: z.string() }),
   z.object({
     type: z.literal('mock-battle'), faction: Id, tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']),
@@ -39,6 +40,7 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('income'), faction: Id, gained: z.record(z.string(), z.number()) }),
   z.object({ turn: z.number().int(), type: z.literal('berry-shortage'), faction: Id, missing: z.number().min(0) }),
   z.object({ turn: z.number().int(), type: z.literal('building-upgraded'), faction: Id, building: z.string(), level: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('node-upgraded'), faction: Id, nodeId: Id, level: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('pokemon-added'), faction: Id, pokemonId: Id, species: Id, level: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('roster-full'), faction: Id, species: Id }),
   z.object({ turn: z.number().int(), type: z.literal('pokemon-released'), faction: Id, pokemonId: Id }),
@@ -81,7 +83,7 @@ export const GameStateSchema = z.object({
     buildings: z.record(z.string(), z.number().int().min(1)),
     badges: z.number().int().min(0),
   })),
-  nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable() })),
+  nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1) })),
   nextPokemonId: z.number().int().positive(),
   tension: z.object({ battles: z.number().int().min(0), fainted: z.number().int().min(0) }),
   encounters: z.array(z.object({

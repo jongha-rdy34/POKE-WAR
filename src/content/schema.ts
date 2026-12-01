@@ -274,16 +274,22 @@ export const Balance = z.object({
     rareCandyResource: Slug,
   }),
   capture: z.object({
-    /** Random encounters per faction per month (from owned nodes' tables). */
-    encountersPerMonth: z.number().int().min(0),
     /** Chance per faction per month of one extra guaranteed-capture encounter. */
     guaranteedEventChance: z.number().min(0).max(1),
     /** Wild level = base + floor(monthsElapsed × this). */
     wildLevelPerMonth: NonNeg,
     /** Base level is drawn from [min, min(max, min + spread)] (keeps fishing slots from skewing levels). */
     maxLevelSpread: z.number().int().min(0),
-    /** Success = captureRate/255 × ballModifier × (1 + region captureBonus), capped at 1. */
+    /**
+     * SPEC-delta-balance-capture §5: p = (floor + (ceiling − floor) × captureRate/255) × ballModifier
+     * × (1 + region captureBonus) + friendly-shop level × shopBonusPerLevel, capped at 1.
+     */
+    floor: z.number().min(0).max(1),
+    ceiling: z.number().min(0).max(1),
     ballModifier: z.number().positive(),
+    shopBonusPerLevel: NonNeg,
+    /** Node level 1 → 2 → … costs; a level-N node gives N encounters a month. Length + 1 = max level. */
+    nodeLevelCosts: z.array(z.record(Slug, NonNeg)),
   }),
   evolution: z.object({
     /** Resource consumed by stone evolutions (Hoenn specialty). */

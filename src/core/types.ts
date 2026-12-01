@@ -72,6 +72,8 @@ export interface MapNode {
   id: NodeId
   regionId: RegionId
   owner: FactionId | null
+  /** Node level 1..N: monthly encounters at this node (SPEC-delta-balance-capture §5). */
+  level: number
 }
 
 export interface Encounter {
@@ -116,6 +118,7 @@ export type Command =
   | { type: 'attempt-capture'; faction: FactionId; encounterId: string }
   | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
   | { type: 'evolve'; faction: FactionId; pokemonId: string; into: string }
+  | { type: 'upgrade-node'; faction: FactionId; nodeId: NodeId }
   | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string }
   /** Dev/demo: fight a sample army drawn from the faction's own encounter tables (T19). */
   | { type: 'mock-battle'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[]; enemyLevel?: number }
@@ -130,6 +133,7 @@ export type GameEvent =
   | { turn: number; type: 'income'; faction: FactionId; gained: Resources }
   | { turn: number; type: 'berry-shortage'; faction: FactionId; missing: number }
   | { turn: number; type: 'building-upgraded'; faction: FactionId; building: string; level: number }
+  | { turn: number; type: 'node-upgraded'; faction: FactionId; nodeId: NodeId; level: number }
   | { turn: number; type: 'pokemon-added'; faction: FactionId; pokemonId: string; species: string; level: number }
   | { turn: number; type: 'roster-full'; faction: FactionId; species: string }
   | { turn: number; type: 'pokemon-released'; faction: FactionId; pokemonId: string }

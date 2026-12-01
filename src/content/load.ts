@@ -161,6 +161,9 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     })
   }
 
+  balance.capture.nodeLevelCosts.forEach((cost, j) => {
+    for (const r of Object.keys(cost)) if (!resourceIds.has(r)) issues.push(`balance.capture.nodeLevelCosts[${j}].${r}: unknown resource "${r}"`)
+  })
   if (!resourceIds.has(balance.roster.rareCandyResource)) issues.push(`balance.roster.rareCandyResource: unknown resource "${balance.roster.rareCandyResource}"`)
   if (!resourceIds.has(balance.evolution.stoneResource)) issues.push(`balance.evolution.stoneResource: unknown resource "${balance.evolution.stoneResource}"`)
 

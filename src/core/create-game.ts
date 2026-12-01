@@ -2,8 +2,8 @@ import type { ContentPack } from '../content/load.ts'
 import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
-/** Bumped once per phase while in development (3 = phase 3: acquiredTurn, battle state). */
-export const SCHEMA_VERSION = 3
+/** Bumped once per phase while in development (4 = phase 4: node levels, league, conquest). */
+export const SCHEMA_VERSION = 4
 
 export interface NewGameOptions {
   seed: number
@@ -55,7 +55,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
   }
 
   const nodes: MapNode[] = content.regions.flatMap(region =>
-    region.nodes.map(n => ({ id: n.id, regionId: region.id, owner: region.id })),
+    region.nodes.map(n => ({ id: n.id, regionId: region.id, owner: region.id, level: 1 })),
   )
 
   return {

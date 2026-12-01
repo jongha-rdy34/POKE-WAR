@@ -229,11 +229,21 @@
   "rareCandyResource": "rare-candy"
  },
  "capture": {
-  "encountersPerMonth": 3,
   "guaranteedEventChance": 0.15,
   "wildLevelPerMonth": 1.2,
   "maxLevelSpread": 10,
-  "ballModifier": 2.0
+  "floor": 0.25,
+  "ceiling": 0.9,
+  "ballModifier": 1.0,
+  "shopBonusPerLevel": 0.04,
+  "nodeLevelCosts": [
+   {
+    "pokedollar": 400
+   },
+   {
+    "pokedollar": 900
+   }
+  ]
  },
  "evolution": {
   "stoneResource": "evolution-stone",

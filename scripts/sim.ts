@@ -18,6 +18,7 @@ import { parseContentPack, type ContentPack } from '../src/content/load.ts'
 import { serialize } from '../src/core/serialize.ts'
 import type { GameLength, GameState } from '../src/core/types.ts'
 import { advanceMonth, newGame } from '../src/systems/index.ts'
+import { monthlyEncounterSlots } from '../src/systems/roster/capture.ts'
 import { rosterCap } from '../src/systems/roster/pokemon.ts'
 import { bench, physicalVsSpecial } from './lib/battle-bench.ts'
 import { readContentDir } from './lib/read-content.ts'
@@ -101,7 +102,7 @@ function invariantViolations(state: GameState, pack: ContentPack): string[] {
   return out
 }
 
-interface Run { state: GameState; perTurn: number[]; levels: Record<string, number[]>; maxLevel: Record<string, number[]>; violations: string[] }
+interface Run { state: GameState; perTurn: number[]; levels: Record<string, number[]>; maxLevel: Record<string, number[]>; violations: string[]; slots: Record<string, number> }
 
 function run(pack: ContentPack): Run {
   // The sim needs a nominal player slot; every faction is then handed to the AI.
@@ -113,7 +114,9 @@ function run(pack: ContentPack): Run {
   const levels: Record<string, number[]> = {}
   const maxLevel: Record<string, number[]> = {}
   const violations: string[] = []
+  const slots: Record<string, number> = {} // encounter slots offered in year 1 (balls needed to try them all)
   for (let i = 0; i < turns && state.status === 'playing'; i++) {
+    if (state.turn < 12) for (const f of state.factions) slots[f.id] = (slots[f.id] ?? 0) + monthlyEncounterSlots(state, f.id, pack)
     const t0 = performance.now()
     state = advanceMonth(playAiTurn(state, pack, { mockBattles, mockEnemyLevel }), pack)
     perTurn.push(performance.now() - t0)
@@ -123,7 +126,26 @@ function run(pack: ContentPack): Run {
       ;(maxLevel[f.id] ??= []).push(Math.max(0, ...f.pokemon.map(p => p.level)))
     }
   }
-  return { state, perTurn, levels, maxLevel, violations }
+  return { state, perTurn, levels, maxLevel, violations, slots }
+}
+
+/** Pokeballs gained (income) vs spent (capture attempts) per faction, overall and in year 1. */
+function ballSupply(state: GameState) {
+  const out: Record<string, { gained: number; used: number; gainedY1: number; usedY1: number }> = {}
+  for (const f of state.factions) out[f.id] = { gained: 0, used: 0, gainedY1: 0, usedY1: 0 }
+  for (const e of state.log) {
+    const y1 = e.turn < 12
+    if (e.type === 'income') {
+      const g = e.gained.pokeballs ?? 0
+      out[e.faction]!.gained += g
+      if (y1) out[e.faction]!.gainedY1 += g
+    }
+    if (e.type === 'capture-succeeded' || e.type === 'capture-failed') {
+      out[e.faction]!.used++
+      if (y1) out[e.faction]!.usedY1++
+    }
+  }
+  return out
 }
 
 const hash = (s: GameState) => createHash('sha256').update(serialize(s)).digest('hex').slice(0, 16)
@@ -153,6 +175,7 @@ const summary = {
     ...f.resources,
   })),
   invariantViolations: result.violations.length,
+  ballSupply: Object.fromEntries(Object.entries(ballSupply(state)).map(([id, b]) => [id, { ...b, slotsY1: result.slots[id] ?? 0 }])),
   stateHash,
   ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...result.perTurn)) },
   deterministic,
@@ -172,6 +195,12 @@ if (values.json) {
     }))
     console.table(rows)
   }
+  console.log('\nPokeball supply (gained by income / spent on capture attempts):')
+  console.table(Object.fromEntries(Object.entries(summary.ballSupply).map(([id, b]) => [id, {
+    'year1 income / encounter slots': `${b.gainedY1} / ${b.slotsY1} = ${b.slotsY1 ? (b.gainedY1 / b.slotsY1).toFixed(2) : '-'}x`,
+    'year1 income / attempts': `${b.gainedY1} / ${b.usedY1} = ${b.usedY1 ? (b.gainedY1 / b.usedY1).toFixed(2) : '-'}x`,
+    total: `${b.gained} / ${b.used} = ${b.used ? (b.gained / b.used).toFixed(2) : '-'}x`,
+  }])))
   console.log(`invariant violations: ${result.violations.length}${result.violations.length ? `\n  ${result.violations.slice(0, 5).join('\n  ')}` : ''}`)
   console.log(`state hash ${stateHash}${deterministic === null ? '' : ` · deterministic: ${deterministic}`}`)
   console.log(`time: content load ${summary.ms.contentLoad}ms, sim ${summary.ms.total}ms, slowest turn ${summary.ms.perTurnMax}ms`)

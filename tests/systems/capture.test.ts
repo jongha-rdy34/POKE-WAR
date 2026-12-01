@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ContentPack } from '../../src/content/load.ts'
 import { deserialize, serialize } from '../../src/core/serialize.ts'
 import type { GameState } from '../../src/core/types.ts'
-import { captureChance, generateEncounters, wildLevel } from '../../src/systems/roster/capture.ts'
+import { captureChance, generateEncounters, monthlyEncounterSlots, wildLevel } from '../../src/systems/roster/capture.ts'
 import { advanceMonth, issueCommand, newGame } from '../../src/systems/index.ts'
 import { miniPack } from '../helpers.ts'
 
@@ -17,11 +17,13 @@ const setBalls = (s: GameState, n: number): GameState => ({
 })
 
 describe('encounter generation', () => {
-  it('a new game opens with encounters for every faction from owned nodes', () => {
+  it('one encounter per owned node per month (node level 1), from that node', () => {
     const s = start()
     for (const f of s.factions) {
       const es = s.encounters.filter(e => e.faction === f.id)
-      expect(es.filter(e => !e.guaranteed)).toHaveLength(C.encountersPerMonth)
+      const owned = s.nodes.filter(n => n.owner === f.id)
+      expect(es.filter(e => !e.guaranteed)).toHaveLength(owned.length)
+      expect(new Set(es.filter(e => !e.guaranteed).map(e => e.nodeId))).toEqual(new Set(owned.map(n => n.id)))
       for (const e of es) {
         expect(s.nodes.find(n => n.id === e.nodeId)?.owner).toBe(f.id)
         expect(pack.encounters[e.nodeId]!.some(x => x.species === e.species)).toBe(true)
@@ -39,7 +41,7 @@ describe('encounter generation', () => {
     const next = advanceMonth(s, pack)
     const oldIds = new Set(s.encounters.map(e => e.id))
     expect(next.encounters.some(e => oldIds.has(e.id))).toBe(false)
-    expect(next.encounters.filter(e => e.faction === 'kanto' && !e.guaranteed)).toHaveLength(C.encountersPerMonth)
+    expect(next.encounters.filter(e => e.faction === 'kanto' && !e.guaranteed)).toHaveLength(next.nodes.filter(n => n.owner === 'kanto').length)
   })
 
   it('guaranteed capture events happen in roughly balance.capture.guaranteedEventChance of months', () => {
@@ -69,17 +71,47 @@ describe('wildLevel', () => {
   })
 })
 
+describe('node levels (SPEC-delta-balance-capture §5)', () => {
+  it('a level-N node gives N encounters a month', () => {
+    let s = start()
+    s = { ...s, nodes: s.nodes.map(n => (n.id === 'pallet-town' ? { ...n, level: 3 } : n)) }
+    expect(monthlyEncounterSlots(s, 'kanto', pack)).toBe(3 + 2)
+    s = generateEncounters({ ...s, encounters: [] }, pack, 1)
+    expect(mine(s).filter(e => !e.guaranteed && e.nodeId === 'pallet-town')).toHaveLength(3)
+  })
+
+  it('upgrade-node raises the level up to max, paying balance costs; foreign nodes are rejected', () => {
+    let s = start()
+    s = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? { ...f, resources: { ...f.resources, pokedollar: 100000 } } : f)) }
+    const up = (st: GameState, nodeId = 'pallet-town') => issueCommand(st, { type: 'upgrade-node', faction: 'kanto', nodeId }, pack)
+    s = up(s)
+    expect(s.nodes.find(n => n.id === 'pallet-town')!.level).toBe(2)
+    expect(kanto(s).resources.pokedollar).toBe(100000 - C.nodeLevelCosts[0]!.pokedollar!)
+    s = up(up(s))
+    expect(s.nodes.find(n => n.id === 'pallet-town')!.level).toBe(C.nodeLevelCosts.length + 1)
+    expect(s.log.at(-1)).toMatchObject({ type: 'command-rejected', reason: expect.stringMatching(/max level/) })
+    expect(up(start(), 'new-bark-town').log.at(-1)).toMatchObject({ type: 'command-rejected', reason: expect.stringMatching(/not yours/) })
+  })
+})
+
 describe('captureChance', () => {
-  it('captureRate/255 × ball modifier × (1 + region bonus), capped at 1', () => {
+  const base = (rate: number) => C.floor + (C.ceiling - C.floor) * (rate / 255)
+  it('(floor + (ceiling − floor) × rate/255) × ball modifier × (1 + region bonus), capped at 1', () => {
     const f = kanto(start())
-    expect(captureChance(pack.species.charmander!, f, pack)).toBeCloseTo(Math.min(1, (45 / 255) * C.ballModifier), 10)
-    expect(captureChance(pack.species.pidgey!, f, pack)).toBe(1)
+    expect(captureChance(pack.species.charmander!, f, pack)).toBeCloseTo(Math.min(1, base(45) * C.ballModifier), 10)
+    expect(captureChance(pack.species.pidgey!, f, pack)).toBeCloseTo(Math.min(1, base(255) * C.ballModifier), 10)
+  })
+
+  it('each friendly-shop level adds shopBonusPerLevel', () => {
+    const f = kanto(start())
+    const lv3 = { ...f, buildings: { 'friendly-shop': 3 } }
+    expect(captureChance(pack.species.charmander!, lv3, pack) - captureChance(pack.species.charmander!, f, pack)).toBeCloseTo(3 * C.shopBonusPerLevel, 10)
   })
 
   it('applies the region capture bonus (johto trait)', () => {
     const johto = start().factions.find(x => x.id === 'johto')!
     const bonus = pack.balance.regions.johto!.captureBonus!
-    expect(captureChance(pack.species.charmander!, johto, pack)).toBeCloseTo((45 / 255) * C.ballModifier * (1 + bonus), 10)
+    expect(captureChance(pack.species.charmander!, johto, pack)).toBeCloseTo(base(45) * C.ballModifier * (1 + bonus), 10)
   })
 })
 
@@ -149,9 +181,10 @@ describe('capture statistics over 1000 seeds', () => {
     const low = successRate('charmander', pack) // 45
     const mid = successRate('raichu', pack) // 75
     expect(mid).toBeGreaterThan(low)
-    expect(low).toBeGreaterThan((45 / 255) * C.ballModifier - 0.05)
-    expect(low).toBeLessThan((45 / 255) * C.ballModifier + 0.05)
-    const better = { ...pack, balance: { ...pack.balance, capture: { ...C, ballModifier: C.ballModifier * 1.5 } } }
+    const expected = (C.floor + (C.ceiling - C.floor) * (45 / 255)) * C.ballModifier
+    expect(low).toBeGreaterThan(expected - 0.05)
+    expect(low).toBeLessThan(expected + 0.05)
+    const better = { ...pack, balance: { ...pack.balance, capture: { ...C, ballModifier: C.ballModifier * 1.3 } } }
     expect(successRate('charmander', better)).toBeGreaterThan(low)
   })
 })
