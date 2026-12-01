@@ -80,7 +80,7 @@ UI 백로그: `docs/design/05-demo-feedback.md` 중 [4단계] 항목
   - 역할로 초기 배치 추천(후방 역할은 뒤쪽)
   - 상성 문구 연출
   - 아군 후면 스프라이트 확인, 전투 화면 크기 맞춤
-### Checkpoint 4C → head 보고 → 리뷰 세션 검토
+### Checkpoint 4C → head 보고 (리뷰 세션 검수는 사용자의 별도 지시가 있을 때만)
 
 ## Architecture Decisions
 - 리그와 정복 전투는 기존 `simulateBattle`을 그대로 쓰고, 종류(`league`/`war`)와 modifiers로 구분한다. 새 전투 엔진은 만들지 않는다.
