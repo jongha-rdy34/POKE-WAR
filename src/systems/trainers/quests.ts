@@ -216,7 +216,7 @@ export function challengeBossWithLogs(state: GameState, cmd: ChallengeBoss, cont
   const setup: BattleSetup = {
     kind: 'league',
     attacker: { faction: cmd.faction, commander: f.trainerId, tactic: cmd.tactic, modifiers: factionModifiers(f, content), units: ownUnits(s, cmd.faction, cmd.units) },
-    defender: { faction: null, commander: null, tactic: 'type-advantage', modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(team.species.map((sp, k) => ({ species: sp, level: levels[k]!, shiny: team.shiny[k]! })), 'defender', 'league', `boss-${boss.id}`, content) },
+    defender: { faction: null, commander: null, tactic: 'type-advantage', modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(team.members.map((m, k) => ({ ...m, level: levels[k]! })), 'defender', 'league', `boss-${boss.id}`, content) },
   }
   const out = simulateBattle(setup, s.rng, content)
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)

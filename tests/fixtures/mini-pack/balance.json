@@ -289,9 +289,9 @@
     "tickLimit": 900
    },
    "league": {
-    "width": 10,
+    "width": 12,
     "height": 6,
-    "deployColumns": 2,
+    "deployColumns": 3,
     "maxUnits": 6,
     "tickLimit": 750
    },

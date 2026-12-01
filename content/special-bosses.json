@@ -4,12 +4,30 @@
     "name": "레드",
     "nodeId": "new-bark-town",
     "team": [
-      "pikachu",
-      "espeon",
-      "snorlax",
-      "venusaur",
-      "charizard",
-      "blastoise"
+      {
+        "species": "snorlax",
+        "row": "front"
+      },
+      {
+        "species": "blastoise",
+        "row": "front"
+      },
+      {
+        "species": "venusaur",
+        "row": "mid"
+      },
+      {
+        "species": "pikachu-partner",
+        "row": "back"
+      },
+      {
+        "species": "espeon",
+        "row": "back"
+      },
+      {
+        "species": "charizard",
+        "row": "back"
+      }
     ]
   },
   {
@@ -17,24 +35,60 @@
     "name": "비주기",
     "nodeId": "viridian-city",
     "team": [
-      "persian",
-      "dugtrio",
-      "nidoqueen",
-      "nidoking",
-      "rhyperior",
-      "honchkrow"
+      {
+        "species": "rhyperior",
+        "row": "front"
+      },
+      {
+        "species": "nidoking",
+        "row": "front"
+      },
+      {
+        "species": "persian",
+        "row": "mid"
+      },
+      {
+        "species": "dugtrio",
+        "row": "mid"
+      },
+      {
+        "species": "honchkrow",
+        "row": "mid"
+      },
+      {
+        "species": "nidoqueen",
+        "row": "back"
+      }
     ]
   },
   {
     "id": "maxie",
     "name": "마적",
     "team": [
-      "mightyena",
-      "crobat",
-      "camerupt",
-      "torkoal",
-      "claydol",
-      "magcargo"
+      {
+        "species": "aggron",
+        "row": "front"
+      },
+      {
+        "species": "torkoal",
+        "row": "front"
+      },
+      {
+        "species": "crobat",
+        "row": "mid"
+      },
+      {
+        "species": "mightyena",
+        "row": "mid"
+      },
+      {
+        "species": "magmortar",
+        "row": "back"
+      },
+      {
+        "species": "camerupt",
+        "row": "back"
+      }
     ],
     "drops": "blue-orb"
   },
@@ -42,12 +96,30 @@
     "id": "archie",
     "name": "아강",
     "team": [
-      "mightyena",
-      "crobat",
-      "sharpedo",
-      "walrein",
-      "wailord",
-      "ludicolo"
+      {
+        "species": "walrein",
+        "row": "front"
+      },
+      {
+        "species": "mightyena",
+        "row": "front"
+      },
+      {
+        "species": "sharpedo",
+        "row": "mid"
+      },
+      {
+        "species": "crobat",
+        "row": "mid"
+      },
+      {
+        "species": "kingdra",
+        "row": "back"
+      },
+      {
+        "species": "pelipper",
+        "row": "back"
+      }
     ],
     "drops": "red-orb"
   }

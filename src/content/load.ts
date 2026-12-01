@@ -205,7 +205,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     const entry = (e: League['eliteFour'][number]['team'][number], where: string) => {
       if (typeof e === 'string') speciesIn(e, where)
       else if ('oneOf' in e) e.oneOf.forEach(x => speciesIn(x, where))
-      else if ('shiny' in e) speciesIn(e.species, where)
+      else if ('species' in e) speciesIn(e.species, where)
       else Object.entries(e.counterStarter).forEach(([k, v]) => { speciesIn(k, where); speciesIn(v, where) })
     }
     const seenNodes = new Set<string>()
@@ -236,7 +236,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   legends.championCapture.forEach((sp, j) => { if (!species[sp]) issues.push(`legends.championCapture[${j}]: unknown species "${sp}"`) })
   bosses.forEach((b, i) => {
     if (b.nodeId && !nodeIndex[b.nodeId]) issues.push(`bosses[${i}].nodeId: unknown node "${b.nodeId}"`)
-    for (const e of b.team) for (const sp of typeof e === 'string' ? [e] : 'oneOf' in e ? e.oneOf : 'shiny' in e ? [e.species] : Object.values(e.counterStarter)) if (!species[sp]) issues.push(`bosses[${i}].team: unknown species "${sp}"`)
+    for (const e of b.team) for (const sp of typeof e === 'string' ? [e] : 'oneOf' in e ? e.oneOf : 'species' in e ? [e.species] : Object.values(e.counterStarter)) if (!species[sp]) issues.push(`bosses[${i}].team: unknown species "${sp}"`)
   })
   const drops = new Set(bosses.flatMap(b => (b.drops ? [b.drops] : [])))
   quests.forEach((q, i) => {

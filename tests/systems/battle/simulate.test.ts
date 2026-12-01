@@ -108,7 +108,7 @@ describe('simulateBattle', () => {
 
   it('mutually immune sides end on the time limit; HP-ratio tie goes to the defender', () => {
     // rattata (tackle, normal) vs misdreavus (lick, ghost): neither can hurt the other.
-    const s = battle(side([unit('a', 'rattata', 30, { x: 1, y: 3 })]), side([unit('d', 'misdreavus', 30, { x: 8, y: 3 })]), 'league')
+    const s = battle(side([unit('a', 'rattata', 30, { x: 1, y: 3 })]), side([unit('d', 'misdreavus', 30, { x: 10, y: 3 })]), 'league')
     const log = run(s)
     expect(log.result).toEqual({ winner: 'defender', reason: 'time-limit', ticks: pack.balance.battle.grids.league!.tickLimit })
     expect(log.events.filter(e => e.type === 'damage').every(e => e.type === 'damage' && e.amount === 0)).toBe(true)

@@ -8,7 +8,7 @@ import type { CommandHandler } from '../../core/commands.ts'
 import type { Command, Faction, GameState } from '../../core/types.ts'
 import { addResources } from '../economy/income.ts'
 import { applyBattleResult } from '../battle/apply.ts'
-import { npcUnits, ownUnits, validateDeploy } from '../battle/deploy.ts'
+import { npcUnits, ownUnits, validateDeploy, type NpcMember } from '../battle/deploy.ts'
 import { simulateBattle } from '../battle/simulate.ts'
 import type { BattleLog, BattleSetup, Tactic } from '../battle/types.ts'
 import { abilityValue, factionModifiers } from '../trainers/abilities.ts'
@@ -52,7 +52,7 @@ export function validateGym(state: GameState, cmd: ChallengeGym, content: Conten
   return autoClears(f, gym, content) ? null : validateDeploy(state, cmd.faction, cmd.units, 'league', content)
 }
 
-function battleSetup(state: GameState, faction: string, tactic: Tactic, units: ChallengeGym['units'], npc: { species: string; level: number; shiny?: boolean }[], npcTactic: Tactic, prefix: string, content: ContentPack): BattleSetup {
+function battleSetup(state: GameState, faction: string, tactic: Tactic, units: ChallengeGym['units'], npc: NpcMember[], npcTactic: Tactic, prefix: string, content: ContentPack): BattleSetup {
   const f = factionOf(state, faction)
   return {
     kind: 'league',
@@ -120,7 +120,7 @@ export function challengeLeagueWithLogs(state: GameState, cmd: ChallengeLeague, 
     const team = resolveTeam(opp.team, s.rng, factionOf(s, cmd.faction).starterSpecies)
     const levels = spreadLevels(opp.kind === 'e4' ? L.eliteFourLevels : L.championLevels, team.species.length)
     s = { ...s, rng: team.rng }
-    const setup = battleSetup(s, cmd.faction, cmd.tactic, cmd.units, team.species.map((sp, k) => ({ species: sp, level: levels[k]!, shiny: team.shiny[k]! })), 'type-advantage', `league-${opp.index}`, content)
+    const setup = battleSetup(s, cmd.faction, cmd.tactic, cmd.units, team.members.map((m, k) => ({ ...m, level: levels[k]! })), 'type-advantage', `league-${opp.index}`, content)
     if (setup.attacker.units.length === 0) return { state: fail(s, cmd.faction, `league:${opp.name}`, content, 'league'), logs }
     const out = simulateBattle(setup, s.rng, content)
     s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)

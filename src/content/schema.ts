@@ -187,13 +187,19 @@ export const Trainer = z.object({
 })
 export type Trainer = z.infer<typeof Trainer>
 
+/** Fixed initial formation row of an NPC member (P5R R6): front = melee/sturdy, mid = fast melee or support, back = ranged damage. */
+export const FormationRow = z.enum(['front', 'mid', 'back'])
+export type FormationRow = z.infer<typeof FormationRow>
+/** Optional placement: a row, and optionally the exact grid row (y) inside it. */
+const Placement = { row: FormationRow.optional(), y: z.number().int().min(0).max(15).optional() }
+
 /** League team member: a species, one of several (seeded pick), or the counter to the player's starter. */
 export const TeamEntry = z.union([
   Slug,
-  z.object({ oneOf: z.array(Slug).min(1) }),
-  z.object({ counterStarter: z.record(Slug, Slug) }),
-  /** A fixed member shown with its shiny sprite (same stats; SPEC-delta-exp-gender §3). */
-  z.object({ species: Slug, shiny: z.literal(true) }),
+  z.object({ oneOf: z.array(Slug).min(1), ...Placement }).strict(),
+  z.object({ counterStarter: z.record(Slug, Slug), ...Placement }).strict(),
+  /** A fixed member, optionally with its shiny sprite (same stats; SPEC-delta-exp-gender §3) and a placement. */
+  z.object({ species: Slug, shiny: z.literal(true).optional(), ...Placement }).strict(),
 ])
 export type TeamEntry = z.infer<typeof TeamEntry>
 
