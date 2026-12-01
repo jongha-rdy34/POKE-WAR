@@ -12,6 +12,9 @@ import { battleMove, movesForSpecies } from '../content/moves.ts'
 import { commandBlocker, issueCommand } from '../systems/index.ts'
 import { canBattle } from '../systems/roster/recovery.ts'
 import { defaultRole } from '../systems/battle/deploy.ts'
+
+/** Locale-independent id order (review N12: localeCompare depends on ICU). */
+const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 import { adjacentNodes } from '../systems/league/army.ts'
 
 function resolveEncounters(state: GameState, content: ContentPack, faction: FactionId): GameState {
@@ -41,7 +44,7 @@ function leagueOrder(state: GameState, content: ContentPack, faction: FactionId)
   const g = content.balance.battle.grids.league!
   return f.pokemon
     .filter(p => canBattle(p, state.turn))
-    .sort((a, b) => b.level - a.level || a.id.localeCompare(b.id))
+    .sort((a, b) => b.level - a.level || byId(a.id, b.id))
     .slice(0, g.maxUnits)
     .map((p, i) => ({ pokemonId: p.id, role: defaultRole(p.species, content), cell: { x: g.deployColumns - 1 - Math.floor(i / g.height), y: i % g.height } }))
 }
@@ -103,7 +106,7 @@ export interface AiOptions {
 function mockBattleOrder(state: GameState, content: ContentPack, faction: FactionId, enemyLevel?: (turn: number, teamLevel: number) => number) {
   const f = state.factions.find(x => x.id === faction)!
   const g = content.balance.battle.grids.mock!
-  const ready = f.pokemon.filter(p => canBattle(p, state.turn)).sort((a, b) => b.level - a.level || a.id.localeCompare(b.id)).slice(0, g.maxUnits)
+  const ready = f.pokemon.filter(p => canBattle(p, state.turn)).sort((a, b) => b.level - a.level || byId(a.id, b.id)).slice(0, g.maxUnits)
   const units = ready.map((p, i) => {
     const range = Math.max(0, ...movesForSpecies(content.species[p.species]!, content).map(id => battleMove(content.moves[id]!, content).range))
     const role: BattleRole = range >= 3 ? 'rear' : 'assault'

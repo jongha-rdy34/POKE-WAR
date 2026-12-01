@@ -34,7 +34,6 @@ export function drawParticle(g: Graphics, p: Particle, color: number): void {
         .stroke({ color, width: Math.max(2, s * 0.6), alpha: p.alpha })
       break
     }
-      break
     case 'star':
       g.star(p.x, p.y, 5, s * 1.3, s * 0.55, p.rotation).fill({ color, alpha: p.alpha })
       break

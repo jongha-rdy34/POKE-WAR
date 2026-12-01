@@ -50,7 +50,7 @@ export function int(rng: RngState, min: number, max: number): Draw<number> {
   return { value: min + Math.floor(r.value * (max - min + 1)), rng: r.rng }
 }
 
-/** True with probability p (clamped to [0, 1]). Always consumes one draw. */
+/** True with probability p (p ≤ 0 never, p ≥ 1 always; no clamping needed). Always consumes one draw. */
 export function chance(rng: RngState, p: number): Draw<boolean> {
   const r = next(rng)
   return { value: r.value < p, rng: r.rng }
