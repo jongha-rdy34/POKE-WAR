@@ -116,16 +116,16 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
   - 지도 화면: 거점 목록과 연결, 단순 표기
   - "다음 달" 버튼
 **Acceptance criteria:**
-- [ ] sim이 Node에서 브라우저 API 없이 실행된다
-- [ ] UI에서 새 게임을 시작하고 3턴을 진행할 수 있다
+- [x] sim이 Node에서 브라우저 API 없이 실행된다
+- [x] UI에서 새 게임을 시작하고 3턴을 진행할 수 있다
 **Verification:** `npm run sim -- --seed 1 --turns 36`, 브라우저 수동 확인
 **Dependencies:** T6, T7, T8
 **Files:** `scripts/sim.ts`, `src/ui/screens/NewGame.tsx`, `src/ui/screens/MapView.tsx`, `src/ui/store.ts`
 **Scope:** M
 
 ## Checkpoint 1 — Foundation
-- [ ] 공통 검증 명령 통과
-- [ ] sim 36턴 결정성 확인
+- [x] 공통 검증 명령 통과
+- [x] sim 36턴 결정성 확인
 - [ ] **head 세션에 보고 후 승인받고 Phase 2 진행** (거점과 수도 표, 콘텐츠 생성 통계 포함)
 
 ---

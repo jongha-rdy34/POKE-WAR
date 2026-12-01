@@ -1,0 +1,30 @@
+/** UI state: which screen, plus the current GameState. The UI only issues core calls/commands. */
+import { useReducer } from 'react'
+import type { ContentPack } from '../content/load.ts'
+import { createGame, type NewGameOptions } from '../core/create-game.ts'
+import { advanceTurn } from '../core/turn.ts'
+import type { GameState } from '../core/types.ts'
+
+export type UiState = { screen: 'new-game' } | { screen: 'map'; game: GameState }
+
+export type UiAction =
+  | { type: 'start'; options: NewGameOptions }
+  | { type: 'next-month' }
+  | { type: 'quit' }
+
+export function uiReducer(content: ContentPack) {
+  return (state: UiState, action: UiAction): UiState => {
+    switch (action.type) {
+      case 'start':
+        return { screen: 'map', game: createGame(action.options, content) }
+      case 'next-month':
+        return state.screen === 'map' ? { ...state, game: advanceTurn(state.game, content) } : state
+      case 'quit':
+        return { screen: 'new-game' }
+    }
+  }
+}
+
+export function useUiStore(content: ContentPack) {
+  return useReducer(uiReducer(content), { screen: 'new-game' })
+}

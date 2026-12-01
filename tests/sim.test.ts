@@ -1,0 +1,32 @@
+import { execFileSync } from 'node:child_process'
+import { describe, expect, it } from 'vitest'
+
+function sim(...args: string[]): { stdout: string; json: SimSummary } {
+  const stdout = execFileSync(process.execPath, ['scripts/sim.ts', ...args, '--json'], { encoding: 'utf8' })
+  return { stdout, json: JSON.parse(stdout) as SimSummary }
+}
+
+interface SimSummary {
+  seed: number
+  turns: number
+  status: string
+  factions: { id: string; trainer: string; nodes: number }[]
+  stateHash: string
+  ms: { total: number; perTurnMax: number }
+  deterministic: boolean | null
+}
+
+describe('npm run sim (headless, Node only)', () => {
+  it('runs 36 turns, ends the game and reports nodes per faction', () => {
+    const { json } = sim('--seed', '1', '--turns', '36')
+    expect(json).toMatchObject({ seed: 1, turns: 36, status: 'ended' })
+    expect(json.factions.map(f => f.id).sort()).toEqual(['hoenn', 'johto', 'kanto'])
+    expect(json.factions.reduce((s, f) => s + f.nodes, 0)).toBe(21)
+  })
+
+  it('determinism check: same seed → same final state hash', () => {
+    const a = sim('--seed', '42', '--turns', '36', '--check-determinism').json
+    expect(a.deterministic).toBe(true)
+    expect(sim('--seed', '42', '--turns', '36').json.stateHash).toBe(a.stateHash)
+  })
+})

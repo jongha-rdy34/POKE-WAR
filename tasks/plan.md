@@ -22,15 +22,15 @@ Source spec: `spec/SPEC.md` (V1 확정), `spec/capability-map.md` (확정)
 
 ## Task List (요약 — 상세는 `tasks/todo.md`)
 ### Phase 1: Foundation (1단계: `content` + `sim-core`)
-- [ ] T1 프로젝트 스캐폴드 (Vite + React + TS strict + Vitest + ESLint)
-- [ ] T2 시드 RNG와 코어 타입 골격
-- [ ] T3 콘텐츠 스키마(zod)와 로더, 테스트용 미니 팩
-- [ ] T4 `content:build` ①: 종 데이터 (1~4세대)
-- [ ] T5 `content:build` ②: 대표 기술 표와 기술 데이터 (사거리·쿨타임·범위 파생)
-- [ ] T6 지역 그래프 작성 (관동·성도·호연 각 7거점) + 출현표 추출
-- [ ] T7 게임 생성과 월 턴 파이프라인 골격
-- [ ] T8 상태 직렬화 왕복 (스키마 버전)
-- [ ] T9 헤드리스 `sim` 러너 + 최소 UI (새 게임 → 지도 목록 → 다음 달)
+- [x] T1 프로젝트 스캐폴드 (Vite + React + TS strict + Vitest + ESLint)
+- [x] T2 시드 RNG와 코어 타입 골격
+- [x] T3 콘텐츠 스키마(zod)와 로더, 테스트용 미니 팩
+- [x] T4 `content:build` ①: 종 데이터 (1~4세대)
+- [x] T5 `content:build` ②: 대표 기술 표와 기술 데이터 (사거리·쿨타임·범위 파생)
+- [x] T6 지역 그래프 작성 (관동·성도·호연 각 7거점) + 출현표 추출
+- [x] T7 게임 생성과 월 턴 파이프라인 골격
+- [x] T8 상태 직렬화 왕복 (스키마 버전)
+- [x] T9 헤드리스 `sim` 러너 + 최소 UI (새 게임 → 지도 목록 → 다음 달)
 ### Checkpoint 1 → head 세션에 보고, 검토 후 진행
 
 ### Phase 2: Economy & Roster (2단계: `economy` → `roster`)

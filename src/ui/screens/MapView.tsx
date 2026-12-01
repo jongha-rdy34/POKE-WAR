@@ -1,0 +1,65 @@
+import type { ContentPack } from '../../content/load.ts'
+import { calendar } from '../../core/turn.ts'
+import type { GameState } from '../../core/types.ts'
+
+interface Props {
+  content: ContentPack
+  game: GameState
+  onNextMonth: () => void
+  onQuit: () => void
+}
+
+export function MapView({ content, game, onNextMonth, onQuit }: Props) {
+  const { year, month } = calendar(game, content.balance)
+  const player = game.factions.find(f => f.controller === 'player')
+  const trainerName = (id: string) => content.trainers.find(t => t.id === id)?.name ?? id
+  const regionName = (id: string | null) => (id ? content.regions.find(r => r.id === id)?.name ?? id : '없음')
+  const ownerOf = (nodeId: string) => game.nodes.find(n => n.id === nodeId)?.owner ?? null
+  const nodeName = (nodeId: string) => content.nodeIndex[nodeId]?.node.name ?? nodeId
+  const links = (nodeId: string) =>
+    [...content.regions.flatMap(r => r.edges), ...content.connections]
+      .filter(e => e.from === nodeId || e.to === nodeId)
+      .map(e => ({ to: e.from === nodeId ? e.to : e.from, sea: e.kind === 'sea' }))
+
+  return (
+    <section aria-label="지도">
+      <header className="turn-bar">
+        <strong>{year}년 차 {month}월</strong>
+        <span>턴 {game.turn}{game.length === 'unlimited' ? '' : ` / ${game.length}`}</span>
+        {game.status === 'ended' && <span className="ended">게임 종료</span>}
+        <button type="button" className="primary" onClick={onNextMonth} disabled={game.status === 'ended'}>다음 달</button>
+        <button type="button" onClick={onQuit}>새 게임</button>
+      </header>
+
+      {player && (
+        <p className="resources" aria-label="내 자원">
+          {regionName(player.id)} · {trainerName(player.trainerId)} ·{' '}
+          {content.resources.map(r => `${r.name} ${player.resources[r.id] ?? 0}`).join(' · ')}
+        </p>
+      )}
+
+      <div className="regions">
+        {content.regions.map(region => (
+          <article key={region.id} className="region">
+            <h3>
+              {region.name} <small>{trainerName(game.factions.find(f => f.id === region.id)?.trainerId ?? '')}</small>
+            </h3>
+            <ul>
+              {region.nodes.map(node => (
+                <li key={node.id}>
+                  <span className="node-name">{node.name}</span>
+                  {node.capital && <span className="tag capital">수도</span>}
+                  {node.port && <span className="tag port">항구</span>}
+                  <span className="owner">소유: {regionName(ownerOf(node.id))}</span>
+                  <span className="links">
+                    → {links(node.id).map(l => `${nodeName(l.to)}${l.sea ? '(해로)' : ''}`).join(', ')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
