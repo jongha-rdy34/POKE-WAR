@@ -19,6 +19,7 @@ const Id = z.string().min(1)
 const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('pass'), faction: Id }),
   z.object({ type: z.literal('upgrade-building'), faction: Id, building: z.string() }),
+  z.object({ type: z.literal('release-pokemon'), faction: Id, pokemonId: z.string() }),
 ]) satisfies z.ZodType<Command>
 
 const EventSchema = z.discriminatedUnion('type', [
@@ -29,6 +30,9 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('income'), faction: Id, gained: z.record(z.string(), z.number()) }),
   z.object({ turn: z.number().int(), type: z.literal('berry-shortage'), faction: Id, missing: z.number().min(0) }),
   z.object({ turn: z.number().int(), type: z.literal('building-upgraded'), faction: Id, building: z.string(), level: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('pokemon-added'), faction: Id, pokemonId: Id, species: Id, level: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('roster-full'), faction: Id, species: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('pokemon-released'), faction: Id, pokemonId: Id }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.literal('length-reached') }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -58,6 +62,7 @@ export const GameStateSchema = z.object({
     badges: z.number().int().min(0),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable() })),
+  nextPokemonId: z.number().int().positive(),
   log: z.array(EventSchema),
 }) satisfies z.ZodType<GameState>
 

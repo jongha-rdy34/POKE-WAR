@@ -67,6 +67,8 @@ export interface GameState {
   status: GameStatus
   factions: Faction[]
   nodes: MapNode[]
+  /** Counter for PokemonInstance ids (`pk-<n>`). */
+  nextPokemonId: number
   log: GameEvent[]
 }
 
@@ -77,6 +79,7 @@ export interface GameState {
 export type Command =
   | { type: 'pass'; faction: FactionId }
   | { type: 'upgrade-building'; faction: FactionId; building: string }
+  | { type: 'release-pokemon'; faction: FactionId; pokemonId: string }
 
 export type TurnPhase = 'income' | 'events' | 'movement-battle' | 'stability-tension' | 'quests-victory'
 
@@ -88,4 +91,7 @@ export type GameEvent =
   | { turn: number; type: 'income'; faction: FactionId; gained: Resources }
   | { turn: number; type: 'berry-shortage'; faction: FactionId; missing: number }
   | { turn: number; type: 'building-upgraded'; faction: FactionId; building: string; level: number }
+  | { turn: number; type: 'pokemon-added'; faction: FactionId; pokemonId: string; species: string; level: number }
+  | { turn: number; type: 'roster-full'; faction: FactionId; species: string }
+  | { turn: number; type: 'pokemon-released'; faction: FactionId; pokemonId: string }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' }

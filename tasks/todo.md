@@ -155,8 +155,8 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T12: 포켓몬 개체와 능력치
 **Description:** 포켓몬 개체(`id`, 종, 레벨, 경험치, 현재 HP, 진화 단계)와 능력치 계산(원작 공식을 단순화, 개체값·노력치 고정)을 만든다. 보유 상한(40 + 배지×2)을 적용한다. 게임을 시작할 때 트레이너의 시작 포켓몬을 지급하고, 선택형 스타팅도 처리한다.
 **Acceptance criteria:**
-- [ ] Lv50 리자몽의 능력치가 원작 계산과 ±5% 안이다(테스트 기준값을 명시)
-- [ ] 상한을 넘으면 포획이 거부되거나 방출을 고르게 하는 이벤트가 나온다
+- [x] Lv50 리자몽의 능력치가 원작 계산과 ±5% 안이다(테스트 기준값을 명시)
+- [x] 상한을 넘으면 포획이 거부되거나 방출을 고르게 하는 이벤트가 나온다
 **Verification:** `npm test -- roster`
 **Dependencies:** Checkpoint 1
 **Files:** `src/systems/roster/pokemon.ts`, `src/systems/roster/stats.ts`, `tests/systems/roster.test.ts`

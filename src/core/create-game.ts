@@ -11,6 +11,8 @@ export interface NewGameOptions {
   playerTrainer: TrainerId
   gender: Gender
   length: GameLength
+  /** Starter picked from the trainer's `starters.choice` (required when it is non-empty). Applied by systems/newGame. */
+  starterChoice?: string
 }
 
 /** Thrown for invalid new-game options (UI input boundary). */
@@ -65,6 +67,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     status: 'playing',
     factions,
     nodes,
+    nextPokemonId: 1,
     log: [{ turn: 0, type: 'game-started', seed: opts.seed, playerFaction: playerRegion.id }],
   }
 }

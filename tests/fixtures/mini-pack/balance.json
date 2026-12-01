@@ -220,6 +220,13 @@
    ]
   }
  },
+ "roster": {
+  "iv": 31,
+  "ev": 0,
+  "starterLevel": 5,
+  "baseCap": 40,
+  "capPerBadge": 2
+ },
  "moves": {
   "range": {
    "melee": 1,

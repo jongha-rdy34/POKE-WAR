@@ -4,9 +4,8 @@
  */
 import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
-import { createGame } from '../src/core/create-game.ts'
 import { serialize } from '../src/core/serialize.ts'
-import { advanceMonth } from '../src/systems/index.ts'
+import { advanceMonth, newGame } from '../src/systems/index.ts'
 import type { GameLength, GameState } from '../src/core/types.ts'
 import { parseContentPack, type ContentPack } from '../src/content/load.ts'
 import { readContentDir } from './lib/read-content.ts'
@@ -36,7 +35,7 @@ function run(pack: ContentPack): { state: GameState; perTurn: number[] } {
   // The sim needs a nominal player slot; every faction is then handed to the AI.
   const region = pack.regions[0]!
   const trainer = pack.trainers.find(t => t.region === region.id)!
-  const created = createGame({ seed, playerRegion: region.id, playerTrainer: trainer.id, gender: 'male', length }, pack)
+  const created = newGame({ seed, playerRegion: region.id, playerTrainer: trainer.id, gender: 'male', length, starterChoice: trainer.starters.choice[0] }, pack)
   let state: GameState = { ...created, factions: created.factions.map(f => ({ ...f, controller: 'ai' as const })) }
   const perTurn: number[] = []
   for (let i = 0; i < turns && state.status === 'playing'; i++) {

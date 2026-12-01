@@ -1,10 +1,13 @@
 /** Assembles system hooks (monthly pipeline) and command handlers. UI, AI and sim use these entry points. */
 import type { ContentPack } from '../content/load.ts'
 import { applyCommand, CORE_HANDLERS, validateCommand, type CommandHandlers } from '../core/commands.ts'
+import { createGame, type NewGameOptions } from '../core/create-game.ts'
 import { advanceTurn, type TurnHooks } from '../core/turn.ts'
 import type { Command, GameState } from '../core/types.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
 import { collectIncome, payUpkeep } from './economy/income.ts'
+import { releasePokemon } from './roster/pokemon.ts'
+import { grantStarters } from './roster/starters.ts'
 
 export const SYSTEM_HOOKS: TurnHooks = {
   income: [(s, c) => collectIncome(s, c, buildingYield), payUpkeep],
@@ -13,6 +16,12 @@ export const SYSTEM_HOOKS: TurnHooks = {
 export const COMMAND_HANDLERS: CommandHandlers = {
   ...CORE_HANDLERS,
   'upgrade-building': upgradeBuilding,
+  'release-pokemon': releasePokemon,
+}
+
+/** Full new game: core state + starting pokemon. UI and sim use this; throws GameSetupError on bad options. */
+export function newGame(opts: NewGameOptions, content: ContentPack): GameState {
+  return grantStarters(createGame(opts, content), opts, content)
 }
 
 /** Ends the month with every system active. */

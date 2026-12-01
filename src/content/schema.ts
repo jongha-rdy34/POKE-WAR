@@ -208,6 +208,14 @@ export const Balance = z.object({
     /** PokeAPI targets that make a move an area move. */
     areaTargets: z.array(Slug),
   }),
+  roster: z.object({
+    /** Fixed individual value / effort value for every pokemon (SPEC: IV·EV 고정). */
+    iv: z.number().int().min(0).max(31),
+    ev: z.number().int().min(0).max(252),
+    starterLevel: z.number().int().min(1).max(100),
+    baseCap: z.number().int().positive(),
+    capPerBadge: z.number().int().min(0),
+  }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */
