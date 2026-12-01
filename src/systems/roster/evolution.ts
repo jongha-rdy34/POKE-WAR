@@ -11,6 +11,7 @@ import type { CommandHandler } from '../../core/commands.ts'
 import type { Command, FactionId, GameEvent, GameState, PokemonInstance, Resources } from '../../core/types.ts'
 import { buildingEffect, buildingLevel } from '../economy/buildings.ts'
 import { expForLevel, levelForExp, MAX_LEVEL } from './exp.ts'
+import { addPokemon, rosterCap } from './pokemon.ts'
 import { maxHp } from './stats.ts'
 
 /** Keeps damage taken: HP moves by the change in max HP; fainted stays at 0. */
@@ -71,13 +72,33 @@ export function gainExp(state: GameState, factionId: FactionId, pokemonId: strin
   } else {
     mon = { ...mon, exp }
   }
+  const shed: string[] = []
   for (;;) {
     const into = levelEvolution(mon, content)
     if (!into) break
     events.push({ turn: state.turn, type: 'evolved', faction: factionId, pokemonId, from: mon.species, to: into })
+    shed.push(...shedLinks(mon.species, content))
     mon = changeForm(mon, into, mon.level, content)
   }
-  return updateMon(state, factionId, mon, events)
+  let s = updateMon(state, factionId, mon, events)
+  for (const species of shed) s = shedPokemon(s, factionId, species, mon.level, content)
+  return s
+}
+
+/** `other` links with the PokeAPI `shed` trigger (Nincada → Shedinja). */
+function shedLinks(species: string, content: ContentPack): string[] {
+  return content.species[species]!.evolution.to.filter(l => l.trigger === 'other' && l.detail?.startsWith('shed')).map(l => l.species)
+}
+
+/**
+ * Original Shedinja rule: when Nincada evolves, an extra Shedinja appears at the same level if
+ * the roster has room and a pokeball is spent; otherwise nothing (no roster-full event).
+ */
+function shedPokemon(state: GameState, factionId: FactionId, species: string, level: number, content: ContentPack): GameState {
+  const f = state.factions.find(x => x.id === factionId)!
+  if ((f.resources.pokeballs ?? 0) < 1 || f.pokemon.length >= rosterCap(f, content.balance)) return state
+  const paid: GameState = { ...state, factions: state.factions.map(x => (x.id === factionId ? { ...x, resources: { ...x.resources, pokeballs: x.resources.pokeballs! - 1 } } : x)) }
+  return addPokemon(paid, factionId, species, level, content).state
 }
 
 type Evolve = Extract<Command, { type: 'evolve' }>
@@ -105,6 +126,7 @@ function evolveCost(state: GameState, cmd: Evolve, content: ContentPack): { cost
       return have('pokedollar') >= price ? { cost: { pokedollar: price } } : { reason: 'not enough pokedollars' }
     }
     case 'other':
+      if (link.detail?.startsWith('shed')) return { reason: 'appears when it evolves by level (needs room and a pokeball)' }
       return { reason: `special evolution condition not supported yet (${link.detail ?? 'other'})` }
   }
 }

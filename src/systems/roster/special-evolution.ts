@@ -4,7 +4,7 @@
  *  - friendship: months held ≥ max(min, base − perLevel × research-lab level) and level ≥ friendshipMinLevel
  *  - time of day: day/night by calendar month parity (balance.evolution.dayMonths)
  *  - known move, held item, party species: replaced by level ≥ conditionLevel
- * Links without structured conditions (nincada → shedinja "shed") stay unsupported.
+ * Links without structured conditions (nincada → shedinja "shed") are handled by gainExp, not here.
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Balance, Species } from '../../content/schema.ts'

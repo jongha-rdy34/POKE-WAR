@@ -7,7 +7,7 @@ const REASONS = [
   'already at max level 5', 'already at max level', 'home node is not controlled', 'not enough pokeballs', 'not enough pokedollars',
   'not enough resources', 'needs an evolution stone or pokedollars for the alternative', 'trade evolution needs the exchange building',
   'only female pokemon evolve this way', 'only male pokemon evolve this way', 'evolves by level (gain exp)',
-  'special evolution condition not supported yet (shed)', 'no rare candy', 'roster full', 'node is not yours',
+  'special evolution condition not supported yet (spin)', 'appears when it evolves by level (needs room and a pokeball)', 'no rare candy', 'roster full', 'node is not yours',
   'army already moved this month', '"route-1" is not adjacent to the army', 'the army can only move inside own territory',
   'gym is not in your territory', 'the army must be at the gym node or next to it', 'gym already beaten',
   'already challenged this month', 'already champion', 'no league for this region', 'choose at least one pokemon',

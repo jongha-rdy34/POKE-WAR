@@ -353,3 +353,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] 성별: 원작 gender_rate, 시드로 결정, 조우·보유 UI 표시, 성별 진화, 배루키 무작위(variant), schemaVersion 6 + v5 세이브 마이그레이션
 - [x] 실버 판 챔피언 엔트리 + 이로치(`shiny`), 대표기 야돈 염동력·꼬마돌 돌떨구기, 사천왕 48~54·챔피언 54~60
 - [x] sim 레벨 리포트 재측정 → head 요약
+- [x] 껍질몬: 토중몬 Lv20 진화 시 빈자리·몬스터볼 1개로 껍질몬 추가 (head 지시)

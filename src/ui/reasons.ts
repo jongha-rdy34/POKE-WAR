@@ -18,6 +18,7 @@ const REASONS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
   [/only female/, '암컷만 진화 가능'],
   [/only male/, '수컷만 진화 가능'],
   [/evolves by level/, '레벨업으로 진화'],
+  [/appears when it evolves by level/, '레벨 진화 때 함께 나타남(빈자리·몬스터볼 필요)'],
   [/special evolution condition/, '특수 조건 진화(아직 미지원)'],
   [/no rare candy/, '이상한사탕 없음'],
   [/roster full/, '보유 상한 도달'],

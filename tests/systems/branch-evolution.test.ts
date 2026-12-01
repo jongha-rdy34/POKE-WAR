@@ -103,6 +103,40 @@ describe('branch level evolutions', () => {
     expect(reason('snorunt', 'froslass', 'male')).toMatch(/female/)
   })
 
+  describe('nincada → ninjask also gives shedinja (original rule)', () => {
+    const run = (opts: { balls: number; fill?: boolean }) => {
+      const r = addPokemon(start(), 'johto', 'nincada', 19, pack)
+      const cap = pack.balance.roster.baseCap
+      const s: GameState = { ...r.state, factions: r.state.factions.map(f => {
+        if (f.id !== 'johto') return f
+        const filler = opts.fill ? Array.from({ length: Math.max(0, cap - f.pokemon.length) }, (_, i) => ({ ...f.pokemon[0]!, id: `fill-${i}` })) : []
+        return { ...f, pokemon: [...f.pokemon, ...filler], resources: { ...f.resources, pokeballs: opts.balls } }
+      }) }
+      const before = s.factions.find(f => f.id === 'johto')!
+      const after = gainExp(s, 'johto', r.pokemonId!, expForLevel(pack.species.nincada!.growthRate, 20), pack, true)
+      return { before, after: after.factions.find(f => f.id === 'johto')!, id: r.pokemonId! }
+    }
+
+    it('with room and a pokeball: ninjask plus a genderless shedinja at the same level, one ball spent', () => {
+      const { before, after, id } = run({ balls: 2 })
+      const nin = after.pokemon.find(p => p.id === id)!
+      expect(nin.species).toBe('ninjask')
+      const shed = after.pokemon.at(-1)!
+      expect(shed).toMatchObject({ species: 'shedinja', level: nin.level, gender: 'genderless' })
+      expect(after.pokemon).toHaveLength(before.pokemon.length + 1)
+      expect(after.resources.pokeballs).toBe(1)
+    })
+
+    it('without a pokeball or without room: only ninjask', () => {
+      for (const opts of [{ balls: 0 }, { balls: 3, fill: true }]) {
+        const { before, after, id } = run(opts)
+        expect(after.pokemon.find(p => p.id === id)!.species).toBe('ninjask')
+        expect(after.pokemon.some(p => p.species === 'shedinja')).toBe(false)
+        expect(after.resources.pokeballs).toBe(before.resources.pokeballs)
+      }
+    })
+  })
+
   it('ordinary single-link level evolutions are unchanged', () => {
     expect(evolveAt('bulbasaur', 16, 0.99)).toBe('ivysaur')
     expect(evolveAt('slowpoke', 37, 0.99)).toBe('slowbro')
