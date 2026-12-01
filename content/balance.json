@@ -436,7 +436,7 @@
     "squadCap": { "base": 2, "eliteFour": 3, "champion": 4 },
     "maxSquadSize": 10,
     "seaTravelTurns": 2,
-    "garrison": { "size": 6, "capitalSize": 8, "levelRatio": 0.9 },
+    "garrison": { "size": 6, "capitalSize": 8, "levelRatio": 1.0 },
     "capitalRecoveryTurns": 3,
     "score": { "perNode": 10, "perSpecies": 1, "perBadge": 5 }
   },
