@@ -7,6 +7,12 @@ import type { Command, Faction, FactionId, GameState, PokemonGender, PokemonInst
 import { expForLevel } from './exp.ts'
 import { maxHp } from './stats.ts'
 
+/** Adds species to the faction's 도감 (sorted, no duplicates). Returns the same object when nothing is new. */
+export function recordDex(f: Faction, species: readonly string[]): Faction {
+  const fresh = species.filter(s => !f.dex.includes(s))
+  return fresh.length ? { ...f, dex: [...new Set([...f.dex, ...fresh])].sort() } : f
+}
+
 export function rosterCap(faction: Faction, balance: Balance): number {
   return balance.roster.baseCap + faction.badges * balance.roster.capPerBadge
 }
@@ -73,7 +79,7 @@ export function addPokemon(state: GameState, factionId: FactionId, species: stri
     state: {
       ...state,
       nextPokemonId: state.nextPokemonId + 1,
-      factions: state.factions.map(f => (f.id === factionId ? { ...f, pokemon: [...f.pokemon, mon] } : f)),
+      factions: state.factions.map(f => (f.id === factionId ? recordDex({ ...f, pokemon: [...f.pokemon, mon] }, [species]) : f)),
       log: [...state.log, { turn: state.turn, type: 'pokemon-added', faction: factionId, pokemonId: id, species, level }],
     },
   }

@@ -50,7 +50,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
       {player && (
         <p className="resources" aria-label="내 자원">
           {regionName(player.id)} · {trainerName(player.trainerId)} ·{' '}
-          {content.resources.map(r => `${r.name} ${player.resources[r.id] ?? 0}`).join(' · ')}
+          {content.resources.map(r => `${r.name} ${player.resources[r.id] ?? 0}`).join(' · ')} · 도감 {player.dex.length}종
         </p>
       )}
 

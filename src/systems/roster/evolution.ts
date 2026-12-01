@@ -11,7 +11,7 @@ import type { CommandHandler } from '../../core/commands.ts'
 import type { Command, FactionId, GameEvent, GameState, PokemonInstance, Resources } from '../../core/types.ts'
 import { buildingEffect, buildingLevel } from '../economy/buildings.ts'
 import { expForLevel, levelForExp, MAX_LEVEL } from './exp.ts'
-import { addPokemon, rosterCap } from './pokemon.ts'
+import { addPokemon, recordDex, rosterCap } from './pokemon.ts'
 import { maxHp } from './stats.ts'
 
 /** Keeps damage taken: HP moves by the change in max HP; fainted stays at 0. */
@@ -24,7 +24,9 @@ export function changeForm(mon: PokemonInstance, species: string, level: number,
 function updateMon(state: GameState, factionId: FactionId, mon: PokemonInstance, events: GameEvent[]): GameState {
   return {
     ...state,
-    factions: state.factions.map(f => (f.id === factionId ? { ...f, pokemon: f.pokemon.map(p => (p.id === mon.id ? mon : p)) } : f)),
+    factions: state.factions.map(f => (f.id === factionId
+      ? recordDex({ ...f, pokemon: f.pokemon.map(p => (p.id === mon.id ? mon : p)) }, events.flatMap(e => (e.type === 'evolved' ? [e.to] : [])))
+      : f)),
     log: [...state.log, ...events],
   }
 }

@@ -7,7 +7,7 @@ import { recommendFormation } from '../../../src/systems/battle/deploy.ts'
 import { defendersAt, defenseFactor, invadeWithLog } from '../../../src/systems/conquest/invade.ts'
 import { seaTravelTurns, squadCap } from '../../../src/systems/conquest/squads.ts'
 import { checkVictory, scoreOf } from '../../../src/systems/conquest/victory.ts'
-import { makePokemon } from '../../../src/systems/roster/pokemon.ts'
+import { makePokemon, recordDex } from '../../../src/systems/roster/pokemon.ts'
 import { advanceMonth, commandBlocker, issueCommand, newGame } from '../../../src/systems/index.ts'
 import { loadGame } from '../../../src/systems/save.ts'
 
@@ -26,7 +26,7 @@ function strong(opts: { e4?: boolean; champion?: boolean; level?: number } = {})
   return {
     ...s,
     factions: s.factions.map(f => (f.id === 'kanto'
-      ? { ...f, pokemon: army(opts.level ?? 90), league: { ...f.league, eliteFourCleared: !!opts.e4 || !!opts.champion, champion: !!opts.champion } }
+      ? recordDex({ ...f, pokemon: army(opts.level ?? 90), league: { ...f.league, eliteFourCleared: !!opts.e4 || !!opts.champion, champion: !!opts.champion } }, ['machamp'])
       : f)),
   }
 }
@@ -238,10 +238,10 @@ describe('C3 victory and defeat', () => {
     expect(s.result).toMatchObject({ reason: 'conquest', winner: 'kanto' })
   })
 
-  it('deadline: the highest score wins (nodes × 10 + species + badges × 5)', () => {
+  it('deadline: the highest score wins (nodes × 10 + 도감 + badges × 5)', () => {
     let s: GameState = { ...take(fresh(), 'viridian-city', 'johto'), length: 24 }
     s = { ...s, turn: 23 }
-    const expected = s.nodes.filter(n => n.owner === 'johto').length * 10 + new Set(johto(s).pokemon.map(p => p.species)).size + johto(s).badges * 5
+    const expected = s.nodes.filter(n => n.owner === 'johto').length * 10 + johto(s).dex.length + johto(s).badges * 5
     expect(scoreOf(s, 'johto', pack)).toBe(expected)
     s = advanceMonth(s, pack)
     expect(s.status).toBe('ended')

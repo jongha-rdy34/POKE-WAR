@@ -87,6 +87,9 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
         inSquad.add(id)
       }
     }
+    for (const sp of f.dex) if (!content.species[sp]) bad(`faction "${f.id}": unknown species "${sp}" in the dex`)
+    if (new Set(f.dex).size !== f.dex.length) bad(`faction "${f.id}": duplicate dex entries`)
+    for (const p of f.pokemon) if (!f.dex.includes(p.species)) bad(`faction "${f.id}": owned species "${p.species}" missing from the dex`)
     if (f.squads.length > content.balance.conquest.squadCap.champion) bad(`faction "${f.id}": ${f.squads.length} squads`)
   }
   if (state.nextPokemonId < maxPk + 1) bad(`nextPokemonId ${state.nextPokemonId} would reuse id pk-${maxPk}`)
@@ -152,6 +155,19 @@ function migrateV6(raw: Raw): Raw {
   }
 }
 
+/** v7 → v8 (CX5): the 도감 starts as the species currently owned (earlier history is not known). */
+function migrateV7(raw: Raw): Raw {
+  const factions = Array.isArray(raw.factions) ? raw.factions : []
+  return {
+    ...raw,
+    schemaVersion: 8,
+    factions: factions.map((f: Raw) => {
+      const species = (Array.isArray(f.pokemon) ? f.pokemon : []).map((p: Raw) => p.species).filter((x): x is string => typeof x === 'string')
+      return { ...f, dex: [...new Set(species)].sort() }
+    }),
+  }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
@@ -160,6 +176,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
     if (raw && typeof raw === 'object') {
       if (raw.schemaVersion === 5) raw = migrateV5(raw, content)
       if (raw.schemaVersion === 6) raw = migrateV6(raw)
+      if (raw.schemaVersion === 7) raw = migrateV7(raw)
       text = JSON.stringify(raw)
     }
   } catch {

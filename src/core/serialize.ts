@@ -137,6 +137,7 @@ export const GameStateSchema = z.object({
     nextSquadId: z.number().int().positive().max(MAX_VALUE),
     capitalLostTurn: TurnNo.nullable(),
     defeated: z.boolean(),
+    dex: z.array(Id).max(10_000),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1).max(100) })),
   nextPokemonId: z.number().int().positive().max(MAX_VALUE),

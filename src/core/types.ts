@@ -49,6 +49,11 @@ export interface Faction {
   capitalLostTurn: number | null
   /** Out of the game: issues no commands. */
   defeated: boolean
+  /**
+   * 도감: every species this faction has ever owned (caught, given, evolved into), sorted.
+   * Kept after release; counts toward the final score (CX5).
+   */
+  dex: string[]
 }
 
 /** A war squad: the trainer commands up to 10 pokemon (SPEC 부대). */

@@ -13,14 +13,14 @@ export function GameOver({ content, game }: { content: ContentPack; game: GameSt
     <section className="panel game-over" aria-labelledby="over-title" role="status">
       <h2 id="over-title">{won ? '승리!' : '패배'} <small>{why}{r.winner ? ` · 1위 ${region(r.winner)}` : ''}</small></h2>
       <table className="buildings">
-        <thead><tr><th scope="col">진영</th><th scope="col">점수</th><th scope="col">거점</th></tr></thead>
+        <thead><tr><th scope="col">진영</th><th scope="col">점수</th><th scope="col">거점</th><th scope="col">도감</th></tr></thead>
         <tbody>
           {Object.entries(r.scores).sort((a, b) => b[1] - a[1]).map(([id, score]) => (
-            <tr key={id}><th scope="row">{region(id)}{id === me.id ? ' (나)' : ''}</th><td>{score}</td><td>{game.nodes.filter(n => n.owner === id).length}</td></tr>
+            <tr key={id}><th scope="row">{region(id)}{id === me.id ? ' (나)' : ''}</th><td>{score}</td><td>{game.nodes.filter(n => n.owner === id).length}</td><td>{game.factions.find(f => f.id === id)?.dex.length ?? 0}</td></tr>
           ))}
         </tbody>
       </table>
-      <p><small>점수 = 거점×10 + 보유 종 수 + 배지×5 (안정도는 5단계에서 더한다)</small></p>
+      <p><small>점수 = 거점×10 + 도감(잡은 적 있는 종) + 배지×5 (안정도는 5단계에서 더한다)</small></p>
     </section>
   )
 }

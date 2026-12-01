@@ -4,7 +4,7 @@
  *    the faction is defeated (the player's defeat ends the game).
  *  - Conquest: one faction holds every other region's capital.
  *  - Deadline: at the last month the highest score wins.
- * Score = nodes × 10 + species owned + badges × 5 (+ average stability, phase 5 — counted as 0 until then).
+ * Score = nodes × 10 + 도감 (species ever owned) + badges × 5 (+ average stability, phase 5 — 0 until then).
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { FactionId, GameResult, GameState } from '../../core/types.ts'
@@ -14,7 +14,7 @@ export function scoreOf(state: GameState, faction: FactionId, content: ContentPa
   const S = content.balance.conquest.score
   const f = state.factions.find(x => x.id === faction)!
   const nodes = state.nodes.filter(n => n.owner === faction).length
-  const species = new Set(f.pokemon.map(p => p.species)).size
+  const species = f.dex.length
   return nodes * S.perNode + species * S.perSpecies + f.badges * S.perBadge
 }
 

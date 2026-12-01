@@ -10,6 +10,7 @@ test('squads: form one, see it on the map and in the news; mock battles are hidd
   await page.getByRole('button', { name: '게임 시작' }).click()
   await expect(page.locator('.turn-bar')).toContainText('1년 차 1월')
   await expect(page.getByRole('button', { name: '모의 전투' })).toHaveCount(0)
+  await expect(page.locator('.resources')).toContainText('도감 2종')
 
   await page.getByRole('button', { name: '새 부대 편성' }).click()
   await page.getByRole('checkbox', { name: /파이리/ }).check()

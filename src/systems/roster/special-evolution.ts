@@ -11,6 +11,7 @@ import type { Balance, Species } from '../../content/schema.ts'
 import type { GameEvent, GameState, PokemonInstance } from '../../core/types.ts'
 import { calendar } from '../../core/turn.ts'
 import { buildingLevel } from '../economy/buildings.ts'
+import { recordDex } from './pokemon.ts'
 import { changeForm } from './evolution.ts'
 
 type Link = Species['evolution']['to'][number]
@@ -43,7 +44,7 @@ export function specialEvolutions(state: GameState, content: ContentPack): GameS
       log.push({ turn: state.turn, type: 'evolved', faction: f.id, pokemonId: p.id, from: p.species, to: link.species })
       return changeForm(p, link.species, p.level, content)
     })
-    return { ...f, pokemon }
+    return recordDex({ ...f, pokemon }, pokemon.map(p => p.species))
   })
   return { ...state, factions, log }
 }
