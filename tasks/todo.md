@@ -90,9 +90,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 - `advanceTurn(state, content)`이 SPEC 순서대로 시스템 훅을 호출한다. 지금은 빈 훅이다.
 - 월/년 카운터와 이벤트 로그를 두고, 판 길이에 도달하면 종료 상태가 된다.
 **Acceptance criteria:**
-- [ ] 같은 입력이면 36턴 후 상태가 깊은 비교로 같다
-- [ ] 판 길이(24/36/무제한)대로 종료된다
-- [ ] 명령 검증: 잘못된 명령은 상태를 바꾸지 않고 거부 이벤트를 남긴다
+- [x] 같은 입력이면 36턴 후 상태가 깊은 비교로 같다
+- [x] 판 길이(24/36/무제한)대로 종료된다
+- [x] 명령 검증: 잘못된 명령은 상태를 바꾸지 않고 거부 이벤트를 남긴다
 **Verification:** `npm test -- turn`
 **Dependencies:** T2, T3
 **Files:** `src/core/create-game.ts`, `src/core/turn.ts`, `src/core/commands.ts`, `tests/core/turn.test.ts`
