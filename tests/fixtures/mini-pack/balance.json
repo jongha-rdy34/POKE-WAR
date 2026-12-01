@@ -470,5 +470,11 @@
   "johto": {
    "captureBonus": 0.15
   }
+ },
+ "ai": {
+  "sharpness": 2,
+  "mockBand": [0.35, 0.8],
+  "mockPerTurn": 3,
+  "winThreshold": 0.6
  }
 }

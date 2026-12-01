@@ -118,24 +118,30 @@ export function validateInvade(state: GameState, cmd: Invade, content: ContentPa
   return eligibility(state, cmd.faction, cmd.target, content) ?? ordersProblem(state, cmd, content)
 }
 
-/** Fights for `target` with a squad standing next to it; applies the outcome. */
-export function resolveInvasion(state: GameState, faction: FactionId, squadId: string, target: NodeId, tactic: Tactic, units: readonly DeployOrder[], content: ContentPack): { state: GameState; log: BattleLog | null } {
+/** The battle an invasion of `target` would fight (also used by the AI to predict it, A3). */
+export function invasionSetup(state: GameState, faction: FactionId, target: NodeId, tactic: Tactic, attackers: BattleSetup['attacker']['units'], content: ContentPack): BattleSetup {
   const def = defendersAt(state, target, content)
   const f = factionOf(state, faction)
-  const attackers = ownUnits(state, faction, units)
-  let s = patchSquad(state, faction, squadId, x => ({ ...x, movedTurn: state.turn }))
-  if (attackers.length === 0) return { state: s, log: null }
   const defenderUnits = def.stationed.length ? ownUnits(state, def.faction!, def.stationed) : npcUnits(def.garrison, 'defender', 'war', `garrison-${target}`, content)
-  const champion = f.league.champion
-  const setup: BattleSetup = {
+  return {
     kind: 'war',
-    attacker: { faction, commander: f.trainerId, tactic, modifiers: factionModifiers(f, content), units: attackers },
+    attacker: { faction, commander: f.trainerId, tactic, modifiers: factionModifiers(f, content), units: [...attackers] },
     defender: {
       faction: def.faction, commander: def.faction ? factionOf(state, def.faction).trainerId : null, tactic: 'defensive',
       modifiers: def.faction ? factionModifiers(factionOf(state, def.faction), content, defenseFactor(state, target, content)) : { damageDealt: 1, damageTaken: defenseFactor(state, target, content) },
       units: defenderUnits,
     },
   }
+}
+
+/** Fights for `target` with a squad standing next to it; applies the outcome. */
+export function resolveInvasion(state: GameState, faction: FactionId, squadId: string, target: NodeId, tactic: Tactic, units: readonly DeployOrder[], content: ContentPack): { state: GameState; log: BattleLog | null } {
+  const def = defendersAt(state, target, content)
+  const champion = factionOf(state, faction).league.champion
+  const attackers = ownUnits(state, faction, units)
+  let s = patchSquad(state, faction, squadId, x => ({ ...x, movedTurn: state.turn }))
+  if (attackers.length === 0) return { state: s, log: null }
+  const setup = invasionSetup(state, faction, target, tactic, attackers, content)
   const out = simulateBattle(setup, s.rng, content)
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: faction, defender: def.faction }, content)
   const won = out.log.result.winner === 'attacker'

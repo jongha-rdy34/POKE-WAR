@@ -439,6 +439,17 @@ export const Balance = z.object({
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */
   trainers: z.record(Slug, z.record(z.string(), z.number())),
+  /** AI factions (plan-phase6). */
+  ai: z.object({
+    /** Win-chance curve steepness: p = 1 / (1 + ratio^-sharpness). */
+    sharpness: z.number().positive(),
+    /** Estimates inside [lo, hi] get one real mock run (A3). */
+    mockBand: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
+    /** Mock runs per AI faction per month. */
+    mockPerTurn: z.number().int().min(0),
+    /** Fight only at or above this predicted win chance (A3). */
+    winThreshold: z.number().min(0).max(1),
+  }),
 })
 export type Balance = z.infer<typeof Balance>
 

@@ -12,6 +12,7 @@
  *  - Reward: the legend joins (registry T6); if it is already claimed, rare candies instead.
  *    legendTensionGain raises world tension (Groudon / Kyogre).
  */
+import { createRng } from '../../core/rng.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { Quest, QuestStep, SpecialBoss } from '../../content/schema.ts'
 import type { CommandHandler } from '../../core/commands.ts'
@@ -204,6 +205,19 @@ export function validateBoss(state: GameState, cmd: ChallengeBoss, content: Cont
   if (f.armyNodeId !== target.nodeId && !adjacentNodes(f.armyNodeId, content).includes(target.nodeId)) return 'the army must be at the boss node or next to it'
   if (f.league.lastChallengeTurn === state.turn) return 'already challenged this month'
   return validateDeploy(state, cmd.faction, cmd.units, 'league', content)
+}
+
+/** The special boss battle as the faction can know it in advance (AI prediction; fixed public seed). */
+export function bossSetup(state: GameState, faction: FactionId, bossId: string, tactic: ChallengeBoss['tactic'], units: ChallengeBoss['units'], content: ContentPack): BattleSetup {
+  const boss = content.bosses.find(b => b.id === bossId)!
+  const f = factionOf(state, faction)
+  const team = resolveTeam(boss.team, createRng(0), f.starterSpecies)
+  const levels = spreadLevels(content.balance.quests.bossLevels, team.members.length)
+  return {
+    kind: 'league',
+    attacker: { faction, commander: f.trainerId, tactic, modifiers: factionModifiers(f, content), units: ownUnits(state, faction, units) },
+    defender: { faction: null, commander: null, tactic: 'type-advantage', modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(team.members.map((m, k) => ({ ...m, level: levels[k]! })), 'defender', 'league', `boss-${boss.id}`, content) },
+  }
 }
 
 export function challengeBossWithLogs(state: GameState, cmd: ChallengeBoss, content: ContentPack): { state: GameState; logs: BattleLog[] } {

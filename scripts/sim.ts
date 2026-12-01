@@ -3,6 +3,7 @@
  *   npm run sim -- --seed 42 --turns 36 [--length 24|36|unlimited] [--check-determinism] [--json]
  *                  [--report levels] [--badges N] [--mock-battles N]
  *   npm run sim -- --battle-bench [--battles 200]
+ *   npm run sim -- --ai-accuracy [--battles 200]   (AI-2: predicted vs real battle outcomes)
  * --mock-battles N: each AI faction fights N mock battles per month against the reference
  *            opponent curve of SPEC-battle §10 (stand-in for the league schedule until phase 4).
  * --mock-enemy reference | ahead:N — opponent level = reference curve, or min(reference, team avg + N)
@@ -21,6 +22,7 @@ import { advanceMonth, newGame } from '../src/systems/index.ts'
 import { monthlyEncounterSlots } from '../src/systems/roster/capture.ts'
 import { rosterCap, rosterCount } from '../src/systems/roster/pokemon.ts'
 import { bench, physicalVsSpecial } from './lib/battle-bench.ts'
+import { aiAccuracy } from './lib/ai-accuracy.ts'
 import { readContentDir } from './lib/read-content.ts'
 import { saveIssues } from '../src/systems/save.ts'
 import { createRng } from '../src/core/rng.ts'
@@ -34,6 +36,7 @@ const { values } = parseArgs({
     badges: { type: 'string', default: '0' },
     report: { type: 'string' },
     'battle-bench': { type: 'boolean', default: false },
+    'ai-accuracy': { type: 'boolean', default: false },
     battles: { type: 'string', default: '200' },
     'mock-battles': { type: 'string', default: '0' },
     'mock-enemy': { type: 'string', default: 'reference' },
@@ -69,6 +72,19 @@ if (values['battle-bench']) {
       league: { ms_avg: league.msAvg.toFixed(2), ms_max: league.msMax.toFixed(2), time_limit: pct(league.timeLimitRate), avg_ticks: league.avgTicks.toFixed(0), attacker_wins: pct(league.attackerWinRate) },
     })
     console.log(`physical-only vs special-only armies (10:10 war, sides alternate): physical wins ${pct(pvs.physicalWinRate)} · pools ${pvs.physicalSpecies} / ${pvs.specialSpecies} species`)
+  }
+  process.exit(0)
+}
+
+if (values['ai-accuracy']) {
+  const n = Number(values.battles)
+  const reports = [aiAccuracy(content, createRng(seed), 'war', n), aiAccuracy(content, createRng(seed + 1), 'league', n)]
+  if (values.json) console.log(JSON.stringify({ seed, reports }))
+  else {
+    const pct = (x: number) => `${(x * 100).toFixed(1)}%`
+    console.log(`AI prediction accuracy · seed ${seed} · ${n} random battles per kind (defender levels shifted −12…+12)`)
+    console.table(Object.fromEntries(reports.map(r => [r.kind, { accuracy: pct(r.accuracy), brier: r.brier.toFixed(3), 'accuracy+mock': pct(r.accuracyWithMock), 'brier+mock': r.brierWithMock.toFixed(3) }])))
+    for (const r of reports) console.log(`${r.kind} calibration: ${r.bins.map(b => `p ${b.range}: ${b.n} → ${pct(b.actual)}`).join(' · ')}`)
   }
   process.exit(0)
 }

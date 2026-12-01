@@ -8,6 +8,7 @@ import type { CommandHandler } from '../../core/commands.ts'
 import type { Command, Faction, GameState } from '../../core/types.ts'
 import { addResources } from '../economy/income.ts'
 import { applyBattleResult } from '../battle/apply.ts'
+import { createRng } from '../../core/rng.ts'
 import { npcUnits, ownUnits, validateDeploy, type NpcMember } from '../battle/deploy.ts'
 import { simulateBattle } from '../battle/simulate.ts'
 import type { BattleLog, BattleSetup, Tactic } from '../battle/types.ts'
@@ -52,7 +53,7 @@ export function validateGym(state: GameState, cmd: ChallengeGym, content: Conten
   return autoClears(f, gym, content) ? null : validateDeploy(state, cmd.faction, cmd.units, 'league', content)
 }
 
-function battleSetup(state: GameState, faction: string, tactic: Tactic, units: ChallengeGym['units'], npc: NpcMember[], npcTactic: Tactic, prefix: string, content: ContentPack): BattleSetup {
+export function battleSetup(state: GameState, faction: string, tactic: Tactic, units: ChallengeGym['units'], npc: NpcMember[], npcTactic: Tactic, prefix: string, content: ContentPack): BattleSetup {
   const f = factionOf(state, faction)
   return {
     kind: 'league',
@@ -95,6 +96,30 @@ export function challengeGymWithLogs(state: GameState, cmd: ChallengeGym, conten
   const out = simulateBattle(setup, s.rng, content)
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)
   return { state: out.log.result.winner === 'attacker' ? win(s, false) : fail(s, cmd.faction, `gym:${gym.id}`, content, 'gym'), logs: [out.log] }
+}
+
+/** The gym battle `faction` would fight now (AI prediction, A3); null when the gym clears itself. */
+export function gymSetup(state: GameState, faction: string, gymId: string, tactic: Tactic, units: ChallengeGym['units'], content: ContentPack): BattleSetup | null {
+  const gym = findGym(gymId, content)!
+  const f = factionOf(state, faction)
+  if (autoClears(f, gym, content)) return null
+  return battleSetup(state, faction, tactic, units, gymTeam(gym, f.badges, f.trainerId, content.balance).members, 'defensive', `gym-${gym.id}`, content)
+}
+
+/**
+ * The elite four and champion battles as the faction can know them in advance (AI prediction):
+ * seeded "one of" picks are resolved with a fixed public seed, not the game's RNG (A9).
+ */
+export function leagueSetups(state: GameState, faction: string, tactic: Tactic, units: ChallengeLeague['units'], content: ContentPack): BattleSetup[] {
+  const f = factionOf(state, faction)
+  const league = content.leagues[f.id]!
+  const L = content.balance.league
+  const opponents = [...league.eliteFour.map(m => ({ team: m.team, levels: L.eliteFourLevels })), { team: league.champions[f.trainerId]!.team, levels: L.championLevels }]
+  return opponents.map((o, i) => {
+    const team = resolveTeam(o.team, createRng(0), f.starterSpecies)
+    const levels = spreadLevels(o.levels, team.members.length)
+    return battleSetup(state, faction, tactic, units, team.members.map((m, k) => ({ ...m, level: levels[k]! })), 'type-advantage', `league-${i}`, content)
+  })
 }
 
 export function validateLeague(state: GameState, cmd: ChallengeLeague, content: ContentPack): string | null {
