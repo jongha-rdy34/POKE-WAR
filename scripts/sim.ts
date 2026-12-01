@@ -113,7 +113,12 @@ function run(pack: ContentPack): Run {
   const region = pack.regions[0]!
   const trainer = pack.trainers.find(t => t.region === region.id)!
   const created = newGame({ seed, playerRegion: region.id, playerTrainer: trainer.id, gender: 'male', length, starterChoice: trainer.starters.choice[0] }, pack)
-  let state: GameState = { ...created, factions: created.factions.map(f => ({ ...f, controller: 'ai' as const, badges })) }
+  // --badges N: a head start of N badges counts the first N gyms (by unlock order) as beaten.
+  const headStart = (id: string) => [...(pack.leagues[id]?.gyms ?? [])].sort((a, b) => a.unlockBadges - b.unlockBadges).slice(0, badges).map(g => g.id)
+  let state: GameState = {
+    ...created,
+    factions: created.factions.map(f => ({ ...f, controller: 'ai' as const, badges, league: { ...f.league, gymsBeaten: headStart(f.id) } })),
+  }
   const perTurn: number[] = []
   const levels: Record<string, number[]> = {}
   const maxLevel: Record<string, number[]> = {}
