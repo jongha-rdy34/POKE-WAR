@@ -445,7 +445,7 @@
   },
   "unrest": {
     "occupiedStart": 50,
-    "monthly": { "occupiedDecay": 5, "berryShortage": 10, "nonChampionInvasion": 15, "leagueWin": 20, "peaceful": 3 },
+    "monthly": { "occupiedDecay": 5, "garrisonedDecay": 2, "berryShortage": 10, "nonChampionInvasion": 15, "leagueWin": 20, "peaceful": 3 },
     "rebelThreshold": 30,
     "defectThreshold": 10,
     "rebels": { "size": 6, "levelRatio": 0.9, "suppressBonus": 10 }

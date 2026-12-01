@@ -398,6 +398,8 @@ export const Balance = z.object({
     monthly: z.object({
       /** Per occupied node (averaged over the region); trainer abilities may override for ports / non-ports. */
       occupiedDecay: NonNeg,
+      /** Occupied node with a squad of the faction stationed there (user decision). */
+      garrisonedDecay: NonNeg,
       berryShortage: NonNeg,
       nonChampionInvasion: NonNeg,
       leagueWin: NonNeg,

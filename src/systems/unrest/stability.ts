@@ -3,7 +3,7 @@
  * Home region starts at balance.economy.stability.start (70), an occupied region at
  * balance.unrest.occupiedStart (50) when the faction first takes a node there.
  * Month end (stability-tension phase), for every region a faction holds:
- *   − occupied decay (per occupied node, averaged; Maxie: non-port 3, Archie: port 0)
+ *   − occupied decay (per occupied node, averaged; Maxie: non-port 3, Archie: port 0; a stationed squad: 2)
  *   − berry shortage this month, − non-champion invasion this month (home region)
  *   + league win this month (home region), + peaceful month (Silver −30%)
  * Below 50 production −25% (economy), below 30 rebels rise, below 10 a node defects (./rebels.ts).
@@ -34,12 +34,14 @@ export function syncStabilityRegions(state: GameState, content: ContentPack): Ga
 }
 
 /** Decay of one occupied node for this faction (trainer abilities from balance.trainers). */
-function nodeDecay(f: Faction, port: boolean, content: ContentPack): number {
+function nodeDecay(f: Faction, port: boolean, garrisoned: boolean, content: ContentPack): number {
   const t = content.balance.trainers[f.trainerId] ?? {}
-  const base = content.balance.unrest.monthly.occupiedDecay
-  if (port && t.portOccupiedDecay !== undefined) return t.portOccupiedDecay
-  if (!port && t.occupiedStabilityDecay !== undefined) return t.occupiedStabilityDecay
-  return base
+  const M = content.balance.unrest.monthly
+  let decay = M.occupiedDecay
+  if (port && t.portOccupiedDecay !== undefined) decay = t.portOccupiedDecay
+  if (!port && t.occupiedStabilityDecay !== undefined) decay = t.occupiedStabilityDecay
+  // A squad stationed there eases it (user decision); the better of the two values applies.
+  return garrisoned ? Math.min(decay, M.garrisonedDecay) : decay
 }
 
 /** This month's stability delta per region for a faction. */
@@ -58,7 +60,8 @@ export function monthlyDelta(state: GameState, f: Faction, content: ContentPack)
     let d = 0
     if (region !== f.id) {
       const nodes = state.nodes.filter(n => n.owner === f.id && n.regionId === region)
-      if (nodes.length) d -= nodes.reduce((a, n) => a + nodeDecay(f, !!content.nodeIndex[n.id]?.node.port, content), 0) / nodes.length
+      const guarded = new Set(f.squads.filter(q => !q.voyage).map(q => q.nodeId))
+      if (nodes.length) d -= nodes.reduce((a, n) => a + nodeDecay(f, !!content.nodeIndex[n.id]?.node.port, guarded.has(n.id), content), 0) / nodes.length
     } else {
       d -= nonChampionInvasions * M.nonChampionInvasion
       d += leagueWins * M.leagueWin

@@ -58,6 +58,20 @@ describe('U-1 stability per faction × region', () => {
     expect(monthlyDelta(archieLand, fac(archieLand, 'hoenn'), pack).johto).toBe(-U.monthly.occupiedDecay + U.monthly.peaceful)
   })
 
+  it('a squad stationed on an occupied node eases its decay to 2; the better of ability and garrison wins', () => {
+    const squad = (s: GameState, id: string, node: string): GameState => ({ ...s, factions: s.factions.map(f => (f.id === id ? { ...f, squads: [{ id: `sq-${id}-1`, nodeId: node, pokemonIds: [f.pokemon[0]!.id], movedTurn: null, voyage: null }] } : f)) })
+    const red = syncStabilityRegions(give(game(), 'new-bark-town', 'kanto'), pack)
+    const g = squad(red, 'kanto', 'new-bark-town')
+    expect(monthlyDelta(g, fac(g, 'kanto'), pack).johto).toBe(-U.monthly.garrisonedDecay + U.monthly.peaceful)
+    // Archie's port (0) stays 0 with a squad; Maxie's non-port 3 becomes 2.
+    const archie = syncStabilityRegions(give(game('archie', 'hoenn', undefined), 'olivine-city', 'hoenn'), pack)
+    const a = squad(archie, 'hoenn', 'olivine-city')
+    expect(monthlyDelta(a, fac(a, 'hoenn'), pack).johto).toBe(0 + U.monthly.peaceful)
+    const maxie = syncStabilityRegions(give(game('maxie', 'hoenn', undefined), 'new-bark-town', 'hoenn'), pack)
+    const m = squad(maxie, 'hoenn', 'new-bark-town')
+    expect(monthlyDelta(m, fac(m, 'hoenn'), pack).johto).toBe(-U.monthly.garrisonedDecay + U.monthly.peaceful)
+  })
+
   it('stays within 0..100 and logs changes', () => {
     let s = setStab(game(), 'kanto', { kanto: 99 })
     s = updateStability(s, pack)

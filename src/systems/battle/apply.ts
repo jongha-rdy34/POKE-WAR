@@ -94,7 +94,8 @@ export function applyBattleResult(state: GameState, log: BattleLog, sides: Recor
       s = gainExp(s, factionId, mon.id, exp, content, true)
     }
   }
-  const counts = log.kind !== 'mock'
+  // World tension counts war only (invasions, rebel and uprising suppression); league and mock battles do not (user decision, phase 5).
+  const counts = log.kind === 'war'
   return {
     ...s,
     tension: counts ? addTension(s.tension, log, content) : s.tension,
