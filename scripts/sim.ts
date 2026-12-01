@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { serialize } from '../src/core/serialize.ts'
+import { playAiTurn } from '../src/ai/index.ts'
 import { advanceMonth, newGame } from '../src/systems/index.ts'
 import type { GameLength, GameState } from '../src/core/types.ts'
 import { parseContentPack, type ContentPack } from '../src/content/load.ts'
@@ -40,7 +41,7 @@ function run(pack: ContentPack): { state: GameState; perTurn: number[] } {
   const perTurn: number[] = []
   for (let i = 0; i < turns && state.status === 'playing'; i++) {
     const t0 = performance.now()
-    state = advanceMonth(state, pack)
+    state = advanceMonth(playAiTurn(state, pack), pack)
     perTurn.push(performance.now() - t0)
   }
   return { state, perTurn }
@@ -58,7 +59,13 @@ const summary = {
   seed,
   turns: state.turn,
   status: state.status,
-  factions: state.factions.map(f => ({ id: f.id, trainer: f.trainerId, nodes: state.nodes.filter(n => n.owner === f.id).length })),
+  factions: state.factions.map(f => ({
+    id: f.id,
+    trainer: f.trainerId,
+    nodes: state.nodes.filter(n => n.owner === f.id).length,
+    pokemon: f.pokemon.length,
+    ...f.resources,
+  })),
   stateHash,
   ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...perTurn)) },
   deterministic,

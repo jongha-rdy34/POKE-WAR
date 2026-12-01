@@ -2,6 +2,7 @@ import type { ContentPack } from '../../content/load.ts'
 import { calendar } from '../../core/turn.ts'
 import type { Command, GameState } from '../../core/types.ts'
 import { Buildings } from '../panels/Buildings.tsx'
+import { Encounters } from '../modals/Encounter.tsx'
 import { Roster } from '../panels/Roster.tsx'
 
 interface Props {
@@ -41,6 +42,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand }: Props
         </p>
       )}
 
+      {player && <Encounters content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <Roster content={content} faction={player} onCommand={onCommand} />}
       {player && <Buildings content={content} game={game} faction={player} onCommand={onCommand} />}
 

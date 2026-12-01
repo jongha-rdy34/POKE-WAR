@@ -68,6 +68,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     factions,
     nodes,
     nextPokemonId: 1,
+    encounters: [],
     log: [{ turn: 0, type: 'game-started', seed: opts.seed, playerFaction: playerRegion.id }],
   }
 }

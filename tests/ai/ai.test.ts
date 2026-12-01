@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest'
+import { playAiTurn } from '../../src/ai/index.ts'
+import { newGame } from '../../src/systems/index.ts'
+import { miniPack } from '../helpers.ts'
+
+const pack = miniPack()
+const start = () => newGame({ seed: 4, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
+
+describe('placeholder AI', () => {
+  it('resolves every AI encounter and leaves the player alone', () => {
+    const s = playAiTurn(start(), pack)
+    expect(s.encounters.filter(e => e.faction === 'johto')).toHaveLength(0)
+    expect(s.encounters.filter(e => e.faction === 'kanto').length).toBeGreaterThan(0)
+  })
+
+  it('never spends below zero pokeballs', () => {
+    let s = start()
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, resources: { ...f.resources, pokeballs: 1 } } : f)) }
+    s = playAiTurn(s, pack)
+    expect(s.factions.find(f => f.id === 'johto')!.resources.pokeballs).toBe(0)
+  })
+})

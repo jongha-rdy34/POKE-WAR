@@ -55,6 +55,16 @@ export interface MapNode {
   owner: FactionId | null
 }
 
+export interface Encounter {
+  id: string
+  faction: FactionId
+  nodeId: NodeId
+  species: string
+  level: number
+  /** Guaranteed-capture event (SPEC 확정 포획 이벤트). */
+  guaranteed: boolean
+}
+
 export type GameStatus = 'playing' | 'ended'
 
 export interface GameState {
@@ -69,6 +79,8 @@ export interface GameState {
   nodes: MapNode[]
   /** Counter for PokemonInstance ids (`pk-<n>`). */
   nextPokemonId: number
+  /** Wild encounters open this month; unresolved ones expire at month end. */
+  encounters: Encounter[]
   log: GameEvent[]
 }
 
@@ -80,6 +92,8 @@ export type Command =
   | { type: 'pass'; faction: FactionId }
   | { type: 'upgrade-building'; faction: FactionId; building: string }
   | { type: 'release-pokemon'; faction: FactionId; pokemonId: string }
+  | { type: 'attempt-capture'; faction: FactionId; encounterId: string }
+  | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
 
 export type TurnPhase = 'income' | 'events' | 'movement-battle' | 'stability-tension' | 'quests-victory'
 
@@ -94,4 +108,7 @@ export type GameEvent =
   | { turn: number; type: 'pokemon-added'; faction: FactionId; pokemonId: string; species: string; level: number }
   | { turn: number; type: 'roster-full'; faction: FactionId; species: string }
   | { turn: number; type: 'pokemon-released'; faction: FactionId; pokemonId: string }
+  | { turn: number; type: 'capture-succeeded'; faction: FactionId; species: string; level: number; pokemonId: string }
+  | { turn: number; type: 'capture-failed'; faction: FactionId; species: string; level: number }
+  | { turn: number; type: 'encounters-expired'; faction: FactionId; count: number }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' }

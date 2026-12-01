@@ -227,6 +227,13 @@
   "baseCap": 40,
   "capPerBadge": 2
  },
+ "capture": {
+  "encountersPerMonth": 3,
+  "guaranteedEventChance": 0.15,
+  "wildLevelPerMonth": 1.2,
+  "maxLevelSpread": 10,
+  "ballModifier": 2.0
+ },
  "moves": {
   "range": {
    "melee": 1,
@@ -251,6 +258,9 @@
  "regions": {
   "kanto": {
    "expBonus": 0.2
+  },
+  "johto": {
+   "captureBonus": 0.15
   }
  }
 }

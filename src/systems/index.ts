@@ -6,22 +6,27 @@ import { advanceTurn, type TurnHooks } from '../core/turn.ts'
 import type { Command, GameState } from '../core/types.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
 import { collectIncome, payUpkeep } from './economy/income.ts'
+import { attemptCapture, generateEncounters, skipEncounter } from './roster/capture.ts'
 import { releasePokemon } from './roster/pokemon.ts'
 import { grantStarters } from './roster/starters.ts'
 
 export const SYSTEM_HOOKS: TurnHooks = {
   income: [(s, c) => collectIncome(s, c, buildingYield), payUpkeep],
+  // Encounters for the month that starts after this one.
+  events: [(s, c) => generateEncounters(s, c, s.turn + 1)],
 }
 
 export const COMMAND_HANDLERS: CommandHandlers = {
   ...CORE_HANDLERS,
   'upgrade-building': upgradeBuilding,
   'release-pokemon': releasePokemon,
+  'attempt-capture': attemptCapture,
+  'skip-encounter': skipEncounter,
 }
 
 /** Full new game: core state + starting pokemon. UI and sim use this; throws GameSetupError on bad options. */
 export function newGame(opts: NewGameOptions, content: ContentPack): GameState {
-  return grantStarters(createGame(opts, content), opts, content)
+  return generateEncounters(grantStarters(createGame(opts, content), opts, content), content, 0)
 }
 
 /** Ends the month with every system active. */

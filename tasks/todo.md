@@ -165,9 +165,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T13: 포획
 **Description:** 지배 중인 거점의 출현표에서 월 3회 랜덤 조우를 만든다(진영 전체 기준). 야생 레벨은 기본 레벨 + 경과 개월 × 1.2다. 포획 확률은 종의 포획률 × 볼 보정이다. 확정 포획 이벤트는 월간 이벤트 풀에서 약 15%로 발생한다. 명령은 포획 시도와 넘기기 두 가지다. UI는 조우 모달이다.
 **Acceptance criteria:**
-- [ ] 같은 시드에서 조우 결과가 재현된다
-- [ ] 시드 1000개 통계로 볼 보정과 포획률의 방향성을 검증한다
-- [ ] 몬스터볼을 쓰고, 부족하면 거부된다
+- [x] 같은 시드에서 조우 결과가 재현된다
+- [x] 시드 1000개 통계로 볼 보정과 포획률의 방향성을 검증한다
+- [x] 몬스터볼을 쓰고, 부족하면 거부된다
 **Verification:** `npm test -- capture`, UI에서 조우와 포획 확인
 **Dependencies:** T10, T12
 **Files:** `src/systems/roster/capture.ts`, `tests/systems/capture.test.ts`, `src/ui/modals/Encounter.tsx`

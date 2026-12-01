@@ -28,7 +28,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .buildings th, .buildings td { text-align: left; padding: 4px 6px; border-top: 1px solid #eef0f3; }
 .buildings .blocker { margin-left: 6px; color: #8a5a00; }
 .roster { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 12px; }
-.roster li { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; white-space: nowrap; }
+.roster li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 0.9rem; min-width: 0; }
+.roster li > span { white-space: nowrap; }
+.encounters .roster { grid-template-columns: 1fr; }
 .roster img { image-rendering: pixelated; background: #eef0f3; border-radius: 6px; }
 .mon-name { font-weight: 600; }
-button.small { padding: 2px 8px; font-size: 0.8rem; margin-left: auto; }
+button.small { padding: 2px 8px; font-size: 0.8rem; }
+.roster li button.small:first-of-type { margin-left: auto; }
+.enc-result { font-weight: 600; }

@@ -20,6 +20,8 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('pass'), faction: Id }),
   z.object({ type: z.literal('upgrade-building'), faction: Id, building: z.string() }),
   z.object({ type: z.literal('release-pokemon'), faction: Id, pokemonId: z.string() }),
+  z.object({ type: z.literal('attempt-capture'), faction: Id, encounterId: z.string() }),
+  z.object({ type: z.literal('skip-encounter'), faction: Id, encounterId: z.string() }),
 ]) satisfies z.ZodType<Command>
 
 const EventSchema = z.discriminatedUnion('type', [
@@ -33,6 +35,9 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('pokemon-added'), faction: Id, pokemonId: Id, species: Id, level: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('roster-full'), faction: Id, species: Id }),
   z.object({ turn: z.number().int(), type: z.literal('pokemon-released'), faction: Id, pokemonId: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('capture-succeeded'), faction: Id, species: Id, level: z.number().int(), pokemonId: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('capture-failed'), faction: Id, species: Id, level: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('encounters-expired'), faction: Id, count: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.literal('length-reached') }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -63,6 +68,9 @@ export const GameStateSchema = z.object({
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable() })),
   nextPokemonId: z.number().int().positive(),
+  encounters: z.array(z.object({
+    id: Id, faction: Id, nodeId: Id, species: Id, level: z.number().int().min(1).max(100), guaranteed: z.boolean(),
+  })),
   log: z.array(EventSchema),
 }) satisfies z.ZodType<GameState>
 

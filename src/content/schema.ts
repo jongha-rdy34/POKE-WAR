@@ -216,6 +216,18 @@ export const Balance = z.object({
     baseCap: z.number().int().positive(),
     capPerBadge: z.number().int().min(0),
   }),
+  capture: z.object({
+    /** Random encounters per faction per month (from owned nodes' tables). */
+    encountersPerMonth: z.number().int().min(0),
+    /** Chance per faction per month of one extra guaranteed-capture encounter. */
+    guaranteedEventChance: z.number().min(0).max(1),
+    /** Wild level = base + floor(monthsElapsed × this). */
+    wildLevelPerMonth: NonNeg,
+    /** Base level is drawn from [min, min(max, min + spread)] (keeps fishing slots from skewing levels). */
+    maxLevelSpread: z.number().int().min(0),
+    /** Success = captureRate/255 × ballModifier × (1 + region captureBonus), capped at 1. */
+    ballModifier: z.number().positive(),
+  }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */
