@@ -8,5 +8,11 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    coverage: {
+      provider: 'v8',
+      // SPEC Testing Strategy: src/core and src/systems ≥ 80% lines.
+      include: ['src/core/**', 'src/systems/**', 'src/content/**'],
+      thresholds: { 'src/core/**': { lines: 80 }, 'src/systems/**': { lines: 80 } },
+    },
   },
 })
