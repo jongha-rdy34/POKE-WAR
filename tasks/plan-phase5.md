@@ -1,6 +1,6 @@
 # Implementation Plan: POKE-WAR V1 — Phase 5 (분란·봉기 + 트레이너)
 
-- 상태: **초안. 사용자 검토 대기**
+- 상태: **승인 (2026-12-01, 기본값 U1~U9·T1~T7 그대로, 트레이너 문서 기준)**
 - Source spec:
   - `spec/SPEC.md`: 안정도·긴장도 행, 성공 기준 6·7
   - `docs/design/01-concept.md`: 분란 ①②
