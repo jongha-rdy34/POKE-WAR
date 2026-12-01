@@ -18,6 +18,8 @@ export function readContentDir(dir: string): RawContentPack {
     ...(existsSync(join(dir, 'custom-species.json')) ? { customSpecies: readJson(join(dir, 'custom-species.json')) } : {}),
     ...(existsSync(join(dir, 'rebels.json')) ? { rebels: readJson(join(dir, 'rebels.json')) } : {}),
     ...(existsSync(join(dir, 'legends.json')) ? { legends: readJson(join(dir, 'legends.json')) } : {}),
+    ...(existsSync(join(dir, 'special-bosses.json')) ? { bosses: readJson(join(dir, 'special-bosses.json')) } : {}),
+    ...(existsSync(join(dir, 'quests.json')) ? { quests: readJson(join(dir, 'quests.json')) } : {}),
     moves: readJson(join(dir, 'generated/moves.json')),
     encounters: readJson(join(dir, 'generated/encounters.json')),
     movesByType: readJson(join(dir, 'moves-by-type.json')),

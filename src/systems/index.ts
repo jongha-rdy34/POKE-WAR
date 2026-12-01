@@ -8,6 +8,7 @@ import { mockBattle } from './battle/mock.ts'
 import { invade, landVoyages } from './conquest/invade.ts'
 import { disbandSquad, formSquad, moveSquad, setSquad } from './conquest/squads.ts'
 import { checkVictory } from './conquest/victory.ts'
+import { advanceQuests, challengeBoss, initialQuest } from './trainers/quests.ts'
 import { checkRebels } from './unrest/rebels.ts'
 import { updateStability } from './unrest/stability.ts'
 import { checkUprisings } from './unrest/uprising.ts'
@@ -31,8 +32,8 @@ export const SYSTEM_HOOKS: TurnHooks = {
   'movement-battle': [landVoyages, idleTraining, specialEvolutions, monthlyRecovery],
   // Stability, then rebels (phase 5A).
   'stability-tension': [updateStability, checkRebels, checkUprisings],
-  // Capitals, conquest and the final score (phase 4C).
-  'quests-victory': [checkVictory],
+  // Quests (phase 5C), then capitals, conquest and the final score (phase 4C).
+  'quests-victory': [advanceQuests, checkVictory],
 }
 
 export const COMMAND_HANDLERS: CommandHandlers = {
@@ -53,11 +54,14 @@ export const COMMAND_HANDLERS: CommandHandlers = {
   'disband-squad': disbandSquad,
   'move-squad': moveSquad,
   invade,
+  'challenge-boss': challengeBoss,
 }
 
 /** Full new game: core state + starting pokemon. UI and sim use this; throws GameSetupError on bad options. */
 export function newGame(opts: NewGameOptions, content: ContentPack): GameState {
-  return generateEncounters(grantStarters(createGame(opts, content), opts, content), content, 0)
+  const created = createGame(opts, content)
+  const withQuests = { ...created, factions: created.factions.map(f => ({ ...f, quest: initialQuest(f.trainerId, content) })) }
+  return generateEncounters(grantStarters(withQuests, opts, content), content, 0)
 }
 
 /** Ends the month with every system active. */

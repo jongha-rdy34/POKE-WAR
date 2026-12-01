@@ -5,7 +5,7 @@
 import { z } from 'zod'
 import {
   Balance, BuildingDef, Connections, League, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
-  Legends, RebelGroup, Species, Trainer,
+  Legends, Quest, RebelGroup, SpecialBoss, Species, Trainer,
   type Edge, type RegionNode,
 } from './schema.ts'
 
@@ -17,6 +17,9 @@ export interface RawContentPack {
   rebels?: unknown
   /** Legend roles (phase 5B); absent = none. */
   legends?: unknown
+  /** Special bosses and trainer quests (phase 5C); absent = none. */
+  bosses?: unknown
+  quests?: unknown
   moves: unknown
   movesByType: unknown
   moveOverrides: unknown
@@ -50,6 +53,8 @@ export interface ContentPack {
   capitals: Record<string, string>
   rebels: RebelGroup[]
   legends: Legends
+  bosses: SpecialBoss[]
+  quests: Quest[]
 }
 
 export class ContentError extends Error {
@@ -91,7 +96,10 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const leagueList = raw.leagues.map((l, i) => check(League, l, `leagues[${i}]`)).filter(l => l !== undefined)
   const balance = check(Balance, raw.balance, 'balance')
   const rebels = raw.rebels === undefined ? [] : (check(z.array(RebelGroup), raw.rebels, 'rebels') ?? [])
-  const legends: Legends = raw.legends === undefined ? { uprisingCandidates: [] } : (check(Legends, raw.legends, 'legends') ?? { uprisingCandidates: [] })
+  const noLegends: Legends = { uprisingCandidates: [], championCapture: [] }
+  const legends: Legends = raw.legends === undefined ? noLegends : (check(Legends, raw.legends, 'legends') ?? noLegends)
+  const bosses = raw.bosses === undefined ? [] : (check(z.array(SpecialBoss), raw.bosses, 'bosses') ?? [])
+  const quests = raw.quests === undefined ? [] : (check(z.array(Quest), raw.quests, 'quests') ?? [])
 
   // Abort before cross-reference checks if shapes are wrong (avoids noisy follow-ups).
   if (issues.length > 0 || !balance) throw new ContentError(issues)
@@ -225,10 +233,28 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     g.species.forEach((sp, j) => { if (!species[sp]) issues.push(`rebels[${i}].species[${j}]: unknown species "${sp}"`) })
     for (const t of [...(g.onlyTrainers ?? []), ...(g.excludeTrainers ?? [])]) if (!trainers.some(x => x.id === t)) issues.push(`rebels[${i}]: unknown trainer "${t}"`)
   })
+  legends.championCapture.forEach((sp, j) => { if (!species[sp]) issues.push(`legends.championCapture[${j}]: unknown species "${sp}"`) })
+  bosses.forEach((b, i) => {
+    if (b.nodeId && !nodeIndex[b.nodeId]) issues.push(`bosses[${i}].nodeId: unknown node "${b.nodeId}"`)
+    for (const e of b.team) for (const sp of typeof e === 'string' ? [e] : 'oneOf' in e ? e.oneOf : 'shiny' in e ? [e.species] : Object.values(e.counterStarter)) if (!species[sp]) issues.push(`bosses[${i}].team: unknown species "${sp}"`)
+  })
+  const drops = new Set(bosses.flatMap(b => (b.drops ? [b.drops] : [])))
+  quests.forEach((q, i) => {
+    if (!trainers.some(t => t.id === q.trainer)) issues.push(`quests[${i}].trainer: unknown trainer "${q.trainer}"`)
+    if (!species[q.reward]) issues.push(`quests[${i}].reward: unknown species "${q.reward}"`)
+    q.steps.forEach((st, j) => {
+      if (st.type === 'defeat-bosses') for (const b of st.bosses) if (!bosses.some(x => x.id === b)) issues.push(`quests[${i}].steps[${j}]: unknown boss "${b}"`)
+      if (st.type === 'offer-item' && !drops.has(st.item)) issues.push(`quests[${i}].steps[${j}]: no boss drops "${st.item}"`)
+      if (st.type === 'forced-hideouts') {
+        if (!rebels.some(g => g.id === st.group)) issues.push(`quests[${i}].steps[${j}]: unknown rebel group "${st.group}"`)
+        for (const n of st.nodes) if (!nodeIndex[n]) issues.push(`quests[${i}].steps[${j}]: unknown node "${n}"`)
+      }
+    })
+  })
   legends.uprisingCandidates.forEach((sp, j) => { if (!species[sp]) issues.push(`legends.uprisingCandidates[${j}]: unknown species "${sp}"`) })
   if (issues.length > 0) throw new ContentError(issues)
 
-  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals, rebels, legends }
+  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals, rebels, legends, bosses, quests }
 }
 
 function indexUnique<T extends { id: string }>(items: T[], root: string, issues: string[]): Record<string, T> {

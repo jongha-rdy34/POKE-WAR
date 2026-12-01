@@ -223,6 +223,7 @@ const summary = {
   uprisingsEnded: state.log.filter(e => e.type === 'uprising-ended').map(e => e.turn + 1),
   legends: state.legends,
   rebellions: state.rebellions.length,
+  unownedNodes: state.nodes.filter(n => n.owner === null).length,
   ballSupply: Object.fromEntries(Object.entries(ballSupply(state)).map(([id, b]) => [id, { ...b, slotsY1: result.slots[id] ?? 0 }])),
   stateHash,
   ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...result.perTurn)) },

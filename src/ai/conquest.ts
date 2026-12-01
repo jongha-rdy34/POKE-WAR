@@ -85,9 +85,9 @@ function targetsFrom(s: GameState, content: ContentPack, f: Faction, node: NodeI
     const owner = ownerOf(s, n)
     if (owner === f.id) return false
     // Own rebels may always be put down (phase 5A).
-    if (s.rebellions.some(r => r.nodeId === n && (r.against === f.id || r.kind !== 'rebels'))) return true
+    if (s.rebellions.some(r => r.nodeId === n && (r.against === f.id || r.kind === 'uprising' || r.kind === 'great-uprising'))) return true
     // Truce during an uprising: no attacks on other factions (U8).
-    if (owner !== null && s.rebellions.some(r => r.kind !== 'rebels')) return false
+    if (owner !== null && s.rebellions.some(r => (r.kind === 'uprising' || r.kind === 'great-uprising'))) return false
     return content.nodeIndex[n]!.regionId === f.id || f.league.eliteFourCleared
   })
   const capital = content.capitals[f.id]
@@ -118,7 +118,7 @@ export function playConquest(state: GameState, content: ContentPack, faction: Fa
   let s = state
   const f0 = factionOf(s, faction)
   const ownLost = s.nodes.some(n => n.regionId === faction && n.owner !== faction)
-  const rebels = s.rebellions.some(r => r.against === faction || r.kind !== 'rebels')
+  const rebels = s.rebellions.some(r => r.against === faction || (r.kind === 'uprising' || r.kind === 'great-uprising'))
   if (f0.defeated || (!f0.league.eliteFourCleared && !ownLost && !rebels)) return s
   s = fillSquads(s, content, faction)
   s = refreshStrike(s, content, faction)

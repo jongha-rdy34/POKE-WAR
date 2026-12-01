@@ -43,6 +43,7 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('disband-squad'), faction: Id, squadId: z.string() }),
   z.object({ type: z.literal('move-squad'), faction: Id, squadId: z.string(), to: z.string() }),
   z.object({ type: z.literal('invade'), faction: Id, squadId: z.string(), target: z.string(), tactic: Tactic, units: z.array(Deploy) }),
+  z.object({ type: z.literal('challenge-boss'), faction: Id, bossId: z.string(), tactic: Tactic, units: z.array(Deploy) }),
   z.object({
     type: z.literal('mock-battle'), faction: Id, tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']),
     units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })),
@@ -92,6 +93,11 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('uprising-started'), kind: z.enum(['minor', 'great']), nodes: z.array(Id), legend: Id.nullable(), tension: z.number() }),
   z.object({ turn: z.number().int(), type: z.literal('uprising-ended'), faction: Id, tension: z.number() }),
   z.object({ turn: z.number().int(), type: z.literal('legend-claimed'), faction: Id, species: Id, via: z.string() }),
+  z.object({ turn: z.number().int(), type: z.literal('hideouts-appeared'), faction: Id, group: Id, nodes: z.array(Id) }),
+  z.object({ turn: z.number().int(), type: z.literal('boss-appeared'), faction: Id, boss: Id, nodeId: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('boss-defeated'), faction: Id, boss: Id, item: Id.nullable() }),
+  z.object({ turn: z.number().int(), type: z.literal('quest-step'), faction: Id, quest: Id, step: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('quest-completed'), faction: Id, quest: Id, reward: Id, substitute: z.boolean() }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.enum(['length-reached', 'conquest', 'defeat']), winner: Id.nullable().optional() }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -145,6 +151,10 @@ export const GameStateSchema = z.object({
     defeated: z.boolean(),
     dex: z.array(Id).max(10_000),
     stability: z.record(Id, z.number().min(0).max(100)),
+    quest: z.object({
+      id: Id, step: z.number().int().min(0).max(100), done: z.boolean(), items: z.array(Id).max(100),
+      bossesDefeated: z.array(Id).max(100), hideoutsSpawned: z.boolean(),
+    }).nullable(),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1).max(100) })),
   nextPokemonId: z.number().int().positive().max(MAX_VALUE),
@@ -156,7 +166,7 @@ export const GameStateSchema = z.object({
   }).nullable(),
   rebellions: z.array(z.object({
     id: Id,
-    kind: z.enum(['rebels', 'uprising', 'great-uprising']),
+    kind: z.enum(['rebels', 'uprising', 'great-uprising', 'hideout']),
     group: Id,
     nodeId: Id,
     against: Id.nullable(),

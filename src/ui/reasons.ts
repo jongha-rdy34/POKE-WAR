@@ -51,6 +51,9 @@ const REASONS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
   [/no territory to muster/, '부대를 편성할 거점이 없음'],
   [/faction is defeated/, '패배한 진영'],
   [/truce during an uprising/, '봉기 중 휴전'],
+  [/occupied by enemies/, '적이 점거한 거점(침공 필요)'],
+  [/boss .* is not available/, '지금은 도전할 수 없는 특수 보스'],
+  [/army must be at the boss node/, '본대가 멀리 있음'],
   [/already at max/, '최대치'],
 ]
 

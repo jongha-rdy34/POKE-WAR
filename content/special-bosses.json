@@ -1,0 +1,54 @@
+[
+  {
+    "id": "red",
+    "name": "레드",
+    "nodeId": "new-bark-town",
+    "team": [
+      "pikachu",
+      "espeon",
+      "snorlax",
+      "venusaur",
+      "charizard",
+      "blastoise"
+    ]
+  },
+  {
+    "id": "giovanni",
+    "name": "비주기",
+    "nodeId": "viridian-city",
+    "team": [
+      "persian",
+      "dugtrio",
+      "nidoqueen",
+      "nidoking",
+      "rhyperior",
+      "honchkrow"
+    ]
+  },
+  {
+    "id": "maxie",
+    "name": "마적",
+    "team": [
+      "mightyena",
+      "crobat",
+      "camerupt",
+      "torkoal",
+      "claydol",
+      "magcargo"
+    ],
+    "drops": "blue-orb"
+  },
+  {
+    "id": "archie",
+    "name": "아강",
+    "team": [
+      "mightyena",
+      "crobat",
+      "sharpedo",
+      "walrein",
+      "wailord",
+      "ludicolo"
+    ],
+    "drops": "red-orb"
+  }
+]

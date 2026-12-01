@@ -10,7 +10,7 @@ export function Stability({ content, game, faction }: { content: ContentPack; ga
     v < U.defectThreshold ? '거점 이탈 중' : v < U.rebelThreshold ? '반란 위험' : v < low ? '생산 −25%' : null
   const UP = content.balance.uprising
   const t = game.tension.value
-  const truce = game.rebellions.some(r => r.kind !== 'rebels')
+  const truce = game.rebellions.some(r => (r.kind === 'uprising' || r.kind === 'great-uprising'))
   return (
     <section className="panel" aria-labelledby="stability-title">
       <p className="tension">

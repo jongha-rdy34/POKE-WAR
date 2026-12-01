@@ -128,6 +128,7 @@ export const moveSquad: CommandHandler<MoveSquad> = {
     const sea = seaNeighbours(sq.nodeId, content).includes(cmd.to)
     if (!land && !sea) return `"${cmd.to}" is not adjacent to the squad`
     if (ownerOf(state, cmd.to) !== cmd.faction) return 'squads move only inside own territory (use invade)'
+    if (state.rebellions.some(r => r.nodeId === cmd.to)) return 'the node is occupied by enemies (use invade)'
     return null
   },
   apply(state, cmd, content) {

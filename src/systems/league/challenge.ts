@@ -11,6 +11,8 @@ import { applyBattleResult } from '../battle/apply.ts'
 import { npcUnits, ownUnits, validateDeploy } from '../battle/deploy.ts'
 import { simulateBattle } from '../battle/simulate.ts'
 import type { BattleLog, BattleSetup, Tactic } from '../battle/types.ts'
+import { abilityValue, factionModifiers } from '../trainers/abilities.ts'
+import { claimChampionLegend } from '../trainers/quests.ts'
 import { adjacentNodes } from './army.ts'
 import { gymTeam, resolveTeam, spreadLevels } from './teams.ts'
 
@@ -56,7 +58,7 @@ function battleSetup(state: GameState, faction: string, tactic: Tactic, units: C
   const f = factionOf(state, faction)
   return {
     kind: 'league',
-    attacker: { faction, commander: f.trainerId, tactic, modifiers: { damageDealt: 1, damageTaken: 1 }, units: ownUnits(state, faction, units) },
+    attacker: { faction, commander: f.trainerId, tactic, modifiers: factionModifiers(f, content), units: ownUnits(state, faction, units) },
     defender: { faction: null, commander: null, tactic: npcTactic, modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(npc, 'defender', 'league', prefix, content) },
   }
 }
@@ -83,7 +85,8 @@ export function challengeGymWithLogs(state: GameState, cmd: ChallengeGym, conten
     const next = patch(st, cmd.faction, f => ({
       ...f,
       badges: f.badges + 1,
-      resources: addResources(f.resources, content.balance.league.gymReward),
+      // Red: extra pokeballs per gym (gymRewardPokeballs).
+      resources: addResources(f.resources, addResources(content.balance.league.gymReward, { pokeballs: abilityValue(f, 'gymRewardPokeballs', content) })),
       league: { ...f.league, gymsBeaten: [...f.league.gymsBeaten, gym.id] },
     }))
     return { ...next, log: [...next.log, { turn: next.turn, type: 'gym-cleared', faction: cmd.faction, gymId: gym.id, leader: team.leader, badges: factionOf(next, cmd.faction).badges, auto }] }
@@ -127,6 +130,9 @@ export function challengeLeagueWithLogs(state: GameState, cmd: ChallengeLeague, 
     if (out.log.result.winner !== 'attacker') return { state: fail(s, cmd.faction, `league:${opp.name}`, content, 'league'), logs }
     if (opp.kind === 'e4') {
       s = patch(s, cmd.faction, f => ({ ...f, league: { ...f.league, eliteFourBest: Math.max(f.league.eliteFourBest, opp.index + 1) } }))
+      // Red: rare candy per elite four member (eliteFourRewardRareCandy).
+      const candy = abilityValue(factionOf(s, cmd.faction), 'eliteFourRewardRareCandy', content)
+      if (candy) s = patch(s, cmd.faction, f => ({ ...f, resources: addResources(f.resources, { [content.balance.roster.rareCandyResource]: candy }) }))
       s = { ...s, log: [...s.log, { turn: s.turn, type: 'elite-four-member-defeated', faction: cmd.faction, index: opp.index, name: opp.name }] }
       if (opp.index === 3) {
         s = patch(s, cmd.faction, f => ({ ...f, league: { ...f.league, eliteFourCleared: true } }))
@@ -135,6 +141,7 @@ export function challengeLeagueWithLogs(state: GameState, cmd: ChallengeLeague, 
     } else {
       s = patch(s, cmd.faction, f => ({ ...f, league: { ...f.league, champion: true } }))
       s = { ...s, log: [...s.log, { turn: s.turn, type: 'became-champion', faction: cmd.faction, defeated: opp.name }] }
+      s = claimChampionLegend(s, cmd.faction, content)
     }
   }
   return { state: s, logs }

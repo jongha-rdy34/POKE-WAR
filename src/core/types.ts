@@ -49,6 +49,8 @@ export interface Faction {
   capitalLostTurn: number | null
   /** Out of the game: issues no commands. */
   defeated: boolean
+  /** The trainer's quest progress (phase 5C), or null when the trainer has none. */
+  quest: QuestProgress | null
   /**
    * 도감: every species this faction has ever owned (caught, given, evolved into), sorted.
    * Kept after release; counts toward the final score (CX5).
@@ -58,13 +60,26 @@ export interface Faction {
   stability: Record<RegionId, number>
 }
 
+export interface QuestProgress {
+  id: string
+  /** Index of the current step (= steps.length when done). */
+  step: number
+  done: boolean
+  /** Quest items held (e.g. the red orb from Archie). */
+  items: string[]
+  bossesDefeated: string[]
+  /** Forced hideout event already happened. */
+  hideoutsSpawned: boolean
+}
+
 /**
  * Hostile neutral force holding a node (phase 5): rebels (stability < 30), defections (< 10),
  * uprisings of wild pokemon (5B). The node has no owner while it stands.
  */
 export interface Rebellion {
   id: string
-  kind: 'rebels' | 'uprising' | 'great-uprising'
+  /** hideout = forced quest event (T3): the node keeps its owner but is occupied (no production). */
+  kind: 'rebels' | 'uprising' | 'great-uprising' | 'hideout'
   /** Rebel group id (content/rebels.json) or 'wild' for uprisings. */
   group: string
   nodeId: NodeId
@@ -222,6 +237,7 @@ export type Command =
   | { type: 'disband-squad'; faction: FactionId; squadId: string }
   | { type: 'move-squad'; faction: FactionId; squadId: string; to: NodeId }
   | { type: 'invade'; faction: FactionId; squadId: string; target: NodeId; tactic: BattleTactic; units: DeployOrder[] }
+  | { type: 'challenge-boss'; faction: FactionId; bossId: string; tactic: BattleTactic; units: DeployOrder[] }
   /** Dev/demo: fight a sample army drawn from the faction's own encounter tables (T19). */
   | { type: 'mock-battle'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[]; enemyLevel?: number }
 
@@ -268,4 +284,9 @@ export type GameEvent =
   | { turn: number; type: 'uprising-started'; kind: 'minor' | 'great'; nodes: NodeId[]; legend: string | null; tension: number }
   | { turn: number; type: 'uprising-ended'; faction: FactionId; tension: number }
   | { turn: number; type: 'legend-claimed'; faction: FactionId; species: string; via: string }
+  | { turn: number; type: 'hideouts-appeared'; faction: FactionId; group: string; nodes: NodeId[] }
+  | { turn: number; type: 'boss-appeared'; faction: FactionId; boss: string; nodeId: NodeId }
+  | { turn: number; type: 'boss-defeated'; faction: FactionId; boss: string; item: string | null }
+  | { turn: number; type: 'quest-step'; faction: FactionId; quest: string; step: number }
+  | { turn: number; type: 'quest-completed'; faction: FactionId; quest: string; reward: string; substitute: boolean }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' | 'conquest' | 'defeat'; winner?: FactionId | null }

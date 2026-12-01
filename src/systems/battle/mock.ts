@@ -12,6 +12,7 @@ import { maxHp } from '../roster/stats.ts'
 import { applyBattleResult } from './apply.ts'
 import { validateDeploy } from './deploy.ts'
 import { simulateBattle } from './simulate.ts'
+import { factionModifiers } from '../trainers/abilities.ts'
 import type { BattleLog, BattleSetup, BattleUnitSetup, Cell } from './types.ts'
 
 type Mock = Extract<Command, { type: 'mock-battle' }>
@@ -48,7 +49,7 @@ export function mockBattleWithLog(state: GameState, cmd: Mock, content: ContentP
   const setup: BattleSetup = {
     kind: 'mock',
     attacker: {
-      faction: cmd.faction, commander: f.trainerId, tactic: cmd.tactic, modifiers: { damageDealt: 1, damageTaken: 1 },
+      faction: cmd.faction, commander: f.trainerId, tactic: cmd.tactic, modifiers: factionModifiers(f, content),
       units: cmd.units.map(u => {
         const mon = f.pokemon.find(p => p.id === u.pokemonId)!
         return { pokemonId: mon.id, species: mon.species, level: mon.level, hp: mon.hp, role: u.role, cell: u.cell }

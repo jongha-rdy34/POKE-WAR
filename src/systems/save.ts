@@ -10,6 +10,7 @@ import type { GameState } from '../core/types.ts'
 import { encounterGender, rosterCap, rosterCount, seededGender } from './roster/pokemon.ts'
 import { expForLevel, MAX_LEVEL } from './roster/exp.ts'
 import { maxHp } from './roster/stats.ts'
+import { initialQuest } from './trainers/quests.ts'
 
 /** Every way the state contradicts the content pack or the game's invariants (empty = valid). */
 export function saveIssues(state: GameState, content: ContentPack): string[] {
@@ -99,9 +100,9 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     if (!content.nodeIndex[r.nodeId]) bad(`${at}: unknown node "${r.nodeId}"`)
     if (rebelNodes.has(r.nodeId)) bad(`${at}: two forces on node "${r.nodeId}"`)
     rebelNodes.add(r.nodeId)
-    if (state.nodes.find(n => n.id === r.nodeId)?.owner) bad(`${at}: node "${r.nodeId}" still has an owner`)
+    if (r.kind !== 'hideout' && state.nodes.find(n => n.id === r.nodeId)?.owner) bad(`${at}: node "${r.nodeId}" still has an owner`)
     if (r.against !== null && !factionIds.has(r.against)) bad(`${at}: unknown faction "${r.against}"`)
-    if (r.kind === 'rebels' && !content.rebels.some(g => g.id === r.group)) bad(`${at}: unknown rebel group "${r.group}"`)
+    if ((r.kind === 'rebels' || r.kind === 'hideout') && !content.rebels.some(g => g.id === r.group)) bad(`${at}: unknown rebel group "${r.group}"`)
     for (const u of r.units) if (!content.species[u.species]) bad(`${at}: unknown species "${u.species}"`)
     if (r.legend !== null && !content.species[r.legend]) bad(`${at}: unknown legend "${r.legend}"`)
   }
@@ -117,6 +118,15 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     if (s && (s.isLegendary || s.isMythical)) legendCopies.set(p.species, (legendCopies.get(p.species) ?? 0) + 1)
   }
   for (const [sp, n] of legendCopies) if (n > 1) bad(`legend "${sp}" exists ${n} times`)
+  // Quests (phase 5C): the trainer's quest, a valid step, known bosses and items.
+  for (const f of state.factions) {
+    if (!f.quest) continue
+    const q = content.quests.find(x => x.id === f.quest!.id)
+    if (!q || q.trainer !== f.trainerId) { bad(`faction "${f.id}": quest "${f.quest.id}" does not belong to its trainer`); continue }
+    if (f.quest.step > q.steps.length || f.quest.done !== (f.quest.step >= q.steps.length)) bad(`faction "${f.id}": quest step ${f.quest.step} is invalid`)
+    for (const b of f.quest.bossesDefeated) if (!content.bosses.some(x => x.id === b)) bad(`faction "${f.id}": unknown boss "${b}"`)
+    for (const it of f.quest.items) if (!content.bosses.some(x => x.drops === it)) bad(`faction "${f.id}": unknown quest item "${it}"`)
+  }
   for (const f of state.factions) {
     for (const region of Object.keys(f.stability)) if (!content.regions.some(x => x.id === region)) bad(`faction "${f.id}": stability for unknown region "${region}"`)
     if (f.stability[f.id] === undefined) bad(`faction "${f.id}": no stability for its home region`)
@@ -238,6 +248,12 @@ function migrateV9(raw: Raw, content: ContentPack): Raw {
   }
 }
 
+/** v10 → v11 (phase 5C): each faction starts its trainer's quest at step 0 (the engine catches up at month end). */
+function migrateV10(raw: Raw, content: ContentPack): Raw {
+  const factions = Array.isArray(raw.factions) ? raw.factions : []
+  return { ...raw, schemaVersion: 11, factions: factions.map((f: Raw) => ({ ...f, quest: initialQuest(String(f.trainerId), content) })) }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
@@ -249,6 +265,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
       if (raw.schemaVersion === 7) raw = migrateV7(raw)
       if (raw.schemaVersion === 8) raw = migrateV8(raw, content)
       if (raw.schemaVersion === 9) raw = migrateV9(raw, content)
+      if (raw.schemaVersion === 10) raw = migrateV10(raw, content)
       text = JSON.stringify(raw)
     }
   } catch {

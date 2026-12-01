@@ -416,6 +416,17 @@ export const Balance = z.object({
     minor: z.object({ size: z.number().int().positive(), levelRatio: z.number().positive() }),
     great: z.object({ nodes: z.number().int().positive(), size: z.number().int().positive(), levelRatio: z.number().positive(), legendLevelBonus: z.number().int() }),
   }),
+  /** Trainer quests and special bosses (phase 5C). */
+  quests: z.object({
+    /** Special boss team levels (spread like elite four teams). */
+    bossLevels: z.tuple([z.number().int().min(1).max(100), z.number().int().min(1).max(100)]),
+    /** Hideout forces of forced events: faction top-6 level × ratio, this many units per node. */
+    hideout: z.object({ size: z.number().int().positive(), levelRatio: z.number().positive() }),
+    /** Rare candies given instead of a legend that is already claimed (T6). */
+    substituteRareCandy: z.number().int().min(0),
+    /** Level of a quest-reward legend. */
+    rewardLevel: z.number().int().min(1).max(100),
+  }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */
@@ -442,5 +453,40 @@ export type RebelGroup = z.infer<typeof RebelGroup>
 export const Legends = z.object({
   /** Ownerless legends that may lead a great uprising (not quest rewards). */
   uprisingCandidates: z.array(Slug).min(1),
+  /** Red's champion reward: a guaranteed capture of one of these not yet claimed (T5). */
+  championCapture: z.array(Slug).default([]),
 })
 export type Legends = z.infer<typeof Legends>
+
+/** Special boss NPC (phase 5C, plan T1/T2): independent of the factions; fixed node, or a seeded node of the questing faction's region. */
+export const SpecialBoss = z.object({
+  id: Slug,
+  name: z.string().min(1),
+  nodeId: Slug.optional(),
+  team: z.array(TeamEntry).min(1).max(6),
+  /** Quest item the winner receives (e.g. Archie drops the red orb). */
+  drops: Slug.optional(),
+})
+export type SpecialBoss = z.infer<typeof SpecialBoss>
+
+/** One quest step; steps complete in order (a step already satisfied completes at once). */
+export const QuestStep = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('forced-hideouts'), group: Slug, nodes: z.array(Slug).min(1) }),
+  z.object({ type: z.literal('elite-four-any') }),
+  z.object({ type: z.literal('elite-four-cleared') }),
+  z.object({ type: z.literal('champion') }),
+  z.object({ type: z.literal('research-lab') }),
+  z.object({ type: z.literal('defeat-bosses'), bosses: z.array(Slug).min(1) }),
+  z.object({ type: z.literal('offer-item'), item: Slug }),
+])
+export type QuestStep = z.infer<typeof QuestStep>
+
+/** A trainer quest (plan R-3): steps → legendary reward (registry; substitute when already claimed). */
+export const Quest = z.object({
+  id: Slug,
+  trainer: Slug,
+  name: z.string().min(1),
+  reward: Slug,
+  steps: z.array(QuestStep).min(1),
+})
+export type Quest = z.infer<typeof Quest>

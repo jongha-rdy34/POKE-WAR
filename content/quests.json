@@ -1,0 +1,141 @@
+[
+  {
+    "id": "guardian",
+    "trainer": "red",
+    "name": "지역의 수호자",
+    "reward": "mewtwo",
+    "steps": [
+      {
+        "type": "forced-hideouts",
+        "group": "team-rocket",
+        "nodes": [
+          "saffron-city",
+          "celadon-city"
+        ]
+      },
+      {
+        "type": "elite-four-cleared"
+      },
+      {
+        "type": "defeat-bosses",
+        "bosses": [
+          "giovanni"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "world-domination",
+    "trainer": "giovanni",
+    "name": "세계 정복의 야욕",
+    "reward": "mewtwo",
+    "steps": [
+      {
+        "type": "research-lab"
+      },
+      {
+        "type": "champion"
+      }
+    ]
+  },
+  {
+    "id": "silver-champion",
+    "trainer": "ethan",
+    "name": "은빛산의 챔피언",
+    "reward": "ho-oh",
+    "steps": [
+      {
+        "type": "champion"
+      },
+      {
+        "type": "defeat-bosses",
+        "bosses": [
+          "red"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "beyond-father",
+    "trainer": "silver",
+    "name": "아버지를 넘어서",
+    "reward": "lugia",
+    "steps": [
+      {
+        "type": "champion"
+      },
+      {
+        "type": "defeat-bosses",
+        "bosses": [
+          "giovanni"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sky-arbiter",
+    "trainer": "brendan",
+    "name": "하늘의 중재자",
+    "reward": "rayquaza",
+    "steps": [
+      {
+        "type": "elite-four-any"
+      },
+      {
+        "type": "defeat-bosses",
+        "bosses": [
+          "maxie",
+          "archie"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ancient-awakening",
+    "trainer": "maxie",
+    "name": "고대의 각성",
+    "reward": "groudon",
+    "steps": [
+      {
+        "type": "elite-four-any"
+      },
+      {
+        "type": "defeat-bosses",
+        "bosses": [
+          "archie"
+        ]
+      },
+      {
+        "type": "research-lab"
+      },
+      {
+        "type": "offer-item",
+        "item": "red-orb"
+      }
+    ]
+  },
+  {
+    "id": "deep-awakening",
+    "trainer": "archie",
+    "name": "심해의 각성",
+    "reward": "kyogre",
+    "steps": [
+      {
+        "type": "elite-four-any"
+      },
+      {
+        "type": "defeat-bosses",
+        "bosses": [
+          "maxie"
+        ]
+      },
+      {
+        "type": "research-lab"
+      },
+      {
+        "type": "offer-item",
+        "item": "blue-orb"
+      }
+    ]
+  }
+]

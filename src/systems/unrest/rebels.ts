@@ -103,6 +103,6 @@ export function suppressAt(state: GameState, attacker: FactionId, node: NodeId, 
   }
   const region = content.nodeIndex[node]!.regionId
   if (r.kind === 'rebels' && r.against === attacker) s = addStability(s, attacker, region, content.balance.unrest.rebels.suppressBonus, content)
-  else if (r.kind !== 'rebels') s = afterUprisingSuppressed(s, attacker, r, content)
+  else if (r.kind === 'uprising' || r.kind === 'great-uprising') s = afterUprisingSuppressed(s, attacker, r, content)
   return s
 }

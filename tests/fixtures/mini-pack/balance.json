@@ -457,6 +457,12 @@
     "minor": { "size": 6, "levelRatio": 0.9 },
     "great": { "nodes": 3, "size": 8, "levelRatio": 1.0, "legendLevelBonus": 5 }
   },
+  "quests": {
+    "bossLevels": [62, 70],
+    "hideout": { "size": 6, "levelRatio": 1.0 },
+    "substituteRareCandy": 5,
+    "rewardLevel": 50
+  },
   "regions": {
   "kanto": {
    "expBonus": 0.2

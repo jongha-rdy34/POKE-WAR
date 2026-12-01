@@ -88,7 +88,9 @@ export function applyBattleResult(state: GameState, log: BattleLog, sides: Recor
       const updated: PokemonInstance = { ...mon, hp: u.hpEnd, lastBattleTurn: s.turn, faintedTurn: u.fainted ? s.turn : mon.faintedTurn }
       s = { ...s, factions: s.factions.map(f => (f.id === factionId ? { ...f, pokemon: f.pokemon.map(p => (p.id === mon.id ? updated : p)) } : f)) }
       const species = content.species[mon.species]!
-      const exp = battleExp(updated, species, kos, log.kind, bonus, content, expRate(s.length, content))
+      // Silver: battleWinExpBonus when this side won.
+      const winBonus = log.result.winner === side ? (content.balance.trainers[faction.trainerId]?.battleWinExpBonus ?? 0) : 0
+      const exp = battleExp(updated, species, kos, log.kind, bonus + winBonus, content, expRate(s.length, content))
       s = gainExp(s, factionId, mon.id, exp, content, true)
     }
   }

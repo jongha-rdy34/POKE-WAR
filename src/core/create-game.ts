@@ -3,7 +3,7 @@ import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
 /** Bumped once per phase while in development (4 = phase 4: node levels, league, conquest). */
-export const SCHEMA_VERSION = 10
+export const SCHEMA_VERSION = 11
 
 export interface NewGameOptions {
   seed: number
@@ -25,7 +25,7 @@ export class GameSetupError extends Error {
 
 const GENDERS: readonly Gender[] = ['male', 'female']
 
-function armyAt(node: string): Pick<Faction, 'armyNodeId' | 'armyMovedTurn' | 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'capitalLostTurn' | 'defeated' | 'dex'> {
+function armyAt(node: string): Pick<Faction, 'armyNodeId' | 'armyMovedTurn' | 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'capitalLostTurn' | 'defeated' | 'dex' | 'quest'> {
   return {
     armyNodeId: node,
     armyMovedTurn: null,
@@ -36,6 +36,7 @@ function armyAt(node: string): Pick<Faction, 'armyNodeId' | 'armyMovedTurn' | 's
     capitalLostTurn: null,
     defeated: false,
     dex: [],
+    quest: null,
   }
 }
 

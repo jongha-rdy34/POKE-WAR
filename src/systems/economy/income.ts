@@ -34,12 +34,17 @@ function factionIncome(state: GameState, faction: Faction, content: ContentPack,
   // Sum fractional yields over all owned nodes, then round down once per resource.
   let raw: Resources = {}
   for (const node of state.nodes) {
-    if (node.owner !== faction.id) continue
+    // Nodes held by a force (e.g. a hideout on an owned node) produce nothing.
+    if (node.owner !== faction.id || state.rebellions.some(r => r.nodeId === node.id)) continue
     const factor = productionFactor(regionStability(faction, node.regionId, content), content.balance)
     const y = nodeYield(node.id, content)
     raw = addResources(raw, Object.fromEntries(Object.entries(y).map(([k, v]) => [k, v * factor])))
   }
   const gained = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.floor(v + 1e-9)]))
+  // Giovanni (data: balance.trainers): pokedollar bonus every month, a pokeball bundle every N months.
+  const T = content.balance.trainers[faction.trainerId] ?? {}
+  if (T.monthlyPokedollarBonus) gained.pokedollar = Math.floor((gained.pokedollar ?? 0) * (1 + T.monthlyPokedollarBonus))
+  if (T.pokeballBundleIntervalMonths && T.pokeballBundleSize && (state.turn + 1) % T.pokeballBundleIntervalMonths === 0) gained.pokeballs = (gained.pokeballs ?? 0) + T.pokeballBundleSize
   return buildingYield ? addResources(gained, buildingYield(faction, content)) : gained
 }
 

@@ -17,6 +17,7 @@ import type { BattleLog, BattleSetup } from '../battle/types.ts'
 import { buildingEffect } from '../economy/buildings.ts'
 import { adjacentNodes } from '../league/army.ts'
 import { canBattle } from '../roster/recovery.ts'
+import { factionModifiers } from '../trainers/abilities.ts'
 import { rebellionAt, suppressAt } from '../unrest/rebels.ts'
 import { uprisingActive } from '../unrest/uprising.ts'
 import { factionOf, findSquad, ownerOf, patchFaction, patchSquad, removeSquad, sail, seaNeighbours, squadReady } from './squads.ts'
@@ -85,12 +86,14 @@ export function defenseFactor(state: GameState, node: NodeId, content: ContentPa
 
 function eligibility(state: GameState, faction: FactionId, target: NodeId, content: ContentPack): string | null {
   const owner = ownerOf(state, target)
+  const force = rebellionAt(state, target)
+  // A hideout (forced quest event) occupies a node its owner still holds: the owner attacks it.
+  if (force?.kind === 'hideout' && force.against === faction) return null
   if (owner === faction) return 'the node is already ours'
   const region = content.nodeIndex[target]?.regionId
   if (!region) return `unknown node "${target}"`
-  const force = rebellionAt(state, target)
   // Rebels that rose against this faction may always be put down; uprisings by anyone (phase 5).
-  if (force && (force.against === faction || force.kind !== 'rebels')) return null
+  if (force && (force.against === faction || force.kind === 'uprising' || force.kind === 'great-uprising')) return null
   // Truce while an uprising stands (plan U8): no invasions of other factions.
   if (owner !== null && uprisingActive(state)) return 'truce during an uprising'
   if (region !== faction && !factionOf(state, faction).league.eliteFourCleared) return 'invading another region needs the elite four cleared'
@@ -126,10 +129,11 @@ export function resolveInvasion(state: GameState, faction: FactionId, squadId: s
   const champion = f.league.champion
   const setup: BattleSetup = {
     kind: 'war',
-    attacker: { faction, commander: f.trainerId, tactic, modifiers: { damageDealt: 1, damageTaken: 1 }, units: attackers },
+    attacker: { faction, commander: f.trainerId, tactic, modifiers: factionModifiers(f, content), units: attackers },
     defender: {
       faction: def.faction, commander: def.faction ? factionOf(state, def.faction).trainerId : null, tactic: 'defensive',
-      modifiers: { damageDealt: 1, damageTaken: defenseFactor(state, target, content) }, units: defenderUnits,
+      modifiers: def.faction ? factionModifiers(factionOf(state, def.faction), content, defenseFactor(state, target, content)) : { damageDealt: 1, damageTaken: defenseFactor(state, target, content) },
+      units: defenderUnits,
     },
   }
   const out = simulateBattle(setup, s.rng, content)
