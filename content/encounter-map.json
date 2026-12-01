@@ -162,9 +162,9 @@
     "mauville-city": {
       "region": "hoenn",
       "areas": [
-        "hoenn-route-110-area",
         "hoenn-route-117-area",
-        "hoenn-route-118-area"
+        "hoenn-route-118-area",
+        "hoenn-route-111-area"
       ]
     },
     "slateport-city": {
@@ -172,7 +172,7 @@
       "areas": [
         "slateport-city-area",
         "hoenn-route-109-area",
-        "granite-cave-1f"
+        "hoenn-route-110-area"
       ]
     },
     "fortree-city": {
@@ -190,6 +190,88 @@
         "hoenn-route-121-area",
         "hoenn-route-122-area",
         "mt-pyre-1f"
+      ]
+    },
+    "fuchsia-city": {
+      "region": "kanto",
+      "areas": [
+        "fuchsia-city-area",
+        "kanto-route-15-area",
+        "kanto-route-18-area",
+        "kanto-safari-zone-middle"
+      ]
+    },
+    "cinnabar-island": {
+      "region": "kanto",
+      "areas": [
+        "cinnabar-island-area",
+        "kanto-sea-route-20-area",
+        "pokemon-mansion-1f",
+        "seafoam-islands-1f"
+      ]
+    },
+    "mahogany-town": {
+      "region": "johto",
+      "areas": [
+        "mahogany-town-area",
+        "johto-route-42-area",
+        "johto-route-43-area",
+        "lake-of-rage-area"
+      ]
+    },
+    "blackthorn-city": {
+      "region": "johto",
+      "areas": [
+        "blackthorn-city-area",
+        "johto-route-44-area",
+        "ice-path-1f",
+        "johto-route-45-area",
+        "johto-route-46-area"
+      ]
+    },
+    "cianwood-city": {
+      "region": "johto",
+      "areas": [
+        "cianwood-city-area",
+        "johto-sea-route-40-area",
+        "johto-sea-route-41-area",
+        "whirl-islands-1f"
+      ]
+    },
+    "dewford-town": {
+      "region": "hoenn",
+      "areas": [
+        "dewford-town-area",
+        "granite-cave-1f",
+        "hoenn-route-106-area",
+        "hoenn-route-107-area"
+      ]
+    },
+    "lavaridge-town": {
+      "region": "hoenn",
+      "areas": [
+        "lavaridge-town-area",
+        "hoenn-route-112-area",
+        "fiery-path-area",
+        "jagged-pass-area"
+      ]
+    },
+    "mossdeep-city": {
+      "region": "hoenn",
+      "areas": [
+        "mossdeep-city-area",
+        "hoenn-route-124-area",
+        "hoenn-route-125-area",
+        "shoal-cave-low-tide"
+      ]
+    },
+    "sootopolis-city": {
+      "region": "hoenn",
+      "areas": [
+        "sootopolis-city-area",
+        "hoenn-route-126-area",
+        "hoenn-route-127-area",
+        "cave-of-origin-entrance"
       ]
     }
   }

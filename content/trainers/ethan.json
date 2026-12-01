@@ -7,6 +7,7 @@
     "female": "금선"
   },
   "role": "protagonist",
+  "startNodeId": "new-bark-town",
   "starters": {
     "fixed": [
       "mareep"

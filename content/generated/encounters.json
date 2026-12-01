@@ -1862,13 +1862,13 @@
    "species": "magikarp",
    "minLevel": 5,
    "maxLevel": 30,
-   "weight": 26
+   "weight": 24.6
   },
   {
-   "species": "tentacool",
+   "species": "marill",
    "minLevel": 5,
    "maxLevel": 35,
-   "weight": 14.7
+   "weight": 12.8
   },
   {
    "species": "corphish",
@@ -1877,22 +1877,28 @@
    "weight": 8
   },
   {
-   "species": "wailmer",
-   "minLevel": 10,
-   "maxLevel": 45,
-   "weight": 8
-  },
-  {
-   "species": "marill",
+   "species": "tentacool",
    "minLevel": 5,
    "maxLevel": 35,
    "weight": 7.3
   },
   {
-   "species": "wingull",
+   "species": "barboach",
    "minLevel": 10,
+   "maxLevel": 45,
+   "weight": 6.7
+  },
+  {
+   "species": "goldeen",
+   "minLevel": 5,
    "maxLevel": 30,
-   "weight": 6.5
+   "weight": 6.2
+  },
+  {
+   "species": "geodude",
+   "minLevel": 5,
+   "maxLevel": 20,
+   "weight": 5.6
   },
   {
    "species": "carvanha",
@@ -1901,22 +1907,16 @@
    "weight": 5.3
   },
   {
-   "species": "zigzagoon",
-   "minLevel": 12,
-   "maxLevel": 26,
-   "weight": 4.2
-  },
-  {
-   "species": "electrike",
-   "minLevel": 12,
-   "maxLevel": 26,
-   "weight": 4
-  },
-  {
-   "species": "goldeen",
-   "minLevel": 5,
+   "species": "wingull",
+   "minLevel": 10,
    "maxLevel": 30,
-   "weight": 3.4
+   "weight": 3.6
+  },
+  {
+   "species": "zigzagoon",
+   "minLevel": 13,
+   "maxLevel": 26,
+   "weight": 3.3
   },
   {
    "species": "sharpedo",
@@ -1925,10 +1925,28 @@
    "weight": 2.7
   },
   {
+   "species": "electrike",
+   "minLevel": 24,
+   "maxLevel": 26,
+   "weight": 2
+  },
+  {
+   "species": "sandshrew",
+   "minLevel": 19,
+   "maxLevel": 21,
+   "weight": 1.9
+  },
+  {
+   "species": "trapinch",
+   "minLevel": 19,
+   "maxLevel": 21,
+   "weight": 1.9
+  },
+  {
    "species": "oddish",
    "minLevel": 13,
    "maxLevel": 14,
-   "weight": 2
+   "weight": 1.3
   },
   {
    "species": "roselia",
@@ -1937,16 +1955,16 @@
    "weight": 1.3
   },
   {
-   "species": "poochyena",
-   "minLevel": 12,
-   "maxLevel": 14,
-   "weight": 1.1
+   "species": "cacnea",
+   "minLevel": 19,
+   "maxLevel": 22,
+   "weight": 0.9
   },
   {
-   "species": "gulpin",
-   "minLevel": 12,
-   "maxLevel": 13,
-   "weight": 1
+   "species": "baltoy",
+   "minLevel": 19,
+   "maxLevel": 22,
+   "weight": 0.8
   },
   {
    "species": "illumise",
@@ -1967,28 +1985,22 @@
    "weight": 0.7
   },
   {
-   "species": "minun",
-   "minLevel": 12,
-   "maxLevel": 13,
+   "species": "poochyena",
+   "minLevel": 13,
+   "maxLevel": 14,
    "weight": 0.7
-  },
-  {
-   "species": "pelipper",
-   "minLevel": 25,
-   "maxLevel": 30,
-   "weight": 0.7
-  },
-  {
-   "species": "plusle",
-   "minLevel": 12,
-   "maxLevel": 13,
-   "weight": 0.4
   },
   {
    "species": "volbeat",
    "minLevel": 13,
    "maxLevel": 14,
    "weight": 0.4
+  },
+  {
+   "species": "pelipper",
+   "minLevel": 25,
+   "maxLevel": 30,
+   "weight": 0.3
   },
   {
    "species": "kecleon",
@@ -2014,55 +2026,73 @@
    "species": "magikarp",
    "minLevel": 5,
    "maxLevel": 30,
-   "weight": 21.7
+   "weight": 30.3
   },
   {
    "species": "wailmer",
    "minLevel": 10,
    "maxLevel": 45,
-   "weight": 20
+   "weight": 28
   },
   {
    "species": "tentacool",
    "minLevel": 5,
    "maxLevel": 35,
-   "weight": 18.3
-  },
-  {
-   "species": "makuhita",
-   "minLevel": 6,
-   "maxLevel": 10,
-   "weight": 16.7
-  },
-  {
-   "species": "zubat",
-   "minLevel": 7,
-   "maxLevel": 8,
-   "weight": 10
+   "weight": 25.7
   },
   {
    "species": "wingull",
    "minLevel": 10,
    "maxLevel": 30,
-   "weight": 5.8
+   "weight": 8.7
   },
   {
-   "species": "abra",
-   "minLevel": 8,
-   "maxLevel": 8,
-   "weight": 3.3
-  },
-  {
-   "species": "geodude",
-   "minLevel": 6,
-   "maxLevel": 9,
-   "weight": 3.3
+   "species": "electrike",
+   "minLevel": 12,
+   "maxLevel": 13,
+   "weight": 2
   },
   {
    "species": "pelipper",
    "minLevel": 25,
    "maxLevel": 30,
-   "weight": 0.8
+   "weight": 1.2
+  },
+  {
+   "species": "gulpin",
+   "minLevel": 12,
+   "maxLevel": 13,
+   "weight": 1
+  },
+  {
+   "species": "zigzagoon",
+   "minLevel": 12,
+   "maxLevel": 12,
+   "weight": 0.9
+  },
+  {
+   "species": "minun",
+   "minLevel": 12,
+   "maxLevel": 13,
+   "weight": 0.7
+  },
+  {
+   "species": "oddish",
+   "minLevel": 13,
+   "maxLevel": 13,
+   "weight": 0.7
+  },
+  {
+   "species": "plusle",
+   "minLevel": 12,
+   "maxLevel": 13,
+   "weight": 0.4
+  },
+  {
+   "species": "poochyena",
+   "minLevel": 12,
+   "maxLevel": 12,
+   "weight": 0.4
   }
  ],
  "fortree-city": [
@@ -2271,6 +2301,912 @@
    "minLevel": 25,
    "maxLevel": 25,
    "weight": 0.1
+  }
+ ],
+ "fuchsia-city": [
+  {
+   "species": "magikarp",
+   "minLevel": 5,
+   "maxLevel": 15,
+   "weight": 13.5
+  },
+  {
+   "species": "goldeen",
+   "minLevel": 5,
+   "maxLevel": 25,
+   "weight": 11.3
+  },
+  {
+   "species": "doduo",
+   "minLevel": 24,
+   "maxLevel": 28,
+   "weight": 8.8
+  },
+  {
+   "species": "venonat",
+   "minLevel": 22,
+   "maxLevel": 26,
+   "weight": 8.3
+  },
+  {
+   "species": "spearow",
+   "minLevel": 20,
+   "maxLevel": 22,
+   "weight": 7.5
+  },
+  {
+   "species": "psyduck",
+   "minLevel": 15,
+   "maxLevel": 40,
+   "weight": 5.9
+  },
+  {
+   "species": "slowpoke",
+   "minLevel": 15,
+   "maxLevel": 40,
+   "weight": 5.9
+  },
+  {
+   "species": "pidgey",
+   "minLevel": 25,
+   "maxLevel": 27,
+   "weight": 5
+  },
+  {
+   "species": "seaking",
+   "minLevel": 20,
+   "maxLevel": 30,
+   "weight": 4.5
+  },
+  {
+   "species": "bellsprout",
+   "minLevel": 22,
+   "maxLevel": 26,
+   "weight": 4.4
+  },
+  {
+   "species": "oddish",
+   "minLevel": 22,
+   "maxLevel": 26,
+   "weight": 4.4
+  },
+  {
+   "species": "fearow",
+   "minLevel": 25,
+   "maxLevel": 29,
+   "weight": 3.8
+  },
+  {
+   "species": "raticate",
+   "minLevel": 25,
+   "maxLevel": 29,
+   "weight": 3.8
+  },
+  {
+   "species": "poliwag",
+   "minLevel": 5,
+   "maxLevel": 15,
+   "weight": 2.3
+  },
+  {
+   "species": "ditto",
+   "minLevel": 25,
+   "maxLevel": 25,
+   "weight": 1.3
+  },
+  {
+   "species": "pidgeotto",
+   "minLevel": 29,
+   "maxLevel": 29,
+   "weight": 1.3
+  },
+  {
+   "species": "rattata",
+   "minLevel": 22,
+   "maxLevel": 22,
+   "weight": 1.3
+  },
+  {
+   "species": "exeggcute",
+   "minLevel": 24,
+   "maxLevel": 25,
+   "weight": 1
+  },
+  {
+   "species": "rhyhorn",
+   "minLevel": 25,
+   "maxLevel": 25,
+   "weight": 1
+  },
+  {
+   "species": "gyarados",
+   "minLevel": 15,
+   "maxLevel": 25,
+   "weight": 0.9
+  },
+  {
+   "species": "dratini",
+   "minLevel": 15,
+   "maxLevel": 25,
+   "weight": 0.8
+  },
+  {
+   "species": "gloom",
+   "minLevel": 28,
+   "maxLevel": 30,
+   "weight": 0.6
+  },
+  {
+   "species": "weepinbell",
+   "minLevel": 28,
+   "maxLevel": 30,
+   "weight": 0.6
+  },
+  {
+   "species": "nidoran-f",
+   "minLevel": 22,
+   "maxLevel": 22,
+   "weight": 0.5
+  },
+  {
+   "species": "nidoran-m",
+   "minLevel": 22,
+   "maxLevel": 22,
+   "weight": 0.5
+  },
+  {
+   "species": "nidorina",
+   "minLevel": 31,
+   "maxLevel": 31,
+   "weight": 0.4
+  },
+  {
+   "species": "nidorino",
+   "minLevel": 31,
+   "maxLevel": 31,
+   "weight": 0.4
+  },
+  {
+   "species": "parasect",
+   "minLevel": 30,
+   "maxLevel": 30,
+   "weight": 0.3
+  },
+  {
+   "species": "chansey",
+   "minLevel": 23,
+   "maxLevel": 23,
+   "weight": 0.1
+  },
+  {
+   "species": "dragonair",
+   "minLevel": 25,
+   "maxLevel": 35,
+   "weight": 0.1
+  },
+  {
+   "species": "pinsir",
+   "minLevel": 23,
+   "maxLevel": 23,
+   "weight": 0.1
+  },
+  {
+   "species": "scyther",
+   "minLevel": 23,
+   "maxLevel": 23,
+   "weight": 0.1
+  }
+ ],
+ "cinnabar-island": [
+  {
+   "species": "magikarp",
+   "minLevel": 5,
+   "maxLevel": 15,
+   "weight": 15
+  },
+  {
+   "species": "tentacool",
+   "minLevel": 5,
+   "maxLevel": 40,
+   "weight": 12.5
+  },
+  {
+   "species": "horsea",
+   "minLevel": 5,
+   "maxLevel": 25,
+   "weight": 8.8
+  },
+  {
+   "species": "krabby",
+   "minLevel": 5,
+   "maxLevel": 25,
+   "weight": 8.8
+  },
+  {
+   "species": "zubat",
+   "minLevel": 22,
+   "maxLevel": 26,
+   "weight": 8.5
+  },
+  {
+   "species": "raticate",
+   "minLevel": 32,
+   "maxLevel": 36,
+   "weight": 7.5
+  },
+  {
+   "species": "psyduck",
+   "minLevel": 25,
+   "maxLevel": 35,
+   "weight": 6.9
+  },
+  {
+   "species": "slowpoke",
+   "minLevel": 25,
+   "maxLevel": 35,
+   "weight": 6.9
+  },
+  {
+   "species": "grimer",
+   "minLevel": 28,
+   "maxLevel": 30,
+   "weight": 4.4
+  },
+  {
+   "species": "koffing",
+   "minLevel": 28,
+   "maxLevel": 30,
+   "weight": 4.4
+  },
+  {
+   "species": "rattata",
+   "minLevel": 26,
+   "maxLevel": 28,
+   "weight": 3.8
+  },
+  {
+   "species": "golbat",
+   "minLevel": 26,
+   "maxLevel": 30,
+   "weight": 2.8
+  },
+  {
+   "species": "growlithe",
+   "minLevel": 30,
+   "maxLevel": 32,
+   "weight": 1.9
+  },
+  {
+   "species": "gyarados",
+   "minLevel": 15,
+   "maxLevel": 25,
+   "weight": 1.9
+  },
+  {
+   "species": "vulpix",
+   "minLevel": 30,
+   "maxLevel": 32,
+   "weight": 1.9
+  },
+  {
+   "species": "shellder",
+   "minLevel": 15,
+   "maxLevel": 25,
+   "weight": 1.3
+  },
+  {
+   "species": "staryu",
+   "minLevel": 15,
+   "maxLevel": 25,
+   "weight": 1.3
+  },
+  {
+   "species": "muk",
+   "minLevel": 32,
+   "maxLevel": 32,
+   "weight": 0.6
+  },
+  {
+   "species": "weezing",
+   "minLevel": 32,
+   "maxLevel": 32,
+   "weight": 0.6
+  },
+  {
+   "species": "seadra",
+   "minLevel": 25,
+   "maxLevel": 35,
+   "weight": 0.3
+  },
+  {
+   "species": "kingler",
+   "minLevel": 25,
+   "maxLevel": 35,
+   "weight": 0.1
+  },
+  {
+   "species": "slowbro",
+   "minLevel": 25,
+   "maxLevel": 35,
+   "weight": 0.1
+  }
+ ],
+ "mahogany-town": [
+  {
+   "species": "magikarp",
+   "minLevel": 5,
+   "maxLevel": 50,
+   "weight": 36.2
+  },
+  {
+   "species": "hoothoot",
+   "minLevel": 14,
+   "maxLevel": 19,
+   "weight": 11.3
+  },
+  {
+   "species": "goldeen",
+   "minLevel": 10,
+   "maxLevel": 40,
+   "weight": 10.2
+  },
+  {
+   "species": "spearow",
+   "minLevel": 13,
+   "maxLevel": 16,
+   "weight": 8.7
+  },
+  {
+   "species": "poliwag",
+   "minLevel": 10,
+   "maxLevel": 40,
+   "weight": 6.6
+  },
+  {
+   "species": "exeggcute",
+   "minLevel": 14,
+   "maxLevel": 19,
+   "weight": 3.9
+  },
+  {
+   "species": "pineco",
+   "minLevel": 14,
+   "maxLevel": 16,
+   "weight": 2.9
+  },
+  {
+   "species": "gyarados",
+   "minLevel": 10,
+   "maxLevel": 40,
+   "weight": 2.8
+  },
+  {
+   "species": "mareep",
+   "minLevel": 13,
+   "maxLevel": 16,
+   "weight": 2.8
+  },
+  {
+   "species": "venonat",
+   "minLevel": 15,
+   "maxLevel": 19,
+   "weight": 2.3
+  },
+  {
+   "species": "flaaffy",
+   "minLevel": 15,
+   "maxLevel": 17,
+   "weight": 2.1
+  },
+  {
+   "species": "pidgeotto",
+   "minLevel": 17,
+   "maxLevel": 17,
+   "weight": 1.9
+  },
+  {
+   "species": "aipom",
+   "minLevel": 13,
+   "maxLevel": 16,
+   "weight": 1.7
+  },
+  {
+   "species": "zubat",
+   "minLevel": 14,
+   "maxLevel": 16,
+   "weight": 1.5
+  },
+  {
+   "species": "girafarig",
+   "minLevel": 15,
+   "maxLevel": 15,
+   "weight": 1.3
+  },
+  {
+   "species": "heracross",
+   "minLevel": 13,
+   "maxLevel": 14,
+   "weight": 1.3
+  },
+  {
+   "species": "noctowl",
+   "minLevel": 17,
+   "maxLevel": 17,
+   "weight": 0.9
+  },
+  {
+   "species": "seaking",
+   "minLevel": 15,
+   "maxLevel": 40,
+   "weight": 0.9
+  },
+  {
+   "species": "mankey",
+   "minLevel": 15,
+   "maxLevel": 15,
+   "weight": 0.7
+  }
+ ],
+ "blackthorn-city": [
+  {
+   "species": "magikarp",
+   "minLevel": 2,
+   "maxLevel": 40,
+   "weight": 23.4
+  },
+  {
+   "species": "poliwag",
+   "minLevel": 10,
+   "maxLevel": 40,
+   "weight": 18.8
+  },
+  {
+   "species": "spearow",
+   "minLevel": 2,
+   "maxLevel": 27,
+   "weight": 18.2
+  },
+  {
+   "species": "swinub",
+   "minLevel": 21,
+   "maxLevel": 23,
+   "weight": 7.3
+  },
+  {
+   "species": "golbat",
+   "minLevel": 22,
+   "maxLevel": 22,
+   "weight": 5.5
+  },
+  {
+   "species": "aipom",
+   "minLevel": 2,
+   "maxLevel": 27,
+   "weight": 4.4
+  },
+  {
+   "species": "zubat",
+   "minLevel": 22,
+   "maxLevel": 22,
+   "weight": 3.6
+  },
+  {
+   "species": "geodude",
+   "minLevel": 2,
+   "maxLevel": 23,
+   "weight": 3.3
+  },
+  {
+   "species": "heracross",
+   "minLevel": 2,
+   "maxLevel": 25,
+   "weight": 3.3
+  },
+  {
+   "species": "rattata",
+   "minLevel": 2,
+   "maxLevel": 4,
+   "weight": 3
+  },
+  {
+   "species": "delibird",
+   "minLevel": 22,
+   "maxLevel": 22,
+   "weight": 1.8
+  },
+  {
+   "species": "jynx",
+   "minLevel": 22,
+   "maxLevel": 22,
+   "weight": 1.8
+  },
+  {
+   "species": "graveler",
+   "minLevel": 23,
+   "maxLevel": 27,
+   "weight": 1.4
+  },
+  {
+   "species": "weepinbell",
+   "minLevel": 22,
+   "maxLevel": 24,
+   "weight": 1
+  },
+  {
+   "species": "tangela",
+   "minLevel": 23,
+   "maxLevel": 23,
+   "weight": 0.9
+  },
+  {
+   "species": "bellsprout",
+   "minLevel": 22,
+   "maxLevel": 22,
+   "weight": 0.6
+  },
+  {
+   "species": "lickitung",
+   "minLevel": 24,
+   "maxLevel": 26,
+   "weight": 0.4
+  },
+  {
+   "species": "remoraid",
+   "minLevel": 20,
+   "maxLevel": 40,
+   "weight": 0.4
+  },
+  {
+   "species": "gligar",
+   "minLevel": 24,
+   "maxLevel": 24,
+   "weight": 0.3
+  },
+  {
+   "species": "poliwhirl",
+   "minLevel": 20,
+   "maxLevel": 30,
+   "weight": 0.3
+  },
+  {
+   "species": "phanpy",
+   "minLevel": 20,
+   "maxLevel": 20,
+   "weight": 0.1
+  },
+  {
+   "species": "skarmory",
+   "minLevel": 27,
+   "maxLevel": 27,
+   "weight": 0.1
+  },
+  {
+   "species": "teddiursa",
+   "minLevel": 20,
+   "maxLevel": 20,
+   "weight": 0.1
+  }
+ ],
+ "cianwood-city": [
+  {
+   "species": "magikarp",
+   "minLevel": 10,
+   "maxLevel": 20,
+   "weight": 26
+  },
+  {
+   "species": "krabby",
+   "minLevel": 10,
+   "maxLevel": 40,
+   "weight": 23.5
+  },
+  {
+   "species": "tentacool",
+   "minLevel": 10,
+   "maxLevel": 25,
+   "weight": 19.1
+  },
+  {
+   "species": "corsola",
+   "minLevel": 20,
+   "maxLevel": 40,
+   "weight": 7.6
+  },
+  {
+   "species": "tentacruel",
+   "minLevel": 15,
+   "maxLevel": 40,
+   "weight": 4
+  },
+  {
+   "species": "chinchou",
+   "minLevel": 20,
+   "maxLevel": 40,
+   "weight": 3.8
+  },
+  {
+   "species": "staryu",
+   "minLevel": 20,
+   "maxLevel": 40,
+   "weight": 3.8
+  },
+  {
+   "species": "horsea",
+   "minLevel": 10,
+   "maxLevel": 40,
+   "weight": 3.5
+  },
+  {
+   "species": "shellder",
+   "minLevel": 20,
+   "maxLevel": 40,
+   "weight": 2.5
+  },
+  {
+   "species": "kingler",
+   "minLevel": 40,
+   "maxLevel": 40,
+   "weight": 2
+  },
+  {
+   "species": "zubat",
+   "minLevel": 23,
+   "maxLevel": 23,
+   "weight": 1.5
+  },
+  {
+   "species": "seel",
+   "minLevel": 22,
+   "maxLevel": 24,
+   "weight": 0.8
+  },
+  {
+   "species": "lanturn",
+   "minLevel": 40,
+   "maxLevel": 40,
+   "weight": 0.6
+  },
+  {
+   "species": "seadra",
+   "minLevel": 40,
+   "maxLevel": 40,
+   "weight": 0.5
+  },
+  {
+   "species": "shuckle",
+   "minLevel": 23,
+   "maxLevel": 28,
+   "weight": 0.4
+  },
+  {
+   "species": "golbat",
+   "minLevel": 23,
+   "maxLevel": 23,
+   "weight": 0.3
+  },
+  {
+   "species": "mantine",
+   "minLevel": 15,
+   "maxLevel": 25,
+   "weight": 0.3
+  }
+ ],
+ "dewford-town": [
+  {
+   "species": "magikarp",
+   "minLevel": 5,
+   "maxLevel": 30,
+   "weight": 24.4
+  },
+  {
+   "species": "wailmer",
+   "minLevel": 10,
+   "maxLevel": 45,
+   "weight": 22.5
+  },
+  {
+   "species": "tentacool",
+   "minLevel": 5,
+   "maxLevel": 35,
+   "weight": 20.6
+  },
+  {
+   "species": "makuhita",
+   "minLevel": 6,
+   "maxLevel": 10,
+   "weight": 12.5
+  },
+  {
+   "species": "zubat",
+   "minLevel": 7,
+   "maxLevel": 8,
+   "weight": 7.5
+  },
+  {
+   "species": "wingull",
+   "minLevel": 10,
+   "maxLevel": 30,
+   "weight": 6.6
+  },
+  {
+   "species": "abra",
+   "minLevel": 8,
+   "maxLevel": 8,
+   "weight": 2.5
+  },
+  {
+   "species": "geodude",
+   "minLevel": 6,
+   "maxLevel": 9,
+   "weight": 2.5
+  },
+  {
+   "species": "pelipper",
+   "minLevel": 25,
+   "maxLevel": 30,
+   "weight": 0.9
+  }
+ ],
+ "lavaridge-town": [
+  {
+   "species": "numel",
+   "minLevel": 14,
+   "maxLevel": 22,
+   "weight": 53.3
+  },
+  {
+   "species": "machop",
+   "minLevel": 14,
+   "maxLevel": 22,
+   "weight": 18.9
+  },
+  {
+   "species": "spoink",
+   "minLevel": 18,
+   "maxLevel": 22,
+   "weight": 6.7
+  },
+  {
+   "species": "torkoal",
+   "minLevel": 14,
+   "maxLevel": 16,
+   "weight": 6
+  },
+  {
+   "species": "koffing",
+   "minLevel": 14,
+   "maxLevel": 16,
+   "weight": 5.8
+  },
+  {
+   "species": "slugma",
+   "minLevel": 15,
+   "maxLevel": 15,
+   "weight": 3.3
+  },
+  {
+   "species": "grimer",
+   "minLevel": 14,
+   "maxLevel": 16,
+   "weight": 3.2
+  },
+  {
+   "species": "marill",
+   "minLevel": 14,
+   "maxLevel": 16,
+   "weight": 2.8
+  }
+ ],
+ "mossdeep-city": [
+  {
+   "species": "magikarp",
+   "minLevel": 5,
+   "maxLevel": 30,
+   "weight": 24.4
+  },
+  {
+   "species": "tentacool",
+   "minLevel": 5,
+   "maxLevel": 35,
+   "weight": 20.6
+  },
+  {
+   "species": "wailmer",
+   "minLevel": 10,
+   "maxLevel": 45,
+   "weight": 15
+  },
+  {
+   "species": "spheal",
+   "minLevel": 26,
+   "maxLevel": 32,
+   "weight": 12.5
+  },
+  {
+   "species": "zubat",
+   "minLevel": 26,
+   "maxLevel": 32,
+   "weight": 11.3
+  },
+  {
+   "species": "sharpedo",
+   "minLevel": 30,
+   "maxLevel": 35,
+   "weight": 7.5
+  },
+  {
+   "species": "wingull",
+   "minLevel": 10,
+   "maxLevel": 30,
+   "weight": 6.6
+  },
+  {
+   "species": "golbat",
+   "minLevel": 32,
+   "maxLevel": 32,
+   "weight": 1.3
+  },
+  {
+   "species": "pelipper",
+   "minLevel": 25,
+   "maxLevel": 30,
+   "weight": 0.9
+  }
+ ],
+ "sootopolis-city": [
+  {
+   "species": "magikarp",
+   "minLevel": 5,
+   "maxLevel": 35,
+   "weight": 38.8
+  },
+  {
+   "species": "zubat",
+   "minLevel": 28,
+   "maxLevel": 35,
+   "weight": 22.5
+  },
+  {
+   "species": "tentacool",
+   "minLevel": 5,
+   "maxLevel": 35,
+   "weight": 15
+  },
+  {
+   "species": "wailmer",
+   "minLevel": 10,
+   "maxLevel": 45,
+   "weight": 10
+  },
+  {
+   "species": "sharpedo",
+   "minLevel": 30,
+   "maxLevel": 35,
+   "weight": 5
+  },
+  {
+   "species": "wingull",
+   "minLevel": 10,
+   "maxLevel": 30,
+   "weight": 4.4
+  },
+  {
+   "species": "golbat",
+   "minLevel": 33,
+   "maxLevel": 36,
+   "weight": 2.5
+  },
+  {
+   "species": "gyarados",
+   "minLevel": 5,
+   "maxLevel": 45,
+   "weight": 1.3
+  },
+  {
+   "species": "pelipper",
+   "minLevel": 25,
+   "maxLevel": 30,
+   "weight": 0.6
   }
  ]
 }

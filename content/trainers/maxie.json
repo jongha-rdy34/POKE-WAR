@@ -3,6 +3,7 @@
   "region": "hoenn",
   "name": "마적",
   "role": "villain",
+  "startNodeId": "lavaridge-town",
   "starters": {
     "fixed": [
       "poochyena",

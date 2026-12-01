@@ -56,6 +56,20 @@
       "kind": "city",
       "capital": false,
       "port": true
+    },
+    {
+      "id": "fuchsia-city",
+      "name": "연분홍시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "cinnabar-island",
+      "name": "홍련섬",
+      "kind": "island",
+      "capital": false,
+      "port": false
     }
   ],
   "edges": [
@@ -88,6 +102,26 @@
       "from": "saffron-city",
       "to": "vermilion-city",
       "kind": "land"
+    },
+    {
+      "from": "celadon-city",
+      "to": "fuchsia-city",
+      "kind": "land"
+    },
+    {
+      "from": "vermilion-city",
+      "to": "fuchsia-city",
+      "kind": "land"
+    },
+    {
+      "from": "fuchsia-city",
+      "to": "cinnabar-island",
+      "kind": "sea"
+    },
+    {
+      "from": "pallet-town",
+      "to": "cinnabar-island",
+      "kind": "sea"
     }
   ]
 }

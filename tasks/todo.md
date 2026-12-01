@@ -193,6 +193,16 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 **Files:** `src/systems/roster/recovery.ts`, `src/systems/roster/training.ts`, `scripts/sim.ts`
 **Scope:** S
 
+### C1: 체육관 도시 거점 추가 (SPEC-start-and-league A1)
+**Description:** 체육관 도시를 거점으로 추가한다(관동 연분홍시티·홍련섬, 성도 진청시티·황토마을·검은먹시티, 호연 무로마을·용암마을·이끼시티·루네시티). 간선과 출현표는 원작 지리를 따른다. 트레이너 시작 거점(`startNodeId`)을 표대로 채우고, 마적은 용암마을로 한다.
+**Acceptance criteria:**
+- [x] 관동 9, 성도 10, 호연 11 거점이 스키마와 연결성 테스트를 통과한다
+- [x] 모든 거점에 출현표가 있다(최소 3종)
+- [x] 트레이너 7명의 시작 거점이 델타 기획서 표와 같다. 건물은 시작 거점, 수도는 그대로다
+**Verification:** `npm test -- regions`
+**Dependencies:** T15
+**Files:** `content/regions/*.json`, `content/encounter-map.json`, `content/generated/encounters.json`, `content/trainers/*.json`, `tests/content/regions.test.ts`
+
 ## Checkpoint 2 — Economy & Roster
 - [x] 공통 검증 명령 통과, 시뮬레이션 불변식(자원 ≥ 0, 상한 준수) 통과
 - [x] 레벨 속도 리포트 첨부

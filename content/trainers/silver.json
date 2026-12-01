@@ -3,6 +3,7 @@
   "region": "johto",
   "name": "실버",
   "role": "rival",
+  "startNodeId": "cherrygrove-city",
   "starters": {
     "fixed": [
       "totodile",

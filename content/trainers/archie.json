@@ -3,6 +3,7 @@
   "region": "hoenn",
   "name": "아강",
   "role": "villain",
+  "startNodeId": "lilycove-city",
   "starters": {
     "fixed": [
       "carvanha",

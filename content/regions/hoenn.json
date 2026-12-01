@@ -56,6 +56,34 @@
       "kind": "city",
       "capital": false,
       "port": true
+    },
+    {
+      "id": "dewford-town",
+      "name": "무로마을",
+      "kind": "island",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "lavaridge-town",
+      "name": "용암마을",
+      "kind": "town",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "mossdeep-city",
+      "name": "이끼시티",
+      "kind": "island",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "sootopolis-city",
+      "name": "루네시티",
+      "kind": "island",
+      "capital": false,
+      "port": false
     }
   ],
   "edges": [
@@ -88,6 +116,31 @@
       "from": "fortree-city",
       "to": "lilycove-city",
       "kind": "land"
+    },
+    {
+      "from": "petalburg-city",
+      "to": "dewford-town",
+      "kind": "sea"
+    },
+    {
+      "from": "dewford-town",
+      "to": "slateport-city",
+      "kind": "sea"
+    },
+    {
+      "from": "mauville-city",
+      "to": "lavaridge-town",
+      "kind": "land"
+    },
+    {
+      "from": "lilycove-city",
+      "to": "mossdeep-city",
+      "kind": "sea"
+    },
+    {
+      "from": "mossdeep-city",
+      "to": "sootopolis-city",
+      "kind": "sea"
     }
   ]
 }

@@ -73,3 +73,16 @@ describe('turn integration', () => {
     }
   })
 })
+
+describe('home node (SPEC-start-and-league §1)', () => {
+  it('real content: buildings stand at the trainer start node, capital stays the region capital', async () => {
+    const { readContentDir } = await import('../../scripts/lib/read-content.ts')
+    const { parseContentPack } = await import('../../src/content/load.ts')
+    const { newGame } = await import('../../src/systems/index.ts')
+    const real = parseContentPack(readContentDir('content'))
+    const s = newGame({ seed: 1, playerRegion: 'hoenn', playerTrainer: 'maxie', gender: 'male', length: 36 }, real)
+    const hoenn = s.factions.find(f => f.id === 'hoenn')!
+    expect(hoenn.homeNodeId).toBe('lavaridge-town')
+    expect(real.capitals.hoenn).toBe('mauville-city')
+  })
+})

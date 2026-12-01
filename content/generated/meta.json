@@ -8,8 +8,6 @@
  },
  "maxDex": 493,
  "steps": [
-  "encounters",
-  "moves",
-  "species"
+  "encounters"
  ]
 }

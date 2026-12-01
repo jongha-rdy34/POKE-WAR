@@ -56,6 +56,27 @@
       "kind": "city",
       "capital": false,
       "port": true
+    },
+    {
+      "id": "mahogany-town",
+      "name": "황토마을",
+      "kind": "town",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "blackthorn-city",
+      "name": "검은먹시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
+    },
+    {
+      "id": "cianwood-city",
+      "name": "진청시티",
+      "kind": "city",
+      "capital": false,
+      "port": false
     }
   ],
   "edges": [
@@ -93,6 +114,26 @@
       "from": "ecruteak-city",
       "to": "olivine-city",
       "kind": "land"
+    },
+    {
+      "from": "ecruteak-city",
+      "to": "mahogany-town",
+      "kind": "land"
+    },
+    {
+      "from": "mahogany-town",
+      "to": "blackthorn-city",
+      "kind": "land"
+    },
+    {
+      "from": "blackthorn-city",
+      "to": "cherrygrove-city",
+      "kind": "land"
+    },
+    {
+      "from": "olivine-city",
+      "to": "cianwood-city",
+      "kind": "sea"
     }
   ]
 }
