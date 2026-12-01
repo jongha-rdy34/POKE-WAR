@@ -1,0 +1,290 @@
+# Task List — POKE-WAR V1, 빌드 1~3단계
+
+Source: `tasks/plan.md`, `spec/SPEC.md`
+규칙:
+- 작업마다 해당 agent-skills를 따른다(`incremental-implementation`, `test-driven-development`).
+- 완료하면 체크하고 커밋한다.
+- 체크포인트에서는 **멈추고 head 세션에 보고**한다.
+- Definition of Done: `.claude/skills/planning-and-task-breakdown/references/shared/definition-of-done.md`
+- 공통 검증 명령: `npm test && npm run typecheck && npm run lint && npm run build`
+
+---
+
+## Phase 1: Foundation
+
+### T1: 프로젝트 스캐폴드
+**Description:** Vite + React + TypeScript(strict) 프로젝트를 만든다. Vitest, ESLint를 설정하고, SPEC의 폴더 구조와 npm 스크립트를 만든다. 첫 화면에는 제목과 "비공식·비영리 팬게임, 닌텐도·게임프리크·포켓몬컴퍼니와 무관" 고지를 띄운다.
+**Acceptance criteria:**
+- [ ] `npm run dev / build / preview / test / typecheck / lint`가 동작한다
+- [ ] `src/core|systems|ai`에서 DOM, React, Pixi를 import하면 lint가 실패한다(규칙으로 막음)
+- [ ] `.gitignore`에 `node_modules`, `dist`, `.cache`가 있다
+**Verification:** 공통 검증 명령 통과, 브라우저에서 고지 화면 확인
+**Dependencies:** None
+**Files:** `package.json`, `tsconfig.json`, `vite.config.ts`, `eslint.config.js`, `src/main.tsx`, `src/ui/App.tsx`, `tests/smoke.test.ts`
+**Scope:** M
+
+### T2: 시드 RNG와 코어 타입 골격
+**Description:** 상태를 직렬화할 수 있는 시드 RNG(예: sfc32나 mulberry32)와 `GameState`, `Faction`, `MapNode`, `Command`, `GameEvent` 타입 골격을 만든다.
+**Acceptance criteria:**
+- [ ] 같은 시드면 같은 수열이 나오고, RNG 상태를 저장했다가 복원해도 이어지는 수열이 같다
+- [ ] `int(min,max)`, `chance(p)`, `pick(arr)`, `weighted(table)` 유틸 함수가 있다
+- [ ] 저장소 전체에 `Math.random` 사용이 0건이다(lint 규칙)
+**Verification:** `npm test -- rng`
+**Dependencies:** T1
+**Files:** `src/core/rng.ts`, `src/core/types.ts`, `tests/core/rng.test.ts`
+**Scope:** S
+
+### T3: 콘텐츠 스키마와 로더
+**Description:** zod로 종, 기술, 지역(거점·간선·수도·항구), 트레이너, balance 스키마를 정의하고, 로더와 테스트용 미니 팩을 만든다.
+**Acceptance criteria:**
+- [ ] 미니 팩(지역 2개, 종 10, 기술 10)이 검증을 통과한다
+- [ ] 잘못된 팩은 어느 필드가 틀렸는지 알려 주는 에러로 실패한다
+- [ ] 트레이너 초안(`docs/design/03-trainers-draft.md`)의 관동·성도·호연 데이터를 `content/trainers/*.json`으로 옮긴다. 능력과 퀘스트는 아직 데이터만 둔다
+**Verification:** `npm test -- content`
+**Dependencies:** T1
+**Files:** `src/content/schema.ts`, `src/content/load.ts`, `tests/fixtures/mini-pack/*`, `content/trainers/*.json`, `content/balance.json`
+**Scope:** M
+
+### T4: `content:build` ① 종 데이터
+**Description:** PokeAPI에서 1~4세대(493종)의 한국어 이름, 타입, 종족값, 포획률, 경험치 그룹, 진화 체인(단계, 조건: 레벨·돌·교환), 스프라이트 URL(정면·후면)을 받아 `content/generated/species.json`을 만든다. 응답은 `.cache/`에 캐시하고 요청 간격을 둔다.
+**Acceptance criteria:**
+- [ ] 493종이 생성되고 T3 스키마 검증을 통과한다
+- [ ] 진화 단계(1/2/3)와 진화 조건이 들어 있다(예: 파이리 Lv16 → 리자드, 이브이 돌 진화)
+- [ ] 캐시가 있으면 네트워크 없이 다시 생성할 수 있다
+**Verification:** `npm run content:build` 후 `npm test -- content`, 샘플 3종을 눈으로 확인
+**Dependencies:** T3
+**Files:** `scripts/content-build/species.ts`, `scripts/content-build/pokeapi.ts`, `content/generated/species.json`
+**Scope:** M
+
+### T5: `content:build` ② 대표 기술 표
+**Description:**
+- `content/moves-by-type.json`(타입 × 진화 단계 → 기술 id)을 수작업 초안으로 만든다. SPEC 예시를 반영한다: 불꽃 1단계 불꽃세례, 2단계 화염방사, 3단계 불대문자 / 비행 3단계 에어슬래시.
+- 스크립트로 기술의 위력, 타입, 분류, 대상, 한국어 이름을 받는다.
+- 사거리, 쿨타임, 범위를 SPEC 규칙대로 파생하고, 예외는 덮어쓰기 파일로 관리한다.
+**Acceptance criteria:**
+- [ ] 18개 타입 × 3단계 표가 채워져 있다
+- [ ] 진화하지 않는 종은 최종 단계 표를 쓰고, 2단계 진화 계열은 1단계 → 최종 단계 표를 쓴다(SPEC Open Question의 제안대로 구현하고 `SPEC-battle.md`에 적는다)
+- [ ] 종마다 배우는 기술을 결정하는 함수가 있고, 테스트에 리자몽 = 불대문자 + 에어슬래시가 있다
+**Verification:** `npm test -- moves`
+**Dependencies:** T3, T4
+**Files:** `content/moves-by-type.json`, `content/move-overrides.json`, `scripts/content-build/moves.ts`, `src/content/moves.ts`, `tests/content/moves.test.ts`
+**Scope:** M
+
+### T6: 지역 그래프와 출현표
+**Description:**
+- 관동·성도·호연 지역 그래프를 수작업으로 작성한다. 지역마다 원작 지명 거점 7개, 수도 1개, 항구 1개 이상을 둔다.
+- 간선은 원작 지리를 따른다. 관동↔성도는 육로 1~2개, 호연은 해로로만 연결한다.
+- 거점 ↔ PokeAPI location-area 매핑 파일로 출현표(종, 레벨 범위, 가중치)를 추출한다. 누락된 거점은 수작업으로 보충한다.
+**Acceptance criteria:**
+- [ ] 21개 거점이 스키마를 통과하고, 그래프가 연결되어 있다(해로 포함)
+- [ ] 모든 거점에 출현표가 있다(최소 3종)
+- [ ] 수도가 어느 거점인지 head 확인용 표가 PR 또는 보고에 들어 있다
+**Verification:** `npm test -- regions`, 그래프 연결성 테스트
+**Dependencies:** T3, T4
+**Files:** `content/regions/{kanto,johto,hoenn}.json`, `content/encounter-map.json`, `scripts/content-build/encounters.ts`, `tests/content/regions.test.ts`
+**Scope:** M
+
+### T7: 게임 생성과 월 턴 파이프라인
+**Description:**
+- `createGame({ seed, playerRegion, playerTrainer, gender, length })`로 진영 3개, 거점 소유, 시작 자원을 초기화한다.
+- `advanceTurn(state, content)`이 SPEC 순서대로 시스템 훅을 호출한다. 지금은 빈 훅이다.
+- 월/년 카운터와 이벤트 로그를 두고, 판 길이에 도달하면 종료 상태가 된다.
+**Acceptance criteria:**
+- [ ] 같은 입력이면 36턴 후 상태가 깊은 비교로 같다
+- [ ] 판 길이(24/36/무제한)대로 종료된다
+- [ ] 명령 검증: 잘못된 명령은 상태를 바꾸지 않고 거부 이벤트를 남긴다
+**Verification:** `npm test -- turn`
+**Dependencies:** T2, T3
+**Files:** `src/core/create-game.ts`, `src/core/turn.ts`, `src/core/commands.ts`, `tests/core/turn.test.ts`
+**Scope:** M
+
+### T8: 상태 직렬화
+**Description:** `serialize(state)`와 `deserialize(json)`을 만든다. 스키마 버전 필드를 두고 zod로 검증한다. IndexedDB는 7단계에서 정식화한다.
+**Acceptance criteria:**
+- [ ] 10턴 진행 → 직렬화 → 역직렬화 → 10턴 더 진행한 결과가, 직렬화 없이 20턴 진행한 결과와 같다
+- [ ] 버전이 다르거나 손상된 세이브는 명확한 에러를 낸다
+**Verification:** `npm test -- serialize`
+**Dependencies:** T7
+**Files:** `src/core/serialize.ts`, `tests/core/serialize.test.ts`
+**Scope:** S
+
+### T9: 헤드리스 sim 러너와 최소 UI
+**Description:**
+- `npm run sim -- --seed 42 --turns 36`이 요약(턴, 진영별 거점 수, 처리 시간)을 출력한다.
+- UI 첫 버전은 세 화면이다.
+  - 새 게임 화면: 지역 → 트레이너 → 성별 → 판 길이
+  - 지도 화면: 거점 목록과 연결, 단순 표기
+  - "다음 달" 버튼
+**Acceptance criteria:**
+- [ ] sim이 Node에서 브라우저 API 없이 실행된다
+- [ ] UI에서 새 게임을 시작하고 3턴을 진행할 수 있다
+**Verification:** `npm run sim -- --seed 1 --turns 36`, 브라우저 수동 확인
+**Dependencies:** T6, T7, T8
+**Files:** `scripts/sim.ts`, `src/ui/screens/NewGame.tsx`, `src/ui/screens/MapView.tsx`, `src/ui/store.ts`
+**Scope:** M
+
+## Checkpoint 1 — Foundation
+- [ ] 공통 검증 명령 통과
+- [ ] sim 36턴 결정성 확인
+- [ ] **head 세션에 보고 후 승인받고 Phase 2 진행** (거점과 수도 표, 콘텐츠 생성 통계 포함)
+
+---
+
+## Phase 2: Economy & Roster
+
+### T10: 자원 수입과 열매 유지비
+**Description:** 거점별 월 생산(공통 3종 + 지역 특산)을 계산한다. 안정도 보정 훅을 둔다(지금은 70 고정). 포켓몬 수에 비례한 열매 유지비를 빼고, 열매가 부족하면 이벤트를 남긴다.
+**Acceptance criteria:**
+- [ ] 자원은 절대 음수가 되지 않는다(시뮬레이션 불변식)
+- [ ] 특산 자원은 그 지역 거점에서만 생산된다
+**Verification:** `npm test -- economy`
+**Dependencies:** Checkpoint 1
+**Files:** `src/systems/economy/income.ts`, `tests/systems/economy.test.ts`, `content/balance.json`
+**Scope:** S
+
+### T11: 수도 건물
+**Description:** 7종 건물(포켓몬센터, 열매밭, 프렌들리숍, 훈련장, 방어 시설, 연구 시설, 교류 시설)을 수도에만 짓는다. 레벨은 1~5이고, 레벨업에 자원을 쓴다. 배지 수에 따라 해금된다(SPEC 초안 표). 효과는 인터페이스만 두고, 각 시스템이 레벨을 읽는다. UI 건물 패널을 만든다.
+**Acceptance criteria:**
+- [ ] 해금 전 건설, 자원 부족, 레벨 6은 명령이 거부된다
+- [ ] 건물 레벨이 직렬화 왕복 후 유지된다
+**Verification:** `npm test -- buildings`, UI에서 건설·업그레이드 확인
+**Dependencies:** T10
+**Files:** `src/systems/economy/buildings.ts`, `tests/systems/buildings.test.ts`, `src/ui/panels/Buildings.tsx`
+**Scope:** M
+
+### T12: 포켓몬 개체와 능력치
+**Description:** 포켓몬 개체(`id`, 종, 레벨, 경험치, 현재 HP, 진화 단계)와 능력치 계산(원작 공식을 단순화, 개체값·노력치 고정)을 만든다. 보유 상한(40 + 배지×2)을 적용한다. 게임을 시작할 때 트레이너의 시작 포켓몬을 지급하고, 선택형 스타팅도 처리한다.
+**Acceptance criteria:**
+- [ ] Lv50 리자몽의 능력치가 원작 계산과 ±5% 안이다(테스트 기준값을 명시)
+- [ ] 상한을 넘으면 포획이 거부되거나 방출을 고르게 하는 이벤트가 나온다
+**Verification:** `npm test -- roster`
+**Dependencies:** Checkpoint 1
+**Files:** `src/systems/roster/pokemon.ts`, `src/systems/roster/stats.ts`, `tests/systems/roster.test.ts`
+**Scope:** M
+
+### T13: 포획
+**Description:** 지배 중인 거점의 출현표에서 월 3회 랜덤 조우를 만든다(진영 전체 기준). 야생 레벨은 기본 레벨 + 경과 개월 × 1.2다. 포획 확률은 종의 포획률 × 볼 보정이다. 확정 포획 이벤트는 월간 이벤트 풀에서 약 15%로 발생한다. 명령은 포획 시도와 넘기기 두 가지다. UI는 조우 모달이다.
+**Acceptance criteria:**
+- [ ] 같은 시드에서 조우 결과가 재현된다
+- [ ] 시드 1000개 통계로 볼 보정과 포획률의 방향성을 검증한다
+- [ ] 몬스터볼을 쓰고, 부족하면 거부된다
+**Verification:** `npm test -- capture`, UI에서 조우와 포획 확인
+**Dependencies:** T10, T12
+**Files:** `src/systems/roster/capture.ts`, `tests/systems/capture.test.ts`, `src/ui/modals/Encounter.tsx`
+**Scope:** M
+
+### T14: 경험치·레벨·진화
+**Description:** 원작 경험치 그룹 곡선으로 레벨업한다. 레벨에 도달하면 진화하고, 진화하면 대표 기술이 갱신된다. 돌 진화는 진화의 돌을 쓰고, 돌이 없으면 고비용 대체 경로를 쓴다. 교환 진화는 교류 시설로 대체한다.
+**Acceptance criteria:**
+- [ ] 파이리 → 리자드(Lv16) → 리자몽(Lv36), 기술 변경 테스트
+- [ ] 돌 진화와 교류 시설 진화가 각각 동작하고, 조건이 안 되면 거부된다
+**Verification:** `npm test -- evolution`
+**Dependencies:** T12, T11
+**Files:** `src/systems/roster/exp.ts`, `src/systems/roster/evolution.ts`, `tests/systems/evolution.test.ts`
+**Scope:** M
+
+### T15: 체력 지속·회복과 훈련
+**Description:** HP는 다음 달로 이어진다. 월 회복은 25%이고, 포켓몬센터 레벨에 따라 추가 회복한다. 기절한 포켓몬은 다음 달 출전할 수 없다. 훈련장 레벨에 따라 출전하지 않은 포켓몬도 경험치를 받는다. sim으로 레벨 속도를 측정한다.
+**Acceptance criteria:**
+- [ ] 회복량이 건물 레벨에 따라 증가한다
+- [ ] sim 리포트에 "주력 포켓몬 평균 레벨 추이"가 나온다. SPEC 목표(첫해 4~6월에 Lv36)와 비교한 값을 보고한다(밸런스 조정은 head와 협의)
+**Verification:** `npm test -- recovery`, `npm run sim -- --seed 1 --turns 36 --report levels`
+**Dependencies:** T14
+**Files:** `src/systems/roster/recovery.ts`, `src/systems/roster/training.ts`, `scripts/sim.ts`
+**Scope:** S
+
+## Checkpoint 2 — Economy & Roster
+- [ ] 공통 검증 명령 통과, 시뮬레이션 불변식(자원 ≥ 0, 상한 준수) 통과
+- [ ] 레벨 속도 리포트 첨부
+- [ ] **head 세션에 보고 후 승인받고 Phase 3 진행**
+
+---
+
+## Phase 3: Battle & Battle View
+
+### T16: 전투 계약 (`spec/SPEC-battle.md` 초안)
+**Description:** 다음 내용을 기획서 초안과 TypeScript 타입으로 작성한다.
+- 격자 크기, 진영 칸, 틱 속도
+- `BattleSetup`: 부대, 진형, 역할, 작전, 지휘관
+- `BattleLog`: 틱별 이동, 기술 사용, 데미지, 기절, 종료
+- 타깃팅 규칙, 이동 규칙, 범위기 판정, 종료 조건(전멸 또는 시간 제한)
+**Acceptance criteria:**
+- [ ] 문서와 `src/systems/battle/types.ts`가 일치한다
+- [ ] **head 세션 검토와 승인 후에만 T17 이후를 진행한다**
+**Verification:** head 승인
+**Dependencies:** Checkpoint 2
+**Files:** `spec/SPEC-battle.md`, `src/systems/battle/types.ts`
+**Scope:** S
+
+### T17: 타입 상성표와 데미지 공식
+**Description:** 18타입 상성표와 SPEC의 데미지 공식을 만든다. 공식에는 자속 보정, 역할·작전 보정, 지휘관 보정, 난수를 넣는다.
+**Acceptance criteria:**
+- [ ] 상성 테스트: 이중 타입 4배, 무효 0배
+- [ ] 기준 케이스 3개의 데미지 범위가 손계산과 같다
+**Verification:** `npm test -- damage`
+**Dependencies:** T16
+**Files:** `src/systems/battle/type-chart.ts`, `src/systems/battle/damage.ts`, `tests/systems/battle/damage.test.ts`
+**Scope:** S
+
+### T18: 격자 틱 시뮬레이션
+**Description:** `simulateBattle(setup, rng)`가 `BattleLog`를 반환한다. 다음을 구현한다.
+- 이동: 사거리 안 적에게 접근
+- 타깃팅: 역할별
+- 쿨타임, 범위기
+- 작전: 체력 보존이면 HP 30% 미만에서 후퇴
+- 종료 조건
+**Acceptance criteria:**
+- [ ] 결정적이다(같은 setup과 시드면 같은 로그)
+- [ ] 10:10 1회 계산이 50ms 미만이다(노트북 기준, 벤치 테스트 포함)
+- [ ] 근접기는 인접해야 쓰고, 원거리기는 사거리 안에서 쓴다는 규칙 테스트가 있다
+- [ ] 무한 루프가 없다(시간 제한 틱 상한)
+**Verification:** `npm test -- battle`, `npm run sim -- --battle-bench`
+**Dependencies:** T17
+**Files:** `src/systems/battle/simulate.ts`, `src/systems/battle/grid.ts`, `src/systems/battle/targeting.ts`, `tests/systems/battle/simulate.test.ts`
+**Scope:** L → 내부에서 이동·타깃팅·쿨타임 순으로 커밋을 나눌 것
+
+### T19: 전투 결과 반영과 모의 전투
+**Description:** 전투가 끝나면 HP를 그대로 남기고(지속), 경험치를 지급하고, 세계 긴장도 카운터(전투 수, 기절 수)를 누적한다. 개발용 명령 "모의 전투"(샘플 적 부대)를 추가한다. 리그와 정복은 4단계에서 만든다.
+**Acceptance criteria:**
+- [ ] 전투 후 HP와 경험치가 상태에 반영되고 직렬화 왕복이 된다
+- [ ] 긴장도 카운터가 증가한다(효과는 5단계)
+**Verification:** `npm test -- battle-integration`
+**Dependencies:** T18, T15
+**Files:** `src/systems/battle/apply.ts`, `src/core/commands.ts`, `tests/systems/battle/apply.test.ts`
+**Scope:** S
+
+### T20: battle-view 기본
+**Description:** PixiJS로 격자를 그리고, 스프라이트를 올린다(아군 후면, 적 정면). 스프라이트를 못 불러오면 아이콘으로 대체한다. `BattleLog`를 재생해 이동 트윈과 HP 바를 보여 준다. 재생 컨트롤은 1x/2x/4x, 일시정지, 건너뛰기다. 이 화면은 로그만 읽는다.
+**Acceptance criteria:**
+- [ ] 10:10 로그를 끝까지 재생하면 최종 HP가 로그와 같다
+- [ ] 건너뛰면 즉시 결과 화면이 나온다
+- [ ] 내장 GPU 노트북에서 30fps 이상(FPS 표시 디버그 토글)
+**Verification:** 브라우저 수동 확인, 로그 재생 단위 테스트(재생 상태 계산 부분)
+**Dependencies:** T16 (T17~T19와 병렬 가능, 고정 로그 픽스처로 개발)
+**Files:** `src/battle-view/BattleScene.ts`, `src/battle-view/playback.ts`, `src/battle-view/BattleView.tsx`, `tests/battle-view/playback.test.ts`
+**Scope:** M
+
+### T21: 타입별 기술 이펙트
+**Description:** 이펙트를 직접 만든다. 근접(타격·베기), 투사체(타입 색 구체·빔), 범위(링·파동) 세 계열에 18타입 색상과 모양 변형을 입힌다. 파티클 수에 상한을 둔다.
+**Acceptance criteria:**
+- [ ] 18타입 × 3계열 조합이 모두 표시된다(이펙트 갤러리 디버그 화면)
+- [ ] 동시 파티클 상한을 지킨다
+**Verification:** 이펙트 갤러리에서 수동 확인
+**Dependencies:** T20
+**Files:** `src/battle-view/effects/*.ts`, `src/battle-view/EffectGallery.tsx`
+**Scope:** M
+
+### T22: 전투 전 화면과 데모 흐름
+**Description:** 보유 포켓몬 중 최대 10마리를 고르고(같은 종 여러 마리 허용), 격자 진형에 배치하고, 역할(돌격/유지/후방)과 작전을 고른다. 이어서 모의 전투 → 연출 재생 → 결과 요약(HP와 경험치 변화)으로 이어지는 데모 흐름을 만든다. Playwright 스모크 테스트를 만든다.
+**Acceptance criteria:**
+- [ ] 새 게임부터 전투 결과까지 UI만으로 완주할 수 있다
+- [ ] `npm run test:e2e`가 통과한다(--trace off)
+**Verification:** `npm run test:e2e`, 수동 플레이
+**Dependencies:** T19, T21
+**Files:** `src/ui/screens/PreBattle.tsx`, `src/ui/screens/BattleResult.tsx`, `e2e/demo.spec.ts`
+**Scope:** M
+
+## Checkpoint 3 — 플레이 가능한 전투 데모
+- [ ] 공통 검증 명령과 E2E 통과
+- [ ] 성능 기준(10:10 계산 50ms 미만, 재생 30fps 이상) 측정값 보고
+- [ ] **head 세션에 보고하고 멈춘다.** head가 리뷰 세션 검토를 진행한 뒤 4단계 계획을 세운다
