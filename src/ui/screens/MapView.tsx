@@ -43,7 +43,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand }: Props
       )}
 
       {player && <Encounters content={content} game={game} faction={player} onCommand={onCommand} />}
-      {player && <Roster content={content} faction={player} onCommand={onCommand} />}
+      {player && <Roster content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <Buildings content={content} game={game} faction={player} onCommand={onCommand} />}
 
       <div className="regions">

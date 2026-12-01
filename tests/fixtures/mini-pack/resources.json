@@ -23,5 +23,10 @@
   "id": "apricorn",
   "name": "규토리",
   "kind": "specialty"
+ },
+ {
+  "id": "evolution-stone",
+  "name": "진화의 돌",
+  "kind": "specialty"
  }
 ]

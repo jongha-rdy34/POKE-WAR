@@ -234,6 +234,12 @@
   "maxLevelSpread": 10,
   "ballModifier": 2.0
  },
+ "evolution": {
+  "stoneResource": "evolution-stone",
+  "stoneCost": 1,
+  "stoneAlternativePokedollar": 1500,
+  "tradePokedollar": 500
+ },
  "moves": {
   "range": {
    "melee": 1,

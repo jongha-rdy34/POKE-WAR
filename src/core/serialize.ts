@@ -22,6 +22,7 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('release-pokemon'), faction: Id, pokemonId: z.string() }),
   z.object({ type: z.literal('attempt-capture'), faction: Id, encounterId: z.string() }),
   z.object({ type: z.literal('skip-encounter'), faction: Id, encounterId: z.string() }),
+  z.object({ type: z.literal('evolve'), faction: Id, pokemonId: z.string(), into: z.string() }),
 ]) satisfies z.ZodType<Command>
 
 const EventSchema = z.discriminatedUnion('type', [
@@ -38,6 +39,8 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('capture-succeeded'), faction: Id, species: Id, level: z.number().int(), pokemonId: Id }),
   z.object({ turn: z.number().int(), type: z.literal('capture-failed'), faction: Id, species: Id, level: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('encounters-expired'), faction: Id, count: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('level-up'), faction: Id, pokemonId: Id, level: z.number().int() }),
+  z.object({ turn: z.number().int(), type: z.literal('evolved'), faction: Id, pokemonId: Id, from: Id, to: Id }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.literal('length-reached') }),
 ]) satisfies z.ZodType<GameEvent>
 

@@ -21,7 +21,7 @@ describe('createGame', () => {
     expect(s.factions.map(f => f.id).sort()).toEqual(['johto', 'kanto'])
     const kanto = s.factions.find(f => f.id === 'kanto')!
     expect(kanto).toMatchObject({ controller: 'player', trainerId: 'red', gender: 'female', homeNodeId: 'viridian-city', pokemon: [], buildings: {}, badges: 0 })
-    expect(kanto.resources).toEqual({ pokedollar: 1000, berries: 200, pokeballs: 10, 'rare-candy': 0, apricorn: 0 })
+    expect(kanto.resources).toEqual({ pokedollar: 1000, berries: 200, pokeballs: 10, 'rare-candy': 0, apricorn: 0, 'evolution-stone': 0 })
     const johto = s.factions.find(f => f.id === 'johto')!
     expect(johto.controller).toBe('ai')
     expect(johto.trainerId).toBe('ethan')

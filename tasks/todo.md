@@ -176,8 +176,8 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T14: 경험치·레벨·진화
 **Description:** 원작 경험치 그룹 곡선으로 레벨업한다. 레벨에 도달하면 진화하고, 진화하면 대표 기술이 갱신된다. 돌 진화는 진화의 돌을 쓰고, 돌이 없으면 고비용 대체 경로를 쓴다. 교환 진화는 교류 시설로 대체한다.
 **Acceptance criteria:**
-- [ ] 파이리 → 리자드(Lv16) → 리자몽(Lv36), 기술 변경 테스트
-- [ ] 돌 진화와 교류 시설 진화가 각각 동작하고, 조건이 안 되면 거부된다
+- [x] 파이리 → 리자드(Lv16) → 리자몽(Lv36), 기술 변경 테스트
+- [x] 돌 진화와 교류 시설 진화가 각각 동작하고, 조건이 안 되면 거부된다
 **Verification:** `npm test -- evolution`
 **Dependencies:** T12, T11
 **Files:** `src/systems/roster/exp.ts`, `src/systems/roster/evolution.ts`, `tests/systems/evolution.test.ts`

@@ -1,15 +1,19 @@
 import type { ContentPack } from '../../content/load.ts'
-import type { Command, Faction } from '../../core/types.ts'
+import type { Command, Faction, GameState } from '../../core/types.ts'
+import { commandBlocker } from '../../systems/index.ts'
 import { rosterCap } from '../../systems/roster/pokemon.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 
 interface Props {
   content: ContentPack
+  game: GameState
   faction: Faction
   onCommand: (cmd: Command) => void
 }
 
-export function Roster({ content, faction, onCommand }: Props) {
+const TRIGGER_KO = { stone: '돌', trade: '교류', other: '특수', level: '레벨' } as const
+
+export function Roster({ content, game, faction, onCommand }: Props) {
   return (
     <section className="panel" aria-labelledby="roster-title">
       <h3 id="roster-title">보유 포켓몬 <small>{faction.pokemon.length} / {rosterCap(faction, content.balance)}</small></h3>
@@ -22,6 +26,15 @@ export function Roster({ content, faction, onCommand }: Props) {
               <span className="mon-name">{sp.name.ko}</span>
               <span>Lv{p.level}</span>
               <span>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</span>
+              {sp.evolution.to.filter(l => l.trigger === 'stone' || l.trigger === 'trade').map(l => {
+                const cmd: Command = { type: 'evolve', faction: faction.id, pokemonId: p.id, into: l.species }
+                const blocker = commandBlocker(game, cmd, content)
+                return (
+                  <button key={l.species} type="button" className="small" disabled={blocker !== null} title={blocker ?? undefined} onClick={() => onCommand(cmd)}>
+                    {TRIGGER_KO[l.trigger]} 진화: {content.species[l.species]?.name.ko}
+                  </button>
+                )
+              })}
               <button
                 type="button"
                 className="small"

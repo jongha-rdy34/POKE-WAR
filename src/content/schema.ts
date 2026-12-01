@@ -228,6 +228,15 @@ export const Balance = z.object({
     /** Success = captureRate/255 × ballModifier × (1 + region captureBonus), capped at 1. */
     ballModifier: z.number().positive(),
   }),
+  evolution: z.object({
+    /** Resource consumed by stone evolutions (Hoenn specialty). */
+    stoneResource: Slug,
+    stoneCost: z.number().int().positive(),
+    /** Expensive fallback when no stone is available. */
+    stoneAlternativePokedollar: z.number().int().positive(),
+    /** Trade evolution via the exchange building: cost × exchange effect (discount by level). */
+    tradePokedollar: z.number().int().positive(),
+  }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */

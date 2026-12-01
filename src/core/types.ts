@@ -94,6 +94,7 @@ export type Command =
   | { type: 'release-pokemon'; faction: FactionId; pokemonId: string }
   | { type: 'attempt-capture'; faction: FactionId; encounterId: string }
   | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
+  | { type: 'evolve'; faction: FactionId; pokemonId: string; into: string }
 
 export type TurnPhase = 'income' | 'events' | 'movement-battle' | 'stability-tension' | 'quests-victory'
 
@@ -111,4 +112,6 @@ export type GameEvent =
   | { turn: number; type: 'capture-succeeded'; faction: FactionId; species: string; level: number; pokemonId: string }
   | { turn: number; type: 'capture-failed'; faction: FactionId; species: string; level: number }
   | { turn: number; type: 'encounters-expired'; faction: FactionId; count: number }
+  | { turn: number; type: 'level-up'; faction: FactionId; pokemonId: string; level: number }
+  | { turn: number; type: 'evolved'; faction: FactionId; pokemonId: string; from: string; to: string }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' }
