@@ -273,6 +273,8 @@ export const Balance = z.object({
       lowLevelCap: z.object({ belowLevel: z.number().int().positive(), levels: z.number().int().positive() }),
       /** Lower per-battle level cap from this level (SPEC-delta-partner-moves §1). */
       highLevelCap: z.object({ fromLevel: z.number().int().positive(), levels: z.number().int().positive() }),
+      /** Exp multiplier by game length: short 24 / standard 36 / long unlimited (CX6; default 1.0). */
+      expRateByLength: z.object({ short: NonNeg, standard: NonNeg, long: NonNeg }),
     }),
     /** World-tension counters (effects in phase 5). */
     tension: z.object({ perBattle: NonNeg, perFainted: NonNeg }),

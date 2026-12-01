@@ -381,7 +381,8 @@
         "belowLevel": 30,
         "levels": 8
       },
-      "highLevelCap": { "fromLevel": 50, "levels": 3 }
+      "highLevelCap": { "fromLevel": 50, "levels": 3 },
+      "expRateByLength": { "short": 1.0, "standard": 1.0, "long": 1.0 }
     },
     "tension": {
       "perBattle": 1,

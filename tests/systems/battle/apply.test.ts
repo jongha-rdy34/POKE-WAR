@@ -83,6 +83,23 @@ describe('battleExp (SPEC-delta-exp-gender §1: every deployed pokemon, by enemi
     expect(one(25)).toBeLessThan(one(30))
   })
 
+  it('exp rate by game length (CX6): defaults 1.0, scales battle and training exp', async () => {
+    const { expRate } = await import('../../../src/systems/battle/apply.ts')
+    expect(X.expRateByLength).toEqual({ short: 1, standard: 1, long: 1 })
+    const fast = structuredClone(pack)
+    fast.balance.battle.exp.expRateByLength = { short: 2, standard: 1, long: 0.5 }
+    expect([expRate(24, fast), expRate(36, fast), expRate('unlimited', fast)]).toEqual([2, 1, 0.5])
+    const m = makePokemon('m', 'totodile', 30, pack)
+    const base = battleExp(m, pack.species.totodile!, [30], 'war', 0, pack)
+    expect(Math.abs(battleExp(m, pack.species.totodile!, [30], 'war', 0, fast, 0.5) - base / 2)).toBeLessThanOrEqual(1)
+    // Training ground: a 24-month game with rate 2 gives twice the idle exp.
+    const t = (content: typeof pack) => {
+      const s = { ...withTeam(start(), [makePokemon('i', 'totodile', 20, pack)], { 'training-ground': 3 }), length: 24 as const }
+      return mon(idleTraining(s, content), 'i').exp - mon(s, 'i').exp
+    }
+    expect(Math.abs(t(fast) - 2 * t(pack))).toBeLessThanOrEqual(1)
+  })
+
   it('league battles give ×1.2', () => {
     const m = makePokemon('m', 'totodile', 30, pack)
     const war = battleExp(m, pack.species.totodile!, [30], 'war', 0, pack)

@@ -6,10 +6,16 @@
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Species } from '../../content/schema.ts'
-import type { FactionId, GameState, PokemonInstance } from '../../core/types.ts'
+import type { FactionId, GameLength, GameState, PokemonInstance } from '../../core/types.ts'
 import { gainExp } from '../roster/evolution.ts'
 import { expForLevel, levelForExp, MAX_LEVEL } from '../roster/exp.ts'
 import type { BattleKind, BattleLog, Side } from './types.ts'
+
+/** Exp multiplier for the game length (balance.battle.exp.expRateByLength, CX6). */
+export function expRate(length: GameLength, content: ContentPack): number {
+  const r = content.balance.battle.exp.expRateByLength
+  return length === 24 ? r.short : length === 36 ? r.standard : r.long
+}
 
 function levelCap(level: number, content: ContentPack): number {
   const X = content.balance.battle.exp
@@ -40,11 +46,11 @@ export function levelDiffFactor(myLevel: number, enemyLevel: number, content: Co
  * give about N levels. Win or loss and fainting do not matter. Battle-kind multiplier and region
  * bonus included; capped per battle.
  */
-export function battleExp(mon: PokemonInstance, species: Species, koLevels: readonly number[], kind: BattleKind, regionBonus: number, content: ContentPack): number {
+export function battleExp(mon: PokemonInstance, species: Species, koLevels: readonly number[], kind: BattleKind, regionBonus: number, content: ContentPack, rate = 1): number {
   if (mon.level >= MAX_LEVEL || koLevels.length === 0) return 0
   const X = content.balance.battle.exp
   const curve = (l: number) => expForLevel(species.growthRate, l)
-  const mult = (X.kindMultiplier[kind] ?? 1) * (1 + regionBonus)
+  const mult = (X.kindMultiplier[kind] ?? 1) * (1 + regionBonus) * rate
   let exp = mon.exp
   for (const lv of koLevels) {
     const level = Math.min(MAX_LEVEL - 1, levelForExp(species.growthRate, exp))
@@ -70,7 +76,7 @@ export function applyBattleResult(state: GameState, log: BattleLog, sides: Recor
       const updated: PokemonInstance = { ...mon, hp: u.hpEnd, lastBattleTurn: s.turn, faintedTurn: u.fainted ? s.turn : mon.faintedTurn }
       s = { ...s, factions: s.factions.map(f => (f.id === factionId ? { ...f, pokemon: f.pokemon.map(p => (p.id === mon.id ? updated : p)) } : f)) }
       const species = content.species[mon.species]!
-      const exp = battleExp(updated, species, kos, log.kind, bonus, content)
+      const exp = battleExp(updated, species, kos, log.kind, bonus, content, expRate(s.length, content))
       s = gainExp(s, factionId, mon.id, exp, content, true)
     }
   }
