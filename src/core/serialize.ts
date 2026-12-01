@@ -1,0 +1,68 @@
+/**
+ * Save format = the GameState as JSON. `schemaVersion` is checked first, then
+ * the whole state is validated (saves are untrusted input: imports, old files).
+ */
+import { z } from 'zod'
+import { SCHEMA_VERSION } from './create-game.ts'
+import type { Command, GameEvent, GameState } from './types.ts'
+
+export class SaveError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'SaveError'
+  }
+}
+
+const Uint32 = z.number().int().min(0).max(0xffffffff)
+const Id = z.string().min(1)
+
+const CommandSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('pass'), faction: Id }),
+]) satisfies z.ZodType<Command>
+
+const EventSchema = z.discriminatedUnion('type', [
+  z.object({ turn: z.number().int(), type: z.literal('game-started'), seed: z.number(), playerFaction: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('command-accepted'), command: CommandSchema }),
+  z.object({ turn: z.number().int(), type: z.literal('command-rejected'), command: CommandSchema, reason: z.string() }),
+  z.object({ turn: z.number().int(), type: z.literal('turn-ended') }),
+  z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.literal('length-reached') }),
+]) satisfies z.ZodType<GameEvent>
+
+export const GameStateSchema = z.object({
+  schemaVersion: z.number().int(),
+  seed: z.number(),
+  rng: z.tuple([Uint32, Uint32, Uint32, Uint32]),
+  turn: z.number().int().min(0),
+  length: z.union([z.literal(24), z.literal(36), z.literal('unlimited')]),
+  status: z.enum(['playing', 'ended']),
+  factions: z.array(z.object({
+    id: Id,
+    trainerId: Id,
+    gender: z.enum(['male', 'female']),
+    controller: z.enum(['player', 'ai']),
+    resources: z.record(z.string(), z.number().min(0)),
+    capitalNodeId: Id,
+  })),
+  nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable() })),
+  log: z.array(EventSchema),
+}) satisfies z.ZodType<GameState>
+
+export function serialize(state: GameState): string {
+  return JSON.stringify(state)
+}
+
+export function deserialize(json: string): GameState {
+  let raw: unknown
+  try {
+    raw = JSON.parse(json)
+  } catch {
+    throw new SaveError('Save file is not valid JSON')
+  }
+  const version = (raw as { schemaVersion?: unknown } | null)?.schemaVersion
+  if (version !== SCHEMA_VERSION) {
+    throw new SaveError(`Unsupported save schema version ${String(version)} (expected ${SCHEMA_VERSION})`)
+  }
+  const r = GameStateSchema.safeParse(raw)
+  if (!r.success) throw new SaveError(`Corrupted save:\n${z.prettifyError(r.error)}`)
+  return r.data
+}

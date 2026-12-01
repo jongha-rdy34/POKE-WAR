@@ -101,8 +101,8 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T8: 상태 직렬화
 **Description:** `serialize(state)`와 `deserialize(json)`을 만든다. 스키마 버전 필드를 두고 zod로 검증한다. IndexedDB는 7단계에서 정식화한다.
 **Acceptance criteria:**
-- [ ] 10턴 진행 → 직렬화 → 역직렬화 → 10턴 더 진행한 결과가, 직렬화 없이 20턴 진행한 결과와 같다
-- [ ] 버전이 다르거나 손상된 세이브는 명확한 에러를 낸다
+- [x] 10턴 진행 → 직렬화 → 역직렬화 → 10턴 더 진행한 결과가, 직렬화 없이 20턴 진행한 결과와 같다
+- [x] 버전이 다르거나 손상된 세이브는 명확한 에러를 낸다
 **Verification:** `npm test -- serialize`
 **Dependencies:** T7
 **Files:** `src/core/serialize.ts`, `tests/core/serialize.test.ts`
