@@ -1,0 +1,67 @@
+/**
+ * Core game-state contract (sim-core). Plain JSON-serializable data only:
+ * no classes, functions, Maps or Dates, so serialize() is a JSON round trip.
+ *
+ * Static data (node names, edges, species…) lives in the content pack;
+ * the state only holds what changes during a game and refers to content by id.
+ */
+import type { RngState } from './rng.ts'
+
+/** Content ids are PokeAPI-style slugs (`kanto`, `pallet-town`, `nidoran-m`). */
+export type RegionId = string
+export type NodeId = string
+export type TrainerId = string
+/** A faction is identified by its home region id. */
+export type FactionId = RegionId
+/** Resource ids come from balance.json (`pokedollar`, `berries`, `pokeballs`, specialties). */
+export type ResourceId = string
+export type Resources = Record<ResourceId, number>
+
+export type Gender = 'male' | 'female'
+export type GameLength = 24 | 36 | 'unlimited'
+export type Controller = 'player' | 'ai'
+
+export interface Faction {
+  id: FactionId
+  trainerId: TrainerId
+  gender: Gender
+  controller: Controller
+  resources: Resources
+  capitalNodeId: NodeId
+}
+
+export interface MapNode {
+  id: NodeId
+  regionId: RegionId
+  owner: FactionId | null
+}
+
+export type GameStatus = 'playing' | 'ended'
+
+export interface GameState {
+  schemaVersion: number
+  seed: number
+  rng: RngState
+  /** Months elapsed since the start (0 = first month, before any advanceTurn). */
+  turn: number
+  length: GameLength
+  status: GameStatus
+  factions: Faction[]
+  nodes: MapNode[]
+  log: GameEvent[]
+}
+
+/**
+ * Commands are the only way the UI and the AI change the state.
+ * Phase 1 only has `pass`; later systems extend this union.
+ */
+export type Command = { type: 'pass'; faction: FactionId }
+
+export type TurnPhase = 'income' | 'events' | 'movement-battle' | 'stability-tension' | 'quests-victory'
+
+export type GameEvent =
+  | { turn: number; type: 'game-started'; seed: number; playerFaction: FactionId }
+  | { turn: number; type: 'command-accepted'; command: Command }
+  | { turn: number; type: 'command-rejected'; command: Command; reason: string }
+  | { turn: number; type: 'turn-ended' }
+  | { turn: number; type: 'game-ended'; reason: 'length-reached' }

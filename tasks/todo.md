@@ -26,9 +26,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T2: 시드 RNG와 코어 타입 골격
 **Description:** 상태를 직렬화할 수 있는 시드 RNG(예: sfc32나 mulberry32)와 `GameState`, `Faction`, `MapNode`, `Command`, `GameEvent` 타입 골격을 만든다.
 **Acceptance criteria:**
-- [ ] 같은 시드면 같은 수열이 나오고, RNG 상태를 저장했다가 복원해도 이어지는 수열이 같다
-- [ ] `int(min,max)`, `chance(p)`, `pick(arr)`, `weighted(table)` 유틸 함수가 있다
-- [ ] 저장소 전체에 `Math.random` 사용이 0건이다(lint 규칙)
+- [x] 같은 시드면 같은 수열이 나오고, RNG 상태를 저장했다가 복원해도 이어지는 수열이 같다
+- [x] `int(min,max)`, `chance(p)`, `pick(arr)`, `weighted(table)` 유틸 함수가 있다
+- [x] 저장소 전체에 `Math.random` 사용이 0건이다(lint 규칙)
 **Verification:** `npm test -- rng`
 **Dependencies:** T1
 **Files:** `src/core/rng.ts`, `src/core/types.ts`, `tests/core/rng.test.ts`
