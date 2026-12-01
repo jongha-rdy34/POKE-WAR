@@ -1,6 +1,7 @@
 # 핸드오프 #01 → ENGINEERING AGENT: Phase 1 (Foundation)
 
 - 보낸 곳: head 세션 「게임 제작 agent 환경 설정」 (`session_01Jz5RDYkYtsVLomyCWd6Wmc`)
+- 받는 곳: 「ENGINEERING AGENT」 (`session_01Jz5RDcmb22z8kLRRsj9uQR`), 작업 브랜치 `claude/engineering-agent`
 - 날짜: 2026-12-01
 - 템플릿: `docs/handoff/TEMPLATE.md`
 
