@@ -287,8 +287,8 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T21: 타입별 기술 이펙트
 **Description:** 이펙트를 직접 만든다. 근접(타격·베기), 투사체(타입 색 구체·빔), 범위(링·파동) 세 계열에 18타입 색상과 모양 변형을 입힌다. 파티클 수에 상한을 둔다.
 **Acceptance criteria:**
-- [ ] 18타입 × 3계열 조합이 모두 표시된다(이펙트 갤러리 디버그 화면)
-- [ ] 동시 파티클 상한을 지킨다
+- [x] 18타입 × 3계열 조합이 모두 표시된다(이펙트 갤러리 디버그 화면)
+- [x] 동시 파티클 상한을 지킨다
 **Verification:** 이펙트 갤러리에서 수동 확인
 **Dependencies:** T20
 **Files:** `src/battle-view/effects/*.ts`, `src/battle-view/EffectGallery.tsx`
