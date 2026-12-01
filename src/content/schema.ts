@@ -237,6 +237,10 @@ export const Balance = z.object({
     /** Trade evolution via the exchange building: cost × exchange effect (discount by level). */
     tradePokedollar: z.number().int().positive(),
   }),
+  recovery: z.object({
+    /** Monthly HP recovery as a fraction of max HP (pokemon-center effect is added). */
+    monthlyRate: z.number().min(0).max(1),
+  }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),
   /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */

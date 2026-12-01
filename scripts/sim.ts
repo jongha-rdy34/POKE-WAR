@@ -1,14 +1,19 @@
 /**
- * Headless AI-only simulation: npm run sim -- --seed 42 --turns 36 [--length 24|36|unlimited] [--check-determinism] [--json]
- * Runs in plain Node (no DOM): imports only the headless layers.
+ * Headless AI-only simulation (plain Node, no DOM).
+ *   npm run sim -- --seed 42 --turns 36 [--length 24|36|unlimited] [--check-determinism] [--json]
+ *                  [--report levels] [--badges N]
+ * --badges N gives every faction N badges at start (the league arrives in phase 4) so
+ *            badge-gated buildings such as the training ground can be measured.
+ * Invariants checked every turn: resources >= 0, roster <= cap.
  */
 import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
-import { serialize } from '../src/core/serialize.ts'
 import { playAiTurn } from '../src/ai/index.ts'
-import { advanceMonth, newGame } from '../src/systems/index.ts'
-import type { GameLength, GameState } from '../src/core/types.ts'
 import { parseContentPack, type ContentPack } from '../src/content/load.ts'
+import { serialize } from '../src/core/serialize.ts'
+import type { GameLength, GameState } from '../src/core/types.ts'
+import { advanceMonth, newGame } from '../src/systems/index.ts'
+import { rosterCap } from '../src/systems/roster/pokemon.ts'
 import { readContentDir } from './lib/read-content.ts'
 
 const { values } = parseArgs({
@@ -17,6 +22,8 @@ const { values } = parseArgs({
     turns: { type: 'string', default: '36' },
     length: { type: 'string', default: '36' },
     content: { type: 'string', default: 'content' },
+    badges: { type: 'string', default: '0' },
+    report: { type: 'string' },
     'check-determinism': { type: 'boolean', default: false },
     json: { type: 'boolean', default: false },
   },
@@ -24,34 +31,63 @@ const { values } = parseArgs({
 
 const seed = Number(values.seed)
 const turns = Number(values.turns)
+const badges = Number(values.badges)
 const length: GameLength = values.length === 'unlimited' ? 'unlimited' : (Number(values.length) as 24 | 36)
 if (!Number.isInteger(seed) || !Number.isInteger(turns) || turns < 0) throw new Error('--seed and --turns must be integers')
 if (length !== 'unlimited' && length !== 24 && length !== 36) throw new Error('--length must be 24, 36 or unlimited')
+if (!Number.isInteger(badges) || badges < 0 || badges > 8) throw new Error('--badges must be 0..8')
 
 const loadStart = performance.now()
 const content = parseContentPack(readContentDir(values.content))
 const loadMs = performance.now() - loadStart
 
-function run(pack: ContentPack): { state: GameState; perTurn: number[] } {
+const TOP = 6 // "주력": the six highest-level pokemon
+const topAverage = (state: GameState, factionId: string) => {
+  const levels = state.factions.find(f => f.id === factionId)!.pokemon.map(p => p.level).sort((a, b) => b - a).slice(0, TOP)
+  return levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : 0
+}
+
+function invariantViolations(state: GameState, pack: ContentPack): string[] {
+  const out: string[] = []
+  for (const f of state.factions) {
+    for (const [k, v] of Object.entries(f.resources)) if (v < 0) out.push(`turn ${state.turn} ${f.id}: ${k} = ${v}`)
+    if (f.pokemon.length > rosterCap(f, pack.balance)) out.push(`turn ${state.turn} ${f.id}: roster ${f.pokemon.length} > cap`)
+  }
+  return out
+}
+
+interface Run { state: GameState; perTurn: number[]; levels: Record<string, number[]>; maxLevel: Record<string, number[]>; violations: string[] }
+
+function run(pack: ContentPack): Run {
   // The sim needs a nominal player slot; every faction is then handed to the AI.
   const region = pack.regions[0]!
   const trainer = pack.trainers.find(t => t.region === region.id)!
   const created = newGame({ seed, playerRegion: region.id, playerTrainer: trainer.id, gender: 'male', length, starterChoice: trainer.starters.choice[0] }, pack)
-  let state: GameState = { ...created, factions: created.factions.map(f => ({ ...f, controller: 'ai' as const })) }
+  let state: GameState = { ...created, factions: created.factions.map(f => ({ ...f, controller: 'ai' as const, badges })) }
   const perTurn: number[] = []
+  const levels: Record<string, number[]> = {}
+  const maxLevel: Record<string, number[]> = {}
+  const violations: string[] = []
   for (let i = 0; i < turns && state.status === 'playing'; i++) {
     const t0 = performance.now()
     state = advanceMonth(playAiTurn(state, pack), pack)
     perTurn.push(performance.now() - t0)
+    violations.push(...invariantViolations(state, pack))
+    for (const f of state.factions) {
+      ;(levels[f.id] ??= []).push(Math.round(topAverage(state, f.id) * 10) / 10)
+      ;(maxLevel[f.id] ??= []).push(Math.max(0, ...f.pokemon.map(p => p.level)))
+    }
   }
-  return { state, perTurn }
+  return { state, perTurn, levels, maxLevel, violations }
 }
 
 const hash = (s: GameState) => createHash('sha256').update(serialize(s)).digest('hex').slice(0, 16)
+const round = (x: number) => Math.round(x * 100) / 100
 
 const t0 = performance.now()
-const { state, perTurn } = run(content)
+const result = run(content)
 const total = performance.now() - t0
+const { state } = result
 const stateHash = hash(state)
 const deterministic = values['check-determinism'] ? hash(run(content).state) === stateHash : null
 
@@ -59,28 +95,38 @@ const summary = {
   seed,
   turns: state.turn,
   status: state.status,
+  badges,
   factions: state.factions.map(f => ({
     id: f.id,
     trainer: f.trainerId,
     nodes: state.nodes.filter(n => n.owner === f.id).length,
     pokemon: f.pokemon.length,
+    top6Avg: round(topAverage(state, f.id)),
+    buildings: Object.entries(f.buildings).map(([k, v]) => `${k}:${v}`).join(' '),
     ...f.resources,
   })),
+  invariantViolations: result.violations.length,
   stateHash,
-  ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...perTurn)) },
+  ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...result.perTurn)) },
   deterministic,
-}
-
-function round(x: number): number {
-  return Math.round(x * 100) / 100
+  ...(values.report === 'levels' ? { levels: { top6Avg: result.levels, max: result.maxLevel } } : {}),
 }
 
 if (values.json) {
   console.log(JSON.stringify(summary))
 } else {
-  console.log(`seed ${seed} · turns ${summary.turns} · status ${summary.status}`)
+  console.log(`seed ${seed} · turns ${summary.turns} · status ${summary.status} · badges ${badges}`)
   console.table(summary.factions)
+  if (values.report === 'levels') {
+    console.log(`\nLevel report — average level of the top ${TOP} (max level in brackets), by month:`)
+    const rows = Array.from({ length: state.turn }, (_, i) => ({
+      month: i + 1,
+      ...Object.fromEntries(Object.keys(result.levels).map(id => [id, `${result.levels[id]![i]} (${result.maxLevel[id]![i]})`])),
+    }))
+    console.table(rows)
+  }
+  console.log(`invariant violations: ${result.violations.length}${result.violations.length ? `\n  ${result.violations.slice(0, 5).join('\n  ')}` : ''}`)
   console.log(`state hash ${stateHash}${deterministic === null ? '' : ` · deterministic: ${deterministic}`}`)
   console.log(`time: content load ${summary.ms.contentLoad}ms, sim ${summary.ms.total}ms, slowest turn ${summary.ms.perTurnMax}ms`)
 }
-if (deterministic === false) process.exitCode = 1
+if (deterministic === false || result.violations.length > 0) process.exitCode = 1

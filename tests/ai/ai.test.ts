@@ -13,6 +13,13 @@ describe('placeholder AI', () => {
     expect(s.encounters.filter(e => e.faction === 'kanto').length).toBeGreaterThan(0)
   })
 
+  it('upgrades at most one building per month, training ground first when unlocked', () => {
+    let s = start()
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, badges: 2, resources: { ...f.resources, pokedollar: 100000 } } : f)) }
+    s = playAiTurn(s, pack)
+    expect(s.factions.find(f => f.id === 'johto')!.buildings).toEqual({ 'training-ground': 1 })
+  })
+
   it('never spends below zero pokeballs', () => {
     let s = start()
     s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, resources: { ...f.resources, pokeballs: 1 } } : f)) }

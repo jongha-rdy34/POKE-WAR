@@ -186,16 +186,16 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T15: 체력 지속·회복과 훈련
 **Description:** HP는 다음 달로 이어진다. 월 회복은 25%이고, 포켓몬센터 레벨에 따라 추가 회복한다. 기절한 포켓몬은 다음 달 출전할 수 없다. 훈련장 레벨에 따라 출전하지 않은 포켓몬도 경험치를 받는다. sim으로 레벨 속도를 측정한다.
 **Acceptance criteria:**
-- [ ] 회복량이 건물 레벨에 따라 증가한다
-- [ ] sim 리포트에 "주력 포켓몬 평균 레벨 추이"가 나온다. SPEC 목표(첫해 4~6월에 Lv36)와 비교한 값을 보고한다(밸런스 조정은 head와 협의)
+- [x] 회복량이 건물 레벨에 따라 증가한다
+- [x] sim 리포트에 "주력 포켓몬 평균 레벨 추이"가 나온다. SPEC 목표(첫해 4~6월에 Lv36)와 비교한 값을 보고한다(밸런스 조정은 head와 협의)
 **Verification:** `npm test -- recovery`, `npm run sim -- --seed 1 --turns 36 --report levels`
 **Dependencies:** T14
 **Files:** `src/systems/roster/recovery.ts`, `src/systems/roster/training.ts`, `scripts/sim.ts`
 **Scope:** S
 
 ## Checkpoint 2 — Economy & Roster
-- [ ] 공통 검증 명령 통과, 시뮬레이션 불변식(자원 ≥ 0, 상한 준수) 통과
-- [ ] 레벨 속도 리포트 첨부
+- [x] 공통 검증 명령 통과, 시뮬레이션 불변식(자원 ≥ 0, 상한 준수) 통과
+- [x] 레벨 속도 리포트 첨부
 - [ ] **head 세션에 보고 후 승인받고 Phase 3 진행**
 
 ---

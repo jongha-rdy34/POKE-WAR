@@ -14,6 +14,8 @@ interface SimSummary {
   stateHash: string
   ms: { total: number; perTurnMax: number }
   deterministic: boolean | null
+  invariantViolations: number
+  levels?: { top6Avg: Record<string, number[]> }
 }
 
 describe('npm run sim (headless, Node only)', () => {
@@ -22,6 +24,12 @@ describe('npm run sim (headless, Node only)', () => {
     expect(json).toMatchObject({ seed: 1, turns: 36, status: 'ended' })
     expect(json.factions.map(f => f.id).sort()).toEqual(['hoenn', 'johto', 'kanto'])
     expect(json.factions.reduce((s, f) => s + f.nodes, 0)).toBe(21)
+  })
+
+  it('reports levels and holds the invariants (resources >= 0, roster <= cap)', () => {
+    const { json } = sim('--seed', '3', '--turns', '36', '--report', 'levels', '--badges', '2')
+    expect(json.invariantViolations).toBe(0)
+    expect(json.levels!.top6Avg.kanto).toHaveLength(36)
   })
 
   it('determinism check: same seed → same final state hash', () => {

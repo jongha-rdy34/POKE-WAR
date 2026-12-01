@@ -2,6 +2,7 @@
  * AI factions (module `ai`). Placeholder policy until phase 6: AI factions issue
  * the same Commands as the player through issueCommand.
  *  - captures: try every open encounter while pokeballs and roster room last, else skip.
+ *  - buildings: at most one upgrade per month, first allowed in BUILD_PRIORITY.
  */
 import type { ContentPack } from '../content/load.ts'
 import type { FactionId, GameState } from '../core/types.ts'
@@ -18,12 +19,23 @@ function resolveEncounters(state: GameState, content: ContentPack, faction: Fact
   return s
 }
 
+const BUILD_PRIORITY = ['training-ground', 'pokemon-center', 'berry-farm', 'friendly-shop'] as const
+
+function upgradeOneBuilding(state: GameState, content: ContentPack, faction: FactionId): GameState {
+  for (const building of BUILD_PRIORITY) {
+    const cmd = { type: 'upgrade-building' as const, faction, building }
+    if (commandBlocker(state, cmd, content) === null) return issueCommand(state, cmd, content)
+  }
+  return state
+}
+
 /** Runs every AI faction's decisions for the current month (call before advanceMonth). */
 export function playAiTurn(state: GameState, content: ContentPack): GameState {
   let s = state
   for (const f of state.factions) {
     if (f.controller !== 'ai') continue
     s = resolveEncounters(s, content, f.id)
+    s = upgradeOneBuilding(s, content, f.id)
   }
   return s
 }
