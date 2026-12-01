@@ -22,6 +22,7 @@ import { monthlyEncounterSlots } from '../src/systems/roster/capture.ts'
 import { rosterCap } from '../src/systems/roster/pokemon.ts'
 import { bench, physicalVsSpecial } from './lib/battle-bench.ts'
 import { readContentDir } from './lib/read-content.ts'
+import { saveIssues } from '../src/systems/save.ts'
 import { createRng } from '../src/core/rng.ts'
 
 const { values } = parseArgs({
@@ -99,6 +100,9 @@ function invariantViolations(state: GameState, pack: ContentPack): string[] {
     for (const [k, v] of Object.entries(f.resources)) if (v < 0) out.push(`turn ${state.turn} ${f.id}: ${k} = ${v}`)
     if (f.pokemon.length > rosterCap(f, pack.balance)) out.push(`turn ${state.turn} ${f.id}: roster ${f.pokemon.length} > cap`)
   }
+  // Everything a loaded save must satisfy (squads, ids, HP, nodes…) must hold during play too.
+  // (The sim hands the player slot to the AI, so the one-player-faction rule does not apply.)
+  for (const issue of saveIssues(state, pack)) if (!issue.includes('player faction')) out.push(`turn ${state.turn}: ${issue}`)
   return out
 }
 
@@ -190,6 +194,19 @@ const summary = {
     eliteFourClearedMonth: monthOf(state, 'elite-four-cleared', f.id),
     championMonth: monthOf(state, 'became-champion', f.id),
   }])),
+  conquest: Object.fromEntries(state.factions.map(f => {
+    const inv = state.log.filter(e => e.type === 'invasion' && e.faction === f.id)
+    return [f.id, {
+      invasions: inv.length,
+      won: inv.filter(e => e.type === 'invasion' && e.won).length,
+      vsGarrison: inv.filter(e => e.type === 'invasion' && e.garrison).length,
+      firstInvasionMonth: inv[0] ? inv[0].turn + 1 : null,
+      lost: state.log.filter(e => e.type === 'node-captured' && e.from === f.id).length,
+      capitalLost: state.log.filter(e => e.type === 'capital-lost' && e.faction === f.id).length,
+      defeated: f.defeated,
+    }]
+  })),
+  result: state.result,
   ballSupply: Object.fromEntries(Object.entries(ballSupply(state)).map(([id, b]) => [id, { ...b, slotsY1: result.slots[id] ?? 0 }])),
   stateHash,
   ms: { contentLoad: round(loadMs), total: round(total), perTurnMax: round(Math.max(0, ...result.perTurn)) },
@@ -214,6 +231,9 @@ if (values.json) {
   console.table(Object.fromEntries(Object.entries(summary.league).map(([id, l]) => [id, {
     badges: l.badgeMonths.join(' '), gymFails: l.gymFails, leagueTries: l.leagueTries, e4: l.eliteFourClearedMonth ?? '-', champion: l.championMonth ?? '-',
   }])))
+  console.log('\nConquest (invasions tried / won / vs garrison, first invasion month, nodes lost, capital lost, defeated):')
+  console.table(summary.conquest)
+  console.log(`result: ${state.result ? `${state.result.reason} · winner ${state.result.winner ?? '-'} · scores ${JSON.stringify(state.result.scores)}` : '-'}`)
   console.log('\nPokeball supply (gained by income / spent on capture attempts):')
   console.table(Object.fromEntries(Object.entries(summary.ballSupply).map(([id, b]) => [id, {
     'year1 income / encounter slots': `${b.gainedY1} / ${b.slotsY1} = ${b.slotsY1 ? (b.gainedY1 / b.slotsY1).toFixed(2) : '-'}x`,

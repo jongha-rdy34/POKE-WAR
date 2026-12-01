@@ -5,6 +5,7 @@
  *  - buildings: at most one upgrade per month, first allowed in BUILD_PRIORITY.
  *  - league: walk the army toward the nearest open gym, challenge it with the best 6,
  *    then challenge the elite four once all 8 badges are in (terminates: one try a month).
+ *  - conquest (./conquest.ts): squads and invasions after the elite four.
  */
 import type { ContentPack } from '../content/load.ts'
 import type { BattleRole, FactionId, GameState } from '../core/types.ts'
@@ -16,6 +17,7 @@ import { defaultRole } from '../systems/battle/deploy.ts'
 /** Locale-independent id order (review N12: localeCompare depends on ICU). */
 const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 import { adjacentNodes } from '../systems/league/army.ts'
+import { playConquest } from './conquest.ts'
 
 function resolveEncounters(state: GameState, content: ContentPack, faction: FactionId): GameState {
   let s = state
@@ -96,6 +98,8 @@ function playLeague(state: GameState, content: ContentPack, faction: FactionId):
 export interface AiOptions {
   /** Placeholder league play (default on). */
   league?: boolean
+  /** Placeholder conquest play after the elite four (default on). */
+  conquest?: boolean
   /** Sim only: mock battles per AI faction per month (stand-in for wars/league until phase 4). */
   mockBattles?: number
   /** Sim only: opponent level for those mock battles, from the month (turn) and the team's average level. */
@@ -121,10 +125,11 @@ function mockBattleOrder(state: GameState, content: ContentPack, faction: Factio
 export function playAiTurn(state: GameState, content: ContentPack, opts: AiOptions = {}): GameState {
   let s = state
   for (const f of state.factions) {
-    if (f.controller !== 'ai') continue
+    if (f.controller !== 'ai' || f.defeated || s.status !== 'playing') continue
     s = resolveEncounters(s, content, f.id)
     s = upgradeOneBuilding(s, content, f.id)
     if (opts.league ?? true) s = playLeague(s, content, f.id)
+    if (opts.conquest ?? true) s = playConquest(s, content, f.id)
     for (let i = 0; i < (opts.mockBattles ?? 0); i++) {
       const cmd = mockBattleOrder(s, content, f.id, opts.mockEnemyLevel)
       if (commandBlocker(s, cmd, content) === null) s = issueCommand(s, cmd, content)
