@@ -2,6 +2,7 @@ import type { ContentPack } from '../../content/load.ts'
 import type { Command, Faction, GameEvent, GameState } from '../../core/types.ts'
 import { captureChance } from '../../systems/roster/capture.ts'
 import { commandBlocker } from '../../systems/index.ts'
+import { speciesInfo } from '../labels.ts'
 
 interface Props {
   content: ContentPack
@@ -39,6 +40,7 @@ export function Encounters({ content, game, faction, onCommand }: Props) {
                 <span className="mon-name">{sp.name.ko}</span>
                 <span>Lv{e.level}</span>
                 <small>{content.nodeIndex[e.nodeId]?.node.name}{e.guaranteed ? ' · 확정' : ''} · {pct}%</small>
+                {(() => { const i = speciesInfo(sp, content); return <span className="mon-info">{i.types} · {i.moves} · {i.evolution}</span> })()}
                 <button type="button" className="small" disabled={blocker !== null} title={blocker ?? undefined} onClick={() => onCommand(attempt)}>
                   포획
                 </button>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ContentPack } from '../../content/load.ts'
-import { battleMove, movesForSpecies } from '../../content/moves.ts'
-import type { BattleRole, BattleTactic, DeployOrder, GameState, GridCell } from '../../core/types.ts'
+import type { BattleKind, BattleRole, BattleTactic, DeployOrder, GameState, GridCell } from '../../core/types.ts'
+import { defaultRole as roleFor } from '../../systems/battle/deploy.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 
@@ -20,6 +20,9 @@ const TACTICS: { value: BattleTactic; label: string; hint: string }[] = [
 interface Props {
   content: ContentPack
   game: GameState
+  kind: BattleKind
+  title: string
+  description: string
   error?: string
   onStart: (units: DeployOrder[], tactic: BattleTactic) => void
   onCancel: () => void
@@ -33,12 +36,11 @@ function deployCells(columns: number, rows: number): GridCell[] {
 }
 const key = (c: GridCell) => `${c.x},${c.y}`
 
-export function PreBattle({ content, game, error, onStart, onCancel }: Props) {
-  const grid = content.balance.battle.grids.mock!
+export function PreBattle({ content, game, kind, title, description, error, onStart, onCancel }: Props) {
+  const grid = content.balance.battle.grids[kind]!
   const player = game.factions.find(f => f.controller === 'player')!
   const ready = player.pokemon.filter(p => canBattle(p, game.turn))
-  const defaultRole = (species: string): BattleRole =>
-    Math.max(0, ...movesForSpecies(content.species[species]!, content).map(id => battleMove(content.moves[id]!, content).range)) >= 3 ? 'rear' : 'assault'
+  const defaultRole = (species: string): BattleRole => roleFor(species, content)
   const cells = useMemo(() => deployCells(grid.deployColumns, grid.height), [grid.deployColumns, grid.height])
 
   const [orders, setOrders] = useState<DeployOrder[]>(() =>
@@ -70,8 +72,8 @@ export function PreBattle({ content, game, error, onStart, onCancel }: Props) {
 
   return (
     <section aria-labelledby="pre-title" className="pre-battle">
-      <h2 id="pre-title">모의 전투 준비</h2>
-      <p>내 거점 출현표에서 뽑은 샘플 부대와 싸웁니다(개발용). 최대 {grid.maxUnits}마리, 같은 종 여러 마리 가능.</p>
+      <h2 id="pre-title">{title}</h2>
+      <p>{description} 최대 {grid.maxUnits}마리, 같은 종 여러 마리 가능.</p>
 
       <fieldset className="choice">
         <legend>출전 포켓몬 ({orders.length}/{grid.maxUnits})</legend>

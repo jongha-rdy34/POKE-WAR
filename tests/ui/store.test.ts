@@ -35,11 +35,11 @@ describe('ui store: mock battle demo flow', () => {
     if (s.screen !== 'pre-battle') return
     const kanto = s.game.factions.find(f => f.id === 'kanto')!
     const units = kanto.pokemon.map((p, i) => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 2, y: i } }))
-    s = reduce(s, { type: 'start-mock-battle', units, tactic: 'aggressive' })
+    s = reduce(s, { type: 'start-battle', units, tactic: 'aggressive' })
     expect(s.screen).toBe('battle')
     s = reduce(s, { type: 'battle-finished' })
     expect(s.screen).toBe('battle-result')
-    if (s.screen === 'battle-result') expect(s.battle.log.units.filter(u => u.side === 'attacker')).toHaveLength(units.length)
+    if (s.screen === 'battle-result') expect(s.battle.logs[0]!.units.filter(u => u.side === 'attacker')).toHaveLength(units.length)
     s = reduce(s, { type: 'back-to-map' })
     expect(s.screen).toBe('map')
   })
@@ -47,7 +47,25 @@ describe('ui store: mock battle demo flow', () => {
   it('a blocked mock battle stays on the pre-battle screen with the reason', () => {
     let s: UiState = reduce({ screen: 'new-game' }, { type: 'start', options: { seed: 8, playerRegion: 'kanto', playerTrainer: 'giovanni', gender: 'male', length: 24 } })
     s = reduce(s, { type: 'open-pre-battle' })
-    s = reduce(s, { type: 'start-mock-battle', units: [], tactic: 'aggressive' })
+    s = reduce(s, { type: 'start-battle', units: [], tactic: 'aggressive' })
     expect(s).toMatchObject({ screen: 'pre-battle', error: expect.stringMatching(/at least one/) })
+  })
+})
+
+describe('ui store: league flow (L5)', () => {
+  it('gym purpose opens pre-battle and a strong team returns to a result with a badge', async () => {
+    const { makePokemon } = await import('../../src/systems/roster/pokemon.ts')
+    const pack = parseContentPack(readContentDir('content'))
+    let s: UiState = reduce({ screen: 'new-game' }, { type: 'start', options: { seed: 8, playerRegion: 'kanto', playerTrainer: 'giovanni', gender: 'male', length: 24 } })
+    if (s.screen !== 'map') throw new Error('map')
+    const strong = Array.from({ length: 6 }, (_, i) => makePokemon(`m${i}`, 'mewtwo', 90, pack))
+    s = { ...s, game: { ...s.game, factions: s.game.factions.map(f => (f.id === 'kanto' ? { ...f, pokemon: strong } : f)) } }
+    s = reduce(s, { type: 'open-pre-battle', purpose: { kind: 'gym', gymId: 'saffron' } })
+    expect(s).toMatchObject({ screen: 'pre-battle', purpose: { kind: 'gym', gymId: 'saffron' } })
+    s = reduce(s, { type: 'start-battle', units: strong.map((p, i) => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 1, y: i } })), tactic: 'aggressive' })
+    expect(s.screen).toBe('battle')
+    s = reduce(s, { type: 'battle-finished' })
+    expect(s.screen).toBe('battle-result')
+    if (s.screen === 'battle-result') expect(s.game.factions.find(f => f.id === 'kanto')!.badges).toBe(1)
   })
 })

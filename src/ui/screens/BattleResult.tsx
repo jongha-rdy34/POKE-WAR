@@ -13,11 +13,26 @@ interface Props {
 export function BattleResult({ content, game, battle, onBack }: Props) {
   const player = game.factions.find(f => f.controller === 'player')!
   const before = battle.before.factions.find(f => f.id === player.id)!
-  const mine = battle.log.units.filter(u => u.side === 'attacker')
-  const won = battle.log.result.winner === 'attacker'
+  const ids = [...new Set(battle.logs.flatMap(l => l.units.filter(u => u.side === 'attacker').map(u => u.pokemonId)))]
+  const mine = ids.map(id => ({ pokemonId: id, fainted: battle.logs.some(l => l.units.some(u => u.pokemonId === id && u.fainted)) }))
+  const last = battle.logs.at(-1)
+  const won = last ? last.result.winner === 'attacker' : true
+  const events = game.log.slice(battle.before.log.length).filter(e => e.type === 'gym-cleared' || e.type === 'league-challenge-failed' || e.type === 'elite-four-member-defeated' || e.type === 'became-champion')
   return (
     <section aria-labelledby="result-title" className="panel">
-      <h2 id="result-title">{won ? '승리' : '패배'} <small>{battle.log.result.reason === 'wipeout' ? '전멸' : '시간 종료'} · {Math.ceil(battle.log.result.ticks / battle.log.ticksPerSecond)}초</small></h2>
+      <h2 id="result-title">{won ? '승리' : '패배'} {last && <small>{last.result.reason === 'wipeout' ? '전멸' : '시간 종료'} · {Math.ceil(last.result.ticks / last.ticksPerSecond)}초{battle.logs.length > 1 ? ` · ${battle.logs.length}연전` : ''}</small>}</h2>
+      {events.length > 0 && (
+        <ul className="result-events">
+          {events.map((e, i) => (
+            <li key={i}>
+              {e.type === 'gym-cleared' && `${e.leader}에게 승리! 배지 ${e.badges}개${e.auto ? ' (관장의 자녀: 도전 없이 클리어)' : ''}`}
+              {e.type === 'league-challenge-failed' && `도전 실패 · 포켓달러 −${e.penalty}`}
+              {e.type === 'elite-four-member-defeated' && `사천왕 ${e.name} 격파`}
+              {e.type === 'became-champion' && `챔피언 ${e.defeated}에게 승리! 챔피언이 되었다`}
+            </li>
+          ))}
+        </ul>
+      )}
       <table className="buildings" data-testid="battle-result">
         <thead><tr><th scope="col">포켓몬</th><th scope="col">레벨</th><th scope="col">HP</th><th scope="col">경험치</th></tr></thead>
         <tbody>

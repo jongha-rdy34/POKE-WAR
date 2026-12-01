@@ -4,7 +4,10 @@ import type { Command, GameState } from '../../core/types.ts'
 import { commandBlocker } from '../../systems/index.ts'
 import { Buildings } from '../panels/Buildings.tsx'
 import { Encounters } from '../modals/Encounter.tsx'
+import { adjacentNodes } from '../../systems/league/army.ts'
+import { League } from '../panels/League.tsx'
 import { Roster } from '../panels/Roster.tsx'
+import type { BattlePurpose } from '../store.ts'
 
 interface Props {
   content: ContentPack
@@ -13,9 +16,10 @@ interface Props {
   onQuit: () => void
   onCommand: (cmd: Command) => void
   onMockBattle: () => void
+  onChallenge: (purpose: BattlePurpose) => void
 }
 
-export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockBattle }: Props) {
+export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockBattle, onChallenge }: Props) {
   const { year, month } = calendar(game, content.balance)
   const player = game.factions.find(f => f.controller === 'player')
   const trainerName = (id: string) => content.trainers.find(t => t.id === id)?.name ?? id
@@ -47,6 +51,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
 
       {player && <Encounters content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <Roster content={content} game={game} faction={player} onCommand={onCommand} />}
+      {player && <League content={content} game={game} faction={player} onChallenge={onChallenge} />}
       {player && <Buildings content={content} game={game} faction={player} onCommand={onCommand} />}
 
       <div className="regions">
@@ -61,6 +66,14 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
                   <span className="node-name">{node.name}</span>
                   {node.capital && <span className="tag capital">수도</span>}
                   {node.port && <span className="tag port">항구</span>}
+                  {game.factions.filter(f => f.armyNodeId === node.id).map(f => (
+                    <span key={f.id} className="tag army">본대: {trainerName(f.trainerId)}</span>
+                  ))}
+                  {player && player.armyMovedTurn !== game.turn && adjacentNodes(player.armyNodeId, content).includes(node.id) && ownerOf(node.id) === player.id && (
+                    <button type="button" className="small" aria-label={`본대를 ${node.name}(으)로 이동`} onClick={() => onCommand({ type: 'move-army', faction: player.id, to: node.id })}>
+                      본대 이동
+                    </button>
+                  )}
                   <span className="owner">소유: {regionName(ownerOf(node.id))}</span>
                   <span className="owner">Lv{game.nodes.find(n => n.id === node.id)?.level ?? 1} · 조우 {game.nodes.find(n => n.id === node.id)?.level ?? 1}/월</span>
                   {player && ownerOf(node.id) === player.id && (() => {

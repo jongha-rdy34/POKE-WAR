@@ -3,36 +3,63 @@ import { useReducer } from 'react'
 import { playAiTurn } from '../ai/index.ts'
 import type { ContentPack } from '../content/load.ts'
 import type { NewGameOptions } from '../core/create-game.ts'
-import type { BattleTactic, Command, DeployOrder, GameState } from '../core/types.ts'
+import type { BattleKind, BattleTactic, Command, DeployOrder, GameState } from '../core/types.ts'
 import { mockBattleWithLog } from '../systems/battle/mock.ts'
 import type { BattleLog } from '../systems/battle/types.ts'
+import { challengeGymWithLogs, challengeLeagueWithLogs } from '../systems/league/challenge.ts'
 import { advanceMonth, commandBlocker, issueCommand, newGame } from '../systems/index.ts'
 
-/** The last battle stays in UI state only (never in the save; SPEC-battle §11). */
+/** What the pre-battle screen is preparing. */
+export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string } | { kind: 'league' }
+
+export const purposeKind = (p: BattlePurpose): BattleKind => (p.kind === 'mock' ? 'mock' : 'league')
+
+/** Last battle(s) stay in UI state only (never in the save; SPEC-battle §11). A league run has several. */
 export interface LastBattle {
-  log: BattleLog
+  purpose: BattlePurpose
+  logs: BattleLog[]
   before: GameState
 }
 
 export type UiState =
   | { screen: 'new-game' }
   | { screen: 'map'; game: GameState }
-  | { screen: 'pre-battle'; game: GameState; error?: string }
-  | { screen: 'battle'; game: GameState; battle: LastBattle }
+  | { screen: 'pre-battle'; game: GameState; purpose: BattlePurpose; error?: string }
+  | { screen: 'battle'; game: GameState; battle: LastBattle; index: number }
   | { screen: 'battle-result'; game: GameState; battle: LastBattle }
 
 export type UiAction =
   | { type: 'start'; options: NewGameOptions }
   | { type: 'next-month' }
   | { type: 'command'; command: Command }
-  | { type: 'open-pre-battle' }
-  | { type: 'start-mock-battle'; units: DeployOrder[]; tactic: BattleTactic }
+  | { type: 'open-pre-battle'; purpose?: BattlePurpose }
+  | { type: 'start-battle'; units: DeployOrder[]; tactic: BattleTactic }
   | { type: 'battle-finished' }
   | { type: 'back-to-map' }
   | { type: 'quit' }
 
 function playerFaction(game: GameState): string {
   return game.factions.find(f => f.controller === 'player')!.id
+}
+
+function commandFor(purpose: BattlePurpose, faction: string, units: DeployOrder[], tactic: BattleTactic): Command {
+  switch (purpose.kind) {
+    case 'mock': return { type: 'mock-battle', faction, tactic, units }
+    case 'gym': return { type: 'challenge-gym', faction, gymId: purpose.gymId, tactic, units }
+    case 'league': return { type: 'challenge-league', faction, tactic, units }
+  }
+}
+
+function run(game: GameState, cmd: Command, content: ContentPack): { state: GameState; logs: BattleLog[] } {
+  switch (cmd.type) {
+    case 'mock-battle': {
+      const r = mockBattleWithLog(game, cmd, content)
+      return { state: r.state, logs: [r.log] }
+    }
+    case 'challenge-gym': return challengeGymWithLogs(game, cmd, content)
+    case 'challenge-league': return challengeLeagueWithLogs(game, cmd, content)
+    default: throw new Error(`not a battle command: ${cmd.type}`)
+  }
 }
 
 export function uiReducer(content: ContentPack) {
@@ -45,17 +72,22 @@ export function uiReducer(content: ContentPack) {
       case 'command':
         return state.screen === 'map' ? { ...state, game: issueCommand(state.game, action.command, content) } : state
       case 'open-pre-battle':
-        return state.screen === 'map' ? { screen: 'pre-battle', game: state.game } : state
-      case 'start-mock-battle': {
+        return state.screen === 'map' ? { screen: 'pre-battle', game: state.game, purpose: action.purpose ?? { kind: 'mock' } } : state
+      case 'start-battle': {
         if (state.screen !== 'pre-battle') return state
-        const cmd = { type: 'mock-battle' as const, faction: playerFaction(state.game), tactic: action.tactic, units: action.units }
+        const cmd = commandFor(state.purpose, playerFaction(state.game), action.units, action.tactic)
         const blocker = commandBlocker(state.game, cmd, content)
         if (blocker) return { ...state, error: blocker }
-        const { state: game, log } = mockBattleWithLog(state.game, cmd, content)
-        return { screen: 'battle', game, battle: { log, before: state.game } }
+        const r = run(state.game, cmd, content)
+        const battle: LastBattle = { purpose: state.purpose, logs: r.logs, before: state.game }
+        // Auto-cleared gyms have no battle to replay.
+        return r.logs.length === 0 ? { screen: 'battle-result', game: r.state, battle } : { screen: 'battle', game: r.state, battle, index: 0 }
       }
       case 'battle-finished':
-        return state.screen === 'battle' ? { screen: 'battle-result', game: state.game, battle: state.battle } : state
+        if (state.screen !== 'battle') return state
+        return state.index + 1 < state.battle.logs.length
+          ? { ...state, index: state.index + 1 }
+          : { screen: 'battle-result', game: state.game, battle: state.battle }
       case 'back-to-map':
         return state.screen === 'new-game' ? state : { screen: 'map', game: state.game }
       case 'quit':

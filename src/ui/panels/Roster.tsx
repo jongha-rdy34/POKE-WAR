@@ -3,6 +3,7 @@ import type { Command, Faction, GameState } from '../../core/types.ts'
 import { commandBlocker } from '../../systems/index.ts'
 import { rosterCap } from '../../systems/roster/pokemon.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
+import { speciesInfo } from '../labels.ts'
 
 interface Props {
   content: ContentPack
@@ -26,6 +27,7 @@ export function Roster({ content, game, faction, onCommand }: Props) {
               <span className="mon-name">{sp.name.ko}</span>
               <span>Lv{p.level}</span>
               <span>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</span>
+              {(() => { const i = speciesInfo(sp, content); return <span className="mon-info">{i.types} · {i.moves} · {i.evolution}</span> })()}
               {(faction.resources[content.balance.roster.rareCandyResource] ?? 0) > 0 && (
                 <button type="button" className="small" disabled={commandBlocker(game, { type: 'use-rare-candy', faction: faction.id, pokemonId: p.id }, content) !== null}
                   onClick={() => onCommand({ type: 'use-rare-candy', faction: faction.id, pokemonId: p.id })}>
