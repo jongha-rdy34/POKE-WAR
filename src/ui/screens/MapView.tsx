@@ -11,9 +11,10 @@ interface Props {
   onNextMonth: () => void
   onQuit: () => void
   onCommand: (cmd: Command) => void
+  onMockBattle: () => void
 }
 
-export function MapView({ content, game, onNextMonth, onQuit, onCommand }: Props) {
+export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockBattle }: Props) {
   const { year, month } = calendar(game, content.balance)
   const player = game.factions.find(f => f.controller === 'player')
   const trainerName = (id: string) => content.trainers.find(t => t.id === id)?.name ?? id
@@ -32,6 +33,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand }: Props
         <span>턴 {game.turn}{game.length === 'unlimited' ? '' : ` / ${game.length}`}</span>
         {game.status === 'ended' && <span className="ended">게임 종료</span>}
         <button type="button" className="primary" onClick={onNextMonth} disabled={game.status === 'ended'}>다음 달</button>
+        <button type="button" onClick={onMockBattle} disabled={game.status === 'ended'}>모의 전투</button>
         <button type="button" onClick={onQuit}>새 게임</button>
       </header>
 

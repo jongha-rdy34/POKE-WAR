@@ -1,0 +1,135 @@
+import { useMemo, useState } from 'react'
+import type { ContentPack } from '../../content/load.ts'
+import { battleMove, movesForSpecies } from '../../content/moves.ts'
+import type { BattleRole, BattleTactic, DeployOrder, GameState, GridCell } from '../../core/types.ts'
+import { canBattle } from '../../systems/roster/recovery.ts'
+import { maxHp } from '../../systems/roster/stats.ts'
+
+const ROLES: { value: BattleRole; label: string }[] = [
+  { value: 'assault', label: '돌격' },
+  { value: 'hold', label: '유지' },
+  { value: 'rear', label: '후방' },
+]
+const TACTICS: { value: BattleTactic; label: string; hint: string }[] = [
+  { value: 'aggressive', label: '공격적', hint: '주는 피해 +10%, 받는 피해 +5%' },
+  { value: 'defensive', label: '방어적', hint: '주는 피해 −5%, 받는 피해 −10%' },
+  { value: 'type-advantage', label: '상성 우선', hint: '상성이 좋은 적을 먼저 노림' },
+  { value: 'preserve', label: '체력 보존', hint: 'HP 30% 미만이면 후퇴' },
+]
+
+interface Props {
+  content: ContentPack
+  game: GameState
+  error?: string
+  onStart: (units: DeployOrder[], tactic: BattleTactic) => void
+  onCancel: () => void
+}
+
+/** Front column first, top to bottom (cells of the attacker deploy zone). */
+function deployCells(columns: number, rows: number): GridCell[] {
+  const out: GridCell[] = []
+  for (let x = columns - 1; x >= 0; x--) for (let y = 0; y < rows; y++) out.push({ x, y })
+  return out
+}
+const key = (c: GridCell) => `${c.x},${c.y}`
+
+export function PreBattle({ content, game, error, onStart, onCancel }: Props) {
+  const grid = content.balance.battle.grids.mock!
+  const player = game.factions.find(f => f.controller === 'player')!
+  const ready = player.pokemon.filter(p => canBattle(p, game.turn))
+  const defaultRole = (species: string): BattleRole =>
+    Math.max(0, ...movesForSpecies(content.species[species]!, content).map(id => battleMove(content.moves[id]!, content).range)) >= 3 ? 'rear' : 'assault'
+  const cells = useMemo(() => deployCells(grid.deployColumns, grid.height), [grid.deployColumns, grid.height])
+
+  const [orders, setOrders] = useState<DeployOrder[]>(() =>
+    ready.slice(0, grid.maxUnits).map((p, i) => ({ pokemonId: p.id, role: defaultRole(p.species), cell: cells[i]! })))
+  const [tactic, setTactic] = useState<BattleTactic>('aggressive')
+  const [moving, setMoving] = useState<string | null>(null)
+
+  const name = (id: string) => content.species[player.pokemon.find(p => p.id === id)!.species]!.name.ko
+  const toggle = (id: string) => setOrders(os => {
+    if (os.some(o => o.pokemonId === id)) return os.filter(o => o.pokemonId !== id)
+    if (os.length >= grid.maxUnits) return os
+    const free = cells.find(c => !os.some(o => key(o.cell) === key(c)))!
+    return [...os, { pokemonId: id, role: defaultRole(player.pokemon.find(p => p.id === id)!.species), cell: free }]
+  })
+  const clickCell = (c: GridCell) => {
+    const here = orders.find(o => key(o.cell) === key(c))
+    if (!moving) {
+      if (here) setMoving(here.pokemonId)
+      return
+    }
+    const mover = orders.find(o => o.pokemonId === moving)!
+    setOrders(os => os.map(o => {
+      if (o.pokemonId === moving) return { ...o, cell: c }
+      if (here && o.pokemonId === here.pokemonId) return { ...o, cell: mover.cell } // swap
+      return o
+    }))
+    setMoving(null)
+  }
+
+  return (
+    <section aria-labelledby="pre-title" className="pre-battle">
+      <h2 id="pre-title">모의 전투 준비</h2>
+      <p>내 거점 출현표에서 뽑은 샘플 부대와 싸웁니다(개발용). 최대 {grid.maxUnits}마리, 같은 종 여러 마리 가능.</p>
+
+      <fieldset className="choice">
+        <legend>출전 포켓몬 ({orders.length}/{grid.maxUnits})</legend>
+        {ready.length === 0 && <p>출전할 수 있는 포켓몬이 없습니다.</p>}
+        <ul className="roster">
+          {ready.map(p => {
+            const sp = content.species[p.species]!
+            const order = orders.find(o => o.pokemonId === p.id)
+            return (
+              <li key={p.id}>
+                <label>
+                  <input type="checkbox" checked={!!order} onChange={() => toggle(p.id)} />
+                  <span className="mon-name">{sp.name.ko}</span> <span>Lv{p.level}</span> <small>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</small>
+                </label>
+                {order && (
+                  <select aria-label={`${sp.name.ko} 역할`} value={order.role}
+                    onChange={e => setOrders(os => os.map(o => (o.pokemonId === p.id ? { ...o, role: e.target.value as BattleRole } : o)))}>
+                    {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                  </select>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </fieldset>
+
+      <fieldset className="choice">
+        <legend>진형 (칸을 눌러 포켓몬을 고른 뒤 옮길 칸을 누르세요 · 오른쪽이 최전열)</legend>
+        <div className="formation" style={{ gridTemplateColumns: `repeat(${grid.deployColumns}, 1fr)` }} role="grid">
+          {Array.from({ length: grid.height }, (_, y) => (
+            <div role="row" key={y} style={{ display: 'contents' }}>
+              {Array.from({ length: grid.deployColumns }, (_, x) => {
+                const o = orders.find(v => v.cell.x === x && v.cell.y === y)
+                return (
+                  <button key={x} type="button" role="gridcell" className={`slot${o?.pokemonId === moving ? ' moving' : ''}`}
+                    aria-label={`${x + 1}열 ${y + 1}행${o ? `: ${name(o.pokemonId)}` : ''}`} onClick={() => clickCell({ x, y })}>
+                    {o ? name(o.pokemonId) : ''}
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="choice">
+        <legend>작전</legend>
+        {TACTICS.map(t => (
+          <label key={t.value} className="choice-item">
+            <input type="radio" name="tactic" checked={tactic === t.value} onChange={() => setTactic(t.value)} />
+            <span>{t.label}</span> <small>{t.hint}</small>
+          </label>
+        ))}
+      </fieldset>
+
+      {error && <p role="alert" className="blocker">{error}</p>}
+      <button type="button" className="primary" disabled={orders.length === 0} onClick={() => onStart(orders, tactic)}>전투 시작</button>{' '}
+      <button type="button" onClick={onCancel}>취소</button>
+    </section>
+  )
+}

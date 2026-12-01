@@ -26,3 +26,28 @@ describe('ui store commands', () => {
     expect(s.screen === 'map' && s.game.factions.find(f => f.id === 'kanto')!.buildings['berry-farm']).toBe(1)
   })
 })
+
+describe('ui store: mock battle demo flow', () => {
+  it('map → pre-battle → battle → result → map', () => {
+    let s: UiState = reduce({ screen: 'new-game' }, { type: 'start', options: { seed: 8, playerRegion: 'kanto', playerTrainer: 'giovanni', gender: 'male', length: 24 } })
+    s = reduce(s, { type: 'open-pre-battle' })
+    expect(s.screen).toBe('pre-battle')
+    if (s.screen !== 'pre-battle') return
+    const kanto = s.game.factions.find(f => f.id === 'kanto')!
+    const units = kanto.pokemon.map((p, i) => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 2, y: i } }))
+    s = reduce(s, { type: 'start-mock-battle', units, tactic: 'aggressive' })
+    expect(s.screen).toBe('battle')
+    s = reduce(s, { type: 'battle-finished' })
+    expect(s.screen).toBe('battle-result')
+    if (s.screen === 'battle-result') expect(s.battle.log.units.filter(u => u.side === 'attacker')).toHaveLength(units.length)
+    s = reduce(s, { type: 'back-to-map' })
+    expect(s.screen).toBe('map')
+  })
+
+  it('a blocked mock battle stays on the pre-battle screen with the reason', () => {
+    let s: UiState = reduce({ screen: 'new-game' }, { type: 'start', options: { seed: 8, playerRegion: 'kanto', playerTrainer: 'giovanni', gender: 'male', length: 24 } })
+    s = reduce(s, { type: 'open-pre-battle' })
+    s = reduce(s, { type: 'start-mock-battle', units: [], tactic: 'aggressive' })
+    expect(s).toMatchObject({ screen: 'pre-battle', error: expect.stringMatching(/at least one/) })
+  })
+})

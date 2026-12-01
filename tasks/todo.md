@@ -297,14 +297,14 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T22: 전투 전 화면과 데모 흐름
 **Description:** 보유 포켓몬 중 최대 10마리를 고르고(같은 종 여러 마리 허용), 격자 진형에 배치하고, 역할(돌격/유지/후방)과 작전을 고른다. 이어서 모의 전투 → 연출 재생 → 결과 요약(HP와 경험치 변화)으로 이어지는 데모 흐름을 만든다. Playwright 스모크 테스트를 만든다.
 **Acceptance criteria:**
-- [ ] 새 게임부터 전투 결과까지 UI만으로 완주할 수 있다
-- [ ] `npm run test:e2e`가 통과한다(--trace off)
+- [x] 새 게임부터 전투 결과까지 UI만으로 완주할 수 있다
+- [x] `npm run test:e2e`가 통과한다(--trace off)
 **Verification:** `npm run test:e2e`, 수동 플레이
 **Dependencies:** T19, T21
 **Files:** `src/ui/screens/PreBattle.tsx`, `src/ui/screens/BattleResult.tsx`, `e2e/demo.spec.ts`
 **Scope:** M
 
 ## Checkpoint 3 — 플레이 가능한 전투 데모
-- [ ] 공통 검증 명령과 E2E 통과
-- [ ] 성능 기준(10:10 계산 50ms 미만, 재생 30fps 이상) 측정값 보고
+- [x] 공통 검증 명령과 E2E 통과
+- [x] 성능 기준(10:10 계산 50ms 미만, 재생 30fps 이상) 측정값 보고
 - [ ] **head 세션에 보고하고 멈춘다.** head가 리뷰 세션 검토를 진행한 뒤 4단계 계획을 세운다

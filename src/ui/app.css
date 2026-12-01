@@ -41,3 +41,7 @@ button.small { padding: 2px 8px; font-size: 0.8rem; }
 .battle-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; color: #e7eaf0; }
 .battle-controls button[aria-pressed="true"] { background: #c0392b; color: #fff; border-color: #c0392b; }
 .battle-time, .fps { font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.formation { display: grid; gap: 4px; max-width: 360px; }
+.slot { min-height: 40px; padding: 2px; font-size: 0.8rem; background: #22324a; color: #fff; border-color: #3a4b66; }
+.slot.moving { outline: 3px solid #f7d02c; }
+.pre-battle select { margin-left: 6px; }
