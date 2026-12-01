@@ -7,7 +7,7 @@
  *  - live: https://pokeapi.co
  * Fair use: https://pokeapi.co/docs/v2#fairuse — cache locally, limit request rate.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 export type PokeApiSource = 'mirror' | 'live'
@@ -16,6 +16,13 @@ export interface PokeApi {
   /** `/api/v2/<resource>/<id>/` or a resource list `/api/v2/<resource>/`. The mirror only serves numeric ids. */
   get(path: string): Promise<unknown>
   stats(): { cacheHits: number; network: number }
+  /** Earliest/latest date (YYYY-MM-DD) the responses used in this build were downloaded. */
+  retrieved(): { from: string; to: string } | null
+}
+
+export const SOURCE_URL: Record<PokeApiSource, string> = {
+  mirror: 'https://raw.githubusercontent.com/PokeAPI/api-data/master/data',
+  live: 'https://pokeapi.co',
 }
 
 export interface PokeApiOptions {
@@ -46,6 +53,14 @@ export function createPokeApi(opts: PokeApiOptions): PokeApi {
   let cacheHits = 0
   let network = 0
   let lastRequest = 0
+  let earliest = Infinity
+  let latest = -Infinity
+  const seen = (file: string) => {
+    const t = statSync(file).mtimeMs
+    earliest = Math.min(earliest, t)
+    latest = Math.max(latest, t)
+  }
+  const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
   async function fetchJson(url: string): Promise<unknown> {
     for (let attempt = 1; ; attempt++) {
@@ -70,6 +85,7 @@ export function createPokeApi(opts: PokeApiOptions): PokeApi {
       const file = join(opts.cacheDir, `${path.replace(/^\/|\/$/g, '')}.json`)
       if (existsSync(file)) {
         cacheHits++
+        seen(file)
         return JSON.parse(readFileSync(file, 'utf8'))
       }
       if (opts.offline) throw new Error(`Cache miss in offline mode: ${path}`)
@@ -77,8 +93,10 @@ export function createPokeApi(opts: PokeApiOptions): PokeApi {
       network++
       mkdirSync(dirname(file), { recursive: true })
       writeFileSync(file, JSON.stringify(data))
+      seen(file)
       return data
     },
     stats: () => ({ cacheHits, network }),
+    retrieved: () => (Number.isFinite(earliest) ? { from: day(earliest), to: day(latest) } : null),
   }
 }

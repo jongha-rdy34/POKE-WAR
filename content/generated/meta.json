@@ -1,0 +1,15 @@
+{
+ "source": "mirror",
+ "baseUrl": "https://raw.githubusercontent.com/PokeAPI/api-data/master/data",
+ "ref": "master (commit SHA not recorded: GitHub API not reachable from the build environment)",
+ "retrieved": {
+  "from": "2026-12-01",
+  "to": "2026-12-01"
+ },
+ "maxDex": 493,
+ "steps": [
+  "encounters",
+  "moves",
+  "species"
+ ]
+}

@@ -107,6 +107,8 @@ export const Edge = z.object({
   from: Slug,
   to: Slug,
   kind: z.enum(['land', 'sea']),
+  /** false = design decision without a canon route (absent = based on the original games). */
+  canon: z.boolean().optional(),
 })
 export type Edge = z.infer<typeof Edge>
 

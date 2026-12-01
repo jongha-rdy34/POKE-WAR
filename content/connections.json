@@ -17,11 +17,13 @@
   {
     "from": "vermilion-city",
     "to": "slateport-city",
-    "kind": "sea"
+    "kind": "sea",
+    "canon": false
   },
   {
     "from": "olivine-city",
     "to": "lilycove-city",
-    "kind": "sea"
+    "kind": "sea",
+    "canon": false
   }
 ]

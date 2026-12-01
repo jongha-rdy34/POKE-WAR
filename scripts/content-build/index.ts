@@ -4,7 +4,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-import { createPokeApi, type PokeApiSource } from './pokeapi.ts'
+import { createPokeApi, SOURCE_URL, type PokeApiSource } from './pokeapi.ts'
 import { MoveOverrides, MovesByType } from '../../src/content/schema.ts'
 import { buildEncounters, EncounterMap } from './encounters.ts'
 import { buildMoves, neededMoveIds } from './moves.ts'
@@ -53,5 +53,16 @@ if (steps.has('encounters')) {
   const { encounters, report } = await buildEncounters(api, map, MAX_DEX)
   write('encounters.json', encounters)
   console.table(report)
+}
+// Provenance (head request 2026-12-01). Only written when something was regenerated.
+if (api.stats().cacheHits + api.stats().network > 0) {
+  write('meta.json', {
+    source: values.source,
+    baseUrl: SOURCE_URL[values.source as PokeApiSource],
+    ref: values.source === 'mirror' ? 'master (commit SHA not recorded: GitHub API not reachable from the build environment)' : 'live API',
+    retrieved: api.retrieved(),
+    maxDex: MAX_DEX,
+    steps: [...steps].sort(),
+  })
 }
 log(`done in ${((Date.now() - started) / 1000).toFixed(1)}s — cache hits ${api.stats().cacheHits}, network ${api.stats().network}`)
