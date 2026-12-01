@@ -229,7 +229,7 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 - `BattleLog`: 틱별 이동, 기술 사용, 데미지, 기절, 종료
 - 타깃팅 규칙, 이동 규칙, 범위기 판정, 종료 조건(전멸 또는 시간 제한)
 **Acceptance criteria:**
-- [ ] 문서와 `src/systems/battle/types.ts`가 일치한다
+- [x] 문서와 `src/systems/battle/types.ts`가 일치한다
 - [ ] **head 세션 검토와 승인 후에만 T17 이후를 진행한다**
 **Verification:** head 승인
 **Dependencies:** Checkpoint 2

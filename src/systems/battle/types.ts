@@ -1,0 +1,92 @@
+/**
+ * Battle contract (module `battle`, spec/SPEC-battle.md). battle-view only reads BattleLog.
+ * Plain JSON data: setups and logs can be saved, replayed and used as test fixtures.
+ */
+import type { FactionId, TrainerId } from '../../core/types.ts'
+
+export type BattleKind = 'war' | 'league' | 'mock'
+export type Side = 'attacker' | 'defender'
+export type Role = 'assault' | 'hold' | 'rear' // 돌격 / 유지 / 후방
+export type Tactic = 'aggressive' | 'defensive' | 'type-advantage' | 'preserve' // 공격적 / 방어적 / 상성 우선 / 체력 보존
+
+/** Grid cell. x = column (0 = attacker back edge), y = row. */
+export interface Cell {
+  x: number
+  y: number
+}
+
+export interface BattleUnitSetup {
+  /** PokemonInstance id for owned pokemon; generated id (e.g. `gym-3`) for NPC teams. */
+  pokemonId: string
+  species: string
+  level: number
+  /** Current HP at battle start (persistent HP). */
+  hp: number
+  role: Role
+  /** Must be a deploy cell of the unit's side (see SPEC-battle §격자). */
+  cell: Cell
+}
+
+export interface BattleSide {
+  /** null for NPC sides (gym leaders, wild uprisings, special bosses). */
+  faction: FactionId | null
+  commander: TrainerId | null
+  tactic: Tactic
+  /** Multipliers from the commander, region traits and buildings, resolved by the caller. */
+  modifiers: {
+    damageDealt: number
+    damageTaken: number
+    /** Per-type extra power, e.g. { water: 0.1 } for Archie. */
+    typePower?: Partial<Record<string, number>>
+  }
+  units: BattleUnitSetup[]
+}
+
+export interface BattleSetup {
+  kind: BattleKind
+  /** Grid size and deploy columns come from balance.battle.grids[kind]. */
+  attacker: BattleSide
+  defender: BattleSide
+}
+
+/** Stable per-battle unit index: attacker units 0..n-1, then defender units. */
+export type UnitIndex = number
+
+export type BattleEvent =
+  | { tick: number; type: 'move'; unit: UnitIndex; from: Cell; to: Cell }
+  | { tick: number; type: 'use-move'; unit: UnitIndex; move: string; target: UnitIndex; area: boolean }
+  | { tick: number; type: 'miss'; unit: UnitIndex; target: UnitIndex }
+  | { tick: number; type: 'damage'; unit: UnitIndex; target: UnitIndex; amount: number; hpAfter: number; effectiveness: number }
+  | { tick: number; type: 'faint'; unit: UnitIndex }
+  | { tick: number; type: 'withdraw'; unit: UnitIndex }
+
+export interface BattleUnitSummary {
+  unit: UnitIndex
+  side: Side
+  pokemonId: string
+  species: string
+  level: number
+  maxHp: number
+  hpStart: number
+  hpEnd: number
+  start: Cell
+  fainted: boolean
+  withdrawn: boolean
+  moves: string[]
+}
+
+export type BattleEndReason = 'wipeout' | 'time-limit'
+
+export interface BattleLog {
+  kind: BattleKind
+  grid: { width: number; height: number }
+  ticksPerSecond: number
+  units: BattleUnitSummary[]
+  /** Sorted by tick, then by action order within the tick. */
+  events: BattleEvent[]
+  result: {
+    winner: Side
+    reason: BattleEndReason
+    ticks: number
+  }
+}
