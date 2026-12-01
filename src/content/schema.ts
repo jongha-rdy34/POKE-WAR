@@ -35,6 +35,7 @@ export const EvolutionLink = z.object({
     partySpecies: Slug.optional(),
   }).optional(),
 })
+export type EvolutionLink = z.infer<typeof EvolutionLink>
 
 export const Species = z.object({
   id: Slug,
@@ -345,6 +346,11 @@ export const Balance = z.object({
     dayMonths: z.enum(['odd', 'even']),
     /** Level that replaces known-move, held-item and party-species conditions. */
     conditionLevel: z.number().int().min(1).max(100),
+    /**
+     * Original female ratio per species for gender-conditioned evolutions (review I4):
+     * a pokemon counts as female when its hidden `variant` < ratio. Missing → 0.5.
+     */
+    femaleRatio: z.record(Slug, z.number().min(0).max(1)).optional(),
   }),
   recovery: z.object({
     /** Monthly HP recovery as a fraction of max HP (pokemon-center effect is added). */

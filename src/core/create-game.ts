@@ -3,7 +3,7 @@ import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
 /** Bumped once per phase while in development (4 = phase 4: node levels, league, conquest). */
-export const SCHEMA_VERSION = 4
+export const SCHEMA_VERSION = 5
 
 export interface NewGameOptions {
   seed: number

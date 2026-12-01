@@ -48,7 +48,11 @@ const EVOLUTION_STONES = new Set([
 /** Priority: stone > trade > level > other (gen 1–4 mechanics first). */
 export function classifyLink(species: string, details: ApiEvolutionDetail[]): EvolutionLink {
   const stone = details.find(d => d.trigger.name === 'use-item' && d.item && EVOLUTION_STONES.has(d.item.name))
-  if (stone) return { species, trigger: 'stone', item: stone.item!.name }
+  if (stone) {
+    // Keep a gender condition (Gallade: male, Froslass: female); the item itself is in `item`.
+    const gender = (stone as Record<string, unknown>).gender
+    return { species, trigger: 'stone', item: stone.item!.name, ...(typeof gender === 'number' ? { detail: `gender=${gender}` } : {}) }
+  }
   const trade = details.find(d => d.trigger.name === 'trade')
   if (trade) return { species, trigger: 'trade', ...(trade.held_item ? { item: trade.held_item.name } : {}) }
   const level = details.find(d => d.trigger.name === 'level-up' && typeof d.min_level === 'number')

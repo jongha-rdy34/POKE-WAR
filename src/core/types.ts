@@ -69,6 +69,11 @@ export interface PokemonInstance {
   acquiredTurn: number
   /** Last turn it fought (no idle training that month), or null. */
   lastBattleTurn: number | null
+  /**
+   * Hidden per-pokemon value in [0, 1), fixed from the game seed when it joins
+   * (stands in for gender and personality in branch evolutions, review I4).
+   */
+  variant: number
 }
 
 /** Battle vocabulary shared by commands and the battle module (spec/SPEC-battle.md). */

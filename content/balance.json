@@ -255,7 +255,8 @@
     "friendshipMonthsPerResearchLevel": 1,
     "friendshipMinLevel": 15,
     "dayMonths": "odd",
-    "conditionLevel": 30
+    "conditionLevel": 30,
+    "femaleRatio": { "combee": 0.125, "burmy": 0.5 }
   },
   "recovery": {
     "monthlyRate": 0.25

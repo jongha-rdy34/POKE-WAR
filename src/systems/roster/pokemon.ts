@@ -2,6 +2,7 @@
 import type { ContentPack } from '../../content/load.ts'
 import type { Balance } from '../../content/schema.ts'
 import type { CommandHandler } from '../../core/commands.ts'
+import { createRng, next } from '../../core/rng.ts'
 import type { Command, Faction, FactionId, GameState, PokemonInstance } from '../../core/types.ts'
 import { expForLevel } from './exp.ts'
 import { maxHp } from './stats.ts'
@@ -16,10 +17,18 @@ export function speciesOf(content: ContentPack, id: string) {
   return s
 }
 
+/**
+ * Hidden variant of the n-th pokemon of a game, in [0, 1). Derived from the seed alone
+ * (not the game RNG stream), so it never shifts other random draws.
+ */
+export function pokemonVariant(seed: number, n: number): number {
+  return next(createRng((seed ^ Math.imul(n, 0x9e3779b1)) >>> 0)).value
+}
+
 /** A fresh instance at full HP with the exp matching its level. */
-export function makePokemon(id: string, species: string, level: number, content: ContentPack, acquiredTurn = 0): PokemonInstance {
+export function makePokemon(id: string, species: string, level: number, content: ContentPack, acquiredTurn = 0, variant = 0): PokemonInstance {
   const sp = speciesOf(content, species)
-  return { id, species, level, exp: expForLevel(sp.growthRate, level), hp: maxHp(sp, level, content.balance), faintedTurn: null, acquiredTurn, lastBattleTurn: null }
+  return { id, species, level, exp: expForLevel(sp.growthRate, level), hp: maxHp(sp, level, content.balance), faintedTurn: null, acquiredTurn, lastBattleTurn: null, variant }
 }
 
 /** Adds a pokemon if the roster has room; otherwise logs roster-full. */
@@ -30,7 +39,7 @@ export function addPokemon(state: GameState, factionId: FactionId, species: stri
     return { state: { ...state, log: [...state.log, { turn: state.turn, type: 'roster-full', faction: factionId, species }] }, added: false }
   }
   const id = `pk-${state.nextPokemonId}`
-  const mon = makePokemon(id, species, level, content, state.turn)
+  const mon = makePokemon(id, species, level, content, state.turn, pokemonVariant(state.seed, state.nextPokemonId))
   return {
     added: true,
     pokemonId: id,

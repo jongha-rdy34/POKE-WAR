@@ -10391,7 +10391,8 @@
     {
      "species": "gallade",
      "trigger": "stone",
-     "item": "dawn-stone"
+     "item": "dawn-stone",
+     "detail": "gender=2"
     }
    ]
   },
@@ -13297,7 +13298,8 @@
     {
      "species": "froslass",
      "trigger": "stone",
-     "item": "dawn-stone"
+     "item": "dawn-stone",
+     "detail": "gender=1"
     }
    ]
   },

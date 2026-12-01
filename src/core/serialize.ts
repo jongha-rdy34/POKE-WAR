@@ -88,6 +88,7 @@ export const GameStateSchema = z.object({
       faintedTurn: z.number().int().nullable(),
       acquiredTurn: z.number().int(),
       lastBattleTurn: z.number().int().nullable(),
+      variant: z.number().min(0).lt(1),
     })),
     buildings: z.record(z.string(), z.number().int().min(1)),
     badges: z.number().int().min(0),
