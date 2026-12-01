@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { attackStyle, battleMove, movesForSpecies, tableStage } from '../../src/content/moves.ts'
+import { attackStyle, battleMove, movesForSpecies, pickTableMove, tableStage } from '../../src/content/moves.ts'
 import { miniPack } from '../helpers.ts'
 
 describe('tableStage (SPEC open question → SPEC-battle.md)', () => {
@@ -91,11 +91,47 @@ describe('real content: representative move table', async () => {
     }
   })
 
-  it('SPEC example: charmander → ember, charmeleon → flamethrower, charizard → fire-blast + air-slash', () => {
+  it('matches the confirmed table docs/design/06-moves-table.md (names and PokeAPI power; SPEC-delta-partner-moves §2)', () => {
+    const KO: Record<string, string> = {
+      노말: 'normal', 불꽃: 'fire', 물: 'water', 풀: 'grass', 전기: 'electric', 얼음: 'ice', 격투: 'fighting', 독: 'poison', 땅: 'ground',
+      비행: 'flying', 에스퍼: 'psychic', 벌레: 'bug', 바위: 'rock', 고스트: 'ghost', 드래곤: 'dragon', 악: 'dark', 강철: 'steel', 페어리: 'fairy',
+    }
+    const rows = readFileSync('docs/design/06-moves-table.md', 'utf8').split('\n')
+      .map(l => l.split('|').slice(1, -1).map(c => c.trim())).filter(c => c.length === 7 && KO[c[0]!])
+    expect(rows).toHaveLength(18)
+    for (const [ko, ...cells] of rows) {
+      const type = KO[ko!]!
+      const ids = [...table[type as keyof typeof table]!.physical, ...table[type as keyof typeof table]!.special]
+      cells.forEach((cell, i) => {
+        const id = ids[i]
+        if (cell.includes('빈칸')) return expect(id, `${type}[${i}]`).toBeNull()
+        const m = moves[id!]!
+        expect(`${m.name.ko} ${m.power}`, `${type}[${i}]`).toBe(cell)
+      })
+    }
+  })
+
+  it('table notes: snarl hits an area; icicle-crash and poltergeist are non-contact (mid range)', async () => {
+    const { parseContentPack } = await import('../../src/content/load.ts')
+    const { readContentDir } = await import('../../scripts/lib/read-content.ts')
+    const pack = parseContentPack(readContentDir('content'))
+    expect(battleMove(pack.moves.snarl!, pack).area).toBe(true)
+    for (const id of ['icicle-crash', 'poltergeist']) expect(battleMove(pack.moves[id]!, pack).range).toBe(pack.balance.moves.range.mid)
+  })
+
+  it('blank cells fall back to the nearest stage of the same class', () => {
+    const t = { ...tables }
+    expect(pickTableMove(t, 'psychic', 'physical', 1)).toBe('psycho-cut')
+    expect(pickTableMove(t, 'dark', 'special', 1)).toBe('snarl')
+    expect(pickTableMove(t, 'fairy', 'physical', 1)).toBe('play-rough')
+    expect(pickTableMove(t, 'fairy', 'physical', 2)).toBe('play-rough')
+  })
+
+  it('SPEC example: charmander → ember, charmeleon → flamethrower, charizard → fire-blast + hurricane', () => {
     const t = { ...tables, balance: BalanceSchema.parse(read('content/balance.json')) }
     expect(movesForSpecies(species.charmander!, t)).toEqual(['ember'])
     expect(movesForSpecies(species.charmeleon!, t)).toEqual(['flamethrower'])
-    expect(movesForSpecies(species.charizard!, t)).toEqual(['fire-blast', 'air-slash'])
+    expect(movesForSpecies(species.charizard!, t)).toEqual(['fire-blast', 'hurricane'])
   })
 
   it('delta examples: ekans uses poison-sting; the krabby line uses physical moves', () => {

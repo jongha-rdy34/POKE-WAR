@@ -32,6 +32,12 @@
     },
     "ice-shard": {
       "contact": false
+    },
+    "icicle-crash": {
+      "contact": false
+    },
+    "poltergeist": {
+      "contact": false
     }
   },
   "species": {

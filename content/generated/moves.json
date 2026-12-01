@@ -24,18 +24,6 @@
   "target": "selected-pokemon"
  },
  {
-  "id": "air-cutter",
-  "name": {
-   "ko": "에어커터",
-   "en": "Air Cutter"
-  },
-  "type": "flying",
-  "damageClass": "special",
-  "power": 60,
-  "accuracy": 95,
-  "target": "all-opponents"
- },
- {
   "id": "air-slash",
   "name": {
    "ko": "에어슬래시",
@@ -69,18 +57,6 @@
   "damageClass": "physical",
   "power": 40,
   "accuracy": 100,
-  "target": "selected-pokemon"
- },
- {
-  "id": "aqua-tail",
-  "name": {
-   "ko": "아쿠아테일",
-   "en": "Aqua Tail"
-  },
-  "type": "water",
-  "damageClass": "physical",
-  "power": 90,
-  "accuracy": 90,
   "target": "selected-pokemon"
  },
  {
@@ -118,18 +94,6 @@
   "power": 110,
   "accuracy": 70,
   "target": "all-opponents"
- },
- {
-  "id": "body-slam",
-  "name": {
-   "ko": "누르기",
-   "en": "Body Slam"
-  },
-  "type": "normal",
-  "damageClass": "physical",
-  "power": 85,
-  "accuracy": 100,
-  "target": "selected-pokemon"
  },
  {
   "id": "bone-club",
@@ -288,6 +252,18 @@
   "target": "selected-pokemon"
  },
  {
+  "id": "double-edge",
+  "name": {
+   "ko": "이판사판태클",
+   "en": "Double-Edge"
+  },
+  "type": "normal",
+  "damageClass": "physical",
+  "power": 120,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
   "id": "draco-meteor",
   "name": {
    "ko": "용성군",
@@ -321,6 +297,18 @@
   "damageClass": "special",
   "power": 85,
   "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "dragon-tail",
+  "name": {
+   "ko": "드래곤테일",
+   "en": "Dragon Tail"
+  },
+  "type": "dragon",
+  "damageClass": "physical",
+  "power": 60,
+  "accuracy": 90,
   "target": "selected-pokemon"
  },
  {
@@ -504,6 +492,18 @@
   "target": "selected-pokemon"
  },
  {
+  "id": "hex",
+  "name": {
+   "ko": "병상첨병",
+   "en": "Hex"
+  },
+  "type": "ghost",
+  "damageClass": "special",
+  "power": 65,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
   "id": "high-jump-kick",
   "name": {
    "ko": "무릎차기",
@@ -513,6 +513,18 @@
   "damageClass": "physical",
   "power": 130,
   "accuracy": 90,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "hurricane",
+  "name": {
+   "ko": "폭풍",
+   "en": "Hurricane"
+  },
+  "type": "flying",
+  "damageClass": "special",
+  "power": 110,
+  "accuracy": 70,
   "target": "selected-pokemon"
  },
  {
@@ -564,18 +576,6 @@
   "target": "selected-pokemon"
  },
  {
-  "id": "ice-punch",
-  "name": {
-   "ko": "냉동펀치",
-   "en": "Ice Punch"
-  },
-  "type": "ice",
-  "damageClass": "physical",
-  "power": 75,
-  "accuracy": 100,
-  "target": "selected-pokemon"
- },
- {
   "id": "ice-shard",
   "name": {
    "ko": "얼음뭉치",
@@ -585,6 +585,18 @@
   "damageClass": "physical",
   "power": 40,
   "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "icicle-crash",
+  "name": {
+   "ko": "고드름떨구기",
+   "en": "Icicle Crash"
+  },
+  "type": "ice",
+  "damageClass": "physical",
+  "power": 85,
+  "accuracy": 90,
   "target": "selected-pokemon"
  },
  {
@@ -681,6 +693,18 @@
   "damageClass": "physical",
   "power": 50,
   "accuracy": 95,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "meteor-beam",
+  "name": {
+   "ko": "메테오빔",
+   "en": "Meteor Beam"
+  },
+  "type": "rock",
+  "damageClass": "special",
+  "power": 120,
+  "accuracy": 90,
   "target": "selected-pokemon"
  },
  {
@@ -828,6 +852,18 @@
   "target": "selected-pokemon"
  },
  {
+  "id": "poltergeist",
+  "name": {
+   "ko": "폴터가이스트",
+   "en": "Poltergeist"
+  },
+  "type": "ghost",
+  "damageClass": "physical",
+  "power": 110,
+  "accuracy": 90,
+  "target": "selected-pokemon"
+ },
+ {
   "id": "powder-snow",
   "name": {
    "ko": "눈싸라기",
@@ -948,18 +984,6 @@
   "target": "selected-pokemon"
  },
  {
-  "id": "shadow-punch",
-  "name": {
-   "ko": "섀도펀치",
-   "en": "Shadow Punch"
-  },
-  "type": "ghost",
-  "damageClass": "physical",
-  "power": 60,
-  "accuracy": null,
-  "target": "selected-pokemon"
- },
- {
   "id": "signal-beam",
   "name": {
    "ko": "시그널빔",
@@ -1008,6 +1032,18 @@
   "target": "selected-pokemon"
  },
  {
+  "id": "snarl",
+  "name": {
+   "ko": "바크아웃",
+   "en": "Snarl"
+  },
+  "type": "dark",
+  "damageClass": "special",
+  "power": 55,
+  "accuracy": 95,
+  "target": "all-opponents"
+ },
+ {
   "id": "solar-beam",
   "name": {
    "ko": "솔라빔",
@@ -1029,6 +1065,18 @@
   "damageClass": "physical",
   "power": 65,
   "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "steel-beam",
+  "name": {
+   "ko": "철제광선",
+   "en": "Steel Beam"
+  },
+  "type": "steel",
+  "damageClass": "special",
+  "power": 140,
+  "accuracy": 95,
   "target": "selected-pokemon"
  },
  {
@@ -1101,18 +1149,6 @@
   "damageClass": "physical",
   "power": 65,
   "accuracy": 95,
-  "target": "selected-pokemon"
- },
- {
-  "id": "thunder-punch",
-  "name": {
-   "ko": "번개펀치",
-   "en": "Thunder Punch"
-  },
-  "type": "electric",
-  "damageClass": "physical",
-  "power": 75,
-  "accuracy": 100,
   "target": "selected-pokemon"
  },
  {
@@ -1208,6 +1244,30 @@
   "type": "water",
   "damageClass": "physical",
   "power": 80,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "wave-crash",
+  "name": {
+   "ko": "웨이브태클",
+   "en": "Wave Crash"
+  },
+  "type": "water",
+  "damageClass": "physical",
+  "power": 120,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "wild-charge",
+  "name": {
+   "ko": "와일드볼트",
+   "en": "Wild Charge"
+  },
+  "type": "electric",
+  "damageClass": "physical",
+  "power": 90,
   "accuracy": 100,
   "target": "selected-pokemon"
  },
