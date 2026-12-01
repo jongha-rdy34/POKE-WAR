@@ -89,9 +89,13 @@ describe('battleExp (SPEC-delta-exp-gender §1: every deployed pokemon, by enemi
     expect(Math.abs(battleExp(m, pack.species.totodile!, [30], 'league', 0, pack) - war * X.kindMultiplier.league!)).toBeLessThanOrEqual(1)
   })
 
-  it('level cap per battle: +8 below Lv30, +5 from Lv30', () => {
-    expect(levelsGained({ level: 10, enemyLevel: 60, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(X.lowLevelCap.levels)
-    expect(levelsGained({ level: 30, enemyLevel: 80, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(X.maxLevelsPerBattle)
+  it('level cap per battle: +8 below Lv30, +5 for Lv30–49, +3 from Lv50 (SPEC-delta-partner-moves §1)', () => {
+    expect([X.lowLevelCap.levels, X.maxLevelsPerBattle, X.highLevelCap.levels]).toEqual([8, 5, 3])
+    expect(levelsGained({ level: 10, enemyLevel: 60, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(8)
+    expect(levelsGained({ level: 29, enemyLevel: 80, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(8)
+    expect(levelsGained({ level: 30, enemyLevel: 80, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(5)
+    expect(levelsGained({ level: 49, enemyLevel: 90, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(5)
+    expect(levelsGained({ level: 50, enemyLevel: 90, kos: 12, enemies: 12, winner: 'attacker' }).m).toBe(3)
   })
 
   it('starting pokemon are Lv10 (SPEC-delta §1)', () => {

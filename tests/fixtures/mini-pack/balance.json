@@ -376,7 +376,8 @@
    "lowLevelCap": {
     "belowLevel": 30,
     "levels": 8
-   }
+   },
+      "highLevelCap": { "fromLevel": 50, "levels": 3 }
   },
   "tension": {
    "perBattle": 1,

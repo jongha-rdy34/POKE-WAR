@@ -13,7 +13,8 @@ import type { BattleKind, BattleLog, Side } from './types.ts'
 
 function levelCap(level: number, content: ContentPack): number {
   const X = content.balance.battle.exp
-  return level < X.lowLevelCap.belowLevel ? X.lowLevelCap.levels : X.maxLevelsPerBattle
+  if (level < X.lowLevelCap.belowLevel) return X.lowLevelCap.levels
+  return level >= X.highLevelCap.fromLevel ? X.highLevelCap.levels : X.maxLevelsPerBattle
 }
 
 function capExp(mon: PokemonInstance, species: Species, raw: number, content: ContentPack): number {

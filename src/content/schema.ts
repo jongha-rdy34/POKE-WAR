@@ -265,6 +265,8 @@ export const Balance = z.object({
       maxLevelsPerBattle: z.number().int().positive(),
       /** Higher per-battle level cap for low levels (first-year acceleration). */
       lowLevelCap: z.object({ belowLevel: z.number().int().positive(), levels: z.number().int().positive() }),
+      /** Lower per-battle level cap from this level (SPEC-delta-partner-moves §1). */
+      highLevelCap: z.object({ fromLevel: z.number().int().positive(), levels: z.number().int().positive() }),
     }),
     /** World-tension counters (effects in phase 5). */
     tension: z.object({ perBattle: NonNeg, perFainted: NonNeg }),
