@@ -109,3 +109,25 @@ describe('ui store: invasion flow (C4)', () => {
     expect(s).toMatchObject({ screen: 'pre-battle', error: expect.stringMatching(/not in the squad/) })
   })
 })
+
+describe('ui store: special boss flow (R-5)', () => {
+  it('boss purpose → battle → result; the quest records the win', async () => {
+    const { makePokemon, recordDex } = await import('../../src/systems/roster/pokemon.ts')
+    const pack = parseContentPack(readContentDir('content'))
+    let s: UiState = reduce({ screen: 'new-game' }, { type: 'start', options: { seed: 8, playerRegion: 'johto', playerTrainer: 'ethan', gender: 'male', length: 24, starterChoice: 'cyndaquil' } })
+    if (s.screen !== 'map') throw new Error('map')
+    const strong = Array.from({ length: 6 }, (_, i) => makePokemon(`m${i}`, 'tyranitar', 100, pack))
+    s = { ...s, game: { ...s.game, factions: s.game.factions.map(f => (f.id === 'johto'
+      ? recordDex({ ...f, pokemon: strong, armyNodeId: 'new-bark-town', league: { ...f.league, champion: true, eliteFourCleared: true }, quest: { ...f.quest!, step: 1 } }, ['tyranitar'])
+      : f)) } }
+    s = reduce(s, { type: 'open-pre-battle', purpose: { kind: 'boss', bossId: 'red' } })
+    expect(s.screen).toBe('pre-battle')
+    s = reduce(s, { type: 'start-battle', units: strong.map((p, i) => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 0, y: i } })), tactic: 'aggressive' })
+    expect(s.screen).toBe('battle')
+    s = reduce(s, { type: 'battle-finished' })
+    if (s.screen !== 'battle-result') throw new Error('result')
+    const f = s.game.factions.find(x => x.id === 'johto')!
+    expect(f.quest).toMatchObject({ done: true, bossesDefeated: ['red'] })
+    expect(f.pokemon.some(p => p.species === 'ho-oh')).toBe(true)
+  })
+})

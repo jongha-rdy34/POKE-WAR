@@ -51,9 +51,14 @@ describe('소식지 (C4)', () => {
       { turn: 0, type: 'uprising-started', kind: 'great', nodes: ['viridian-city'], legend: 'articuno', tension: 76 },
       { turn: 0, type: 'uprising-ended', faction: 'kanto', tension: 51 },
       { turn: 0, type: 'legend-claimed', faction: 'kanto', species: 'articuno', via: 'great-uprising' },
+      { turn: 0, type: 'hideouts-appeared', faction: 'kanto', group: 'team-rocket', nodes: ['saffron-city'] },
+      { turn: 0, type: 'boss-appeared', faction: 'johto', boss: 'red', nodeId: 'new-bark-town' },
+      { turn: 0, type: 'boss-defeated', faction: 'hoenn', boss: 'archie', item: 'red-orb' },
+      { turn: 0, type: 'quest-completed', faction: 'johto', quest: 'silver-champion', reward: 'ho-oh', substitute: false },
     ]
     for (const e of events) expect(newsText(e, pack)).toMatch(/[가-힣]/)
-    expect(newsText(events.at(-5)!, pack)).toMatch(/로켓단이\(가\) 회색시티를 점거했다/)
-    expect(newsText(events.at(-3)!, pack)).toMatch(/대봉기! 전설 프리져/)
+    expect(newsText(events.at(-9)!, pack)).toMatch(/로켓단이\(가\) 회색시티를 점거했다/)
+    expect(newsText(events.at(-7)!, pack)).toMatch(/대봉기! 전설 프리져/)
+    expect(newsText(events.at(-1)!, pack)).toMatch(/퀘스트 완료! 보상 칠색조/)
   })
 })

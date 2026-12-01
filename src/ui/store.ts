@@ -7,11 +7,12 @@ import type { BattleKind, BattleTactic, Command, DeployOrder, GameState } from '
 import { mockBattleWithLog } from '../systems/battle/mock.ts'
 import type { BattleLog } from '../systems/battle/types.ts'
 import { invadeWithLog } from '../systems/conquest/invade.ts'
+import { challengeBossWithLogs } from '../systems/trainers/quests.ts'
 import { challengeGymWithLogs, challengeLeagueWithLogs } from '../systems/league/challenge.ts'
 import { advanceMonth, commandBlocker, issueCommand, newGame } from '../systems/index.ts'
 
 /** What the pre-battle screen is preparing. */
-export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string } | { kind: 'league' } | { kind: 'invasion'; squadId: string; target: string }
+export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string } | { kind: 'league' } | { kind: 'invasion'; squadId: string; target: string } | { kind: 'boss'; bossId: string }
 
 export const purposeKind = (p: BattlePurpose): BattleKind => (p.kind === 'mock' ? 'mock' : p.kind === 'invasion' ? 'war' : 'league')
 
@@ -49,6 +50,7 @@ function commandFor(purpose: BattlePurpose, faction: string, units: DeployOrder[
     case 'gym': return { type: 'challenge-gym', faction, gymId: purpose.gymId, tactic, units }
     case 'league': return { type: 'challenge-league', faction, tactic, units }
     case 'invasion': return { type: 'invade', faction, squadId: purpose.squadId, target: purpose.target, tactic, units }
+    case 'boss': return { type: 'challenge-boss', faction, bossId: purpose.bossId, tactic, units }
   }
 }
 
@@ -65,6 +67,7 @@ function run(game: GameState, cmd: Command, content: ContentPack): { state: Game
       const r = invadeWithLog(game, cmd, content)
       return { state: r.state, logs: r.log ? [r.log] : [] }
     }
+    case 'challenge-boss': return challengeBossWithLogs(game, cmd, content)
     default: throw new Error(`not a battle command: ${cmd.type}`)
   }
 }

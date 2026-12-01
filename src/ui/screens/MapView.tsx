@@ -12,6 +12,7 @@ import { News } from '../panels/News.tsx'
 import { Roster } from '../panels/Roster.tsx'
 import { Squads } from '../panels/Squads.tsx'
 import { Stability } from '../panels/Stability.tsx'
+import { QuestPanel } from '../panels/QuestPanel.tsx'
 import type { BattlePurpose } from '../store.ts'
 
 interface Props {
@@ -60,6 +61,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
       {player && <Encounters content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <Roster content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <League content={content} game={game} faction={player} onChallenge={onChallenge} />}
+      {player && <QuestPanel content={content} game={game} faction={player} onChallenge={onChallenge} />}
       {player && <Stability content={content} game={game} faction={player} />}
       {player && <Squads content={content} game={game} faction={player} onCommand={onCommand} onInvade={onChallenge} />}
       {player && <Buildings content={content} game={game} faction={player} onCommand={onCommand} />}

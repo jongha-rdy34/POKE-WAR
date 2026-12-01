@@ -385,10 +385,10 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] B-4 봉기 중 휴전, 소식지
 - [x] Checkpoint 5B 보고
 ### 5C 트레이너
-- [ ] R-1 능력 7종 데이터 구동
-- [ ] R-2 특수 보스 NPC(엔트리 초안 → 04-league-draft)
-- [ ] R-3 퀘스트 엔진(7개, 강제 이벤트, 구슬, 연구 시설 Lv3)
-- [ ] R-4 전설 고유성, 전설 투입 긴장도, 레드 챔피언 보상
-- [ ] R-5 퀘스트 UI·소식지
-- [ ] R-6 AI 최소 대응
-- [ ] Checkpoint 5C 보고 후 멈춤
+- [x] R-1 능력 7종 데이터 구동
+- [x] R-2 특수 보스 NPC(엔트리 초안 → 04-league-draft)
+- [x] R-3 퀘스트 엔진(7개, 강제 이벤트, 구슬, 연구 시설 Lv3)
+- [x] R-4 전설 고유성, 전설 투입 긴장도, 레드 챔피언 보상
+- [x] R-5 퀘스트 UI·소식지
+- [x] R-6 AI 최소 대응
+- [x] Checkpoint 5C 보고 후 멈춤

@@ -15,7 +15,7 @@ export interface NewsItem {
 /** Events everyone hears about. */
 const PUBLIC = new Set<GameEvent['type']>([
   'gym-cleared', 'elite-four-cleared', 'became-champion', 'invasion', 'node-captured', 'capital-lost', 'capital-recovered', 'faction-defeated', 'game-ended', 'squad-sailed',
-  'rebellion-started', 'rebellion-suppressed', 'uprising-started', 'uprising-ended', 'legend-claimed',
+  'rebellion-started', 'rebellion-suppressed', 'uprising-started', 'uprising-ended', 'legend-claimed', 'quest-completed', 'hideouts-appeared', 'boss-defeated',
 ])
 
 export function newsText(e: GameEvent, content: ContentPack): string | null {
@@ -39,6 +39,11 @@ export function newsText(e: GameEvent, content: ContentPack): string | null {
       : `소봉기! 야생 포켓몬이 ${e.nodes.map(node).join(', ')}를 점거했다 (긴장도 ${Math.round(e.tension)}) — 봉기 중 휴전`
     case 'uprising-ended': return `${region(e.faction)}이(가) 마지막 봉기를 진압했다. 긴장도 ${Math.round(e.tension)}`
     case 'legend-claimed': return `${region(e.faction)}이(가) 전설 ${sp(e.species)}을(를) 얻었다`
+    case 'hideouts-appeared': return `${group(e.group)} 아지트가 ${e.nodes.map(node).join(', ')}에 나타났다 (${region(e.faction)})`
+    case 'boss-appeared': return `특수 보스 ${content.bosses.find(b => b.id === e.boss)?.name ?? e.boss}이(가) ${node(e.nodeId)}에 나타났다`
+    case 'boss-defeated': return `${region(e.faction)}이(가) 특수 보스 ${content.bosses.find(b => b.id === e.boss)?.name ?? e.boss}를 이겼다${e.item ? ' · 퀘스트 아이템 획득' : ''}`
+    case 'quest-step': return null
+    case 'quest-completed': return `${region(e.faction)} 퀘스트 완료! ${e.substitute ? `(${sp(e.reward)}은 이미 주인이 있어 이상한사탕으로 대체)` : `보상 ${sp(e.reward)}`}`
     case 'stability-changed': return e.to < e.from && Math.floor(e.from / 10) !== Math.floor(e.to / 10) && e.to < 50 ? `${region(e.region)} 안정도 ${Math.round(e.to)}로 하락` : null
     case 'squad-sailed': return `${region(e.faction)}의 부대가 ${node(e.from)}에서 ${node(e.to)}(으)로 출항 (${e.arriveTurn + 1}턴 말 도착)`
     case 'squad-formed': return `부대 편성 (${node(e.nodeId)})`

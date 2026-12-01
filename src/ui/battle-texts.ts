@@ -20,6 +20,13 @@ export function battleTexts(purpose: BattlePurpose, game: GameState, content: Co
     }
     case 'league':
       return { title: '사천왕 → 챔피언 도전', description: '사천왕 4연전 후 챔피언과 싸웁니다. 체력은 연전 동안 이어지고, 지면 그 자리에서 끝납니다.' }
+    case 'boss': {
+      const boss = content.bosses.find(b => b.id === purpose.bossId)!
+      return {
+        title: `특수 보스: ${boss.name}`,
+        description: `퀘스트 상대입니다. 리그 전투(6:6)이고, 상대 레벨은 ${content.balance.quests.bossLevels.join('~')}입니다. 지면 다음 달에 다시 도전할 수 있습니다(패널티 없음).${boss.drops ? ' 이기면 퀘스트 아이템을 얻습니다.' : ''}`,
+      }
+    }
     case 'invasion': {
       const node = content.nodeIndex[purpose.target]?.node
       const owner = game.nodes.find(n => n.id === purpose.target)?.owner

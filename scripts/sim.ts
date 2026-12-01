@@ -214,6 +214,7 @@ const summary = {
       suppressed: state.log.filter(e => e.type === 'rebellion-suppressed' && e.faction === f.id).length,
       stability: Object.entries(f.stability).map(([r, v]) => `${r}:${v}`).join(' '),
       occupiedNodes: state.nodes.filter(n => n.owner === f.id && n.regionId !== f.id).length,
+      quest: f.quest ? `${f.quest.id} ${f.quest.done ? 'done' : `step ${f.quest.step}`}` : '-',
       defeated: f.defeated,
     }]
   })),

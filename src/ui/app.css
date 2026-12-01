@@ -82,3 +82,6 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .tag.rebels { background: #5b1f1f; color: #fff; }
 .tension { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 .tension meter { width: 160px; }
+.quest-steps { margin: 4px 0; padding-left: 1.4em; }
+.quest-steps .done { color: #5a6272; }
+.quest-steps .current { font-weight: 700; }

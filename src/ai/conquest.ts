@@ -83,6 +83,8 @@ function targetsFrom(s: GameState, content: ContentPack, f: Faction, node: NodeI
   const near = [...adjacentNodes(node, content), ...seaNeighbours(node, content)]
   const eligible = near.filter(n => {
     const owner = ownerOf(s, n)
+    // Own hideouts (forced quest event) are stormed even though the node is ours (phase 5C).
+    if (s.rebellions.some(r => r.nodeId === n && r.kind === 'hideout' && r.against === f.id)) return true
     if (owner === f.id) return false
     // Own rebels may always be put down (phase 5A).
     if (s.rebellions.some(r => r.nodeId === n && (r.against === f.id || r.kind === 'uprising' || r.kind === 'great-uprising'))) return true
