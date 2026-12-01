@@ -92,8 +92,10 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     if (s.evolution.from && !species[s.evolution.from]) issues.push(`species.${s.id}.evolution.from: unknown species "${s.evolution.from}"`)
   }
 
-  for (const [type, ids] of Object.entries(movesByType)) {
-    ids?.forEach((id, j) => { if (!moves[id]) issues.push(`movesByType.${type}[${j}]: unknown move "${id}"`) })
+  for (const [type, row] of Object.entries(movesByType)) {
+    for (const cls of ['physical', 'special'] as const) {
+      row?.[cls].forEach((id, j) => { if (id !== null && !moves[id]) issues.push(`movesByType.${type}.${cls}[${j}]: unknown move "${id}"`) })
+    }
   }
   for (const id of Object.keys(moveOverrides.moves)) {
     if (!moves[id]) issues.push(`moveOverrides.moves.${id}: unknown move "${id}"`)

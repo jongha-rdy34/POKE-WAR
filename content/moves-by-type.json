@@ -1,92 +1,218 @@
 {
-  "normal": [
-    "tackle",
-    "headbutt",
-    "body-slam"
-  ],
-  "fire": [
-    "ember",
-    "flamethrower",
-    "fire-blast"
-  ],
-  "water": [
-    "water-gun",
-    "surf",
-    "hydro-pump"
-  ],
-  "grass": [
-    "vine-whip",
-    "energy-ball",
-    "solar-beam"
-  ],
-  "electric": [
-    "thunder-shock",
-    "thunderbolt",
-    "thunder"
-  ],
-  "ice": [
-    "powder-snow",
-    "ice-beam",
-    "blizzard"
-  ],
-  "fighting": [
-    "karate-chop",
-    "brick-break",
-    "close-combat"
-  ],
-  "poison": [
-    "acid",
-    "sludge-bomb",
-    "gunk-shot"
-  ],
-  "ground": [
-    "mud-shot",
-    "dig",
-    "earthquake"
-  ],
-  "flying": [
-    "gust",
-    "wing-attack",
-    "air-slash"
-  ],
-  "psychic": [
-    "confusion",
-    "psybeam",
-    "psychic"
-  ],
-  "bug": [
-    "bug-bite",
-    "signal-beam",
-    "bug-buzz"
-  ],
-  "rock": [
-    "rock-throw",
-    "rock-slide",
-    "stone-edge"
-  ],
-  "ghost": [
-    "lick",
-    "shadow-punch",
-    "shadow-ball"
-  ],
-  "dragon": [
-    "twister",
-    "dragon-pulse",
-    "outrage"
-  ],
-  "dark": [
-    "bite",
-    "night-slash",
-    "crunch"
-  ],
-  "steel": [
-    "metal-claw",
-    "iron-head",
-    "iron-tail"
-  ],
-  "fairy": [
-    "fairy-wind",
-    "dazzling-gleam",
-    "moonblast"
-  ]
+  "normal": {
+    "physical": [
+      "tackle",
+      "headbutt",
+      "body-slam"
+    ],
+    "special": [
+      "swift",
+      "tri-attack",
+      "hyper-voice"
+    ]
+  },
+  "fire": {
+    "physical": [
+      "fire-fang",
+      "fire-punch",
+      "flare-blitz"
+    ],
+    "special": [
+      "ember",
+      "flamethrower",
+      "fire-blast"
+    ]
+  },
+  "water": {
+    "physical": [
+      "aqua-jet",
+      "waterfall",
+      "aqua-tail"
+    ],
+    "special": [
+      "water-gun",
+      "surf",
+      "hydro-pump"
+    ]
+  },
+  "grass": {
+    "physical": [
+      "vine-whip",
+      "seed-bomb",
+      "leaf-blade"
+    ],
+    "special": [
+      "mega-drain",
+      "energy-ball",
+      "solar-beam"
+    ]
+  },
+  "electric": {
+    "physical": [
+      "spark",
+      "thunder-fang",
+      "thunder-punch"
+    ],
+    "special": [
+      "thunder-shock",
+      "thunderbolt",
+      "thunder"
+    ]
+  },
+  "ice": {
+    "physical": [
+      "ice-shard",
+      "ice-fang",
+      "ice-punch"
+    ],
+    "special": [
+      "powder-snow",
+      "ice-beam",
+      "blizzard"
+    ]
+  },
+  "fighting": {
+    "physical": [
+      "karate-chop",
+      "brick-break",
+      "close-combat"
+    ],
+    "special": [
+      "vacuum-wave",
+      "aura-sphere",
+      "focus-blast"
+    ]
+  },
+  "poison": {
+    "physical": [
+      "poison-fang",
+      "poison-jab",
+      "gunk-shot"
+    ],
+    "special": [
+      "acid",
+      "sludge",
+      "sludge-bomb"
+    ]
+  },
+  "ground": {
+    "physical": [
+      "bone-club",
+      "dig",
+      "earthquake"
+    ],
+    "special": [
+      "mud-slap",
+      "mud-shot",
+      "earth-power"
+    ]
+  },
+  "flying": {
+    "physical": [
+      "peck",
+      "aerial-ace",
+      "brave-bird"
+    ],
+    "special": [
+      "gust",
+      "air-cutter",
+      "air-slash"
+    ]
+  },
+  "psychic": {
+    "physical": [
+      null,
+      "psycho-cut",
+      "zen-headbutt"
+    ],
+    "special": [
+      "confusion",
+      "psybeam",
+      "psychic"
+    ]
+  },
+  "bug": {
+    "physical": [
+      "bug-bite",
+      "x-scissor",
+      "megahorn"
+    ],
+    "special": [
+      "silver-wind",
+      "signal-beam",
+      "bug-buzz"
+    ]
+  },
+  "rock": {
+    "physical": [
+      "rock-throw",
+      "rock-slide",
+      "stone-edge"
+    ],
+    "special": [
+      null,
+      "ancient-power",
+      "power-gem"
+    ]
+  },
+  "ghost": {
+    "physical": [
+      "lick",
+      "shadow-punch",
+      "shadow-claw"
+    ],
+    "special": [
+      null,
+      "ominous-wind",
+      "shadow-ball"
+    ]
+  },
+  "dragon": {
+    "physical": [
+      null,
+      "dragon-claw",
+      "outrage"
+    ],
+    "special": [
+      "twister",
+      "dragon-pulse",
+      "draco-meteor"
+    ]
+  },
+  "dark": {
+    "physical": [
+      "bite",
+      "night-slash",
+      "crunch"
+    ],
+    "special": [
+      null,
+      null,
+      "dark-pulse"
+    ]
+  },
+  "steel": {
+    "physical": [
+      "metal-claw",
+      "iron-head",
+      "iron-tail"
+    ],
+    "special": [
+      null,
+      "mirror-shot",
+      "flash-cannon"
+    ]
+  },
+  "fairy": {
+    "physical": [
+      null,
+      null,
+      "play-rough"
+    ],
+    "special": [
+      "fairy-wind",
+      "dazzling-gleam",
+      "moonblast"
+    ]
+  }
 }

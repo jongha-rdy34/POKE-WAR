@@ -1,12 +1,26 @@
 {
- "fire": [
-  "ember",
-  "flamethrower",
-  "fire-blast"
- ],
- "flying": [
-  "gust",
-  "wing-attack",
-  "air-slash"
- ]
+ "fire": {
+  "physical": [
+   null,
+   null,
+   null
+  ],
+  "special": [
+   "ember",
+   "flamethrower",
+   "fire-blast"
+  ]
+ },
+ "flying": {
+  "physical": [
+   null,
+   "wing-attack",
+   null
+  ],
+  "special": [
+   "gust",
+   null,
+   "air-slash"
+  ]
+ }
 }

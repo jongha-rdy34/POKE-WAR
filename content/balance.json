@@ -267,7 +267,8 @@
       "all-pokemon",
       "entire-field",
       "opponents-field"
-    ]
+    ],
+    "styleRatio": 1.1
   },
   "battle": {
     "ticksPerSecond": 10,
@@ -315,8 +316,8 @@
     "damageScale": 0.25,
     "rangeBand": {
       "melee": 1.5,
-      "mid": 1.15,
-      "long": 0.85
+      "mid": 1.3,
+      "long": 0.65
     },
     "rollMin": 0.85,
     "useAccuracy": true,

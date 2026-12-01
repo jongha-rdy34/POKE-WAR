@@ -78,8 +78,9 @@ export const Move = z.object({
 })
 export type Move = z.infer<typeof Move>
 
-/** type → [stage1, stage2, stage3] representative move ids. */
-export const MovesByType = z.partialRecord(PokemonType, z.tuple([Slug, Slug, Slug]))
+/** type → class → [stage1, stage2, stage3] representative move ids (null = no move; nearest stage fills in). */
+const StageRow = z.tuple([Slug.nullable(), Slug.nullable(), Slug.nullable()])
+export const MovesByType = z.partialRecord(PokemonType, z.object({ physical: StageRow, special: StageRow }))
 export type MovesByType = z.infer<typeof MovesByType>
 
 export const MoveOverrides = z.object({
@@ -259,6 +260,8 @@ export const Balance = z.object({
     cooldown: z.object({ baseTicks: z.number().int().positive(), ticksPerPower: NonNeg, minTicks: z.number().int().positive() }),
     /** PokeAPI targets that make a move an area move. */
     areaTargets: z.array(Slug),
+    /** Attack style: physical if atk ≥ spa × ratio, special if spa ≥ atk × ratio, else mixed (SPEC-delta §4). */
+    styleRatio: z.number().min(1),
   }),
   roster: z.object({
     /** Fixed individual value / effort value for every pokemon (SPEC: IV·EV 고정). */

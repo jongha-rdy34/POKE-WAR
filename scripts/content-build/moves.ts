@@ -34,7 +34,7 @@ export function toMove(raw: unknown): Move {
 
 export function neededMoveIds(table: MovesByType, overrides: MoveOverrides): string[] {
   const ids = new Set<string>()
-  for (const row of Object.values(table)) row?.forEach(id => ids.add(id))
+  for (const row of Object.values(table)) for (const id of [...(row?.physical ?? []), ...(row?.special ?? [])]) if (id) ids.add(id)
   for (const list of Object.values(overrides.species)) list.forEach(id => ids.add(id))
   for (const id of Object.keys(overrides.moves)) ids.add(id)
   return [...ids].sort()

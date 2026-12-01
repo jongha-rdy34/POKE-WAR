@@ -12,7 +12,11 @@ describe('moves build', () => {
   })
 
   it('collects unique move ids from the type table and species overrides', () => {
-    expect(neededMoveIds({ fire: ['ember', 'flamethrower', 'fire-blast'], flying: ['gust', 'wing-attack', 'ember'] }, { moves: {}, species: { mew: ['psychic'] } }))
-      .toEqual(['ember', 'fire-blast', 'flamethrower', 'gust', 'psychic', 'wing-attack'])
+    const table = {
+      fire: { physical: [null, 'fire-punch', null] as [null, string, null], special: ['ember', 'flamethrower', 'fire-blast'] as [string, string, string] },
+      flying: { physical: ['peck', null, null] as [string, null, null], special: ['gust', null, 'ember'] as [string, null, string] },
+    }
+    expect(neededMoveIds(table, { moves: {}, species: { mew: ['psychic'] } }))
+      .toEqual(['ember', 'fire-blast', 'fire-punch', 'flamethrower', 'gust', 'peck', 'psychic'])
   })
 })

@@ -51,12 +51,12 @@ describe('content loader', () => {
     ;(raw.connections as { to: string }[])[0]!.to = 'nowhere'
     ;(raw.encounters as Record<string, { species: string }[]>)['pallet-town']![0]!.species = 'missingno'
     ;(raw.trainers[0] as { starters: { fixed: string[] } }).starters.fixed = ['mew']
-    ;(raw.movesByType as Record<string, string[]>).fire![0] = 'splash'
+    ;(raw.movesByType as Record<string, { special: string[] }>).fire!.special[0] = 'splash'
     const text = errorOf(() => parseContentPack(raw)).issues.join('\n')
     expect(text).toMatch(/connections\[0\]\.to.*nowhere/)
     expect(text).toMatch(/encounters\.pallet-town\[0\]\.species.*missingno/)
     expect(text).toMatch(/trainers\[0\]\.starters.*mew/)
-    expect(text).toMatch(/movesByType\.fire\[0\].*splash/)
+    expect(text).toMatch(/movesByType\.fire\.special\[0\].*splash/)
   })
 
   it('requires an encounter table for every node', () => {

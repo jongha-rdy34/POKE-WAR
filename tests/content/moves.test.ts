@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { battleMove, movesForSpecies, tableStage } from '../../src/content/moves.ts'
+import { attackStyle, battleMove, movesForSpecies, tableStage } from '../../src/content/moves.ts'
 import { miniPack } from '../helpers.ts'
 
 describe('tableStage (SPEC open question → SPEC-battle.md)', () => {
@@ -15,21 +15,31 @@ describe('tableStage (SPEC open question → SPEC-battle.md)', () => {
   })
 })
 
-describe('movesForSpecies', () => {
+describe('attackStyle (SPEC-delta-balance-capture §4)', () => {
   const pack = miniPack()
-  it('charizard = fire-blast + air-slash', () => {
+  it('physical if atk ≥ spa × ratio, special if spa ≥ atk × ratio, else mixed', () => {
+    expect(attackStyle(pack.species.charizard!, pack.balance)).toBe('special') // 84 / 109
+    expect(attackStyle(pack.species.rattata!, pack.balance)).toBe('physical') // 56 / 25
+    expect(attackStyle(pack.species.pikachu!, pack.balance)).toBe('mixed') // 55 / 50
+  })
+})
+
+describe('movesForSpecies (mini pack)', () => {
+  const pack = miniPack()
+  it('charizard (special) = fire-blast + air-slash', () => {
     expect(movesForSpecies(pack.species.charizard!, pack)).toEqual(['fire-blast', 'air-slash'])
   })
-  it('charmander = ember, charmeleon = flamethrower', () => {
+  it('charmander = ember, charmeleon = flamethrower (special style, physical fire row empty → special)', () => {
     expect(movesForSpecies(pack.species.charmander!, pack)).toEqual(['ember'])
     expect(movesForSpecies(pack.species.charmeleon!, pack)).toEqual(['flamethrower'])
+  })
+  it('empty cells fall back to the nearest stage in the same class', () => {
+    // pidgey (physical 45 vs 35 → physical), non-evolving → stage 3; flying physical has only stage 2.
+    expect(movesForSpecies(pack.species.pidgey!, pack)).toEqual(['wing-attack'])
   })
   it('species override replaces the table result', () => {
     const withOverride = { ...pack, moveOverrides: { ...pack.moveOverrides, species: { charizard: ['flamethrower'] } } }
     expect(movesForSpecies(pack.species.charizard!, withOverride)).toEqual(['flamethrower'])
-  })
-  it('types missing from the table are skipped (mini pack has no normal row)', () => {
-    expect(movesForSpecies(pack.species.pidgey!, pack)).toEqual(['air-slash'])
   })
 })
 
@@ -60,7 +70,7 @@ describe('battleMove (range / cooldown / area derivation)', () => {
 
 describe('real content: representative move table', async () => {
   const { readFileSync } = await import('node:fs')
-  const { TYPES, MovesByType, MoveOverrides, Move, Species } = await import('../../src/content/schema.ts')
+  const { TYPES, MovesByType, MoveOverrides, Move, Species, Balance: BalanceSchema } = await import('../../src/content/schema.ts')
   const read = (p: string): unknown => JSON.parse(readFileSync(p, 'utf8'))
   const table = MovesByType.parse(read('content/moves-by-type.json'))
   const overrides = MoveOverrides.parse(read('content/move-overrides.json'))
@@ -68,22 +78,37 @@ describe('real content: representative move table', async () => {
   const species = Object.fromEntries(Species.array().parse(read('content/generated/species.json')).map(s => [s.id, s]))
   const tables = { movesByType: table, moveOverrides: overrides }
 
-  it('fills 18 types × 3 stages with existing moves of the same type', () => {
+  it('18 types × {physical, special} × 3 stages: every move has the row type and class', () => {
     expect(Object.keys(table).sort()).toEqual([...TYPES].sort())
     for (const type of TYPES) {
-      for (const id of table[type]!) expect(moves[id]?.type, `${type}: ${id}`).toBe(type)
+      for (const cls of ['physical', 'special'] as const) {
+        for (const id of table[type]![cls]) {
+          if (id === null) continue
+          expect(moves[id]?.type, `${type}/${cls}: ${id}`).toBe(type)
+          expect(moves[id]?.damageClass, `${type}/${cls}: ${id}`).toBe(cls)
+        }
+      }
     }
   })
 
   it('SPEC example: charmander → ember, charmeleon → flamethrower, charizard → fire-blast + air-slash', () => {
-    expect(movesForSpecies(species.charmander!, tables)).toEqual(['ember'])
-    expect(movesForSpecies(species.charmeleon!, tables)).toEqual(['flamethrower'])
-    expect(movesForSpecies(species.charizard!, tables)).toEqual(['fire-blast', 'air-slash'])
+    const t = { ...tables, balance: BalanceSchema.parse(read('content/balance.json')) }
+    expect(movesForSpecies(species.charmander!, t)).toEqual(['ember'])
+    expect(movesForSpecies(species.charmeleon!, t)).toEqual(['flamethrower'])
+    expect(movesForSpecies(species.charizard!, t)).toEqual(['fire-blast', 'air-slash'])
+  })
+
+  it('delta examples: ekans uses poison-sting; the krabby line uses physical moves', () => {
+    const t = { ...tables, balance: BalanceSchema.parse(read('content/balance.json')) }
+    expect(movesForSpecies(species.ekans!, t)).toEqual(['poison-sting'])
+    for (const id of movesForSpecies(species.krabby!, t)) expect(moves[id]!.damageClass).toBe('physical')
+    for (const id of movesForSpecies(species.kingler!, t)) expect(moves[id]!.damageClass).toBe('physical')
   })
 
   it('every species gets 1–2 damaging moves', () => {
+    const t = { ...tables, balance: BalanceSchema.parse(read('content/balance.json')) }
     for (const s of Object.values(species)) {
-      const ids = movesForSpecies(s, tables)
+      const ids = movesForSpecies(s, t)
       expect(ids.length, s.id).toBeGreaterThanOrEqual(1)
       for (const id of ids) expect(moves[id]?.power, `${s.id}: ${id}`).toBeGreaterThan(0)
     }

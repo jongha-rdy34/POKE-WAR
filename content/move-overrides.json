@@ -14,7 +14,47 @@
     },
     "earthquake": {
       "contact": false
+    },
+    "seed-bomb": {
+      "contact": false
+    },
+    "bone-club": {
+      "contact": false
+    },
+    "bonemerang": {
+      "contact": false
+    },
+    "poison-sting": {
+      "contact": false
+    },
+    "psycho-cut": {
+      "contact": false
+    },
+    "ice-shard": {
+      "contact": false
     }
   },
-  "species": {}
+  "species": {
+    "ekans": [
+      "poison-sting"
+    ],
+    "krabby": [
+      "crabhammer"
+    ],
+    "kingler": [
+      "crabhammer"
+    ],
+    "cubone": [
+      "bone-club"
+    ],
+    "marowak": [
+      "bonemerang"
+    ],
+    "hitmonlee": [
+      "high-jump-kick"
+    ],
+    "pikachu": [
+      "thunderbolt"
+    ]
+  }
 }
