@@ -2,15 +2,8 @@ import type { ContentPack } from '../../content/load.ts'
 import type { Command, Faction, GameState } from '../../core/types.ts'
 import { buildingLevel, nextLevelCost } from '../../systems/economy/buildings.ts'
 import { commandBlocker } from '../../systems/index.ts'
+import { Reason } from '../components/Reason.tsx'
 
-const REASONS: [RegExp, string][] = [
-  [/badge/, '배지 부족'],
-  [/max level/, '최대 레벨'],
-  [/home node/, '본거지 상실'],
-  [/resources/, '자원 부족'],
-  [/game has ended/, '게임 종료'],
-]
-const reasonKo = (r: string) => REASONS.find(([re]) => re.test(r))?.[1] ?? r
 
 interface Props {
   content: ContentPack
@@ -42,10 +35,10 @@ export function Buildings({ content, game, faction, onCommand }: Props) {
                 <td>{level} / {max}</td>
                 <td>{cost ? Object.entries(cost).map(([k, v]) => `${resourceName(k)} ${v}`).join(', ') : '—'}</td>
                 <td>
-                  <button type="button" disabled={blocker !== null} onClick={() => onCommand(cmd)} title={blocker ? reasonKo(blocker) : undefined}>
+                  <button type="button" disabled={blocker !== null} onClick={() => onCommand(cmd)} aria-describedby={blocker ? `why-${b.id}` : undefined}>
                     {level === 0 ? '건설' : '업그레이드'}
                   </button>
-                  {blocker && <small className="blocker">{reasonKo(blocker)}</small>}
+                  <Reason id={`why-${b.id}`} reason={blocker} />
                 </td>
               </tr>
             )

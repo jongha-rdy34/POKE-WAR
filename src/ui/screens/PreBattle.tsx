@@ -3,6 +3,8 @@ import type { ContentPack } from '../../content/load.ts'
 import type { BattleKind, BattleRole, BattleTactic, DeployOrder, GameState, GridCell } from '../../core/types.ts'
 import { defaultRole as roleFor } from '../../systems/battle/deploy.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
+import { Reason } from '../components/Reason.tsx'
+import { reasonKo } from '../reasons.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 
 const ROLES: { value: BattleRole; label: string }[] = [
@@ -102,21 +104,21 @@ export function PreBattle({ content, game, kind, title, description, error, onSt
 
       <fieldset className="choice">
         <legend>진형 (칸을 눌러 포켓몬을 고른 뒤 옮길 칸을 누르세요 · 오른쪽이 최전열)</legend>
-        <div className="formation" style={{ gridTemplateColumns: `repeat(${grid.deployColumns}, 1fr)` }} role="grid">
-          {Array.from({ length: grid.height }, (_, y) => (
-            <div role="row" key={y} style={{ display: 'contents' }}>
-              {Array.from({ length: grid.deployColumns }, (_, x) => {
-                const o = orders.find(v => v.cell.x === x && v.cell.y === y)
-                return (
-                  <button key={x} type="button" role="gridcell" className={`slot${o?.pokemonId === moving ? ' moving' : ''}`}
-                    aria-label={`${x + 1}열 ${y + 1}행${o ? `: ${name(o.pokemonId)}` : ''}`} onClick={() => clickCell({ x, y })}>
-                    {o ? name(o.pokemonId) : ''}
-                  </button>
-                )
-              })}
-            </div>
-          ))}
+        {/* Plain buttons (review I6): a real ARIA grid would need roving focus and arrow keys. */}
+        <div className="formation" style={{ gridTemplateColumns: `repeat(${grid.deployColumns}, 1fr)` }} role="group" aria-label="진형 칸">
+          {Array.from({ length: grid.height }, (_, y) =>
+            Array.from({ length: grid.deployColumns }, (_, x) => {
+              const o = orders.find(v => v.cell.x === x && v.cell.y === y)
+              const selected = !!o && o.pokemonId === moving
+              return (
+                <button key={`${x},${y}`} type="button" className={`slot${selected ? ' moving' : ''}`} aria-pressed={selected}
+                  aria-label={`${x + 1}열 ${y + 1}행${o ? `: ${name(o.pokemonId)}` : ': 빈 칸'}${selected ? ' (옮길 포켓몬)' : ''}`} onClick={() => clickCell({ x, y })}>
+                  {o ? name(o.pokemonId) : ''}
+                </button>
+              )
+            }))}
         </div>
+        <p className="hint" aria-live="polite">{moving ? `${name(moving)}을(를) 옮길 칸을 누르세요.` : ''}</p>
       </fieldset>
 
       <fieldset className="choice">
@@ -129,8 +131,9 @@ export function PreBattle({ content, game, kind, title, description, error, onSt
         ))}
       </fieldset>
 
-      {error && <p role="alert" className="blocker">{error}</p>}
-      <button type="button" className="primary" disabled={orders.length === 0} onClick={() => onStart(orders, tactic)}>전투 시작</button>{' '}
+      {error && <p role="alert" className="blocker">{reasonKo(error)}</p>}
+      <button type="button" className="primary" disabled={orders.length === 0} aria-describedby={orders.length === 0 ? 'why-start' : undefined} onClick={() => onStart(orders, tactic)}>전투 시작</button>{' '}
+      <Reason id="why-start" reason={orders.length === 0 ? 'choose at least one pokemon' : null} />{' '}
       <button type="button" onClick={onCancel}>취소</button>
     </section>
   )

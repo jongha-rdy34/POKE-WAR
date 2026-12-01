@@ -1,0 +1,50 @@
+/**
+ * Korean text for command rejection reasons (systems speak English; review I6).
+ * Order matters: the first matching pattern wins. Unknown reasons fall back to a
+ * generic Korean sentence so English never reaches the screen.
+ */
+const REASONS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
+  [/game has ended/, '게임이 끝났습니다'],
+  [/gym opens after (\d+) badges/, m => `배지 ${m[1]}개 이후 열림`],
+  [/needs (\d+) badge\(s\)/, m => `배지 ${m[1]}개 필요`],
+  [/needs all 8 badges/, '배지 8개 필요'],
+  [/already at max level/, '최대 레벨'],
+  [/home node is not controlled/, '본거지를 잃음'],
+  [/not enough pokeballs/, '몬스터볼 부족'],
+  [/not enough pokedollars/, '포켓달러 부족'],
+  [/not enough resources/, '자원 부족'],
+  [/needs an evolution stone/, '진화의 돌 또는 포켓달러 부족'],
+  [/trade evolution needs the exchange/, '교환소 건물 필요'],
+  [/only female/, '암컷만 진화 가능'],
+  [/only male/, '수컷만 진화 가능'],
+  [/evolves by level/, '레벨업으로 진화'],
+  [/special evolution condition/, '특수 조건 진화(아직 미지원)'],
+  [/no rare candy/, '이상한사탕 없음'],
+  [/roster full/, '보유 상한 도달'],
+  [/node is not yours/, '내 거점이 아님'],
+  [/army already moved/, '이번 달 이미 이동함'],
+  [/is not adjacent to the army/, '본대와 인접하지 않음'],
+  [/only move inside own territory/, '내 영토 안에서만 이동 가능'],
+  [/not in your territory/, '영토 밖'],
+  [/army must be/, '본대가 멀리 있음'],
+  [/gym already beaten/, '클리어함'],
+  [/already challenged this month/, '이번 달 이미 도전함'],
+  [/already champion/, '이미 챔피언'],
+  [/no league/, '리그 없음'],
+  [/choose at least one/, '출전할 포켓몬을 1마리 이상 고르세요'],
+  [/at most (\d+) pokemon/, m => `최대 ${m[1]}마리까지 출전`],
+  [/cannot battle/, '기절해 이번 달 출전 불가'],
+  [/chosen twice/, '같은 포켓몬을 두 번 배치함'],
+  [/two pokemon on the same cell/, '한 칸에 두 마리'],
+  [/outside the deploy zone/, '배치 구역 밖'],
+  [/no open encounter/, '이미 끝난 조우'],
+  [/already at max/, '최대치'],
+]
+
+export function reasonKo(reason: string): string {
+  for (const [re, ko] of REASONS) {
+    const m = reason.match(re)
+    if (m) return typeof ko === 'string' ? ko : ko(m)
+  }
+  return '지금은 할 수 없습니다'
+}

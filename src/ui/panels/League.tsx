@@ -2,20 +2,10 @@ import type { ContentPack } from '../../content/load.ts'
 import type { Faction, GameState } from '../../core/types.ts'
 import { gymTeam } from '../../systems/league/teams.ts'
 import { validateGym, validateLeague } from '../../systems/league/challenge.ts'
+import { Reason } from '../components/Reason.tsx'
 import { TYPE_KO } from '../labels.ts'
 import type { BattlePurpose } from '../store.ts'
 
-const REASONS: [RegExp, string][] = [
-  [/not in your territory/, '영토 밖'],
-  [/army must be/, '본대가 멀리 있음'],
-  [/opens after/, '배지 부족'],
-  [/already beaten/, '클리어'],
-  [/already challenged this month/, '이번 달 도전함'],
-  [/needs all 8/, '배지 8개 필요'],
-  [/already champion/, '챔피언'],
-  [/choose at least one|cannot battle/, '출전 가능한 포켓몬 없음'],
-]
-const ko = (r: string) => REASONS.find(([re]) => re.test(r))?.[1] ?? r
 
 interface Props {
   content: ContentPack
@@ -51,8 +41,9 @@ export function League({ content, game, faction, onChallenge }: Props) {
                 <td>
                   {beaten ? <span className="tag capital">배지</span> : (
                     <>
-                      <button type="button" className="small" disabled={reason !== null} onClick={() => onChallenge({ kind: 'gym', gymId: g.id })}>도전</button>
-                      {reason && <small className="blocker">{ko(reason)}</small>}
+                      <button type="button" className="small" disabled={reason !== null} aria-describedby={reason ? `why-gym-${g.id}` : undefined}
+                        aria-label={`${content.nodeIndex[g.nodeId]?.node.name ?? g.id} 체육관 도전`} onClick={() => onChallenge({ kind: 'gym', gymId: g.id })}>도전</button>
+                      <Reason id={`why-gym-${g.id}`} reason={reason} />
                     </>
                   )}
                 </td>
@@ -62,8 +53,8 @@ export function League({ content, game, faction, onChallenge }: Props) {
         </tbody>
       </table>
       <p>
-        <button type="button" disabled={leagueBlock !== null} onClick={() => onChallenge({ kind: 'league' })}>사천왕 → 챔피언 도전</button>{' '}
-        {leagueBlock && <small className="blocker">{ko(leagueBlock)}</small>}
+        <button type="button" disabled={leagueBlock !== null} aria-describedby={leagueBlock ? 'why-league' : undefined} onClick={() => onChallenge({ kind: 'league' })}>사천왕 → 챔피언 도전</button>{' '}
+        <Reason id="why-league" reason={leagueBlock} />
       </p>
     </section>
   )

@@ -2,6 +2,7 @@ import type { ContentPack } from '../../content/load.ts'
 import { calendar } from '../../core/turn.ts'
 import type { Command, GameState } from '../../core/types.ts'
 import { commandBlocker } from '../../systems/index.ts'
+import { Reason } from '../components/Reason.tsx'
 import { Buildings } from '../panels/Buildings.tsx'
 import { Encounters } from '../modals/Encounter.tsx'
 import { adjacentNodes } from '../../systems/league/army.ts'
@@ -81,10 +82,13 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
                     const blocker = commandBlocker(game, cmd, content)
                     const cost = content.balance.capture.nodeLevelCosts[(game.nodes.find(n => n.id === node.id)?.level ?? 1) - 1]
                     return cost ? (
-                      <button type="button" className="small" disabled={blocker !== null} title={blocker ?? undefined}
-                        aria-label={`${node.name} 거점 레벨 올리기 (포켓달러 ${cost.pokedollar ?? 0})`} onClick={() => onCommand(cmd)}>
-                        거점 Lv↑ {cost.pokedollar ?? 0}
-                      </button>
+                      <>
+                        <button type="button" className="small" disabled={blocker !== null} aria-describedby={blocker ? `why-node-${node.id}` : undefined}
+                          aria-label={`${node.name} 거점 레벨 올리기 (포켓달러 ${cost.pokedollar ?? 0})`} onClick={() => onCommand(cmd)}>
+                          거점 Lv↑ {cost.pokedollar ?? 0}
+                        </button>
+                        <Reason id={`why-node-${node.id}`} reason={blocker} />
+                      </>
                     ) : null
                   })()}
                   <span className="links">
