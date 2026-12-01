@@ -52,17 +52,21 @@ export function createPlayback(log: BattleLog): Playback {
     duration,
     at(tick: number): Frame {
       const pos: Cell[] = log.units.map(u => u.start)
-      const tween: ({ from: Cell; to: Cell; start: number } | null)[] = log.units.map(() => null)
+      // Tiles moved in the same tick form one path animated over TWEEN_TICKS.
+      const tween: ({ path: Cell[]; start: number } | null)[] = log.units.map(() => null)
       const hp = log.units.map(u => u.hpStart)
       const gone: (number | null)[] = log.units.map(() => null)
       const effects: EffectFrame[] = []
       for (const e of events) {
         if (e.tick > tick) break
         switch (e.type) {
-          case 'move':
-            tween[e.unit] = { from: e.from, to: e.to, start: e.tick }
+          case 'move': {
+            const t = tween[e.unit]
+            if (t && t.start === e.tick) t.path.push(e.to)
+            else tween[e.unit] = { path: [e.from, e.to], start: e.tick }
             pos[e.unit] = e.to
             break
+          }
           case 'damage':
             hp[e.target] = e.hpAfter
             break
@@ -84,9 +88,13 @@ export function createPlayback(log: BattleLog): Playback {
         let x = pos[i]!.x
         let y = pos[i]!.y
         if (t && tick - t.start < TWEEN_TICKS) {
-          const k = Math.max(0, (tick - t.start) / TWEEN_TICKS)
-          x = t.from.x + (t.to.x - t.from.x) * k
-          y = t.from.y + (t.to.y - t.from.y) * k
+          const along = Math.max(0, (tick - t.start) / TWEEN_TICKS) * (t.path.length - 1)
+          const seg = Math.min(t.path.length - 2, Math.floor(along))
+          const k = along - seg
+          const a = t.path[seg]!
+          const b = t.path[seg + 1]!
+          x = a.x + (b.x - a.x) * k
+          y = a.y + (b.y - a.y) * k
         }
         const goneAt = gone[i] ?? null
         return {

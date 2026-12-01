@@ -4,7 +4,7 @@ import { battleMove } from '../../../src/content/moves.ts'
 import { parseContentPack } from '../../../src/content/load.ts'
 import { createRng } from '../../../src/core/rng.ts'
 import { chooseStep, distance } from '../../../src/systems/battle/grid.ts'
-import { BattleSetupError, simulateBattle } from '../../../src/systems/battle/simulate.ts'
+import { BattleSetupError, rangeBand, simulateBattle } from '../../../src/systems/battle/simulate.ts'
 import type { BattleLog, BattleSetup, BattleSide, BattleUnitSetup, Cell, Role, Tactic } from '../../../src/systems/battle/types.ts'
 import { computeStats } from '../../../src/systems/roster/stats.ts'
 
@@ -154,23 +154,46 @@ describe('performance (SPEC: 10:10 battle < 50ms)', async () => {
   })
 })
 
-describe('physical balance knobs (head, Checkpoint 3)', () => {
-  it('contact moves deal balance.battle.contactDamageMultiplier more damage', () => {
+describe('range-band damage (SPEC-delta-balance-capture §2)', () => {
+  it('melee / mid / long bands multiply damage by balance.battle.rangeBand', () => {
     const setup = battle(side([unit('a', 'machamp', 50, { x: 2, y: 3 })]), side([unit('d', 'snorlax', 50, { x: 9, y: 3 }, 'hold')]))
-    const firstHit = (contact: number) => {
-      const p = { ...pack, balance: { ...pack.balance, battle: { ...pack.balance.battle, contactDamageMultiplier: contact } } }
+    const firstHit = (melee: number) => {
+      const p = { ...pack, balance: { ...pack.balance, battle: { ...pack.balance.battle, rangeBand: { ...pack.balance.battle.rangeBand, melee } } } }
       const e = simulateBattle(setup, createRng(1), p).log.events.find(x => x.type === 'damage' && x.unit === 0)
       return e?.type === 'damage' ? e.amount : 0
     }
-    expect(firstHit(2)).toBeGreaterThan(firstHit(1) * 1.8)
+    expect(firstHit(3)).toBeGreaterThan(firstHit(1.5) * 1.8)
+    expect(rangeBand(1, pack)).toBe('melee')
+    expect(rangeBand(pack.balance.moves.range.mid, pack)).toBe('mid')
+    expect(rangeBand(pack.balance.moves.range.long, pack)).toBe('long')
+  })
+})
+
+describe('movement by base speed band (SPEC-delta-balance-capture §3)', () => {
+  const firstMoveBurst = (species: string) => {
+    const log = run(battle(side([unit('a', species, 50, { x: 0, y: 3 })]), side([unit('d', 'snorlax', 50, { x: 11, y: 3 }, 'hold')])))
+    const first = log.events.find(e => e.type === 'move' && e.unit === 0)!
+    return log.events.filter(e => e.type === 'move' && e.unit === 0 && e.tick === first.tick).length
+  }
+  it('base speed 30 (snorlax) moves 1 tile per step, 80 (machamp 55 → 2), 102 (garchomp) 3 tiles', () => {
+    expect(pack.species.snorlax!.baseStats.speed).toBeLessThan(50)
+    expect(firstMoveBurst('snorlax')).toBe(1)
+    expect(firstMoveBurst('machamp')).toBe(2)
+    expect(pack.species.garchomp!.baseStats.speed).toBe(102)
+    expect(firstMoveBurst('garchomp')).toBe(3)
   })
 
-  it('melee-only units move faster by balance.battle.meleeMoveTickMultiplier', () => {
-    const setup = battle(side([unit('a', 'machamp', 50, { x: 0, y: 3 })]), side([unit('d', 'snorlax', 50, { x: 11, y: 3 }, 'hold')]))
-    const firstContactTick = (mult: number) => {
-      const p = { ...pack, balance: { ...pack.balance, battle: { ...pack.balance.battle, meleeMoveTickMultiplier: mult } } }
-      return simulateBattle(setup, createRng(1), p).log.events.find(e => e.type === 'use-move' && e.unit === 0)!.tick
-    }
-    expect(firstContactTick(0.5)).toBeLessThan(firstContactTick(1))
+  it('each tile is its own move event and every tile is adjacent to the previous one', () => {
+    const log = run(battle(side([unit('a', 'garchomp', 50, { x: 0, y: 3 })]), side([unit('d', 'snorlax', 50, { x: 11, y: 3 }, 'hold')])))
+    for (const e of log.events) if (e.type === 'move') expect(distance(e.from, e.to)).toBe(1)
+  })
+})
+
+describe('performance (SPEC: 10:10 battle < 50ms)', async () => {
+  const { bench } = await import('../../../scripts/lib/battle-bench.ts')
+  it('random 10:10 war battles average under 50ms and never hit an endless loop', () => {
+    const r = bench(pack, createRng(11), 'war', 20)
+    expect(r.msAvg).toBeLessThan(50)
+    expect(r.avgTicks).toBeLessThanOrEqual(pack.balance.battle.grids.war!.tickLimit)
   })
 })

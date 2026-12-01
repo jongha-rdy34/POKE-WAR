@@ -292,15 +292,29 @@
    }
   },
   "movement": {
-   "base": 14,
-   "speedFactor": 0.06,
-   "min": 5,
-   "max": 14
+   "stepTicks": 10,
+   "speedBands": [
+    {
+     "minSpeed": 0,
+     "tiles": 1
+    },
+    {
+     "minSpeed": 50,
+     "tiles": 2
+    },
+    {
+     "minSpeed": 90,
+     "tiles": 3
+    }
+   ]
   },
   "stab": 1.5,
   "damageScale": 1.0,
-  "contactDamageMultiplier": 1.0,
-  "meleeMoveTickMultiplier": 1.0,
+  "rangeBand": {
+   "melee": 1.5,
+   "mid": 1.15,
+   "long": 0.85
+  },
   "rollMin": 0.85,
   "useAccuracy": true,
   "areaRadius": 1,

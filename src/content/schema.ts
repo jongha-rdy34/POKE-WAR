@@ -195,15 +195,16 @@ export const Balance = z.object({
       maxUnits: z.number().int().positive(),
       tickLimit: z.number().int().positive(),
     })),
-    /** Ticks per tile = clamp(round(base − speed × speedFactor), min, max). */
-    movement: z.object({ base: z.number().positive(), speedFactor: NonNeg, min: z.number().int().positive(), max: z.number().int().positive() }),
+    /** Fixed ticks between move actions; tiles per action by base-speed band (ascending minSpeed). */
+    movement: z.object({
+      stepTicks: z.number().int().positive(),
+      speedBands: z.array(z.object({ minSpeed: z.number().int().min(0), tiles: z.number().int().positive() })).min(1),
+    }),
     stab: z.number().positive(),
     /** Global damage multiplier: paces battle length (SPEC-battle §7, bench target 300–600 ticks). */
     damageScale: z.number().positive(),
-    /** Extra damage for contact (melee) moves — offsets the range advantage of special moves. */
-    contactDamageMultiplier: z.number().positive(),
-    /** Movement ticks multiplier for units whose moves are all melee (range 1). */
-    meleeMoveTickMultiplier: z.number().positive(),
+    /** Damage multiplier by the move's range band (SPEC-delta-balance-capture §2). */
+    rangeBand: z.object({ melee: z.number().positive(), mid: z.number().positive(), long: z.number().positive() }),
     rollMin: z.number().min(0).max(1),
     useAccuracy: z.boolean(),
     areaRadius: z.number().int().min(0),

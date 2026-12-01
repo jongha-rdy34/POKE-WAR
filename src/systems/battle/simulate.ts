@@ -30,11 +30,25 @@ interface Unit {
   moves: BattleMove[]
   /** Tick at which each move is ready again. */
   moveReady: number[]
-  moveTicks: number
+  /** Tiles per move action, from the base-speed band (SPEC-delta §3). */
+  tiles: number
   nextStep: number
   onField: boolean
   fainted: boolean
   withdrawn: boolean
+}
+
+/** Range band of a move by its reach (SPEC-delta §2): melee ≤ range.melee < mid ≤ range.mid < long. */
+export function rangeBand(range: number, content: ContentPack): 'melee' | 'mid' | 'long' {
+  const r = content.balance.moves.range
+  return range <= r.melee ? 'melee' : range <= r.mid ? 'mid' : 'long'
+}
+
+/** Tiles per move action from the base speed stat (SPEC-delta §3). */
+export function tilesForSpeed(baseSpeed: number, content: ContentPack): number {
+  let tiles = 1
+  for (const band of content.balance.battle.movement.speedBands) if (baseSpeed >= band.minSpeed) tiles = band.tiles
+  return tiles
 }
 
 export class BattleSetupError extends Error {
@@ -68,7 +82,18 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     events.push({ tick, type: 'move', unit: u.idx, from: u.cell, to })
     u.prev = u.cell
     u.cell = to
-    u.nextStep = tick + u.moveTicks
+  }
+
+  /** One move action: up to `u.tiles` single-tile steps (one log event each); `done` stops early. */
+  function travel(u: Unit, tick: number, next: () => Cell | null, done: () => boolean = () => false) {
+    let moved = false
+    for (let i = 0; i < u.tiles && !done(); i++) {
+      const to = next()
+      if (!to) break
+      step(u, tick, to)
+      moved = true
+    }
+    if (moved) u.nextStep = tick + B.movement.stepTicks
   }
 
   function attack(u: Unit, tick: number, move: BattleMove, target: Unit) {
@@ -93,7 +118,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       const modifier =
         B.roles[u.role]!.dealt * B.tactics[mine.tactic]!.dealt * mine.modifiers.damageDealt * (1 + (mine.modifiers.typePower?.[move.type] ?? 0)) *
         B.roles[t.role]!.taken * B.tactics[theirs.tactic]!.taken * theirs.modifiers.damageTaken * areaMult * B.damageScale *
-        (move.contact ? B.contactDamageMultiplier : 1)
+        B.rangeBand[rangeBand(move.range, content)]
       const roll = damageRoll(rng, B.rollMin)
       rng = roll.rng
       const dmg = computeDamage({
@@ -124,8 +149,8 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
         return
       }
       if (u.nextStep <= tick) {
-        const to = chooseStep({ from: u.cell, side: u.side, goal: { x: backEdge(u.side, grid), y: u.cell.y }, prev: u.prev, isFree })
-        if (to) step(u, tick, to)
+        const edge = backEdge(u.side, grid)
+        travel(u, tick, () => chooseStep({ from: u.cell, side: u.side, goal: { x: edge, y: u.cell.y }, prev: u.prev, isFree }), () => u.cell.x === edge)
       }
       return
     }
@@ -151,15 +176,24 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       // Rear units with reach ≥ 2 step back from an adjacent enemy.
       if (u.role === 'rear' && range >= 2 && distance(u.cell, closest.cell) <= 1) {
         const to = chooseStep({ from: u.cell, side: u.side, goal: closest.cell, prev: u.prev, isFree, away: true })
-        if (to) step(u, tick, to)
+        if (to) {
+          step(u, tick, to)
+          u.nextStep = tick + B.movement.stepTicks
+        }
       }
       return
     }
     const limit = u.role === 'hold'
       ? (c: Cell) => (u.side === 'attacker' ? c.x <= grid.deployColumns - 1 + B.holdAdvance : c.x >= grid.width - grid.deployColumns - B.holdAdvance)
       : undefined
-    const to = chooseStep({ from: u.cell, side: u.side, goal: closest.cell, prev: u.prev, isFree, ...(limit ? { allowed: limit } : {}) })
-    if (to) step(u, tick, to)
+    const inRange = () => {
+      const c = nearest(u.cell, enemiesOf(u).map(view))
+      return !c || distance(u.cell, c.cell) <= range
+    }
+    travel(u, tick, () => {
+      const goal = nearest(u.cell, enemiesOf(u).map(view))!.cell
+      return chooseStep({ from: u.cell, side: u.side, goal, prev: u.prev, isFree, ...(limit ? { allowed: limit } : {}) })
+    }, inRange)
   }
 
   let tick = 1
@@ -219,15 +253,11 @@ function buildUnits(setup: BattleSetup, grid: GridSpec & { maxUnits?: number }, 
       const stats = computeStats(species, u.level, content.balance)
       if (u.hp <= 0) throw new BattleSetupError(`${u.pokemonId} has no HP`)
       const moves = movesForSpecies(species, content).map(id => battleMove(content.moves[id]!, content))
-      const mv = B.movement
       out.push({
         idx: out.length, side, pokemonId: u.pokemonId, species: u.species, types: species.types, level: u.level, stats,
         maxHp: stats.hp, hpStart: Math.min(u.hp, stats.hp), hp: Math.min(u.hp, stats.hp), start: u.cell, cell: u.cell, prev: null,
         role: u.role, moves, moveReady: moves.map(() => 0),
-        moveTicks: Math.max(1, Math.round(
-          Math.min(mv.max, Math.max(mv.min, Math.round(mv.base - stats.speed * mv.speedFactor))) *
-          (moves.length > 0 && moves.every(m => m.range <= 1) ? B.meleeMoveTickMultiplier : 1),
-        )),
+        tiles: tilesForSpeed(species.baseStats.speed, content),
         nextStep: 0, onField: true, fainted: false, withdrawn: false,
       })
     }

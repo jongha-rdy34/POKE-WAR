@@ -23,6 +23,21 @@ describe('playback (pure replay of a BattleLog)', () => {
     expect(p.at(1 + TWEEN_TICKS).units[0]!.x).toBeCloseTo(3, 5)
   })
 
+  it('several tiles moved in one tick tween along the path (multi-tile movement)', () => {
+    const log = structuredClone(LOG_1V1)
+    log.events = [
+      { tick: 1, type: 'move', unit: 0, from: { x: 2, y: 3 }, to: { x: 3, y: 3 } },
+      { tick: 1, type: 'move', unit: 0, from: { x: 3, y: 3 }, to: { x: 4, y: 2 } },
+      { tick: 1, type: 'move', unit: 0, from: { x: 4, y: 2 }, to: { x: 5, y: 2 } },
+    ]
+    const p = createPlayback(log)
+    expect(p.at(1).units[0]).toMatchObject({ x: 2, y: 3 })
+    const mid = p.at(1 + TWEEN_TICKS / 2).units[0]!
+    expect(mid.x).toBeCloseTo(3.5, 5)
+    expect(mid.y).toBeCloseTo(2.5, 5)
+    expect(p.at(1 + TWEEN_TICKS).units[0]).toMatchObject({ x: 5, y: 2 })
+  })
+
   it('applies damage and faint at their tick; effects are active right after use-move', () => {
     const p = createPlayback(LOG_1V1)
     expect(p.at(11).units[1]!.hp).toBe(70)
