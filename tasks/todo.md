@@ -328,7 +328,7 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] L3 관장 도전 명령(인접 거점, 월 1회, 단계 엔트리, 리그 6:6, 보상·패널티, 휘웅 등화 자동 클리어, 배지 효과)
 - [x] L4 사천왕 연전 → 챔피언(HP 이어짐, 트레이너별 챔피언, 침공 자격, 사천왕 클리어 훅)
 - [x] L5 리그 UI(체육관 목록·사유, 진행 표시, 조우·보유 포켓몬 정보)
-- [ ] Checkpoint 4B → head 보고 후 멈춤
+- [x] Checkpoint 4B → head 보고 후 멈춤 (보고함, 승인 대기)
 
 ### Phase 4C: 정복
 - [ ] C1 부대(상한 2/3/4, 편성, 위치·이동, 해로, 호연 특성)
