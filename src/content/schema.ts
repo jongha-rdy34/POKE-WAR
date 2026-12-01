@@ -200,6 +200,10 @@ export const Balance = z.object({
     stab: z.number().positive(),
     /** Global damage multiplier: paces battle length (SPEC-battle §7, bench target 300–600 ticks). */
     damageScale: z.number().positive(),
+    /** Extra damage for contact (melee) moves — offsets the range advantage of special moves. */
+    contactDamageMultiplier: z.number().positive(),
+    /** Movement ticks multiplier for units whose moves are all melee (range 1). */
+    meleeMoveTickMultiplier: z.number().positive(),
     rollMin: z.number().min(0).max(1),
     useAccuracy: z.boolean(),
     areaRadius: z.number().int().min(0),

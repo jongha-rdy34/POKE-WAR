@@ -284,7 +284,7 @@
         "height": 6,
         "deployColumns": 2,
         "maxUnits": 6,
-        "tickLimit": 600
+        "tickLimit": 750
       },
       "mock": {
         "width": 12,
@@ -302,6 +302,8 @@
     },
     "stab": 1.5,
     "damageScale": 0.25,
+    "contactDamageMultiplier": 2.0,
+    "meleeMoveTickMultiplier": 0.8,
     "rollMin": 0.85,
     "useAccuracy": true,
     "areaRadius": 1,

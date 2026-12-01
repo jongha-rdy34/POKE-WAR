@@ -92,7 +92,8 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       const theirs = sides[t.side]
       const modifier =
         B.roles[u.role]!.dealt * B.tactics[mine.tactic]!.dealt * mine.modifiers.damageDealt * (1 + (mine.modifiers.typePower?.[move.type] ?? 0)) *
-        B.roles[t.role]!.taken * B.tactics[theirs.tactic]!.taken * theirs.modifiers.damageTaken * areaMult * B.damageScale
+        B.roles[t.role]!.taken * B.tactics[theirs.tactic]!.taken * theirs.modifiers.damageTaken * areaMult * B.damageScale *
+        (move.contact ? B.contactDamageMultiplier : 1)
       const roll = damageRoll(rng, B.rollMin)
       rng = roll.rng
       const dmg = computeDamage({
@@ -223,7 +224,10 @@ function buildUnits(setup: BattleSetup, grid: GridSpec & { maxUnits?: number }, 
         idx: out.length, side, pokemonId: u.pokemonId, species: u.species, types: species.types, level: u.level, stats,
         maxHp: stats.hp, hpStart: Math.min(u.hp, stats.hp), hp: Math.min(u.hp, stats.hp), start: u.cell, cell: u.cell, prev: null,
         role: u.role, moves, moveReady: moves.map(() => 0),
-        moveTicks: Math.min(mv.max, Math.max(mv.min, Math.round(mv.base - stats.speed * mv.speedFactor))),
+        moveTicks: Math.max(1, Math.round(
+          Math.min(mv.max, Math.max(mv.min, Math.round(mv.base - stats.speed * mv.speedFactor))) *
+          (moves.length > 0 && moves.every(m => m.range <= 1) ? B.meleeMoveTickMultiplier : 1),
+        )),
         nextStep: 0, onField: true, fainted: false, withdrawn: false,
       })
     }

@@ -153,3 +153,24 @@ describe('performance (SPEC: 10:10 battle < 50ms)', async () => {
     expect(r.avgTicks).toBeLessThanOrEqual(pack.balance.battle.grids.war!.tickLimit)
   })
 })
+
+describe('physical balance knobs (head, Checkpoint 3)', () => {
+  it('contact moves deal balance.battle.contactDamageMultiplier more damage', () => {
+    const setup = battle(side([unit('a', 'machamp', 50, { x: 2, y: 3 })]), side([unit('d', 'snorlax', 50, { x: 9, y: 3 }, 'hold')]))
+    const firstHit = (contact: number) => {
+      const p = { ...pack, balance: { ...pack.balance, battle: { ...pack.balance.battle, contactDamageMultiplier: contact } } }
+      const e = simulateBattle(setup, createRng(1), p).log.events.find(x => x.type === 'damage' && x.unit === 0)
+      return e?.type === 'damage' ? e.amount : 0
+    }
+    expect(firstHit(2)).toBeGreaterThan(firstHit(1) * 1.8)
+  })
+
+  it('melee-only units move faster by balance.battle.meleeMoveTickMultiplier', () => {
+    const setup = battle(side([unit('a', 'machamp', 50, { x: 0, y: 3 })]), side([unit('d', 'snorlax', 50, { x: 11, y: 3 }, 'hold')]))
+    const firstContactTick = (mult: number) => {
+      const p = { ...pack, balance: { ...pack.balance, battle: { ...pack.balance.battle, meleeMoveTickMultiplier: mult } } }
+      return simulateBattle(setup, createRng(1), p).log.events.find(e => e.type === 'use-move' && e.unit === 0)!.tick
+    }
+    expect(firstContactTick(0.5)).toBeLessThan(firstContactTick(1))
+  })
+})
