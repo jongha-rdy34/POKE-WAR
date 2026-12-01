@@ -17,6 +17,8 @@ export default defineConfig([
     rules: {
       // Determinism: every random draw must come from the seeded RNG in GameState.
       'no-restricted-properties': ['error', { object: 'Math', property: 'random', message: 'Use the seeded RNG (src/core/rng.ts).' }],
+      // Leading underscore marks an intentionally unused binding.
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_' }],
     },
   },
   {
