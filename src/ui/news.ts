@@ -15,12 +15,14 @@ export interface NewsItem {
 /** Events everyone hears about. */
 const PUBLIC = new Set<GameEvent['type']>([
   'gym-cleared', 'elite-four-cleared', 'became-champion', 'invasion', 'node-captured', 'capital-lost', 'capital-recovered', 'faction-defeated', 'game-ended', 'squad-sailed',
+  'rebellion-started', 'rebellion-suppressed',
 ])
 
 export function newsText(e: GameEvent, content: ContentPack): string | null {
   const region = (id: string | null | undefined) => (id ? content.regions.find(r => r.id === id)?.name ?? id : '주인 없음')
   const node = (id: string) => content.nodeIndex[id]?.node.name ?? id
   const sp = (id: string) => content.species[id]?.name.ko ?? id
+  const group = (id: string) => content.rebels.find(g => g.id === id)?.name ?? (id === 'wild' ? '야생 포켓몬' : id)
   switch (e.type) {
     case 'gym-cleared': return `${region(e.faction)}: ${e.leader}에게 이겨 배지 ${e.badges}개${e.auto ? ' (도전 없이 클리어)' : ''}`
     case 'elite-four-cleared': return `${region(e.faction)}: 사천왕 통과 — 이제 다른 지역을 침공할 수 있다`
@@ -30,6 +32,9 @@ export function newsText(e: GameEvent, content: ContentPack): string | null {
     case 'capital-lost': return `${region(e.faction)}: 수도 ${node(e.nodeId)} 함락! ${e.deadline + 1}턴 말까지 되찾지 못하면 패배`
     case 'capital-recovered': return `${region(e.faction)}: 수도 ${node(e.nodeId)} 탈환`
     case 'faction-defeated': return `${region(e.faction)} 진영 패배`
+    case 'rebellion-started': return `${region(e.faction)}: ${group(e.group)}이(가) ${node(e.nodeId)}${e.defected ? '에서 이탈해 반란군에 넘어갔다' : '를 점거했다 (반란)'}`
+    case 'rebellion-suppressed': return `${region(e.faction)}이(가) ${node(e.nodeId)}의 ${group(e.group)}을(를) 진압했다`
+    case 'stability-changed': return e.to < e.from && Math.floor(e.from / 10) !== Math.floor(e.to / 10) && e.to < 50 ? `${region(e.region)} 안정도 ${Math.round(e.to)}로 하락` : null
     case 'squad-sailed': return `${region(e.faction)}의 부대가 ${node(e.from)}에서 ${node(e.to)}(으)로 출항 (${e.arriveTurn + 1}턴 말 도착)`
     case 'squad-formed': return `부대 편성 (${node(e.nodeId)})`
     case 'squad-moved': return `부대 이동: ${node(e.from)} → ${node(e.to)}`

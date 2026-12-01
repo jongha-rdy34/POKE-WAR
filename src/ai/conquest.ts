@@ -1,6 +1,6 @@
 /**
  * Placeholder conquest policy (phase 4C) so a sim game can run to its end. Phase 6 replaces it.
- *  - Acts once past the elite four, or earlier to retake nodes of its own region.
+ *  - Acts once past the elite four, or earlier to retake nodes of its own region / put down its rebels.
  *  - Keeps squads full: the best battle-ready pokemon not yet in a squad (at least 3 per squad).
  *  - Each squad: invade the weakest eligible adjacent enemy node it can beat (own capital first),
  *    else step through own territory toward the nearest frontier node or port.
@@ -84,6 +84,8 @@ function targetsFrom(s: GameState, content: ContentPack, f: Faction, node: NodeI
   const eligible = near.filter(n => {
     const owner = ownerOf(s, n)
     if (owner === f.id) return false
+    // Own rebels may always be put down (phase 5A).
+    if (s.rebellions.some(r => r.nodeId === n && r.against === f.id)) return true
     return content.nodeIndex[n]!.regionId === f.id || f.league.eliteFourCleared
   })
   const capital = content.capitals[f.id]
@@ -114,7 +116,8 @@ export function playConquest(state: GameState, content: ContentPack, faction: Fa
   let s = state
   const f0 = factionOf(s, faction)
   const ownLost = s.nodes.some(n => n.regionId === faction && n.owner !== faction)
-  if (f0.defeated || (!f0.league.eliteFourCleared && !ownLost)) return s
+  const rebels = s.rebellions.some(r => r.against === faction)
+  if (f0.defeated || (!f0.league.eliteFourCleared && !ownLost && !rebels)) return s
   s = fillSquads(s, content, faction)
   s = refreshStrike(s, content, faction)
   for (const sq of factionOf(s, faction).squads) {

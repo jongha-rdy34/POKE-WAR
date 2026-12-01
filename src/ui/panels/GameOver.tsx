@@ -20,7 +20,7 @@ export function GameOver({ content, game }: { content: ContentPack; game: GameSt
           ))}
         </tbody>
       </table>
-      <p><small>점수 = 거점×10 + 도감(잡은 적 있는 종) + 배지×5 (안정도는 5단계에서 더한다)</small></p>
+      <p><small>점수 = 거점×10 + 도감(잡은 적 있는 종) + 배지×5 + 평균 안정도</small></p>
     </section>
   )
 }

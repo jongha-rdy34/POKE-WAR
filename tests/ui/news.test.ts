@@ -46,7 +46,10 @@ describe('소식지 (C4)', () => {
       { turn: 0, type: 'faction-defeated', faction: 'johto' },
       { turn: 0, type: 'squad-sailed', faction: 'kanto', squadId: 'sq-kanto-1', from: 'vermilion-city', to: 'olivine-city', arriveTurn: 1 },
       { turn: 0, type: 'game-ended', reason: 'conquest', winner: 'kanto' },
+      { turn: 0, type: 'rebellion-started', faction: 'kanto', region: 'kanto', nodeId: 'pewter-city', group: 'team-rocket', defected: false },
+      { turn: 0, type: 'rebellion-suppressed', faction: 'kanto', nodeId: 'pewter-city', group: 'team-rocket', against: 'kanto' },
     ]
     for (const e of events) expect(newsText(e, pack)).toMatch(/[가-힣]/)
+    expect(newsText(events.at(-2)!, pack)).toMatch(/로켓단이\(가\) 회색시티를 점거했다/)
   })
 })

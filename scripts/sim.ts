@@ -208,6 +208,12 @@ const summary = {
       firstInvasionMonth: inv[0] ? inv[0].turn + 1 : null,
       lost: state.log.filter(e => e.type === 'node-captured' && e.from === f.id).length,
       capitalLost: state.log.filter(e => e.type === 'capital-lost' && e.faction === f.id).length,
+      rebellions: state.log.filter(e => e.type === 'rebellion-started' && e.faction === f.id && !e.defected).length,
+      defections: state.log.filter(e => e.type === 'rebellion-started' && e.faction === f.id && e.defected).length,
+      firstRebellionMonth: (() => { const e = state.log.find(x => x.type === 'rebellion-started' && x.faction === f.id); return e ? e.turn + 1 : null })(),
+      suppressed: state.log.filter(e => e.type === 'rebellion-suppressed' && e.faction === f.id).length,
+      stability: Object.entries(f.stability).map(([r, v]) => `${r}:${v}`).join(' '),
+      occupiedNodes: state.nodes.filter(n => n.owner === f.id && n.regionId !== f.id).length,
       defeated: f.defeated,
     }]
   })),

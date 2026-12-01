@@ -10,9 +10,11 @@ export function Scouting({ content, game, target }: { content: ContentPack; game
     ? d.stationed.map(o => owner!.pokemon.find(p => p.id === o.pokemonId)!).map(p => ({ species: p.species, level: p.level }))
     : d.garrison
   const factor = defenseFactor(game, target, content)
+  const rebels = game.rebellions.find(r => r.nodeId === target)
+  const who = rebels ? (content.rebels.find(g => g.id === rebels.group)?.name ?? '야생 포켓몬') : d.stationed.length ? '주둔 부대' : '수비대'
   return (
     <section className="panel scouting" aria-labelledby="scout-title">
-      <h3 id="scout-title">정찰 보고 <small>{d.stationed.length ? '주둔 부대' : '수비대'} {members.length}마리</small></h3>
+      <h3 id="scout-title">정찰 보고 <small>{who} {members.length}마리</small></h3>
       <ul className="scout-list">
         {members.map((m, i) => (
           <li key={i}>

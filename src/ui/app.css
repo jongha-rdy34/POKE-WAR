@@ -74,3 +74,9 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .news li { padding: 2px 0; border-bottom: 1px solid #eef0f3; }
 .news li.mine { font-weight: 600; }
 .game-over { border: 2px solid #c0392b; }
+.gauges { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.gauges li { display: flex; align-items: center; gap: 8px; }
+.gauge-label { min-width: 7em; }
+.gauges meter { width: 160px; }
+.tag.warn { background: #fff1d6; color: #8a5a00; }
+.tag.rebels { background: #5b1f1f; color: #fff; }

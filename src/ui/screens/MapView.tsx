@@ -11,6 +11,7 @@ import { GameOver } from '../panels/GameOver.tsx'
 import { News } from '../panels/News.tsx'
 import { Roster } from '../panels/Roster.tsx'
 import { Squads } from '../panels/Squads.tsx'
+import { Stability } from '../panels/Stability.tsx'
 import type { BattlePurpose } from '../store.ts'
 
 interface Props {
@@ -59,6 +60,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
       {player && <Encounters content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <Roster content={content} game={game} faction={player} onCommand={onCommand} />}
       {player && <League content={content} game={game} faction={player} onChallenge={onChallenge} />}
+      {player && <Stability content={content} game={game} faction={player} />}
       {player && <Squads content={content} game={game} faction={player} onCommand={onCommand} onInvade={onChallenge} />}
       {player && <Buildings content={content} game={game} faction={player} onCommand={onCommand} />}
 
@@ -76,6 +78,9 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
                   {node.port && <span className="tag port">항구</span>}
                   {game.factions.filter(f => f.armyNodeId === node.id).map(f => (
                     <span key={f.id} className="tag army">본대: {trainerName(f.trainerId)}</span>
+                  ))}
+                  {game.rebellions.filter(r => r.nodeId === node.id).map(r => (
+                    <span key={r.id} className="tag rebels">{content.rebels.find(g => g.id === r.group)?.name ?? '야생 포켓몬'} {r.units.length}마리</span>
                   ))}
                   {game.factions.flatMap(f => f.squads.filter(s => s.nodeId === node.id && !s.voyage).map(s => ({ f, s }))).map(({ f, s }) => (
                     <span key={s.id} className={`tag squad${f.id === player?.id ? ' mine' : ''}`}>
