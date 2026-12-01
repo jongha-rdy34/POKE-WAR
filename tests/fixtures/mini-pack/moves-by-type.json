@@ -1,0 +1,12 @@
+{
+ "fire": [
+  "ember",
+  "flamethrower",
+  "fire-blast"
+ ],
+ "flying": [
+  "gust",
+  "wing-attack",
+  "air-slash"
+ ]
+}

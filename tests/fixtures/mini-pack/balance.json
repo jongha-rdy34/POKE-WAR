@@ -1,0 +1,42 @@
+{
+ "game": {
+  "lengths": {
+   "short": 24,
+   "standard": 36
+  },
+  "monthsPerYear": 12
+ },
+ "start": {
+  "resources": {
+   "pokedollar": 1000,
+   "berries": 200,
+   "pokeballs": 10
+  }
+ },
+ "moves": {
+  "range": {
+   "melee": 1,
+   "mid": 2,
+   "long": 4
+  },
+  "cooldown": {
+   "baseTicks": 10,
+   "ticksPerPower": 0.2,
+   "minTicks": 8
+  },
+  "areaTargets": [
+   "all-opponents",
+   "all-other-pokemon"
+  ]
+ },
+ "trainers": {
+  "red": {
+   "gymBallBundle": 5
+  }
+ },
+ "regions": {
+  "kanto": {
+   "expBonus": 0.2
+  }
+ }
+}

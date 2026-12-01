@@ -37,9 +37,9 @@ Source: `tasks/plan.md`, `spec/SPEC.md`
 ### T3: 콘텐츠 스키마와 로더
 **Description:** zod로 종, 기술, 지역(거점·간선·수도·항구), 트레이너, balance 스키마를 정의하고, 로더와 테스트용 미니 팩을 만든다.
 **Acceptance criteria:**
-- [ ] 미니 팩(지역 2개, 종 10, 기술 10)이 검증을 통과한다
-- [ ] 잘못된 팩은 어느 필드가 틀렸는지 알려 주는 에러로 실패한다
-- [ ] 트레이너 초안(`docs/design/03-trainers-draft.md`)의 관동·성도·호연 데이터를 `content/trainers/*.json`으로 옮긴다. 능력과 퀘스트는 아직 데이터만 둔다
+- [x] 미니 팩(지역 2개, 종 10, 기술 10)이 검증을 통과한다
+- [x] 잘못된 팩은 어느 필드가 틀렸는지 알려 주는 에러로 실패한다
+- [x] 트레이너 초안(`docs/design/03-trainers-draft.md`)의 관동·성도·호연 데이터를 `content/trainers/*.json`으로 옮긴다. 능력과 퀘스트는 아직 데이터만 둔다
 **Verification:** `npm test -- content`
 **Dependencies:** T1
 **Files:** `src/content/schema.ts`, `src/content/load.ts`, `tests/fixtures/mini-pack/*`, `content/trainers/*.json`, `content/balance.json`

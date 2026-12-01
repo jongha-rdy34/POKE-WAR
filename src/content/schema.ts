@@ -1,0 +1,183 @@
+/**
+ * Content pack contract (module `content`). Everything static lives here;
+ * GameState refers to it by id. Validated once at load time (system boundary).
+ */
+import { z } from 'zod'
+
+export const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be a kebab-case slug')
+
+export const TYPES = [
+  'normal', 'fire', 'water', 'grass', 'electric', 'ice', 'fighting', 'poison', 'ground',
+  'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy',
+] as const
+export const PokemonType = z.enum(TYPES)
+export type PokemonType = z.infer<typeof PokemonType>
+
+/** PokeAPI growth-rate slugs. */
+export const GrowthRate = z.enum(['slow', 'medium', 'fast', 'medium-slow', 'slow-then-very-fast', 'fast-then-very-slow'])
+
+const LocalizedName = z.object({ ko: z.string().min(1), en: z.string().min(1) })
+const Stage = z.union([z.literal(1), z.literal(2), z.literal(3)])
+
+export const EvolutionLink = z.object({
+  species: Slug,
+  trigger: z.enum(['level', 'stone', 'trade', 'other']),
+  minLevel: z.number().int().positive().optional(),
+  item: Slug.optional(),
+  /** Free-text PokeAPI condition for `other` (friendship, time of day…). */
+  detail: z.string().optional(),
+})
+
+export const Species = z.object({
+  id: Slug,
+  dex: z.number().int().positive(),
+  name: LocalizedName,
+  types: z.array(PokemonType).min(1).max(2),
+  baseStats: z.object({
+    hp: z.number().int().positive(),
+    attack: z.number().int().positive(),
+    defense: z.number().int().positive(),
+    spAttack: z.number().int().positive(),
+    spDefense: z.number().int().positive(),
+    speed: z.number().int().positive(),
+  }),
+  captureRate: z.number().int().min(0).max(255),
+  growthRate: GrowthRate,
+  isLegendary: z.boolean(),
+  isMythical: z.boolean(),
+  evolution: z.object({
+    /** 1 = base form. */
+    stage: Stage,
+    /** Deepest stage reachable on this species' own branch (1 = does not evolve). */
+    maxStage: Stage,
+    from: Slug.nullable(),
+    to: z.array(EvolutionLink),
+  }),
+  sprites: z.object({ front: z.url(), back: z.url().nullable() }),
+})
+export type Species = z.infer<typeof Species>
+
+/** Raw move facts from PokeAPI. Battle props (range, cooldown, area) are derived at load from balance. */
+export const Move = z.object({
+  id: Slug,
+  name: LocalizedName,
+  type: PokemonType,
+  damageClass: z.enum(['physical', 'special', 'status']),
+  power: z.number().int().positive().nullable(),
+  accuracy: z.number().int().positive().nullable(),
+  /** PokeAPI move-target slug (`selected-pokemon`, `all-opponents`, …). */
+  target: Slug,
+})
+export type Move = z.infer<typeof Move>
+
+/** type → [stage1, stage2, stage3] representative move ids. */
+export const MovesByType = z.partialRecord(PokemonType, z.tuple([Slug, Slug, Slug]))
+export type MovesByType = z.infer<typeof MovesByType>
+
+export const MoveOverrides = z.object({
+  /** Per-move battle-prop overrides (e.g. non-contact physical moves). */
+  moves: z.record(Slug, z.object({
+    contact: z.boolean().optional(),
+    range: z.number().int().positive().optional(),
+    cooldownTicks: z.number().int().positive().optional(),
+    area: z.boolean().optional(),
+  })),
+  /** Per-species signature moves that replace the type-table result. */
+  species: z.record(Slug, z.array(Slug).min(1).max(2)),
+})
+export type MoveOverrides = z.infer<typeof MoveOverrides>
+
+export const ResourceDef = z.object({
+  id: Slug,
+  name: z.string().min(1),
+  kind: z.enum(['common', 'specialty']),
+})
+export type ResourceDef = z.infer<typeof ResourceDef>
+
+export const RegionNode = z.object({
+  id: Slug,
+  name: z.string().min(1),
+  kind: z.enum(['city', 'town', 'route', 'cave', 'landmark', 'island']),
+  capital: z.boolean(),
+  port: z.boolean(),
+})
+export type RegionNode = z.infer<typeof RegionNode>
+
+export const Edge = z.object({
+  from: Slug,
+  to: Slug,
+  kind: z.enum(['land', 'sea']),
+})
+export type Edge = z.infer<typeof Edge>
+
+export const Region = z.object({
+  id: Slug,
+  name: z.string().min(1),
+  specialtyResource: Slug,
+  trait: z.object({ id: Slug, name: z.string().min(1), description: z.string().min(1) }),
+  nodes: z.array(RegionNode).min(1),
+  /** Edges inside this region. Cross-region links live in connections.json. */
+  edges: z.array(Edge),
+})
+export type Region = z.infer<typeof Region>
+
+export const EncounterEntry = z.object({
+  species: Slug,
+  minLevel: z.number().int().min(1).max(100),
+  maxLevel: z.number().int().min(1).max(100),
+  weight: z.number().positive(),
+}).refine(e => e.minLevel <= e.maxLevel, { message: 'minLevel must be <= maxLevel' })
+export type EncounterEntry = z.infer<typeof EncounterEntry>
+
+/** nodeId → encounter table. */
+export const Encounters = z.record(Slug, z.array(EncounterEntry))
+export type Encounters = z.infer<typeof Encounters>
+
+const TrainerRule = z.object({
+  id: Slug,
+  name: z.string().min(1),
+  description: z.string().min(1),
+})
+
+export const Trainer = z.object({
+  id: Slug,
+  region: Slug,
+  /** Display name; protagonists use `names` per gender (sprite-only difference). */
+  name: z.string().min(1),
+  names: z.object({ male: z.string().min(1), female: z.string().min(1) }).optional(),
+  role: z.enum(['protagonist', 'rival', 'villain', 'other']),
+  starters: z.object({
+    /** Always given. */
+    fixed: z.array(Slug),
+    /** Player picks exactly one of these (empty = no choice). */
+    choice: z.array(Slug),
+  }),
+  /** Ability and quest are data-only until the `trainers` module (phase 5). Numbers live in balance.json. */
+  ability: TrainerRule,
+  quest: TrainerRule.extend({ reward: z.array(Slug), notes: z.string().optional() }),
+})
+export type Trainer = z.infer<typeof Trainer>
+
+const NonNeg = z.number().min(0)
+
+export const Balance = z.object({
+  game: z.object({
+    lengths: z.object({ short: z.number().int().positive(), standard: z.number().int().positive() }),
+    monthsPerYear: z.number().int().positive(),
+  }),
+  start: z.object({ resources: z.record(Slug, NonNeg) }),
+  moves: z.object({
+    /** Tiles. contact physical = melee, non-contact physical = mid, special = long. */
+    range: z.object({ melee: z.number().int().positive(), mid: z.number().int().positive(), long: z.number().int().positive() }),
+    cooldown: z.object({ baseTicks: z.number().int().positive(), ticksPerPower: NonNeg, minTicks: z.number().int().positive() }),
+    /** PokeAPI targets that make a move an area move. */
+    areaTargets: z.array(Slug),
+  }),
+  /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
+  regions: z.record(Slug, z.record(z.string(), z.number())),
+  /** Trainer ability/quest tuning, keyed by trainer id. Interpreted by the `trainers` module. */
+  trainers: z.record(Slug, z.record(z.string(), z.number())),
+})
+export type Balance = z.infer<typeof Balance>
+
+export const Connections = z.array(Edge)

@@ -1,0 +1,31 @@
+{
+ "id": "red",
+ "region": "kanto",
+ "name": "레드",
+ "names": {
+  "male": "레드",
+  "female": "리프"
+ },
+ "role": "protagonist",
+ "starters": {
+  "fixed": [
+   "pikachu"
+  ],
+  "choice": [
+   "charmander"
+  ]
+ },
+ "ability": {
+  "id": "legend-begins",
+  "name": "전설의 시작",
+  "description": "리그 승리 보상"
+ },
+ "quest": {
+  "id": "guardian",
+  "name": "지역의 수호자",
+  "description": "로켓단 진압",
+  "reward": [
+   "pikachu"
+  ]
+ }
+}

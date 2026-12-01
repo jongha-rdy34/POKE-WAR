@@ -1,0 +1,358 @@
+[
+ {
+  "id": "charmander",
+  "dex": 4,
+  "name": {
+   "ko": "파이리",
+   "en": "Charmander"
+  },
+  "types": [
+   "fire"
+  ],
+  "baseStats": {
+   "hp": 39,
+   "attack": 52,
+   "defense": 43,
+   "spAttack": 60,
+   "spDefense": 50,
+   "speed": 65
+  },
+  "captureRate": 45,
+  "growthRate": "medium-slow",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 1,
+   "maxStage": 3,
+   "from": null,
+   "to": [
+    {
+     "species": "charmeleon",
+     "trigger": "level",
+     "minLevel": 16
+    }
+   ]
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/4.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/4.png"
+  }
+ },
+ {
+  "id": "charmeleon",
+  "dex": 5,
+  "name": {
+   "ko": "리자드",
+   "en": "Charmeleon"
+  },
+  "types": [
+   "fire"
+  ],
+  "baseStats": {
+   "hp": 58,
+   "attack": 64,
+   "defense": 58,
+   "spAttack": 80,
+   "spDefense": 65,
+   "speed": 80
+  },
+  "captureRate": 45,
+  "growthRate": "medium-slow",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 2,
+   "maxStage": 3,
+   "from": "charmander",
+   "to": [
+    {
+     "species": "charizard",
+     "trigger": "level",
+     "minLevel": 36
+    }
+   ]
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/5.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/5.png"
+  }
+ },
+ {
+  "id": "charizard",
+  "dex": 6,
+  "name": {
+   "ko": "리자몽",
+   "en": "Charizard"
+  },
+  "types": [
+   "fire",
+   "flying"
+  ],
+  "baseStats": {
+   "hp": 78,
+   "attack": 84,
+   "defense": 78,
+   "spAttack": 109,
+   "spDefense": 85,
+   "speed": 100
+  },
+  "captureRate": 45,
+  "growthRate": "medium-slow",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 3,
+   "maxStage": 3,
+   "from": "charmeleon",
+   "to": []
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/6.png"
+  }
+ },
+ {
+  "id": "pikachu",
+  "dex": 25,
+  "name": {
+   "ko": "피카츄",
+   "en": "Pikachu"
+  },
+  "types": [
+   "electric"
+  ],
+  "baseStats": {
+   "hp": 35,
+   "attack": 55,
+   "defense": 40,
+   "spAttack": 50,
+   "spDefense": 50,
+   "speed": 90
+  },
+  "captureRate": 190,
+  "growthRate": "medium",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 2,
+   "maxStage": 3,
+   "from": "pichu",
+   "to": [
+    {
+     "species": "raichu",
+     "trigger": "stone",
+     "item": "thunder-stone"
+    }
+   ]
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/25.png"
+  }
+ },
+ {
+  "id": "pichu",
+  "dex": 172,
+  "name": {
+   "ko": "피츄",
+   "en": "Pichu"
+  },
+  "types": [
+   "electric"
+  ],
+  "baseStats": {
+   "hp": 20,
+   "attack": 40,
+   "defense": 15,
+   "spAttack": 35,
+   "spDefense": 35,
+   "speed": 60
+  },
+  "captureRate": 190,
+  "growthRate": "medium",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 1,
+   "maxStage": 3,
+   "from": null,
+   "to": [
+    {
+     "species": "pikachu",
+     "trigger": "other",
+     "detail": "high-friendship"
+    }
+   ]
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/172.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/172.png"
+  }
+ },
+ {
+  "id": "raichu",
+  "dex": 26,
+  "name": {
+   "ko": "라이츄",
+   "en": "Raichu"
+  },
+  "types": [
+   "electric"
+  ],
+  "baseStats": {
+   "hp": 60,
+   "attack": 90,
+   "defense": 55,
+   "spAttack": 90,
+   "spDefense": 80,
+   "speed": 110
+  },
+  "captureRate": 75,
+  "growthRate": "medium",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 3,
+   "maxStage": 3,
+   "from": "pikachu",
+   "to": []
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/26.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/26.png"
+  }
+ },
+ {
+  "id": "pidgey",
+  "dex": 16,
+  "name": {
+   "ko": "구구",
+   "en": "Pidgey"
+  },
+  "types": [
+   "normal",
+   "flying"
+  ],
+  "baseStats": {
+   "hp": 40,
+   "attack": 45,
+   "defense": 40,
+   "spAttack": 35,
+   "spDefense": 35,
+   "speed": 56
+  },
+  "captureRate": 255,
+  "growthRate": "medium-slow",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 1,
+   "maxStage": 1,
+   "from": null,
+   "to": []
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/16.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/16.png"
+  }
+ },
+ {
+  "id": "rattata",
+  "dex": 19,
+  "name": {
+   "ko": "꼬렛",
+   "en": "Rattata"
+  },
+  "types": [
+   "normal"
+  ],
+  "baseStats": {
+   "hp": 30,
+   "attack": 56,
+   "defense": 35,
+   "spAttack": 25,
+   "spDefense": 35,
+   "speed": 72
+  },
+  "captureRate": 255,
+  "growthRate": "medium",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 1,
+   "maxStage": 1,
+   "from": null,
+   "to": []
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/19.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/19.png"
+  }
+ },
+ {
+  "id": "chikorita",
+  "dex": 152,
+  "name": {
+   "ko": "치코리타",
+   "en": "Chikorita"
+  },
+  "types": [
+   "grass"
+  ],
+  "baseStats": {
+   "hp": 45,
+   "attack": 49,
+   "defense": 65,
+   "spAttack": 49,
+   "spDefense": 65,
+   "speed": 45
+  },
+  "captureRate": 45,
+  "growthRate": "medium-slow",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 1,
+   "maxStage": 1,
+   "from": null,
+   "to": []
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/152.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/152.png"
+  }
+ },
+ {
+  "id": "sentret",
+  "dex": 161,
+  "name": {
+   "ko": "꼬리선",
+   "en": "Sentret"
+  },
+  "types": [
+   "normal"
+  ],
+  "baseStats": {
+   "hp": 35,
+   "attack": 46,
+   "defense": 34,
+   "spAttack": 35,
+   "spDefense": 45,
+   "speed": 20
+  },
+  "captureRate": 255,
+  "growthRate": "medium",
+  "isLegendary": false,
+  "isMythical": false,
+  "evolution": {
+   "stage": 1,
+   "maxStage": 1,
+   "from": null,
+   "to": []
+  },
+  "sprites": {
+   "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/161.png",
+   "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/161.png"
+  }
+ }
+]

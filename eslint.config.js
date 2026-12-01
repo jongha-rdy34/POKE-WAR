@@ -5,7 +5,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 // Headless layers must run in Node without a browser (SPEC: Project Structure).
-const HEADLESS = ['src/core/**', 'src/systems/**', 'src/ai/**']
+const HEADLESS = ['src/core/**', 'src/systems/**', 'src/ai/**', 'src/content/**']
 const BROWSER_GLOBALS = ['window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'indexedDB', 'requestAnimationFrame', 'HTMLElement', 'fetch']
 
 export default defineConfig([

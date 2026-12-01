@@ -1,0 +1,28 @@
+{
+  "id": "giovanni",
+  "region": "kanto",
+  "name": "비주기",
+  "role": "villain",
+  "starters": {
+    "fixed": [
+      "zubat",
+      "rhyhorn",
+      "nidoran-m"
+    ],
+    "choice": []
+  },
+  "ability": {
+    "id": "rocket-boss",
+    "name": "로켓단의 수장",
+    "description": "매달 포켓달러 보너스, 3달마다 몬스터볼 묶음."
+  },
+  "quest": {
+    "id": "world-domination",
+    "name": "세계 정복의 야욕",
+    "description": "연구 시설을 일정 레벨로 올리고 챔피언을 격파한다.",
+    "reward": [
+      "mewtwo"
+    ],
+    "notes": "이 진영의 내부 반란군은 관동 저항군이며, 챔피언은 레드다."
+  }
+}

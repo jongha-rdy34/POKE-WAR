@@ -1,0 +1,66 @@
+{
+ "pallet-town": [
+  {
+   "species": "pidgey",
+   "minLevel": 2,
+   "maxLevel": 4,
+   "weight": 50
+  },
+  {
+   "species": "rattata",
+   "minLevel": 2,
+   "maxLevel": 4,
+   "weight": 50
+  }
+ ],
+ "viridian-city": [
+  {
+   "species": "pikachu",
+   "minLevel": 3,
+   "maxLevel": 5,
+   "weight": 10
+  },
+  {
+   "species": "pidgey",
+   "minLevel": 3,
+   "maxLevel": 5,
+   "weight": 90
+  }
+ ],
+ "route-22": [
+  {
+   "species": "rattata",
+   "minLevel": 2,
+   "maxLevel": 5,
+   "weight": 60
+  },
+  {
+   "species": "pidgey",
+   "minLevel": 3,
+   "maxLevel": 5,
+   "weight": 40
+  }
+ ],
+ "new-bark-town": [
+  {
+   "species": "sentret",
+   "minLevel": 2,
+   "maxLevel": 4,
+   "weight": 100
+  }
+ ],
+ "cherrygrove-city": [
+  {
+   "species": "sentret",
+   "minLevel": 2,
+   "maxLevel": 4,
+   "weight": 70
+  },
+  {
+   "species": "pidgey",
+   "minLevel": 2,
+   "maxLevel": 4,
+   "weight": 30
+  }
+ ]
+}

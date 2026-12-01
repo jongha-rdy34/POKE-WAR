@@ -1,0 +1,27 @@
+[
+ {
+  "id": "pokedollar",
+  "name": "포켓달러",
+  "kind": "common"
+ },
+ {
+  "id": "berries",
+  "name": "열매",
+  "kind": "common"
+ },
+ {
+  "id": "pokeballs",
+  "name": "몬스터볼",
+  "kind": "common"
+ },
+ {
+  "id": "rare-candy",
+  "name": "이상한사탕",
+  "kind": "specialty"
+ },
+ {
+  "id": "apricorn",
+  "name": "규토리",
+  "kind": "specialty"
+ }
+]

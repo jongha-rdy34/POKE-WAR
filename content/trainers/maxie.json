@@ -1,0 +1,27 @@
+{
+  "id": "maxie",
+  "region": "hoenn",
+  "name": "마적",
+  "role": "villain",
+  "starters": {
+    "fixed": [
+      "poochyena",
+      "numel"
+    ],
+    "choice": []
+  },
+  "ability": {
+    "id": "land-expansion",
+    "name": "대지 확장",
+    "description": "항구가 아닌 점령지의 매달 안정도 감소 완화."
+  },
+  "quest": {
+    "id": "ancient-awakening",
+    "name": "고대의 각성",
+    "description": "연구 시설을 일정 레벨 이상 올리고 주홍구슬을 제단에 바친다. 획득 즉시 세계 긴장도 상승.",
+    "reward": [
+      "groudon"
+    ],
+    "notes": "주홍구슬: 사천왕을 한 명이라도 이기면 특수 보스 아강이 등장하고, 이기면 획득."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "game": {
+    "lengths": {
+      "short": 24,
+      "standard": 36
+    },
+    "monthsPerYear": 12
+  },
+  "start": {
+    "resources": {
+      "pokedollar": 1000,
+      "berries": 200,
+      "pokeballs": 10
+    }
+  },
+  "moves": {
+    "range": {
+      "melee": 1,
+      "mid": 3,
+      "long": 4
+    },
+    "cooldown": {
+      "baseTicks": 10,
+      "ticksPerPower": 0.15,
+      "minTicks": 10
+    },
+    "areaTargets": [
+      "all-opponents",
+      "all-other-pokemon",
+      "all-pokemon",
+      "entire-field",
+      "opponents-field"
+    ]
+  },
+  "regions": {
+    "kanto": {
+      "expBonus": 0.2
+    },
+    "johto": {
+      "captureBonus": 0.15
+    },
+    "hoenn": {
+      "seaTravelTurnReduction": 1,
+      "portDefenseBonus": 0.2
+    }
+  },
+  "trainers": {
+    "red": {
+      "gymRewardPokeballs": 5,
+      "eliteFourRewardRareCandy": 1,
+      "rocketHideoutEventTurn": 6
+    },
+    "giovanni": {
+      "monthlyPokedollarBonus": 0.15,
+      "pokeballBundleIntervalMonths": 3,
+      "pokeballBundleSize": 5,
+      "questResearchLevel": 3
+    },
+    "ethan": {
+      "movePowerBonus": 0.1
+    },
+    "silver": {
+      "battleWinExpBonus": 0.3,
+      "peacefulStabilityPenalty": 0.3
+    },
+    "brendan": {},
+    "maxie": {
+      "occupiedStabilityDecay": 3,
+      "questResearchLevel": 3,
+      "legendTensionGain": 20
+    },
+    "archie": {
+      "waterPowerBonus": 0.1,
+      "questResearchLevel": 3,
+      "legendTensionGain": 20
+    }
+  }
+}

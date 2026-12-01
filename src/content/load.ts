@@ -1,0 +1,162 @@
+/**
+ * Pure content-pack parser: validates raw JSON (schema + cross references)
+ * and builds lookup indices. I/O lives elsewhere (scripts/lib, ui).
+ */
+import { z } from 'zod'
+import {
+  Balance, Connections, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
+  Species, Trainer,
+  type Edge, type RegionNode,
+} from './schema.ts'
+
+export interface RawContentPack {
+  species: unknown
+  moves: unknown
+  movesByType: unknown
+  moveOverrides: unknown
+  resources: unknown
+  regions: unknown[]
+  connections: unknown
+  encounters: unknown
+  trainers: unknown[]
+  balance: unknown
+}
+
+export interface ContentPack {
+  species: Record<string, Species>
+  moves: Record<string, Move>
+  movesByType: MovesByType
+  moveOverrides: MoveOverrides
+  resources: ResourceDef[]
+  regions: Region[]
+  connections: Edge[]
+  encounters: Encounters
+  trainers: Trainer[]
+  balance: Balance
+  /** nodeId → node + owning region. */
+  nodeIndex: Record<string, { node: RegionNode; regionId: string }>
+  /** regionId → capital nodeId. */
+  capitals: Record<string, string>
+}
+
+export class ContentError extends Error {
+  readonly issues: string[]
+  constructor(issues: string[]) {
+    super(`Invalid content pack:\n${issues.map(i => `  - ${i}`).join('\n')}`)
+    this.name = 'ContentError'
+    this.issues = issues
+  }
+}
+
+function formatPath(root: string, path: readonly PropertyKey[]): string {
+  return path.reduce<string>((acc, key) => (typeof key === 'number' ? `${acc}[${key}]` : `${acc}.${String(key)}`), root)
+}
+
+export function parseContentPack(raw: RawContentPack): ContentPack {
+  const issues: string[] = []
+
+  function check<T>(schema: z.ZodType<T>, value: unknown, root: string): T | undefined {
+    const r = schema.safeParse(value)
+    if (r.success) return r.data
+    for (const issue of r.error.issues) issues.push(`${formatPath(root, issue.path)}: ${issue.message}`)
+    return undefined
+  }
+
+  const speciesList = check(z.array(Species), raw.species, 'species') ?? []
+  const moveList = check(z.array(Move), raw.moves, 'moves') ?? []
+  const movesByType = check(MovesByType, raw.movesByType, 'movesByType') ?? {}
+  const moveOverrides = check(MoveOverrides, raw.moveOverrides, 'moveOverrides') ?? { moves: {}, species: {} }
+  const resources = check(z.array(ResourceDef), raw.resources, 'resources') ?? []
+  const regions = raw.regions.map((r, i) => check(Region, r, `regions[${i}]`)).filter(r => r !== undefined)
+  const connections = check(Connections, raw.connections, 'connections') ?? []
+  const encounters = check(Encounters, raw.encounters, 'encounters') ?? {}
+  const trainers = raw.trainers.map((t, i) => check(Trainer, t, `trainers[${i}]`)).filter(t => t !== undefined)
+  const balance = check(Balance, raw.balance, 'balance')
+
+  // Abort before cross-reference checks if shapes are wrong (avoids noisy follow-ups).
+  if (issues.length > 0 || !balance) throw new ContentError(issues)
+
+  const species = indexUnique(speciesList, 'species', issues)
+  const moves = indexUnique(moveList, 'moves', issues)
+  const resourceIds = new Set(resources.map(r => r.id))
+  const nodeIndex: ContentPack['nodeIndex'] = {}
+  const capitals: Record<string, string> = {}
+
+  for (const s of speciesList) {
+    s.evolution.to.forEach((link, j) => {
+      if (!species[link.species]) issues.push(`species.${s.id}.evolution.to[${j}].species: unknown species "${link.species}"`)
+    })
+    if (s.evolution.from && !species[s.evolution.from]) issues.push(`species.${s.id}.evolution.from: unknown species "${s.evolution.from}"`)
+  }
+
+  for (const [type, ids] of Object.entries(movesByType)) {
+    ids?.forEach((id, j) => { if (!moves[id]) issues.push(`movesByType.${type}[${j}]: unknown move "${id}"`) })
+  }
+  for (const id of Object.keys(moveOverrides.moves)) {
+    if (!moves[id]) issues.push(`moveOverrides.moves.${id}: unknown move "${id}"`)
+  }
+  for (const [sid, ids] of Object.entries(moveOverrides.species)) {
+    if (!species[sid]) issues.push(`moveOverrides.species.${sid}: unknown species "${sid}"`)
+    ids.forEach((id, j) => { if (!moves[id]) issues.push(`moveOverrides.species.${sid}[${j}]: unknown move "${id}"`) })
+  }
+
+  regions.forEach((region, i) => {
+    const at = `regions[${i}]`
+    if (!resourceIds.has(region.specialtyResource)) issues.push(`${at}.specialtyResource: unknown resource "${region.specialtyResource}"`)
+    for (const node of region.nodes) {
+      if (nodeIndex[node.id]) issues.push(`${at}.nodes: duplicate node id "${node.id}"`)
+      nodeIndex[node.id] = { node, regionId: region.id }
+    }
+    const caps = region.nodes.filter(n => n.capital)
+    if (caps.length !== 1) issues.push(`${at}: must have exactly one capital node (found ${caps.length})`)
+    else capitals[region.id] = caps[0]!.id
+    if (!region.nodes.some(n => n.port)) issues.push(`${at}: must have at least one port node`)
+    region.edges.forEach((e, j) => {
+      for (const end of ['from', 'to'] as const) {
+        if (!region.nodes.some(n => n.id === e[end])) issues.push(`${at}.edges[${j}].${end}: unknown node "${e[end]}" in region ${region.id}`)
+      }
+    })
+  })
+
+  connections.forEach((e, j) => {
+    for (const end of ['from', 'to'] as const) {
+      if (!nodeIndex[e[end]]) issues.push(`connections[${j}].${end}: unknown node "${e[end]}"`)
+    }
+    const a = nodeIndex[e.from]
+    const b = nodeIndex[e.to]
+    if (a && b && a.regionId === b.regionId) issues.push(`connections[${j}]: must link two different regions`)
+    if (e.kind === 'sea' && a && b && !(a.node.port && b.node.port)) issues.push(`connections[${j}]: sea links must join two port nodes`)
+  })
+
+  for (const nodeId of Object.keys(nodeIndex)) {
+    if (!encounters[nodeId]?.length) issues.push(`encounters.${nodeId}: missing encounter table for node "${nodeId}"`)
+  }
+  for (const [nodeId, table] of Object.entries(encounters)) {
+    if (!nodeIndex[nodeId]) issues.push(`encounters.${nodeId}: unknown node "${nodeId}"`)
+    table.forEach((e, j) => { if (!species[e.species]) issues.push(`encounters.${nodeId}[${j}].species: unknown species "${e.species}"`) })
+  }
+
+  const regionIds = new Set(regions.map(r => r.id))
+  trainers.forEach((t, i) => {
+    if (!regionIds.has(t.region)) issues.push(`trainers[${i}].region: unknown region "${t.region}"`)
+    for (const sid of [...t.starters.fixed, ...t.starters.choice, ...t.quest.reward]) {
+      if (!species[sid]) issues.push(`trainers[${i}].starters/reward: unknown species "${sid}"`)
+    }
+  })
+
+  for (const id of Object.keys(balance.start.resources)) {
+    if (!resourceIds.has(id)) issues.push(`balance.start.resources.${id}: unknown resource "${id}"`)
+  }
+
+  if (issues.length > 0) throw new ContentError(issues)
+  return { species, moves, movesByType, moveOverrides, resources, regions, connections, encounters, trainers, balance, nodeIndex, capitals }
+}
+
+function indexUnique<T extends { id: string }>(items: T[], root: string, issues: string[]): Record<string, T> {
+  const out: Record<string, T> = {}
+  for (const item of items) {
+    if (out[item.id]) issues.push(`${root}: duplicate id "${item.id}"`)
+    out[item.id] = item
+  }
+  return out
+}

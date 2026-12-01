@@ -1,0 +1,26 @@
+{
+  "id": "silver",
+  "region": "johto",
+  "name": "실버",
+  "role": "rival",
+  "starters": {
+    "fixed": [
+      "totodile",
+      "gastly"
+    ],
+    "choice": []
+  },
+  "ability": {
+    "id": "pursuit-of-strength",
+    "name": "강함의 추구",
+    "description": "전투 승리 시 경험치 증가. 대신 평화로운 달의 안정도 회복 효과 감소."
+  },
+  "quest": {
+    "id": "surpass-father",
+    "name": "아버지를 넘어서",
+    "description": "챔피언 달성 후 특수 보스 비주기에게 승리한다.",
+    "reward": [
+      "lugia"
+    ]
+  }
+}

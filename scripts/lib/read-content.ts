@@ -1,0 +1,28 @@
+/** Node-only reader: loads a content directory into a RawContentPack (no validation). */
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { RawContentPack } from '../../src/content/load.ts'
+
+const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'))
+
+function readDirJson(dir: string): unknown[] {
+  return readdirSync(dir)
+    .filter(f => f.endsWith('.json'))
+    .sort()
+    .map(f => readJson(join(dir, f)))
+}
+
+export function readContentDir(dir: string): RawContentPack {
+  return {
+    species: readJson(join(dir, 'generated/species.json')),
+    moves: readJson(join(dir, 'generated/moves.json')),
+    encounters: readJson(join(dir, 'generated/encounters.json')),
+    movesByType: readJson(join(dir, 'moves-by-type.json')),
+    moveOverrides: readJson(join(dir, 'move-overrides.json')),
+    resources: readJson(join(dir, 'resources.json')),
+    connections: readJson(join(dir, 'connections.json')),
+    balance: readJson(join(dir, 'balance.json')),
+    regions: readDirJson(join(dir, 'regions')),
+    trainers: readDirJson(join(dir, 'trainers')),
+  }
+}

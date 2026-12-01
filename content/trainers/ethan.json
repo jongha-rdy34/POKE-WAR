@@ -1,0 +1,33 @@
+{
+  "id": "ethan",
+  "region": "johto",
+  "name": "심향",
+  "names": {
+    "male": "심향",
+    "female": "금선"
+  },
+  "role": "protagonist",
+  "starters": {
+    "fixed": [
+      "mareep"
+    ],
+    "choice": [
+      "chikorita",
+      "cyndaquil",
+      "totodile"
+    ]
+  },
+  "ability": {
+    "id": "battle-genius",
+    "name": "배틀의 천재",
+    "description": "공격 시 포켓몬의 기술 위력 증가."
+  },
+  "quest": {
+    "id": "mt-silver-champion",
+    "name": "은빛산의 챔피언",
+    "description": "챔피언 달성 후 특수 보스 레드에게 승리한다.",
+    "reward": [
+      "ho-oh"
+    ]
+  }
+}

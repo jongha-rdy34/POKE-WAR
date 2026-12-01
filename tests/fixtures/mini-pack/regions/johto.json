@@ -1,0 +1,33 @@
+{
+ "id": "johto",
+ "name": "성도",
+ "specialtyResource": "apricorn",
+ "trait": {
+  "id": "ball-craft",
+  "name": "볼 장인의 전통",
+  "description": "포획 성공률 보너스"
+ },
+ "nodes": [
+  {
+   "id": "new-bark-town",
+   "name": "연두마을",
+   "kind": "town",
+   "capital": false,
+   "port": true
+  },
+  {
+   "id": "cherrygrove-city",
+   "name": "무궁시티",
+   "kind": "city",
+   "capital": true,
+   "port": false
+  }
+ ],
+ "edges": [
+  {
+   "from": "new-bark-town",
+   "to": "cherrygrove-city",
+   "kind": "land"
+  }
+ ]
+}

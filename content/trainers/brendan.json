@@ -1,0 +1,32 @@
+{
+  "id": "brendan",
+  "region": "hoenn",
+  "name": "휘웅",
+  "names": {
+    "male": "휘웅",
+    "female": "봄이"
+  },
+  "role": "protagonist",
+  "starters": {
+    "fixed": [],
+    "choice": [
+      "treecko",
+      "torchic",
+      "mudkip"
+    ]
+  },
+  "ability": {
+    "id": "gym-leaders-child",
+    "name": "관장의 자녀",
+    "description": "관장 도전에 실패해도 패널티 없음. 노말 체육관은 도전 없이 클리어."
+  },
+  "quest": {
+    "id": "sky-arbiter",
+    "name": "하늘의 중재자",
+    "description": "사천왕을 한 명이라도 이기면 마적과 아강이 임의의 지역에 등장한다. 둘 다 이긴다.",
+    "reward": [
+      "rayquaza"
+    ],
+    "notes": "마적·아강 등장은 반란군과 무관한 확정 이벤트."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "archie",
+  "region": "hoenn",
+  "name": "아강",
+  "role": "villain",
+  "starters": {
+    "fixed": [
+      "carvanha",
+      "wailmer"
+    ],
+    "choice": []
+  },
+  "ability": {
+    "id": "sea-expansion",
+    "name": "바다 확장",
+    "description": "항구 거점을 점령해도 안정도가 떨어지지 않음. 물 타입 전투력 증가."
+  },
+  "quest": {
+    "id": "deep-sea-awakening",
+    "name": "심해의 각성",
+    "description": "연구 시설을 일정 레벨 이상 올리고 쪽빛구슬을 제단에 바친다. 획득 즉시 세계 긴장도 상승.",
+    "reward": [
+      "kyogre"
+    ],
+    "notes": "쪽빛구슬: 사천왕을 한 명이라도 이기면 특수 보스 마적이 등장하고, 이기면 획득."
+  }
+}

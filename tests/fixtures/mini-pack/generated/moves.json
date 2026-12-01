@@ -1,0 +1,122 @@
+[
+ {
+  "id": "ember",
+  "name": {
+   "ko": "불꽃세례",
+   "en": "Ember"
+  },
+  "type": "fire",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "flamethrower",
+  "name": {
+   "ko": "화염방사",
+   "en": "Flamethrower"
+  },
+  "type": "fire",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "fire-blast",
+  "name": {
+   "ko": "불대문자",
+   "en": "Fire Blast"
+  },
+  "type": "fire",
+  "damageClass": "special",
+  "power": 110,
+  "accuracy": 85,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "gust",
+  "name": {
+   "ko": "바람일으키기",
+   "en": "Gust"
+  },
+  "type": "flying",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "wing-attack",
+  "name": {
+   "ko": "날개치기",
+   "en": "Wing Attack"
+  },
+  "type": "flying",
+  "damageClass": "physical",
+  "power": 60,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "air-slash",
+  "name": {
+   "ko": "에어슬래시",
+   "en": "Air Slash"
+  },
+  "type": "flying",
+  "damageClass": "special",
+  "power": 75,
+  "accuracy": 95,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "thunder-shock",
+  "name": {
+   "ko": "전기쇼크",
+   "en": "Thunder Shock"
+  },
+  "type": "electric",
+  "damageClass": "special",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "tackle",
+  "name": {
+   "ko": "몸통박치기",
+   "en": "Tackle"
+  },
+  "type": "normal",
+  "damageClass": "physical",
+  "power": 40,
+  "accuracy": 100,
+  "target": "selected-pokemon"
+ },
+ {
+  "id": "surf",
+  "name": {
+   "ko": "파도타기",
+   "en": "Surf"
+  },
+  "type": "water",
+  "damageClass": "special",
+  "power": 90,
+  "accuracy": 100,
+  "target": "all-other-pokemon"
+ },
+ {
+  "id": "razor-leaf",
+  "name": {
+   "ko": "잎날가르기",
+   "en": "Razor Leaf"
+  },
+  "type": "grass",
+  "damageClass": "physical",
+  "power": 55,
+  "accuracy": 95,
+  "target": "all-opponents"
+ }
+]

@@ -1,0 +1,45 @@
+{
+ "id": "kanto",
+ "name": "관동",
+ "specialtyResource": "rare-candy",
+ "trait": {
+  "id": "training-ground",
+  "name": "수련의 땅",
+  "description": "포켓몬 경험치 보너스"
+ },
+ "nodes": [
+  {
+   "id": "pallet-town",
+   "name": "태초마을",
+   "kind": "town",
+   "capital": false,
+   "port": true
+  },
+  {
+   "id": "viridian-city",
+   "name": "상록시티",
+   "kind": "city",
+   "capital": true,
+   "port": false
+  },
+  {
+   "id": "route-22",
+   "name": "22번도로",
+   "kind": "route",
+   "capital": false,
+   "port": false
+  }
+ ],
+ "edges": [
+  {
+   "from": "pallet-town",
+   "to": "viridian-city",
+   "kind": "land"
+  },
+  {
+   "from": "viridian-city",
+   "to": "route-22",
+   "kind": "land"
+  }
+ ]
+}
