@@ -37,8 +37,6 @@ interface Unit {
   fainted: boolean
   withdrawn: boolean
   shiny: boolean
-  /** Dashing: takes no damage until its dash move hits (SPEC-delta-partner-moves §3). */
-  invulnerable: boolean
 }
 
 /** Range band of a move by its reach (SPEC-delta §2): melee ≤ range.melee < mid ≤ range.mid < long. */
@@ -117,7 +115,6 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
           continue
         }
       }
-      if (t.invulnerable) continue
       const theirs = sides[t.side]
       const modifier =
         B.roles[u.role]!.dealt * B.tactics[mine.tactic]!.dealt * mine.modifiers.damageDealt * (1 + (mine.modifiers.typePower?.[move.type] ?? 0)) *
@@ -181,9 +178,9 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
           u.cell = to
           u.prev = null
         }
-        u.invulnerable = true
+        // The dash and the hit are one action, so nothing can strike the dasher in between
+        // (SPEC-delta-partner-moves §3 "무적" holds by construction; Codex review CX2).
         attack(u, tick, dash, t)
-        u.invulnerable = false
         return
       }
     }
@@ -284,7 +281,7 @@ function buildUnits(setup: BattleSetup, grid: GridSpec & { maxUnits?: number }, 
       if (u.hp <= 0) throw new BattleSetupError(`${u.pokemonId} has no HP`)
       const moves = movesForSpecies(species, content, !!u.champion).map(id => battleMove(content.moves[id]!, content))
       out.push({
-        idx: out.length, side, pokemonId: u.pokemonId, species: u.species, types: species.types, level: u.level, stats, shiny: !!u.shiny, invulnerable: false,
+        idx: out.length, side, pokemonId: u.pokemonId, species: u.species, types: species.types, level: u.level, stats, shiny: !!u.shiny,
         maxHp: stats.hp, hpStart: Math.min(u.hp, stats.hp), hp: Math.min(u.hp, stats.hp), start: u.cell, cell: u.cell, prev: null,
         role: u.role, moves, moveReady: moves.map(() => 0),
         tiles: tilesForSpeed(species.baseStats.speed, content),

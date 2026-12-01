@@ -72,11 +72,15 @@ describe('partner pikachu (SPEC-delta-partner-moves §3)', () => {
       expect(log.events.some(e => e.type === 'move' && e.unit === 0 && e.tick === 1)).toBe(false)
     })
 
-    it('takes no damage between the dash and its own hit, and never uses a non-champion move', () => {
-      for (const [i, e] of log.events.entries()) {
-        if (e.type !== 'dash') continue
-        const hit = log.events.findIndex((x, j) => j > i && (x.type === 'damage' || x.type === 'miss') && x.unit === e.unit)
-        expect(log.events.slice(i, hit).some(x => x.type === 'damage' && x.target === e.unit)).toBe(false)
+    it('dash and hit are one action: no other event comes between them, so it takes no damage before hitting (CX2)', () => {
+      const dashes = log.events.flatMap((e, i) => (e.type === 'dash' ? [i] : []))
+      expect(dashes.length).toBeGreaterThan(0)
+      for (const i of dashes) {
+        const e = log.events[i]!
+        // Immediately: use-move of the dasher on the same tick, then its own damage/miss.
+        expect(log.events[i + 1]).toMatchObject({ tick: e.tick, type: 'use-move', unit: e.unit, move: 'volt-tackle' })
+        expect(log.events[i + 2]).toMatchObject({ tick: e.tick, unit: e.unit })
+        expect(['damage', 'miss']).toContain(log.events[i + 2]!.type)
       }
       expect(log.units[0]!.moves).toEqual(['volt-tackle'])
     })
