@@ -31,13 +31,15 @@ export function productionFactor(stability: number, balance: Balance): number {
 export type BuildingYield = (faction: Faction, content: ContentPack) => Resources
 
 function factionIncome(state: GameState, faction: Faction, content: ContentPack, buildingYield?: BuildingYield): Resources {
-  let gained: Resources = {}
+  // Sum fractional yields over all owned nodes, then round down once per resource.
+  let raw: Resources = {}
   for (const node of state.nodes) {
     if (node.owner !== faction.id) continue
     const factor = productionFactor(regionStability(state, node.regionId, content), content.balance)
     const y = nodeYield(node.id, content)
-    gained = addResources(gained, Object.fromEntries(Object.entries(y).map(([k, v]) => [k, Math.floor(v * factor)])))
+    raw = addResources(raw, Object.fromEntries(Object.entries(y).map(([k, v]) => [k, v * factor])))
   }
+  const gained = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.floor(v + 1e-9)]))
   return buildingYield ? addResources(gained, buildingYield(faction, content)) : gained
 }
 

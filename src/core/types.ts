@@ -95,6 +95,7 @@ export type Command =
   | { type: 'attempt-capture'; faction: FactionId; encounterId: string }
   | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
   | { type: 'evolve'; faction: FactionId; pokemonId: string; into: string }
+  | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string }
 
 export type TurnPhase = 'income' | 'events' | 'movement-battle' | 'stability-tension' | 'quests-victory'
 

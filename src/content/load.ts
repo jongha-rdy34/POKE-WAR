@@ -159,6 +159,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     })
   }
 
+  if (!resourceIds.has(balance.roster.rareCandyResource)) issues.push(`balance.roster.rareCandyResource: unknown resource "${balance.roster.rareCandyResource}"`)
   if (!resourceIds.has(balance.evolution.stoneResource)) issues.push(`balance.evolution.stoneResource: unknown resource "${balance.evolution.stoneResource}"`)
 
   for (const id of Object.keys(balance.start.resources)) {

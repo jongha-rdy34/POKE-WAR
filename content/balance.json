@@ -19,7 +19,7 @@
       "berries": 20,
       "pokeballs": 1
     },
-    "specialtyPerNode": 1,
+    "specialtyPerNode": 0.2,
     "stability": {
       "start": 70,
       "lowThreshold": 50,
@@ -225,7 +225,8 @@
     "ev": 0,
     "starterLevel": 5,
     "baseCap": 40,
-    "capPerBadge": 2
+    "capPerBadge": 2,
+    "rareCandyResource": "rare-candy"
   },
   "capture": {
     "encountersPerMonth": 3,

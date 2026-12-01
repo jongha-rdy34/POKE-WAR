@@ -26,6 +26,12 @@ export function Roster({ content, game, faction, onCommand }: Props) {
               <span className="mon-name">{sp.name.ko}</span>
               <span>Lv{p.level}</span>
               <span>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</span>
+              {(faction.resources[content.balance.roster.rareCandyResource] ?? 0) > 0 && (
+                <button type="button" className="small" disabled={commandBlocker(game, { type: 'use-rare-candy', faction: faction.id, pokemonId: p.id }, content) !== null}
+                  onClick={() => onCommand({ type: 'use-rare-candy', faction: faction.id, pokemonId: p.id })}>
+                  이상한사탕
+                </button>
+              )}
               {sp.evolution.to.filter(l => l.trigger === 'stone' || l.trigger === 'trade').map(l => {
                 const cmd: Command = { type: 'evolve', faction: faction.id, pokemonId: p.id, into: l.species }
                 const blocker = commandBlocker(game, cmd, content)

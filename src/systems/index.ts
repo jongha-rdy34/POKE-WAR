@@ -7,7 +7,7 @@ import type { Command, GameState } from '../core/types.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
 import { collectIncome, payUpkeep } from './economy/income.ts'
 import { attemptCapture, generateEncounters, skipEncounter } from './roster/capture.ts'
-import { evolvePokemon } from './roster/evolution.ts'
+import { evolvePokemon, useRareCandy } from './roster/evolution.ts'
 import { releasePokemon } from './roster/pokemon.ts'
 import { monthlyRecovery } from './roster/recovery.ts'
 import { idleTraining } from './roster/training.ts'
@@ -28,6 +28,7 @@ export const COMMAND_HANDLERS: CommandHandlers = {
   'attempt-capture': attemptCapture,
   'skip-encounter': skipEncounter,
   evolve: evolvePokemon,
+  'use-rare-candy': useRareCandy,
 }
 
 /** Full new game: core state + starting pokemon. UI and sim use this; throws GameSetupError on bad options. */

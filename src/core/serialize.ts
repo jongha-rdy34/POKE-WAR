@@ -23,6 +23,7 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('attempt-capture'), faction: Id, encounterId: z.string() }),
   z.object({ type: z.literal('skip-encounter'), faction: Id, encounterId: z.string() }),
   z.object({ type: z.literal('evolve'), faction: Id, pokemonId: z.string(), into: z.string() }),
+  z.object({ type: z.literal('use-rare-candy'), faction: Id, pokemonId: z.string() }),
 ]) satisfies z.ZodType<Command>
 
 const EventSchema = z.discriminatedUnion('type', [

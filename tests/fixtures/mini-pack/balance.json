@@ -225,7 +225,8 @@
   "ev": 0,
   "starterLevel": 5,
   "baseCap": 40,
-  "capPerBadge": 2
+  "capPerBadge": 2,
+  "rareCandyResource": "rare-candy"
  },
  "capture": {
   "encountersPerMonth": 3,

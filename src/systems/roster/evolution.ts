@@ -9,7 +9,7 @@ import type { ContentPack } from '../../content/load.ts'
 import type { CommandHandler } from '../../core/commands.ts'
 import type { Command, FactionId, GameEvent, GameState, PokemonInstance, Resources } from '../../core/types.ts'
 import { buildingEffect, buildingLevel } from '../economy/buildings.ts'
-import { levelForExp } from './exp.ts'
+import { expForLevel, levelForExp, MAX_LEVEL } from './exp.ts'
 import { maxHp } from './stats.ts'
 
 /** Keeps damage taken: HP moves by the change in max HP; fainted stays at 0. */
@@ -27,12 +27,12 @@ function updateMon(state: GameState, factionId: FactionId, mon: PokemonInstance,
   }
 }
 
-/** Adds exp (with the faction's region exp bonus), levels up and applies level evolutions. */
-export function gainExp(state: GameState, factionId: FactionId, pokemonId: string, amount: number, content: ContentPack): GameState {
+/** Adds exp (with the faction's region exp bonus unless `raw`), levels up and applies level evolutions. */
+export function gainExp(state: GameState, factionId: FactionId, pokemonId: string, amount: number, content: ContentPack, raw = false): GameState {
   const faction = state.factions.find(f => f.id === factionId)!
   let mon = faction.pokemon.find(p => p.id === pokemonId)
   if (!mon || amount <= 0) return state
-  const bonus = content.balance.regions[factionId]?.expBonus ?? 0
+  const bonus = raw ? 0 : (content.balance.regions[factionId]?.expBonus ?? 0)
   const exp = mon.exp + Math.floor(amount * (1 + bonus))
   const events: GameEvent[] = []
   const level = levelForExp(content.species[mon.species]!.growthRate, exp)
@@ -93,5 +93,30 @@ export const evolvePokemon: CommandHandler<Evolve> = {
     return updateMon(s, cmd.faction, changeForm(mon, cmd.into, mon.level, content), [
       { turn: state.turn, type: 'evolved', faction: cmd.faction, pokemonId: mon.id, from: mon.species, to: cmd.into },
     ])
+  },
+}
+
+type RareCandy = Extract<Command, { type: 'use-rare-candy' }>
+
+/** One rare candy = exactly the exp to the next level (no region bonus). */
+export const useRareCandy: CommandHandler<RareCandy> = {
+  validate(state, cmd, content) {
+    const f = state.factions.find(x => x.id === cmd.faction)!
+    const mon = f.pokemon.find(p => p.id === cmd.pokemonId)
+    if (!mon) return `unknown pokemon "${cmd.pokemonId}"`
+    if (mon.level >= MAX_LEVEL) return 'already at max level'
+    if ((f.resources[content.balance.roster.rareCandyResource] ?? 0) < 1) return 'no rare candy'
+    return null
+  },
+  apply(state, cmd, content) {
+    const res = content.balance.roster.rareCandyResource
+    const f = state.factions.find(x => x.id === cmd.faction)!
+    const mon = f.pokemon.find(p => p.id === cmd.pokemonId)!
+    const need = expForLevel(content.species[mon.species]!.growthRate, mon.level + 1) - mon.exp
+    const paid: GameState = {
+      ...state,
+      factions: state.factions.map(x => (x.id === cmd.faction ? { ...x, resources: { ...x.resources, [res]: x.resources[res]! - 1 } } : x)),
+    }
+    return gainExp(paid, cmd.faction, cmd.pokemonId, need, content, true)
   },
 }

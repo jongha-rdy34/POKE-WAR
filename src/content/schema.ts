@@ -180,7 +180,7 @@ export const Balance = z.object({
   economy: z.object({
     /** Common resources produced by every owned node each month. */
     nodeYield: z.record(Slug, NonNeg),
-    /** Specialty resource of the node's region produced per owned node. */
+    /** Specialty resource of the node's region per owned node (fractional; summed per faction, then floored). */
     specialtyPerNode: NonNeg,
     stability: z.object({
       /** Hook value until the unrest module lands (phase 5). */
@@ -215,6 +215,8 @@ export const Balance = z.object({
     starterLevel: z.number().int().min(1).max(100),
     baseCap: z.number().int().positive(),
     capPerBadge: z.number().int().min(0),
+    /** Resource spent by use-rare-candy: one unit = exp to the next level. */
+    rareCandyResource: Slug,
   }),
   capture: z.object({
     /** Random encounters per faction per month (from owned nodes' tables). */
