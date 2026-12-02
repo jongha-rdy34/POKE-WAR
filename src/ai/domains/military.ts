@@ -73,12 +73,22 @@ function garrisonSquads(s: GameState, f: Faction, content: ContentPack): Map<str
   return out
 }
 
+/**
+ * While the league still has open gyms in its territory (or a quest boss to reach), the first squad
+ * is the league squad (league.ts / quest.ts move and refill it); the military fights with the rest.
+ */
+export function leagueBusy(s: GameState, f: Faction, content: ContentPack): boolean {
+  const L = content.leagues[f.id]
+  const gyms = !!L && !f.league.champion && L.gyms.some(g => !f.league.gymsBeaten.includes(g.id) && f.badges >= g.unlockBadges && ownerOf(s, g.nodeId) === f.id)
+  return gyms || availableBosses(s, f.id, content).length > 0
+}
+
 function organize(s: GameState, faction: string, content: ContentPack): GameState | null {
   let st = s
   const max = content.balance.conquest.maxSquadSize
   const f = factionOf(st, faction)
   const best = readyMons(st, f).slice(0, max)
-  const strike = f.squads[0]
+  const strike = leagueBusy(st, f, content) ? undefined : f.squads[0]
   if (strike && !strike.voyage && best.length >= MIN_SQUAD) {
     // Take the strike squad's picks out of the other squads first (an emptied squad is disbanded).
     for (const q of f.squads.slice(1)) {
@@ -179,8 +189,9 @@ export const military: Generator = (s, ctx) => {
   if (!hasWork(s, f) && !s.rebellions.some(r => r.kind === 'hideout' && r.against === f.id)) return []
   const out: Candidate[] = [{ domain: 'military', key: `organize:${s.turn}`, utility: f.squads.length ? 0.3 : 0.7, run: st => organize(st, f.id, content) }]
   const guards = garrisonSquads(s, f, content)
-  for (const sq of f.squads) {
-    if (sq.voyage || sq.movedTurn === s.turn) continue
+  const busy = leagueBusy(s, f, content)
+  for (const [i, sq] of f.squads.entries()) {
+    if (sq.voyage || sq.movedTurn === s.turn || (busy && i === 0)) continue
     const region = [...guards.entries()].find(([, id]) => id === sq.id)?.[0] ?? null
     out.push(...squadCandidates(s, f, sq, region, ctx))
   }

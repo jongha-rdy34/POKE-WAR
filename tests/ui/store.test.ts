@@ -59,9 +59,10 @@ describe('ui store: league flow (L5)', () => {
     let s: UiState = reduce({ screen: 'new-game' }, { type: 'start', options: { seed: 8, playerRegion: 'kanto', playerTrainer: 'giovanni', gender: 'male', length: 24 } })
     if (s.screen !== 'map') throw new Error('map')
     const strong = Array.from({ length: 6 }, (_, i) => makePokemon(`m${i}`, 'mewtwo', 90, pack))
-    s = { ...s, game: { ...s.game, factions: s.game.factions.map(f => (f.id === 'kanto' ? { ...f, pokemon: strong } : f)) } }
-    s = reduce(s, { type: 'open-pre-battle', purpose: { kind: 'gym', gymId: 'saffron' } })
-    expect(s).toMatchObject({ screen: 'pre-battle', purpose: { kind: 'gym', gymId: 'saffron' } })
+    s = { ...s, game: { ...s.game, factions: s.game.factions.map(f => (f.id === 'kanto' ? { ...f, pokemon: strong, squads: [{ ...f.squads[0]!, nodeId: 'saffron-city', pokemonIds: strong.map(p => p.id) }] } : f)) } }
+    const squadId = s.game.factions.find(f => f.id === 'kanto')!.squads[0]!.id
+    s = reduce(s, { type: 'open-pre-battle', purpose: { kind: 'gym', gymId: 'saffron', squadId } })
+    expect(s).toMatchObject({ screen: 'pre-battle', purpose: { kind: 'gym', gymId: 'saffron', squadId } })
     s = reduce(s, { type: 'start-battle', units: strong.map((p, i) => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 1, y: i } })), tactic: 'aggressive' })
     expect(s.screen).toBe('battle')
     s = reduce(s, { type: 'battle-finished' })
@@ -78,7 +79,7 @@ describe('ui store: invasion flow (C4)', () => {
     if (s.screen !== 'map') throw new Error('map')
     const strong = Array.from({ length: 6 }, (_, i) => makePokemon(`m${i}`, 'mewtwo', 95, pack))
     s = { ...s, game: { ...s.game, factions: s.game.factions.map(f => (f.id === 'kanto'
-      ? { ...f, pokemon: strong, league: { ...f.league, eliteFourCleared: true }, squads: [{ id: 'sq-kanto-1', nodeId: node, pokemonIds: strong.map(p => p.id), movedTurn: null, voyage: null }], nextSquadId: 2 }
+      ? { ...f, pokemon: strong, league: { ...f.league, eliteFourCleared: true }, squads: [{ id: 'sq-kanto-1', nodeId: node, pokemonIds: strong.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }], nextSquadId: 2 }
       : f)) } }
     return { s, units: strong.map((p, i) => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 2, y: i } })) }
   }
@@ -118,9 +119,9 @@ describe('ui store: special boss flow (R-5)', () => {
     if (s.screen !== 'map') throw new Error('map')
     const strong = Array.from({ length: 6 }, (_, i) => makePokemon(`m${i}`, 'tyranitar', 100, pack))
     s = { ...s, game: { ...s.game, factions: s.game.factions.map(f => (f.id === 'johto'
-      ? recordDex({ ...f, pokemon: strong, armyNodeId: 'new-bark-town', league: { ...f.league, champion: true, eliteFourCleared: true }, quest: { ...f.quest!, step: 1 } }, ['tyranitar'])
+      ? recordDex({ ...f, pokemon: strong, squads: [{ ...f.squads[0]!, nodeId: 'new-bark-town', pokemonIds: strong.map(p => p.id) }], league: { ...f.league, champion: true, eliteFourCleared: true }, quest: { ...f.quest!, step: 1 } }, ['tyranitar'])
       : f)) } }
-    s = reduce(s, { type: 'open-pre-battle', purpose: { kind: 'boss', bossId: 'red' } })
+    s = reduce(s, { type: 'open-pre-battle', purpose: { kind: 'boss', bossId: 'red', squadId: s.game.factions.find(f => f.id === 'johto')!.squads[0]!.id } })
     expect(s.screen).toBe('pre-battle')
     s = reduce(s, { type: 'start-battle', units: strong.map((p, i) => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 0, y: i } })), tactic: 'aggressive' })
     expect(s.screen).toBe('battle')

@@ -14,7 +14,7 @@ import { simulateBattle } from '../battle/simulate.ts'
 import type { BattleLog, BattleSetup, Tactic } from '../battle/types.ts'
 import { abilityValue, factionModifiers } from '../trainers/abilities.ts'
 import { claimChampionLegend } from '../trainers/quests.ts'
-import { adjacentNodes } from './army.ts'
+import { markChallenge, squadChallengeProblem } from '../conquest/squads.ts'
 import { gymTeam, resolveTeam, spreadLevels } from './teams.ts'
 
 type ChallengeGym = Extract<Command, { type: 'challenge-gym' }>
@@ -34,6 +34,7 @@ function findGym(gymId: string, content: ContentPack): Gym | undefined {
   return undefined
 }
 
+/** Elite four / champion: once a month per faction (no location, R4). */
 function sharedChecks(state: GameState, f: Faction, content: ContentPack): string | null {
   const per = content.balance.league.challengesPerMonth
   if (per <= 1 && f.league.lastChallengeTurn === state.turn) return 'already challenged this month'
@@ -45,12 +46,12 @@ export function validateGym(state: GameState, cmd: ChallengeGym, content: Conten
   const gym = findGym(cmd.gymId, content)
   if (!gym) return `unknown gym "${cmd.gymId}"`
   if (state.nodes.find(n => n.id === gym.nodeId)?.owner !== cmd.faction) return 'gym is not in your territory'
-  if (f.armyNodeId !== gym.nodeId && !adjacentNodes(f.armyNodeId, content).includes(gym.nodeId)) return 'the army must be at the gym node or next to it'
   if (f.badges < gym.unlockBadges) return `gym opens after ${gym.unlockBadges} badges`
   if (f.league.gymsBeaten.includes(gym.id)) return 'gym already beaten'
-  const shared = sharedChecks(state, f, content)
-  if (shared) return shared
-  return autoClears(f, gym, content) ? null : validateDeploy(state, cmd.faction, cmd.units, 'league', content)
+  const auto = autoClears(f, gym, content)
+  const squad = squadChallengeProblem(state, cmd.faction, cmd.squadId, gym.nodeId, `gym:${gym.id}`, auto ? null : cmd.units)
+  if (squad) return squad
+  return auto ? null : validateDeploy(state, cmd.faction, cmd.units, 'league', content)
 }
 
 export function battleSetup(state: GameState, faction: string, tactic: Tactic, units: ChallengeGym['units'], npc: NpcMember[], npcTactic: Tactic, prefix: string, content: ContentPack): BattleSetup {
@@ -78,7 +79,7 @@ function fail(state: GameState, faction: string, stage: string, content: Content
 export function challengeGymWithLogs(state: GameState, cmd: ChallengeGym, content: ContentPack): { state: GameState; logs: BattleLog[] } {
   const gym = findGym(cmd.gymId, content)!
   const f0 = factionOf(state, cmd.faction)
-  let s = patch(state, cmd.faction, f => ({ ...f, league: { ...f.league, lastChallengeTurn: state.turn } }))
+  let s = markChallenge(state, cmd.faction, cmd.squadId, `gym:${gym.id}`)
   const team = gymTeam(gym, f0.badges, f0.trainerId, content.balance)
   const win = (st: GameState, auto: boolean): GameState => {
     const next = patch(st, cmd.faction, f => ({

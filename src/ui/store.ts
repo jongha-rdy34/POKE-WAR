@@ -12,7 +12,7 @@ import { challengeGymWithLogs, challengeLeagueWithLogs } from '../systems/league
 import { advanceMonth, commandBlocker, issueCommand, newGame } from '../systems/index.ts'
 
 /** What the pre-battle screen is preparing. */
-export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string } | { kind: 'league' } | { kind: 'invasion'; squadId: string; target: string } | { kind: 'boss'; bossId: string }
+export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string; squadId: string } | { kind: 'league' } | { kind: 'invasion'; squadId: string; target: string } | { kind: 'boss'; bossId: string; squadId: string }
 
 export const purposeKind = (p: BattlePurpose): BattleKind => (p.kind === 'mock' ? 'mock' : p.kind === 'invasion' ? 'war' : 'league')
 
@@ -47,10 +47,10 @@ function playerFaction(game: GameState): string {
 function commandFor(purpose: BattlePurpose, faction: string, units: DeployOrder[], tactic: BattleTactic): Command {
   switch (purpose.kind) {
     case 'mock': return { type: 'mock-battle', faction, tactic, units }
-    case 'gym': return { type: 'challenge-gym', faction, gymId: purpose.gymId, tactic, units }
+    case 'gym': return { type: 'challenge-gym', faction, gymId: purpose.gymId, squadId: purpose.squadId, tactic, units }
     case 'league': return { type: 'challenge-league', faction, tactic, units }
     case 'invasion': return { type: 'invade', faction, squadId: purpose.squadId, target: purpose.target, tactic, units }
-    case 'boss': return { type: 'challenge-boss', faction, bossId: purpose.bossId, tactic, units }
+    case 'boss': return { type: 'challenge-boss', faction, bossId: purpose.bossId, squadId: purpose.squadId, tactic, units }
   }
 }
 

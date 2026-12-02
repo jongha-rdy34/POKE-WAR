@@ -6,11 +6,12 @@
  */
 import type { ContentPack } from '../content/load.ts'
 import { deserialize, SaveError } from '../core/serialize.ts'
-import type { GameState } from '../core/types.ts'
+import type { Faction, GameState } from '../core/types.ts'
 import { encounterGender, rosterCap, rosterCount, seededGender } from './roster/pokemon.ts'
 import { expForLevel, MAX_LEVEL } from './roster/exp.ts'
 import { maxHp } from './roster/stats.ts'
 import { initialQuest } from './trainers/quests.ts'
+import { squadCap } from './conquest/squads.ts'
 
 /** Every way the state contradicts the content pack or the game's invariants (empty = valid). */
 export function saveIssues(state: GameState, content: ContentPack): string[] {
@@ -37,7 +38,6 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     if (!content.regions.some(r => r.id === f.id)) bad(`${at}: unknown region`)
     if (!trainerIds.has(f.trainerId)) bad(`${at}: unknown trainer "${f.trainerId}"`)
     if (!content.nodeIndex[f.homeNodeId]) bad(`${at}: unknown home node "${f.homeNodeId}"`)
-    if (!content.nodeIndex[f.armyNodeId]) bad(`${at}: unknown army node "${f.armyNodeId}"`)
     if (f.starterSpecies !== null && !content.species[f.starterSpecies]) bad(`${at}: unknown starter species "${f.starterSpecies}"`)
     for (const k of Object.keys(f.resources)) if (!resourceIds.has(k)) bad(`${at}: unknown resource "${k}"`)
     for (const [k, level] of Object.entries(f.buildings)) {
@@ -313,6 +313,43 @@ function migrateV11(raw: Raw, content: ContentPack): Raw {
   }
 }
 
+/**
+ * v12 → v13 (SPEC-delta-playtest1 R4): the main party (본대, a position with no members of its own)
+ * becomes a squad. A faction without any squad gets one at the old army node (or its home if that
+ * node is lost) with its best pokemon (squads it already has can challenge gyms themselves).
+ * Squads get `challengedTurn`, the league a per-gym/boss `tries` map.
+ * Logged move-army commands are dropped; old challenge commands are marked squadId "army".
+ */
+function migrateV12(raw: Raw, content: ContentPack): Raw {
+  const nodes = (Array.isArray(raw.nodes) ? raw.nodes : []) as Raw[]
+  const max = content.balance.conquest.maxSquadSize
+  const factions = (Array.isArray(raw.factions) ? raw.factions : []).map((f0: Raw) => {
+    const { armyNodeId, armyMovedTurn: _moved, ...f } = f0
+    const squads = (Array.isArray(f.squads) ? f.squads : []).map((q: Raw) => ({ ...q, challengedTurn: null }))
+    const league = { ...(f.league as Raw), tries: {} }
+    const out: Raw = { ...f, squads, league }
+    const owned = (n: unknown) => nodes.some(x => x.id === n && x.owner === f.id)
+    const taken = new Set(squads.flatMap((q: Raw) => (Array.isArray(q.pokemonIds) ? q.pokemonIds : [])))
+    const free = (Array.isArray(f.pokemon) ? f.pokemon : []).filter((p: Raw) => !taken.has(p.id))
+      .sort((a: Raw, b: Raw) => Number(b.level) - Number(a.level) || (String(a.id) < String(b.id) ? -1 : 1)).slice(0, max)
+    const at = owned(armyNodeId) ? armyNodeId : owned(f.homeNodeId) ? f.homeNodeId : null
+    if (free.length && at && squads.length === 0 && squadCap(out as unknown as Faction, content) > 0) {
+      const n = Number(f.nextSquadId) || 1
+      out.squads = [...squads, { id: `sq-${f.id}-${n}`, nodeId: at, pokemonIds: free.map((p: Raw) => p.id), movedTurn: null, challengedTurn: null, voyage: null }]
+      out.nextSquadId = n + 1
+    }
+    return out
+  })
+  const log = (Array.isArray(raw.log) ? raw.log : []).flatMap((e: Raw) => {
+    if (e.type !== 'command-accepted' && e.type !== 'command-rejected') return [e]
+    const c = e.command as Raw
+    if (c?.type === 'move-army') return []
+    if (c?.type === 'challenge-gym' || c?.type === 'challenge-boss') return [{ ...e, command: { ...c, squadId: 'army' } }]
+    return [e]
+  })
+  return { ...raw, schemaVersion: 13, factions, log }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
@@ -326,6 +363,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
       if (raw.schemaVersion === 9) raw = migrateV9(raw, content)
       if (raw.schemaVersion === 10) raw = migrateV10(raw, content)
       if (raw.schemaVersion === 11) raw = migrateV11(raw, content)
+      if (raw.schemaVersion === 12) raw = migrateV12(raw, content)
       text = JSON.stringify(raw)
     }
   } catch {

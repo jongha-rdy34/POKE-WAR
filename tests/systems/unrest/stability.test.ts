@@ -59,7 +59,7 @@ describe('U-1 stability per faction × region', () => {
   })
 
   it('a squad stationed on an occupied node eases its decay to 2; the better of ability and garrison wins', () => {
-    const squad = (s: GameState, id: string, node: string): GameState => ({ ...s, factions: s.factions.map(f => (f.id === id ? { ...f, squads: [{ id: `sq-${id}-1`, nodeId: node, pokemonIds: [f.pokemon[0]!.id], movedTurn: null, voyage: null }] } : f)) })
+    const squad = (s: GameState, id: string, node: string): GameState => ({ ...s, factions: s.factions.map(f => (f.id === id ? { ...f, squads: [{ id: `sq-${id}-1`, nodeId: node, pokemonIds: [f.pokemon[0]!.id], movedTurn: null, challengedTurn: null, voyage: null }] } : f)) })
     const red = syncStabilityRegions(give(game(), 'new-bark-town', 'kanto'), pack)
     const g = squad(red, 'kanto', 'new-bark-town')
     expect(monthlyDelta(g, fac(g, 'kanto'), pack).johto).toBe(-U.monthly.garrisonedDecay + U.monthly.peaceful)
@@ -127,7 +127,7 @@ describe('U-2 / U-3 rebels', () => {
     const node = s.rebellions[0]!.nodeId
     const neighbour = s.nodes.find(n => n.owner === 'kanto' && pack.regions.flatMap(r => r.edges).some(e => (e.from === node && e.to === n.id) || (e.to === node && e.from === n.id)))!.id
     const army: PokemonInstance[] = Array.from({ length: 6 }, (_, i) => makePokemon(`k${i}`, 'machamp', 90, pack))
-    s = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? recordDex({ ...f, pokemon: army, squads: [{ id: 'sq-kanto-1', nodeId: neighbour, pokemonIds: army.map(p => p.id), movedTurn: null, voyage: null }], nextSquadId: 2 }, ['machamp']) : f)) }
+    s = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? recordDex({ ...f, pokemon: army, squads: [{ id: 'sq-kanto-1', nodeId: neighbour, pokemonIds: army.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }], nextSquadId: 2 }, ['machamp']) : f)) }
     const units = recommendFormation(army.map(p => ({ pokemonId: p.id, species: p.species })), 'attacker', 'war', pack)
     const cmd = { type: 'invade' as const, faction: 'kanto', squadId: 'sq-kanto-1', target: node, tactic: 'aggressive' as const, units }
     expect(commandBlocker(s, cmd, pack)).toBeNull()

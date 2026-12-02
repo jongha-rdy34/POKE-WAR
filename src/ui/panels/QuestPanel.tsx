@@ -41,12 +41,14 @@ export function QuestPanel({ content, game, faction, onChallenge }: { content: C
       {faction.quest.done && <p role="status">퀘스트 완료!</p>}
       {faction.quest.items.length > 0 && <p>지닌 아이템: {faction.quest.items.map(i => ITEM_KO[i] ?? i).join(', ')}</p>}
       {bosses.map(({ boss, nodeId }) => {
-        const blocker = commandBlocker(game, { type: 'challenge-boss', faction: faction.id, bossId: boss.id, tactic: 'aggressive', units: probe }, content)
+        // R4: a squad standing on the boss node challenges it.
+        const squad = faction.squads.find(q => q.nodeId === nodeId && !q.voyage)
+        const blocker = squad ? commandBlocker(game, { type: 'challenge-boss', faction: faction.id, bossId: boss.id, squadId: squad.id, tactic: 'aggressive', units: probe.filter(u => squad.pokemonIds.includes(u.pokemonId)) }, content) : '부대가 보스 거점에 있어야 합니다'
         const why = `why-boss-${boss.id}`
         return (
           <p key={boss.id}>
             <button type="button" className="danger" disabled={blocker !== null} aria-describedby={blocker ? why : undefined}
-              onClick={() => onChallenge({ kind: 'boss', bossId: boss.id })}>
+              onClick={() => squad && onChallenge({ kind: 'boss', bossId: boss.id, squadId: squad.id })}>
               특수 보스 {boss.name} 도전 ({content.nodeIndex[nodeId]?.node.name})
             </button>{' '}
             <Reason id={why} reason={blocker} />

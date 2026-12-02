@@ -42,8 +42,8 @@ function beatBosses(s0: GameState): GameState {
     const open = availableBosses(s, me(s).id, pack)
     if (!open.length) break
     const { boss, nodeId } = open[0]!
-    s = patchMe({ ...s, turn: s.turn + 1 }, f => ({ ...f, armyNodeId: nodeId }))
-    const cmd = { type: 'challenge-boss' as const, faction: me(s).id, bossId: boss.id, tactic: 'aggressive' as const, units: team(s) }
+    s = patchMe({ ...s, turn: s.turn + 1 }, f => ({ ...f, squads: [{ id: 'sq-b', nodeId, pokemonIds: f.pokemon.map(p => p.id).slice(0, 10), movedTurn: null, challengedTurn: null, voyage: null }] }))
+    const cmd = { type: 'challenge-boss' as const, faction: me(s).id, bossId: boss.id, squadId: 'sq-b', tactic: 'aggressive' as const, units: team(s) }
     expect(commandBlocker(s, cmd, pack)).toBeNull()
     const r = challengeBossWithLogs(s, cmd, pack)
     expect(r.logs[0]!.result.winner).toBe('attacker')
@@ -56,7 +56,7 @@ const completed = (s: GameState) => s.log.find(e => e.type === 'quest-completed'
 function storm(s0: GameState, node: string): GameState {
   const from = adjacentNodes(node, pack).find(n => s0.nodes.find(x => x.id === n)?.owner === me(s0).id && !s0.rebellions.some(r => r.nodeId === n))!
   const ids = me(s0).pokemon.filter(p => p.species === 'tyranitar').map(p => p.id)
-  let s = patchMe({ ...s0, turn: s0.turn }, f => ({ ...f, squads: [{ id: 'sq-x', nodeId: from, pokemonIds: ids, movedTurn: null, voyage: null }], nextSquadId: Math.max(f.nextSquadId, 2) }))
+  let s = patchMe({ ...s0, turn: s0.turn }, f => ({ ...f, squads: [{ id: 'sq-x', nodeId: from, pokemonIds: ids, movedTurn: null, challengedTurn: null, voyage: null }], nextSquadId: Math.max(f.nextSquadId, 2) }))
   const units = recommendFormation(ids.map(id => ({ pokemonId: id, species: 'tyranitar' })), 'attacker', 'war', pack)
   const cmd = { type: 'invade' as const, faction: me(s).id, squadId: 'sq-x', target: node, tactic: 'aggressive' as const, units }
   expect(commandBlocker(s, cmd, pack)).toBeNull()
@@ -241,7 +241,7 @@ describe('Codex review #2 regressions', () => {
     raw.schemaVersion = 11
     for (const f of raw.factions) if (f.quest) { delete f.quest.hideouts; f.quest.hideoutsSpawned = f.id === 'kanto' }
     const loaded = loadGame(JSON.stringify(raw), pack)
-    expect(loaded.schemaVersion).toBe(12)
+    expect(loaded.schemaVersion).toBe(13)
     expect(me(loaded).quest!.hideouts.map(h => h.state).sort()).toEqual(['active', 'cleared'])
   })
 })

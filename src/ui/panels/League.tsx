@@ -31,7 +31,10 @@ export function League({ content, game, faction, onChallenge }: Props) {
         <tbody>
           {league.gyms.map(g => {
             const team = gymTeam(g, faction.badges, faction.trainerId, content.balance)
-            const reason = validateGym(game, { type: 'challenge-gym', faction: faction.id, gymId: g.id, tactic: 'aggressive', units: probe }, content)
+            // R4: squads standing on the gym node challenge it (each once a month).
+            const here = faction.squads.filter(q => q.nodeId === g.nodeId && !q.voyage)
+            const tries = here.map(q => ({ q, reason: validateGym(game, { type: 'challenge-gym', faction: faction.id, gymId: g.id, squadId: q.id, tactic: 'aggressive', units: probe.filter(u => q.pokemonIds.includes(u.pokemonId)) }, content) }))
+            const reason = here.length ? (tries.find(t => t.reason === null) ? null : tries[0]!.reason) : '부대가 체육관 거점에 있어야 합니다'
             const beaten = faction.league.gymsBeaten.includes(g.id)
             return (
               <tr key={g.id}>
@@ -41,8 +44,10 @@ export function League({ content, game, faction, onChallenge }: Props) {
                 <td>
                   {beaten ? <span className="tag capital">배지</span> : (
                     <>
-                      <button type="button" className="small" disabled={reason !== null} aria-describedby={reason ? `why-gym-${g.id}` : undefined}
-                        aria-label={`${content.nodeIndex[g.nodeId]?.node.name ?? g.id} 체육관 도전`} onClick={() => onChallenge({ kind: 'gym', gymId: g.id })}>도전</button>
+                      {tries.map(({ q, reason: r }, k) => (
+                        <button key={q.id} type="button" className="small" disabled={r !== null}
+                          aria-label={`${content.nodeIndex[g.nodeId]?.node.name ?? g.id} 체육관 도전 (부대 ${k + 1})`} onClick={() => onChallenge({ kind: 'gym', gymId: g.id, squadId: q.id })}>도전{here.length > 1 ? ` ${k + 1}` : ''}</button>
+                      ))}
                       <Reason id={`why-gym-${g.id}`} reason={reason} />
                     </>
                   )}

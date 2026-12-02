@@ -20,7 +20,7 @@ import { canBattle } from '../roster/recovery.ts'
 import { factionModifiers } from '../trainers/abilities.ts'
 import { rebellionAt, suppressAt } from '../unrest/rebels.ts'
 import { uprisingActive } from '../unrest/uprising.ts'
-import { factionOf, findSquad, ownerOf, patchFaction, patchSquad, removeSquad, sail, seaNeighbours, squadReady } from './squads.ts'
+import { factionOf, findSquad, ownerOf, patchSquad, removeSquad, sail, seaNeighbours, squadReady } from './squads.ts'
 
 type Invade = Extract<Command, { type: 'invade' }>
 
@@ -178,14 +178,7 @@ export function captureNode(state: GameState, faction: FactionId, squadId: strin
   s = patchSquad(s, faction, squadId, x => ({ ...x, nodeId: node, voyage: null }))
   // Storming an own hideout: ownership does not change, so nobody's squads are broken up (Codex I1).
   if (from === faction) return s
-  if (from) {
-    for (const sq of factionOf(s, from).squads.filter(x => x.nodeId === node && !x.voyage)) s = removeSquad(s, from, sq.id, true)
-    const loser = factionOf(s, from)
-    if (loser.armyNodeId === node) {
-      const fallback = ownerOf(s, loser.homeNodeId) === from ? loser.homeNodeId : s.nodes.find(n => n.owner === from)?.id
-      if (fallback) s = patchFaction(s, from, x => ({ ...x, armyNodeId: fallback }))
-    }
-  }
+  if (from) for (const sq of factionOf(s, from).squads.filter(x => x.nodeId === node && !x.voyage)) s = removeSquad(s, from, sq.id, true)
   return { ...s, log: [...s.log, { turn: s.turn, type: 'node-captured', faction, nodeId: node, from }] }
 }
 

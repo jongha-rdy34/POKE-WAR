@@ -12,7 +12,6 @@ import { advanceQuests, challengeBoss, initialQuest } from './trainers/quests.ts
 import { checkRebels } from './unrest/rebels.ts'
 import { updateStability } from './unrest/stability.ts'
 import { checkUprisings } from './unrest/uprising.ts'
-import { moveArmy } from './league/army.ts'
 import { challengeGym, challengeLeague } from './league/challenge.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
 import { collectIncome, payUpkeep } from './economy/income.ts'
@@ -46,7 +45,6 @@ export const COMMAND_HANDLERS: CommandHandlers = {
   'use-rare-candy': useRareCandy,
   'mock-battle': mockBattle,
   'upgrade-node': upgradeNode,
-  'move-army': moveArmy,
   'challenge-gym': challengeGym,
   'challenge-league': challengeLeague,
   'form-squad': formSquad,
@@ -61,7 +59,19 @@ export const COMMAND_HANDLERS: CommandHandlers = {
 export function newGame(opts: NewGameOptions, content: ContentPack): GameState {
   const created = createGame(opts, content)
   const withQuests = { ...created, factions: created.factions.map(f => ({ ...f, quest: initialQuest(f.trainerId, content) })) }
-  return generateEncounters(grantStarters(withQuests, opts, content), content, 0)
+  return generateEncounters(defaultSquads(grantStarters(withQuests, opts, content)), content, 0)
+}
+
+/** SPEC-delta-playtest1 R4: every faction starts with one squad (its starter) at its start node — the old main party. */
+function defaultSquads(state: GameState): GameState {
+  return {
+    ...state,
+    factions: state.factions.map(f => (f.squads.length || !f.pokemon.length ? f : {
+      ...f,
+      squads: [{ id: `sq-${f.id}-${f.nextSquadId}`, nodeId: f.homeNodeId, pokemonIds: f.pokemon.slice(0, 1).map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }],
+      nextSquadId: f.nextSquadId + 1,
+    })),
+  }
 }
 
 /** Ends the month with every system active. */

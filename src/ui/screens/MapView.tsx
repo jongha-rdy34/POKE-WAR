@@ -5,7 +5,6 @@ import { commandBlocker } from '../../systems/index.ts'
 import { Reason } from '../components/Reason.tsx'
 import { Buildings } from '../panels/Buildings.tsx'
 import { Encounters } from '../modals/Encounter.tsx'
-import { adjacentNodes } from '../../systems/league/army.ts'
 import { League } from '../panels/League.tsx'
 import { GameOver } from '../panels/GameOver.tsx'
 import { News } from '../panels/News.tsx'
@@ -78,9 +77,6 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
                   <span className="node-name">{node.name}</span>
                   {node.capital && <span className="tag capital">수도</span>}
                   {node.port && <span className="tag port">항구</span>}
-                  {game.factions.filter(f => f.armyNodeId === node.id).map(f => (
-                    <span key={f.id} className="tag army">본대: {trainerName(f.trainerId)}</span>
-                  ))}
                   {game.rebellions.filter(r => r.nodeId === node.id).map(r => (
                     <span key={r.id} className="tag rebels">{r.kind === 'rebels' || r.kind === 'hideout' ? `${content.rebels.find(g => g.id === r.group)?.name ?? r.group}${r.kind === 'hideout' ? ' 아지트' : ''}` : r.kind === 'great-uprising' ? '대봉기' : '소봉기'}{r.legend ? `(${content.species[r.legend]?.name.ko})` : ''} {r.units.length}마리</span>
                   ))}
@@ -89,11 +85,6 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
                       부대: {regionName(f.id)} {s.pokemonIds.length}마리
                     </span>
                   ))}
-                  {player && player.armyMovedTurn !== game.turn && adjacentNodes(player.armyNodeId, content).includes(node.id) && ownerOf(node.id) === player.id && (
-                    <button type="button" className="small" aria-label={`본대를 ${node.name}(으)로 이동`} onClick={() => onCommand({ type: 'move-army', faction: player.id, to: node.id })}>
-                      본대 이동
-                    </button>
-                  )}
                   <span className="owner">소유: {regionName(ownerOf(node.id))}</span>
                   <span className="owner">Lv{game.nodes.find(n => n.id === node.id)?.level ?? 1} · 조우 {game.nodes.find(n => n.id === node.id)?.level ?? 1}/월</span>
                   {player && ownerOf(node.id) === player.id && (() => {

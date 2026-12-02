@@ -15,7 +15,11 @@ import { advanceMonth, newGame } from '../../src/systems/index.ts'
 
 const pack = parseContentPack(readContentDir('content'))
 const A = pack.balance.ai
-const start = (): GameState => newGame({ seed: 8, playerRegion: 'hoenn', playerTrainer: 'brendan', gender: 'male', length: 36, starterChoice: 'treecko' }, pack)
+/** A new game without the default squads (these tests replace the pokemon and place squads themselves). */
+const start = (): GameState => {
+  const s = newGame({ seed: 8, playerRegion: 'hoenn', playerTrainer: 'brendan', gender: 'male', length: 36, starterChoice: 'treecko' }, pack)
+  return { ...s, factions: s.factions.map(f => ({ ...f, squads: [], nextSquadId: 1 })) }
+}
 const ctx = (faction = 'johto'): AiContext => ({ content: pack, faction, budget: { left: 0 } })
 const fac = (s: GameState, id: string) => s.factions.find(f => f.id === id)!
 const patch = (s: GameState, id: string, fn: (f: Faction) => Faction): GameState => ({ ...s, factions: s.factions.map(f => (f.id === id ? fn(f) : f)) })
@@ -93,11 +97,14 @@ describe('AI-5 power', () => {
 })
 
 describe('AI-6 league', () => {
-  it('challenges an adjacent gym only above the threshold and never while gyms cool down', () => {
+  it('a squad on an open gym challenges it only above the threshold and never while gyms cool down; the league squad walks to a gym', () => {
     let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('t', 'tyranitar', 70, 6) }))
-    const gym = pack.leagues.johto!.gyms.find(g => g.unlockBadges === 0 && g.nodeId === fac(s, 'johto').armyNodeId) ?? pack.leagues.johto!.gyms[0]!
-    s = patch(s, 'johto', f => ({ ...f, armyNodeId: gym.nodeId }))
-    expect(league(s, ctx()).some(c => c.key === `gym:${gym.id}`)).toBe(true)
+    const gym = pack.leagues.johto!.gyms.find(g => g.unlockBadges === 0)!
+    const home = fac(s, 'johto').homeNodeId
+    s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-a', nodeId: home, pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }] }))
+    expect(league(s, ctx()).some(c => c.key.startsWith('league-move:sq-a:'))).toBe(gym.nodeId !== home)
+    s = patch(s, 'johto', f => ({ ...f, squads: [{ ...f.squads[0]!, nodeId: gym.nodeId }] }))
+    expect(league(s, ctx()).some(c => c.key === `gym:${gym.id}:sq-a`)).toBe(true)
     const benched = withLog({ ...s, turn: 3 }, [2, 3].map(turn => ({ turn, type: 'league-challenge-failed' as const, faction: 'johto', stage: `gym:${gym.id}`, penalty: 0 })))
     expect(league(benched, ctx()).some(c => c.key.startsWith('gym:'))).toBe(false)
     const weak = patch(s, 'johto', f => ({ ...f, badges: 7, pokemon: army('r', 'rattata', 5, 6) }))
@@ -114,11 +121,11 @@ describe('AI-7 military', () => {
   })
 
   it('CR1: the invasion prediction uses public scouting only — the defenders\' current HP does not change it', () => {
-    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 60), league: { ...f.league, eliteFourCleared: true } }))
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 60), league: { ...f.league, eliteFourCleared: true, champion: true } }))
     const target = 'cherrygrove-city'
     s = { ...s, nodes: s.nodes.map(n => (n.id === target ? { ...n, owner: 'kanto' } : n)) }
-    s = patch(s, 'kanto', f => ({ ...f, pokemon: [...f.pokemon, ...army('k', 'snorlax', 60, 6)], squads: [{ id: 'sq-k', nodeId: target, pokemonIds: Array.from({ length: 6 }, (_, i) => `k${i}`), movedTurn: null, voyage: null }] }))
-    s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-j', nodeId: 'new-bark-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, voyage: null }] }))
+    s = patch(s, 'kanto', f => ({ ...f, pokemon: [...f.pokemon, ...army('k', 'snorlax', 60, 6)], squads: [{ id: 'sq-k', nodeId: target, pokemonIds: Array.from({ length: 6 }, (_, i) => `k${i}`), movedTurn: null, challengedTurn: null, voyage: null }] }))
+    s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-j', nodeId: 'new-bark-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }] }))
     const pick = (st: GameState) => military(st, ctx()).filter(c => c.key.includes(':invade:')).map(c => [c.key, c.utility])
     const hurt = patch(s, 'kanto', f => ({ ...f, pokemon: f.pokemon.map(p => (p.id.startsWith('k') ? { ...p, hp: 1 } : p)) }))
     expect(pick(s).length).toBeGreaterThan(0)
@@ -126,10 +133,10 @@ describe('AI-7 military', () => {
   })
 
   it('truce (integration): a strong AI squad next to another faction\'s node does not invade it while an uprising stands', () => {
-    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 90), league: { ...f.league, eliteFourCleared: true } }))
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 90), league: { ...f.league, eliteFourCleared: true, champion: true } }))
     const target = 'cherrygrove-city'
     s = { ...s, nodes: s.nodes.map(n => (n.id === target ? { ...n, owner: 'kanto' } : n)) }
-    s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-j', nodeId: 'new-bark-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, voyage: null }] }))
+    s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-j', nodeId: 'new-bark-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }] }))
     const quiet = playAiTurn(s, pack, { league: false })
     expect(quiet.log.some(e => e.type === 'invasion' && e.nodeId === target)).toBe(true)
     const truce = { ...s, nodes: s.nodes.map(n => (n.id === 'mahogany-town' ? { ...n, owner: null } : n)), rebellions: [{ id: 'u', kind: 'uprising' as const, group: 'wild', nodeId: 'mahogany-town', against: 'johto', units: [{ species: 'rattata', level: 5 }], legend: null }] }
@@ -154,12 +161,14 @@ describe('AI-7 military', () => {
 })
 
 describe('AI-8 quest', () => {
-  it('a beatable boss next to the army is challenged; too strong a boss is left alone', () => {
+  it('a beatable boss with a squad on its node is challenged; too strong a boss is left alone', () => {
     let s = patch(start(), 'johto', f => ({ ...f, trainerId: 'ethan', quest: { id: 'silver-champion', step: 1, done: false, bossesDefeated: [], items: [], hideouts: [] }, league: { ...f.league, champion: true } }))
     const node = 'new-bark-town'
-    s = patch(s, 'johto', f => ({ ...f, armyNodeId: node, pokemon: army('m', 'mewtwo', 100, 1).concat(army('t', 'tyranitar', 100, 5)) }))
-    expect(quest(s, ctx()).some(c => c.key === 'quest:boss:red')).toBe(true)
-    const weak = patch(s, 'johto', f => ({ ...f, pokemon: army('r', 'rattata', 20, 6) }))
+    const strongMons = army('m', 'mewtwo', 100, 1).concat(army('t', 'tyranitar', 100, 5))
+    s = patch(s, 'johto', f => ({ ...f, pokemon: strongMons, squads: [{ id: 'sq-q', nodeId: node, pokemonIds: strongMons.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }] }))
+    expect(quest(s, ctx()).some(c => c.key === 'quest:boss:red:sq-q')).toBe(true)
+    const weakMons = army('r', 'rattata', 20, 6)
+    const weak = patch(s, 'johto', f => ({ ...f, pokemon: weakMons, squads: [{ ...f.squads[0]!, pokemonIds: weakMons.map(p => p.id) }] }))
     expect(quest(weak, ctx()).some(c => c.key.startsWith('quest:'))).toBe(false)
   })
 })
@@ -179,7 +188,7 @@ describe('whole games', () => {
   }, 60_000)
 
   it('smoke: a player who does nothing is attacked by a strong AI neighbour', () => {
-    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 70, 20), league: { ...f.league, eliteFourCleared: true } }))
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 70, 20), league: { ...f.league, eliteFourCleared: true, champion: true } }))
     for (let i = 0; i < 12 && !s.log.some(e => e.type === 'invasion' && e.defender === 'hoenn'); i++) s = advanceMonth(playAiTurn(s, pack), pack)
     expect(s.log.some(e => e.type === 'invasion' && e.faction !== 'hoenn' && e.defender === 'hoenn')).toBe(true)
   }, 60_000)

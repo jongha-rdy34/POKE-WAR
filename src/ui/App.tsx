@@ -34,10 +34,11 @@ export function App() {
       ) : ui.screen === 'pre-battle' ? (
         <PreBattle content={content} game={ui.game} kind={purposeKind(ui.purpose)} {...battleTexts(ui.purpose, ui.game, content)}
           {...(ui.error ? { error: ui.error } : {})}
-          {...(ui.purpose.kind === 'invasion' ? {
+          {...('squadId' in ui.purpose ? {
+            // Invasions, gyms and bosses fight with the members of the chosen squad (R4).
             candidates: ui.game.factions.find(f => f.controller === 'player')!.squads.find(s => s.id === (ui.purpose as { squadId: string }).squadId)?.pokemonIds ?? [],
-            aside: <Scouting content={content} game={ui.game} target={ui.purpose.target} />,
           } : {})}
+          {...(ui.purpose.kind === 'invasion' ? { aside: <Scouting content={content} game={ui.game} target={ui.purpose.target} /> } : {})}
           onStart={(units, tactic) => dispatch({ type: 'start-battle', units, tactic })}
           onCancel={() => dispatch({ type: 'back-to-map' })} />
       ) : ui.screen === 'battle' ? (

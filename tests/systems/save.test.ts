@@ -40,7 +40,6 @@ describe('loadGame (review I2: semantic save validation)', () => {
     const s = played()
     expect(loadErr(edit(s, r => { kanto(r).pokemon[0]!.species = 'missingno' }))).toMatch(/unknown species "missingno"/)
     expect(loadErr(edit(s, r => { kanto(r).homeNodeId = 'atlantis' }))).toMatch(/unknown home node/)
-    expect(loadErr(edit(s, r => { kanto(r).armyNodeId = 'atlantis' }))).toMatch(/unknown army node/)
     expect(loadErr(edit(s, r => { kanto(r).trainerId = 'nobody' }))).toMatch(/unknown trainer/)
     expect(loadErr(edit(s, r => { kanto(r).buildings = { casino: 1 } }))).toMatch(/unknown building "casino"/)
     expect(loadErr(edit(s, r => { kanto(r).buildings = { 'berry-farm': 99 } }))).toMatch(/above max/)
@@ -139,11 +138,13 @@ describe('loadGame (review I2: semantic save validation)', () => {
     const migrated = loadGame(v5, pack)
     // Captured pokemon got their encounter's gender, which a v5 save no longer knows: only the
     // rest must match, and the filled genders must be valid and deterministic.
-    // Stability history is not in a v5 save either: it restarts from the default values.
-    const strip = (g: GameState) => ({ ...g, factions: g.factions.map(f => ({ ...f, stability: {}, pokemon: f.pokemon.map(p => ({ ...p, gender: null })) })) })
+    // Stability history is not in a v5 save either: it restarts from the default values. A v5 save
+    // has no squads; v12 → v13 forms one where the main party stood (R4).
+    const strip = (g: GameState) => ({ ...g, factions: g.factions.map(f => ({ ...f, stability: {}, squads: [], nextSquadId: 0, pokemon: f.pokemon.map(p => ({ ...p, gender: null })) })) })
     expect(strip(migrated)).toEqual(strip(s))
     expect(migrated.encounters).toEqual(s.encounters)
     expect(saveIssues(migrated, pack)).toEqual([])
+    for (const f of migrated.factions) expect(f.squads.length).toBeGreaterThan(0)
     expect(loadGame(v5, pack)).toEqual(migrated)
   })
 

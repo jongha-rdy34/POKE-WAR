@@ -24,7 +24,7 @@ import type { BattleLog, BattleSetup } from '../battle/types.ts'
 import { topLevel } from '../conquest/invade.ts'
 import { addResources } from '../economy/income.ts'
 import { buildingLevel } from '../economy/buildings.ts'
-import { adjacentNodes } from '../league/army.ts'
+import { markChallenge, squadChallengeProblem } from '../conquest/squads.ts'
 import { resolveTeam, spreadLevels } from '../league/teams.ts'
 import { addPokemon } from '../roster/pokemon.ts'
 import { abilityValue, factionModifiers } from './abilities.ts'
@@ -199,12 +199,9 @@ export function advanceQuests(state: GameState, content: ContentPack): GameState
 }
 
 export function validateBoss(state: GameState, cmd: ChallengeBoss, content: ContentPack): string | null {
-  const f = factionOf(state, cmd.faction)
   const target = availableBosses(state, cmd.faction, content).find(b => b.boss.id === cmd.bossId)
   if (!target) return `boss "${cmd.bossId}" is not available`
-  if (f.armyNodeId !== target.nodeId && !adjacentNodes(f.armyNodeId, content).includes(target.nodeId)) return 'the army must be at the boss node or next to it'
-  if (f.league.lastChallengeTurn === state.turn) return 'already challenged this month'
-  return validateDeploy(state, cmd.faction, cmd.units, 'league', content)
+  return squadChallengeProblem(state, cmd.faction, cmd.squadId, target.nodeId, `boss:${cmd.bossId}`, cmd.units) ?? validateDeploy(state, cmd.faction, cmd.units, 'league', content)
 }
 
 /** The special boss battle as the faction can know it in advance (AI prediction; fixed public seed). */
@@ -223,7 +220,7 @@ export function bossSetup(state: GameState, faction: FactionId, bossId: string, 
 export function challengeBossWithLogs(state: GameState, cmd: ChallengeBoss, content: ContentPack): { state: GameState; logs: BattleLog[] } {
   const boss = content.bosses.find(b => b.id === cmd.bossId)!
   const f = factionOf(state, cmd.faction)
-  let s = patch(state, cmd.faction, x => ({ ...x, league: { ...x.league, lastChallengeTurn: state.turn } }))
+  let s = markChallenge(state, cmd.faction, cmd.squadId, `boss:${boss.id}`)
   const team = resolveTeam(boss.team, s.rng, f.starterSpecies)
   s = { ...s, rng: team.rng }
   const levels = spreadLevels(content.balance.quests.bossLevels, team.species.length)

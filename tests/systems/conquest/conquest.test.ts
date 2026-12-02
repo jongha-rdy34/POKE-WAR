@@ -14,7 +14,11 @@ import { loadGame } from '../../../src/systems/save.ts'
 
 const pack = parseContentPack(readContentDir('content'))
 const C = pack.balance.conquest
-const fresh = (): GameState => newGame({ seed: 21, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
+/** A new game without the default squads (R4), so these tests build their own squads from scratch. */
+const fresh = (): GameState => {
+  const s = newGame({ seed: 21, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
+  return { ...s, factions: s.factions.map(f => ({ ...f, squads: [], nextSquadId: 1 })) }
+}
 const kanto = (s: GameState) => s.factions.find(f => f.id === 'kanto')!
 const johto = (s: GameState) => s.factions.find(f => f.id === 'johto')!
 const owner = (s: GameState, n: string) => s.nodes.find(x => x.id === n)!.owner
@@ -167,7 +171,7 @@ describe('C2 invasions', () => {
   it('stationed squads defend instead of a garrison', () => {
     let s = strong({ e4: true })
     const mons = [makePokemon('j0', 'typhlosion', 40, pack), makePokemon('j1', 'ampharos', 40, pack)]
-    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, pokemon: mons, squads: [{ id: 'sq-johto-1', nodeId: 'new-bark-town', pokemonIds: ['j0', 'j1'], movedTurn: null, voyage: null }] } : f)) }
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, pokemon: mons, squads: [{ id: 'sq-johto-1', nodeId: 'new-bark-town', pokemonIds: ['j0', 'j1'], movedTurn: null, challengedTurn: null, voyage: null }] } : f)) }
     const d = defendersAt(s, 'new-bark-town', pack)
     expect(d.garrison).toEqual([])
     expect(d.stationed.map(o => o.pokemonId).sort()).toEqual(['j0', 'j1'])
@@ -187,7 +191,7 @@ describe('C2 invasions', () => {
     let s = withSquadAt(strong({ e4: true, level: 95 }), 'viridian-city')
     const id = squadId(s)
     const j = [makePokemon('j0', 'pidgey', 5, pack)]
-    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, pokemon: [...f.pokemon, ...j], squads: [{ id: 'sq-johto-1', nodeId: 'new-bark-town', pokemonIds: ['j0'], movedTurn: null, voyage: null }] } : f)) }
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, pokemon: [...f.pokemon, ...j], squads: [{ id: 'sq-johto-1', nodeId: 'new-bark-town', pokemonIds: ['j0'], movedTurn: null, challengedTurn: null, voyage: null }] } : f)) }
     const out = invadeWithLog(s, { type: 'invade', faction: 'kanto', squadId: id, target: 'new-bark-town', tactic: 'aggressive', units: orders(s, ids()) }, pack)
     expect(out.log?.result.winner).toBe('attacker')
     const t = out.state

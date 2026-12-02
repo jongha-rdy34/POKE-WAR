@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('squads: form one, see it on the map and in the news; mock battles are hidden without ?dev=1', async ({ page }) => {
+test('squads: the default squad is listed and on the map; mock battles are hidden without ?dev=1', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await page.goto('/')
@@ -12,12 +12,9 @@ test('squads: form one, see it on the map and in the news; mock battles are hidd
   await expect(page.getByRole('button', { name: '모의 전투' })).toHaveCount(0)
   await expect(page.locator('.resources')).toContainText('도감 2종')
 
-  await page.getByRole('button', { name: '새 부대 편성' }).click()
-  await page.getByRole('checkbox', { name: /파이리/ }).check()
-  await page.getByRole('button', { name: '저장' }).click()
+  // SPEC-delta-playtest1 R4: the starter begins in a default squad at the start node (the old main party).
   await expect(page.locator('.squads > li')).toHaveCount(1)
   await expect(page.locator('.tag.squad.mine')).toContainText('1마리')
-  await expect(page.locator('.news')).toContainText('부대 편성')
 
   // Before the elite four, a neighbouring region cannot be invaded: the reason is shown in Korean.
   const invadeButtons = page.getByRole('button', { name: /침공$/ })

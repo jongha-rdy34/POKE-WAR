@@ -2,20 +2,19 @@
  * AI-8 quests (plan-phase6 A8): the current quest step becomes this month's goal.
  *  - research-lab: upgrade the research lab until the trainer's questResearchLevel (the A7c
  *    diminishing does not apply until then).
- *  - defeat-bosses: when the predicted chance meets the boss threshold (A7b), walk the army to
- *    the boss node and challenge it; while it does not, nothing here (power reinforces instead).
+ *  - defeat-bosses: when the predicted chance meets the boss threshold (A7b), a squad on the boss
+ *    node challenges it and the league squad walks there (R4); while it does not, nothing here (power reinforces instead).
  *  - forced-hideouts: storming is a military candidate tagged with this domain (military.ts).
  *  - elite-four / champion steps: the league domain (league.ts) acts on them.
  */
 import { nextLevelCost, buildingLevel } from '../../systems/economy/buildings.ts'
-import { adjacentNodes } from '../../systems/league/army.ts'
 import { abilityValue } from '../../systems/trainers/abilities.ts'
 import { availableBosses, bossSetup, currentStep } from '../../systems/trainers/quests.ts'
 import { caution, coolingDown, thresholdFor } from '../memory.ts'
 import type { Candidate, Generator } from '../plan.ts'
 import { publicSeed } from '../strength.ts'
 import { bestPlan, ordersFor, pickTeam } from '../team.ts'
-import { factionOf, readyMons, stepToward, tryCommand } from '../util.ts'
+import { factionOf, pathStep, squadReadyMons, tryCommand } from '../util.ts'
 
 export const quest: Generator = (s, ctx) => {
   const content = ctx.content
@@ -31,21 +30,25 @@ export const quest: Generator = (s, ctx) => {
     }
   }
   if (step.type === 'defeat-bosses' && !coolingDown(s, f.id, 'boss', content)) {
-    const ready = readyMons(s, f)
     const threshold = thresholdFor(s, f.id, 'boss', content)
+    const cautious = caution(s, f.id, 'boss', content) > 0
+    const bossSpecies = (b: { team: readonly unknown[] }) => b.team.map(e => (typeof e === 'string' ? e : (e as { species?: string }).species ?? '')).filter(Boolean)
     for (const { boss, nodeId } of availableBosses(s, f.id, content)) {
-      const team = pickTeam(ready, content.balance.battle.grids.league!.maxUnits, boss.team.map(e => (typeof e === 'string' ? e : 'species' in e ? e.species : '')).filter(Boolean), content)
-      if (!team.length) continue
-      const units = ordersFor(team, 'league', content)
-      const plan = bestPlan(t => bossSetup(s, f.id, boss.id, t, units, content), content, publicSeed(s.seed, s.turn, f.id, boss.id), ctx.budget, caution(s, f.id, 'boss', content) > 0)
-      if (plan.p < threshold) continue
-      const near = f.armyNodeId === nodeId || adjacentNodes(f.armyNodeId, content).includes(nodeId)
-      if (near) {
-        out.push({ domain: 'quest', key: `quest:boss:${boss.id}`, utility: 0.6 + 0.35 * plan.p, run: st => tryCommand(st, { type: 'challenge-boss', faction: f.id, bossId: boss.id, tactic: plan.tactic, units }, content) })
-      } else {
-        const to = stepToward(s, content, f.id, f.armyNodeId, nodeId)
-        if (to) out.push({ domain: 'quest', key: `quest:army:${to}`, utility: 0.55, run: st => tryCommand(st, { type: 'move-army', faction: f.id, to }, content) })
+      // R4: a squad standing on the boss node challenges it; the league squad walks there.
+      const plan = (squadId: string) => {
+        const team = pickTeam(squadReadyMons(s, f, squadId), content.balance.battle.grids.league!.maxUnits, bossSpecies(boss), content)
+        const units = ordersFor(team, 'league', content)
+        return units.length ? { units, ...bestPlan(t => bossSetup(s, f.id, boss.id, t, units, content), content, publicSeed(s.seed, s.turn, f.id, squadId, boss.id), ctx.budget, cautious) } : null
       }
+      for (const sq of f.squads.filter(q => !q.voyage && q.nodeId === nodeId && q.challengedTurn !== s.turn)) {
+        const pl = plan(sq.id)
+        if (pl && pl.p >= threshold) out.push({ domain: 'quest', key: `quest:boss:${boss.id}:${sq.id}`, utility: 0.6 + 0.35 * pl.p, run: st => tryCommand(st, { type: 'challenge-boss', faction: f.id, bossId: boss.id, squadId: sq.id, tactic: pl.tactic, units: pl.units }, content) })
+      }
+      const lead = f.squads[0]
+      if (!lead || lead.voyage || lead.movedTurn === s.turn || lead.nodeId === nodeId) continue
+      const pl = plan(lead.id)
+      const to = pl && pl.p >= threshold ? pathStep(s, content, f.id, lead.nodeId, nodeId) : null
+      if (to) out.push({ domain: 'quest', key: `quest:move:${lead.id}:${to}`, utility: 0.55, run: st => tryCommand(st, { type: 'move-squad', faction: f.id, squadId: lead.id, to }, content) })
     }
   }
   return out

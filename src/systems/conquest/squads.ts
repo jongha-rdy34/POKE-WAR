@@ -6,7 +6,7 @@
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { CommandHandler } from '../../core/commands.ts'
-import type { Command, Faction, FactionId, GameState, NodeId, Squad } from '../../core/types.ts'
+import type { Command, DeployOrder, Faction, FactionId, GameState, NodeId, Squad } from '../../core/types.ts'
 import { adjacentNodes } from '../league/army.ts'
 
 export function squadCap(f: Faction, content: ContentPack): number {
@@ -71,7 +71,7 @@ export const formSquad: CommandHandler<Form> = {
     const f = factionOf(state, cmd.faction)
     const id = `sq-${f.id}-${f.nextSquadId}`
     const nodeId = musterNode(state, f)!
-    const squad: Squad = { id, nodeId, pokemonIds: [...cmd.pokemonIds], movedTurn: null, voyage: null }
+    const squad: Squad = { id, nodeId, pokemonIds: [...cmd.pokemonIds], movedTurn: null, challengedTurn: null, voyage: null }
     const s = patchFaction(state, f.id, x => ({ ...x, squads: [...x.squads, squad], nextSquadId: x.nextSquadId + 1 }))
     return { ...s, log: [...s.log, { turn: s.turn, type: 'squad-formed', faction: f.id, squadId: id, nodeId }] }
   },
@@ -151,4 +151,31 @@ export function sail(state: GameState, faction: FactionId, squadId: string, to: 
   const voyage = { to, arriveTurn, tactic: orders?.tactic ?? 'aggressive', units: orders?.units ?? [] }
   const s = patchSquad(state, faction, squadId, x => ({ ...x, movedTurn: state.turn, voyage }))
   return { ...s, log: [...s.log, { turn: s.turn, type: 'squad-sailed', faction, squadId, from: sq.nodeId, to, arriveTurn }] }
+}
+
+/**
+ * SPEC-delta-playtest1 R4: a gym or special boss is challenged by a squad standing on its node —
+ * once a month per squad, and each gym / boss once a month per faction (`key`); the team is up to
+ * six of that squad's members.
+ */
+export function squadChallengeProblem(state: GameState, faction: string, squadId: string, nodeId: string, key: string, units: readonly DeployOrder[] | null): string | null {
+  const f = state.factions.find(x => x.id === faction)!
+  const sq = f.squads.find(q => q.id === squadId)
+  if (!sq) return `unknown squad "${squadId}"`
+  if (sq.voyage) return 'the squad is at sea'
+  if (sq.nodeId !== nodeId) return 'a squad must stand on that node'
+  if (sq.challengedTurn === state.turn) return 'the squad already challenged this month'
+  if (f.league.tries[key] === state.turn) return 'already challenged there this month'
+  const outside = units?.find(u => !sq.pokemonIds.includes(u.pokemonId))
+  if (outside) return `pokemon "${outside.pokemonId}" is not in the squad`
+  return null
+}
+
+/** Records a squad challenge (squad and per-faction key, R4). */
+export function markChallenge(state: GameState, faction: string, squadId: string, key: string): GameState {
+  return patchFaction(state, faction, f => ({
+    ...f,
+    squads: f.squads.map(q => (q.id === squadId ? { ...q, challengedTurn: state.turn } : q)),
+    league: { ...f.league, tries: { ...f.league.tries, [key]: state.turn } },
+  }))
 }

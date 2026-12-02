@@ -17,50 +17,65 @@ const order = (mons: PokemonInstance[]): DeployOrder[] => mons.slice(0, 6).map((
 const strong = () => Array.from({ length: 6 }, (_, i) => makePokemon(`s${i}`, 'mewtwo', 100, pack))
 const weak = () => [makePokemon('w0', 'magikarp', 2, pack)]
 
-describe('L2: army (본대) position and movement', () => {
-  it('starts at the trainer start node; capital stays the region capital', () => {
-    expect(kanto(red()).armyNodeId).toBe('pallet-town')
-    expect(kanto(red()).homeNodeId).toBe('pallet-town')
-  })
-
-  it('moves one adjacent owned node per month (in-region water routes count)', () => {
-    let s = red()
+describe('L2 / R4: the default squad replaces the main party', () => {
+  it('a new game starts with one squad holding the starter at the trainer start node', () => {
+    const f = kanto(red())
+    expect(f.squads).toHaveLength(1)
+    expect(f.squads[0]).toMatchObject({ nodeId: 'pallet-town', pokemonIds: [f.pokemon[0]!.id], challengedTurn: null })
+    expect(f.homeNodeId).toBe('pallet-town')
     expect(adjacentNodes('pallet-town', pack).sort()).toEqual(['cinnabar-island', 'viridian-city'])
-    s = issueCommand(s, { type: 'move-army', faction: 'kanto', to: 'viridian-city' }, pack)
-    expect(kanto(s).armyNodeId).toBe('viridian-city')
-    expect(reason(issueCommand(s, { type: 'move-army', faction: 'kanto', to: 'pewter-city' }, pack))).toMatch(/already moved/)
-    expect(reason(issueCommand(red(), { type: 'move-army', faction: 'kanto', to: 'pewter-city' }, pack))).toMatch(/adjacent/)
-    const lost = { ...red(), nodes: red().nodes.map(n => (n.id === 'viridian-city' ? { ...n, owner: 'johto' } : n)) }
-    expect(reason(issueCommand(lost, { type: 'move-army', faction: 'kanto', to: 'viridian-city' }, pack))).toMatch(/own territory/)
   })
 })
 
-describe('L3: gym challenge', () => {
-  const at = (s: GameState, node: string) => patchKanto(s, { armyNodeId: node })
+/** Kanto's squads: `spots` lists [squadId, node] with all pokemon split between them in order. */
+function squadsAt(s: GameState, ...spots: [string, string][]): GameState {
+  const mons = kanto(s).pokemon
+  const per = Math.ceil(mons.length / spots.length)
+  return patchKanto(s, { squads: spots.map(([id, node], i) => ({ id, nodeId: node, pokemonIds: mons.slice(i * per, (i + 1) * per).map(p => p.id).slice(0, 10), movedTurn: null, challengedTurn: null, voyage: null })), nextSquadId: 10 })
+}
+const gym = (gymId: string, squadId: string, s: GameState) => ({ type: 'challenge-gym' as const, faction: 'kanto', gymId, squadId, tactic: 'aggressive' as const, units: order(kanto(s).pokemon.filter(p => kanto(s).squads.find(q => q.id === squadId)!.pokemonIds.includes(p.id))) })
 
-  it('only at the army node or an adjacent node, once a month', () => {
-    const s = patchKanto(red(), { pokemon: strong() })
-    expect(reason(issueCommand(s, { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: order(kanto(s).pokemon) }, pack))).toMatch(/army/)
-    const near = at(s, 'viridian-city') // pewter is adjacent
-    const won = issueCommand(near, { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: order(kanto(near).pokemon) }, pack)
+describe('L3 / R4: gym challenge by a squad on the gym node', () => {
+  it('needs a squad standing on the gym node (adjacent is not enough)', () => {
+    const s = squadsAt(patchKanto(red(), { pokemon: strong() }), ['a', 'viridian-city'])
+    expect(reason(issueCommand(s, gym('pewter', 'a', s), pack))).toMatch(/stand on that node/)
+    const there = squadsAt(s, ['a', 'pewter-city'])
+    const won = issueCommand(there, gym('pewter', 'a', there), pack)
     expect(kanto(won).badges).toBe(1)
     expect(kanto(won).league.gymsBeaten).toEqual(['pewter'])
-    expect(won.log.some(e => e.type === 'gym-cleared')).toBe(true)
-    const again = issueCommand(at(won, 'cerulean-city'), { type: 'challenge-gym', faction: 'kanto', gymId: 'cerulean', tactic: 'aggressive', units: order(kanto(won).pokemon) }, pack)
-    expect(reason(again)).toMatch(/already challenged this month/)
+    expect(kanto(won).squads[0]!.challengedTurn).toBe(won.turn)
+  })
+
+  it('two squads challenge two different gyms the same month; the same squad or the same gym only once a month', () => {
+    const mons = [...strong(), ...Array.from({ length: 6 }, (_, i) => makePokemon(`t${i}`, 'mewtwo', 100, pack))]
+    let s = squadsAt(patchKanto(red(), { pokemon: mons }), ['a', 'pewter-city'], ['b', 'cerulean-city'])
+    s = issueCommand(s, gym('pewter', 'a', s), pack)
+    s = issueCommand(s, gym('cerulean', 'b', s), pack)
+    expect(kanto(s).league.gymsBeaten.sort()).toEqual(['cerulean', 'pewter'])
+    // The same gym is tried once per faction a month, whichever squad.
+    let t = squadsAt(patchKanto(red(), { pokemon: [...weak(), makePokemon('w1', 'magikarp', 2, pack)] }), ['a', 'pewter-city'], ['b', 'pewter-city'])
+    t = issueCommand(t, gym('pewter', 'a', t), pack)
+    expect(reason(issueCommand(t, gym('pewter', 'b', t), pack))).toMatch(/already challenged there this month/)
+    expect(reason(issueCommand(t, gym('pewter', 'a', t), pack))).toMatch(/squad already challenged/)
+  })
+
+  it('the team must come from that squad', () => {
+    const s = squadsAt(patchKanto(red(), { pokemon: [...strong(), ...weak()] }), ['a', 'pewter-city'], ['b', 'viridian-city'])
+    const other = kanto(s).squads[1]!.pokemonIds[0]!
+    expect(reason(issueCommand(s, { ...gym('pewter', 'a', s), units: [{ pokemonId: other, role: 'assault', cell: { x: 1, y: 0 } }] }, pack))).toMatch(/not in the squad/)
   })
 
   it('Viridian is closed before 7 badges; beaten gyms cannot be repeated', () => {
-    const s = patchKanto(red(), { pokemon: strong() })
-    expect(reason(issueCommand(s, { type: 'challenge-gym', faction: 'kanto', gymId: 'viridian', tactic: 'aggressive', units: order(kanto(s).pokemon) }, pack))).toMatch(/7 badges/)
-    const beaten = patchKanto(at(s, 'viridian-city'), { league: { ...kanto(s).league, gymsBeaten: ['pewter'] }, badges: 1 })
-    expect(reason(issueCommand(beaten, { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: order(kanto(beaten).pokemon) }, pack))).toMatch(/already beaten/)
+    const s = squadsAt(patchKanto(red(), { pokemon: strong() }), ['a', 'viridian-city'])
+    expect(reason(issueCommand(s, gym('viridian', 'a', s), pack))).toMatch(/7 badges/)
+    const beaten = squadsAt(patchKanto(s, { league: { ...kanto(s).league, gymsBeaten: ['pewter'] }, badges: 1 }), ['a', 'pewter-city'])
+    expect(reason(issueCommand(beaten, gym('pewter', 'a', beaten), pack))).toMatch(/already beaten/)
   })
 
   it('a loss costs balance.league.failPenaltyPokedollar of pokedollars and keeps HP damage', () => {
-    const s = patchKanto(at(red(), 'viridian-city'), { pokemon: weak() })
+    const s = squadsAt(patchKanto(red(), { pokemon: weak() }), ['a', 'pewter-city'])
     const before = kanto(s).resources.pokedollar!
-    const { state, logs } = challengeGymWithLogs(s, { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: order(kanto(s).pokemon) }, pack)
+    const { state, logs } = challengeGymWithLogs(s, gym('pewter', 'a', s), pack)
     expect(logs).toHaveLength(1)
     expect(logs[0]!.kind).toBe('league')
     expect(kanto(state).badges).toBe(0)
@@ -71,19 +86,21 @@ describe('L3: gym challenge', () => {
   it('Brendan: no penalty on a gym loss, and the normal-type gym (Petalburg) clears without a battle', () => {
     let s = newGame({ seed: 5, playerRegion: 'hoenn', playerTrainer: 'brendan', gender: 'male', length: 36, starterChoice: 'mudkip' }, pack)
     const hoenn = (st: GameState) => st.factions.find(f => f.id === 'hoenn')!
-    s = { ...s, factions: s.factions.map(f => (f.id === 'hoenn' ? { ...f, armyNodeId: 'littleroot-town' } : f)) }
-    const { state, logs } = challengeGymWithLogs(s, { type: 'challenge-gym', faction: 'hoenn', gymId: 'petalburg', tactic: 'aggressive', units: order(hoenn(s).pokemon) }, pack)
+    const place = (st: GameState, node: string, pokemon = hoenn(st).pokemon) => ({ ...st, factions: st.factions.map(f => (f.id === 'hoenn' ? { ...f, pokemon, squads: [{ ...f.squads[0]!, nodeId: node, pokemonIds: pokemon.map(p => p.id) }] } : f)) })
+    s = place(s, 'petalburg-city')
+    const sq = hoenn(s).squads[0]!.id
+    const { state, logs } = challengeGymWithLogs(s, { type: 'challenge-gym', faction: 'hoenn', gymId: 'petalburg', squadId: sq, tactic: 'aggressive', units: [] }, pack)
     expect(logs).toHaveLength(0)
     expect(hoenn(state).badges).toBe(1)
-    const lossAt = { ...s, factions: s.factions.map(f => (f.id === 'hoenn' ? { ...f, armyNodeId: 'rustboro-city', pokemon: weak() } : f)) }
+    const lossAt = place(s, 'rustboro-city', weak())
     const before = hoenn(lossAt).resources.pokedollar
-    const lost = challengeGymWithLogs(lossAt, { type: 'challenge-gym', faction: 'hoenn', gymId: 'rustboro', tactic: 'aggressive', units: order(hoenn(lossAt).pokemon) }, pack).state
+    const lost = challengeGymWithLogs(lossAt, { type: 'challenge-gym', faction: 'hoenn', gymId: 'rustboro', squadId: sq, tactic: 'aggressive', units: order(hoenn(lossAt).pokemon) }, pack).state
     expect(hoenn(lost).resources.pokedollar).toBe(before)
   })
 
   it('badges raise the roster cap', () => {
-    const s = patchKanto(at(red(), 'viridian-city'), { pokemon: strong() })
-    const won = issueCommand(s, { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: order(kanto(s).pokemon) }, pack)
+    const s = squadsAt(patchKanto(red(), { pokemon: strong() }), ['a', 'pewter-city'])
+    const won = issueCommand(s, gym('pewter', 'a', s), pack)
     expect(kanto(won).badges).toBe(kanto(s).badges + 1)
   })
 })

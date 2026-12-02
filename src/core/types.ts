@@ -34,10 +34,6 @@ export interface Faction {
   buildings: Record<string, number>
   /** League badges (0–8). Set by the league module (phase 4). */
   badges: number
-  /** Node where the trainer's main party (본대) stands (SPEC-start-and-league §2). */
-  armyNodeId: NodeId
-  /** Turn the army last moved (one move per month), or null. */
-  armyMovedTurn: number | null
   /** Starter species the trainer picked (champion counter-picks it), or null. */
   starterSpecies: string | null
   league: LeagueProgress
@@ -108,6 +104,8 @@ export interface Squad {
   pokemonIds: string[]
   /** Turn it last moved or fought (once a month), or null. */
   movedTurn: number | null
+  /** Turn it last challenged a gym or special boss (once a month, SPEC-delta-playtest1 R4), or null. */
+  challengedTurn: number | null
   /** At sea between regions: lands at `to` on `arriveTurn`; invades with these orders if `to` is not ours. */
   voyage: Voyage | null
 }
@@ -130,8 +128,10 @@ export interface GameResult {
 
 export interface LeagueProgress {
   gymsBeaten: string[]
-  /** Turn of the last gym/league challenge (one per month), or null. */
+  /** Turn of the last elite four / champion challenge (one per month), or null. */
   lastChallengeTurn: number | null
+  /** Last turn each gym ("gym:<id>") or special boss ("boss:<id>") was challenged (once per faction a month, R4). */
+  tries: Record<string, number>
   /** Most elite four members beaten in one run. */
   eliteFourBest: number
   /** Passed the elite four: may invade other regions. */
@@ -238,8 +238,8 @@ export type Command =
   | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
   | { type: 'evolve'; faction: FactionId; pokemonId: string; into: string }
   | { type: 'upgrade-node'; faction: FactionId; nodeId: NodeId }
-  | { type: 'move-army'; faction: FactionId; to: NodeId }
-  | { type: 'challenge-gym'; faction: FactionId; gymId: string; tactic: BattleTactic; units: DeployOrder[] }
+  /** A squad standing on the gym node challenges it with up to six of its members (R4). */
+  | { type: 'challenge-gym'; faction: FactionId; gymId: string; squadId: string; tactic: BattleTactic; units: DeployOrder[] }
   | { type: 'challenge-league'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[] }
   | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string }
   | { type: 'form-squad'; faction: FactionId; pokemonIds: string[] }
@@ -247,7 +247,7 @@ export type Command =
   | { type: 'disband-squad'; faction: FactionId; squadId: string }
   | { type: 'move-squad'; faction: FactionId; squadId: string; to: NodeId }
   | { type: 'invade'; faction: FactionId; squadId: string; target: NodeId; tactic: BattleTactic; units: DeployOrder[] }
-  | { type: 'challenge-boss'; faction: FactionId; bossId: string; tactic: BattleTactic; units: DeployOrder[] }
+  | { type: 'challenge-boss'; faction: FactionId; bossId: string; squadId: string; tactic: BattleTactic; units: DeployOrder[] }
   /** Dev/demo: fight a sample army drawn from the faction's own encounter tables (T19). */
   | { type: 'mock-battle'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[]; enemyLevel?: number }
 

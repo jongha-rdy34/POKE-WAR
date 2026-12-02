@@ -3,7 +3,7 @@ import { createRng, pick, type RngState } from './rng.ts'
 import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
 
 /** Bumped once per phase while in development (4 = phase 4: node levels, league, conquest). */
-export const SCHEMA_VERSION = 12
+export const SCHEMA_VERSION = 13
 
 export interface NewGameOptions {
   seed: number
@@ -25,12 +25,11 @@ export class GameSetupError extends Error {
 
 const GENDERS: readonly Gender[] = ['male', 'female']
 
-function armyAt(node: string): Pick<Faction, 'armyNodeId' | 'armyMovedTurn' | 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'capitalLostTurn' | 'defeated' | 'dex' | 'quest'> {
+/** Fresh league / squad state. The default squad is formed at `startNode` once the starter joins (systems/index.ts newGame). */
+function armyAt(_startNode: string): Pick<Faction, 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'capitalLostTurn' | 'defeated' | 'dex' | 'quest'> {
   return {
-    armyNodeId: node,
-    armyMovedTurn: null,
     starterSpecies: null,
-    league: { gymsBeaten: [], lastChallengeTurn: null, eliteFourBest: 0, eliteFourCleared: false, champion: false },
+    league: { gymsBeaten: [], lastChallengeTurn: null, tries: {}, eliteFourBest: 0, eliteFourCleared: false, champion: false },
     squads: [],
     nextSquadId: 1,
     capitalLostTurn: null,

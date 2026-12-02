@@ -22,9 +22,9 @@ const order = (s: GameState): DeployOrder[] => me(s).pokemon.map((p, i) => ({ po
 
 describe('R-1 abilities from balance.trainers', () => {
   it('Red: +5 pokeballs per gym, a rare candy per elite four member, a legendary bird as champion', () => {
-    let s = patchMe(strong(g('kanto', 'red', 'charmander')), f => ({ ...f, armyNodeId: 'viridian-city' }))
+    let s = patchMe(strong(g('kanto', 'red', 'charmander')), f => ({ ...f, squads: [{ ...f.squads[0]!, nodeId: 'pewter-city', pokemonIds: f.pokemon.map(p => p.id) }] }))
     const balls = me(s).resources.pokeballs!
-    const won = challengeGymWithLogs(s, { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: order(s) }, pack).state
+    const won = challengeGymWithLogs(s, { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', squadId: me(s).squads[0]!.id, tactic: 'aggressive', units: order(s) }, pack).state
     expect(me(won).resources.pokeballs).toBe(balls + pack.balance.league.gymReward.pokeballs! + T.red!.gymRewardPokeballs!)
     s = patchMe(strong(g('kanto', 'red', 'charmander')), f => ({ ...f, badges: 8, league: { ...f.league, gymsBeaten: pack.leagues.kanto!.gyms.map(x => x.id) } }))
     const candy = me(s).resources['rare-candy'] ?? 0
@@ -73,7 +73,7 @@ describe('forced hideouts can be stormed by their owner', () => {
     const node = 'celadon-city'
     const neighbour = pack.regions.flatMap(r => r.edges).find(e => e.from === node || e.to === node)!
     const from = neighbour.from === node ? neighbour.to : neighbour.from
-    s = patchMe(s, f => ({ ...f, squads: [{ id: 'sq-kanto-1', nodeId: from, pokemonIds: f.pokemon.filter(p => p.species === 'tyranitar').map(p => p.id), movedTurn: null, voyage: null }], nextSquadId: 2 }))
+    s = patchMe(s, f => ({ ...f, squads: [{ id: 'sq-kanto-1', nodeId: from, pokemonIds: f.pokemon.filter(p => p.species === 'tyranitar').map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }], nextSquadId: 2 }))
     const cmd = { type: 'invade' as const, faction: 'kanto', squadId: 'sq-kanto-1', target: node, tactic: 'aggressive' as const, units: order(s).filter(o => o.pokemonId.startsWith('s')).map((o, i) => ({ ...o, cell: { x: 2, y: i } })) }
     expect(commandBlocker(s, cmd, pack)).toBeNull()
     s = issueCommand(s, cmd, pack)

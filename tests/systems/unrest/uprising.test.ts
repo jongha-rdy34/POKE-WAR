@@ -28,7 +28,7 @@ function squadNextTo(s0: GameState, target: string): GameState {
   return {
     ...s0,
     nodes: s0.nodes.map(n => (n.id === near ? { ...n, owner: 'kanto' } : n)),
-    factions: s0.factions.map(f => (f.id === 'kanto' ? recordDex({ ...f, pokemon: mons, squads: [{ id: 'sq-kanto-1', nodeId: near, pokemonIds: mons.map(p => p.id), movedTurn: null, voyage: null }], nextSquadId: 2 }, ['tyranitar']) : f)),
+    factions: s0.factions.map(f => (f.id === 'kanto' ? recordDex({ ...f, pokemon: mons, squads: [{ id: 'sq-kanto-1', nodeId: near, pokemonIds: mons.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }], nextSquadId: 2 }, ['tyranitar']) : f)),
   }
 }
 const invade = (s: GameState, target: string) => {
