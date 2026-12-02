@@ -8,10 +8,12 @@ const pack = miniPack()
 const start = () => newGame({ seed: 4, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
 
 describe('AI basics (mini pack)', () => {
-  it('resolves every AI encounter and leaves the player alone', () => {
-    const s = playAiTurn(start(), pack)
-    expect(s.encounters.filter(e => e.faction === 'johto')).toHaveLength(0)
-    expect(s.encounters.filter(e => e.faction === 'kanto').length).toBeGreaterThan(0)
+  it('tries AI encounters (unwanted ones expire without a command) and leaves the player alone', () => {
+    const before = start()
+    const s = playAiTurn(before, pack)
+    expect(s.log.some(e => (e.type === 'capture-succeeded' || e.type === 'capture-failed') && e.faction === 'johto')).toBe(true)
+    expect(s.log.some(e => e.type === 'command-accepted' && e.command.type === 'skip-encounter')).toBe(false)
+    expect(s.encounters.filter(e => e.faction === 'kanto')).toEqual(before.encounters.filter(e => e.faction === 'kanto'))
   })
 
   it('economy spends at most its money share and takes at most maxDomainShare of the slots', () => {

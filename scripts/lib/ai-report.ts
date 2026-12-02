@@ -3,7 +3,8 @@
  * per trainer — action share per domain, longest losing streak per battle class, how often a
  * streak of three or more happened, building investment shares; per game — invasions, first
  * invasion month, quests completed, garrison ratio, rebels / uprisings started vs put down,
- * winner. Failure flags (A7d): a domain above 60% of a trainer's actions, or 3+ losing streaks
+ * winner. Failure flags (A7d): a domain above 60% of a trainer's decisions (the planner's unit;
+ * the command distribution is reported beside it, CR2), or 3+ losing streaks
  * in more than a fifth of that trainer's games.
  */
 import type { ContentPack } from '../../src/content/load.ts'
@@ -17,7 +18,10 @@ export interface FactionMetrics {
   faction: string
   trainer: string
   actions: number
+  /** Share of planned decisions per domain (the planner's unit). */
   domains: Record<string, number>
+  /** Share of the Commands those decisions issued per domain (CR2). */
+  commandDomains: Record<string, number>
   longestStreak: Record<BattleClass, number>
   /** Separate runs of 3+ losses in a row (any class; league counted per battle). */
   streaks3: number
@@ -77,6 +81,10 @@ export function gameMetrics(seed: number, state: GameState, trace: readonly Trac
       trainer: f.trainerId,
       actions: mine.length,
       domains: Object.fromEntries(DOMAINS.map(d => [d, mine.length ? mine.filter(t => t.domain === d).length / mine.length : 0])),
+      commandDomains: (() => {
+        const total = mine.reduce((a, t) => a + t.commands, 0)
+        return Object.fromEntries(DOMAINS.map(d => [d, total ? mine.filter(t => t.domain === d).reduce((a, t) => a + t.commands, 0) / total : 0]))
+      })(),
       longestStreak: longest,
       streaks3,
       buildings: Object.fromEntries(Object.entries(buildings).map(([k, v]) => [k, v / Math.max(1, builds.length)])),
@@ -112,21 +120,24 @@ export function printReport(games: GameMetrics[]): { failures: string[] } {
   const trainers = [...new Set(all.map(f => f.trainer))].sort()
   const failures: string[] = []
   console.log(`\nAI report · ${games.length} games · months ${games.map(g => g.months).join(',')}`)
-  console.log('A7d action share by domain, losing streaks, building investment (per trainer):')
+  console.log('A7d share by domain as decisions / commands (CR2: the decision is the budget and A7d unit; command shares are shown for reference — one capture and one invasion are each one command), losing streaks, building investment (per trainer):')
   const rows: Record<string, Record<string, string>> = {}
   for (const t of trainers) {
     const fs = all.filter(f => f.trainer === t)
     const share = Object.fromEntries(DOMAINS.map(d => [d, avg(fs.map(f => f.domains[d]!))]))
+    const cmdShare = Object.fromEntries(DOMAINS.map(d => [d, avg(fs.map(f => f.commandDomains[d]!))]))
     const streakGames = fs.filter(f => f.streaks3 > 0).length
     const topBuilding = Object.entries(fs.reduce<Record<string, number>>((acc, f) => { for (const [k, v] of Object.entries(f.buildings)) acc[k] = (acc[k] ?? 0) + v / fs.length; return acc }, {})).sort((a, b) => b[1] - a[1])[0]
     rows[t] = {
       games: String(fs.length),
-      ...Object.fromEntries(DOMAINS.map(d => [d, pct(share[d]!)])),
+      ...Object.fromEntries(DOMAINS.map(d => [d, `${pct(share[d]!)} / ${pct(cmdShare[d]!)}`])),
       'max streak g/l/b/w': CLASSES.map(c => Math.max(0, ...fs.map(f => f.longestStreak[c]))).join('/'),
       '3+ streak games': `${streakGames}/${fs.length}`,
       'top building': topBuilding ? `${topBuilding[0]} ${pct(topBuilding[1])}` : '-',
     }
-    for (const d of DOMAINS) if (share[d]! > 0.6) failures.push(`${t}: ${d} ${pct(share[d]!)} of actions (> 60%)`)
+    for (const d of DOMAINS) {
+      if (share[d]! > 0.6) failures.push(`${t}: ${d} ${pct(share[d]!)} of decisions (> 60%)`)
+    }
     if (streakGames / fs.length > 0.2) failures.push(`${t}: 3+ losing streaks in ${streakGames}/${fs.length} games`)
   }
   console.table(rows)

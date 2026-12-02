@@ -2,7 +2,7 @@
  * AI-5 power: captures, roster turnover at the cap, rare candy, evolutions.
  *  - Captures: try an encounter when it adds value (potential base stats × level) and a ball is
  *    spare; at the roster cap, release the weakest benched pokemon only for a clearly better
- *    guaranteed catch (a failed roll would lose both). Others are skipped.
+ *    guaranteed catch (a failed roll would lose both). Others are left to expire.
  *  - Rare candy: raise the lowest of the top six (the core team) — batched, one action.
  *  - Evolution: stone / trade evolutions that raise base stats, biggest gain first (one action).
  *  - While reinforcing (a class cooling down after a losing streak, A7b, or no battle for
@@ -38,8 +38,11 @@ function captures(s: GameState, faction: string, content: ContentPack): GameStat
         next = released && tryCommand(released, { type: 'attempt-capture', faction, encounterId: enc.id }, content)
       }
     }
-    st = next ?? tryCommand(st, { type: 'skip-encounter', faction, encounterId: enc.id }, content) ?? st
-    acted = true
+    // Unwanted encounters are left to expire at the next draw (no skip command needed).
+    if (next) {
+      st = next
+      acted = true
+    }
   }
   return acted ? st : null
 }

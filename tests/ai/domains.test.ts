@@ -64,6 +64,13 @@ describe('AI-4 economy (A7c diminishing)', () => {
     expect(quest(lab, ctx('kanto')).find(c => c.key === 'quest:research-lab')?.utility).toBe(0.85)
   })
 
+  it('CR3: A7c applies to the training ground even while reinforcing', () => {
+    let s = patch({ ...start(), turn: 6 }, 'johto', f => ({ ...f, badges: 3, resources: { ...f.resources, pokedollar: 100000 } }))
+    const fresh = economy(s, ctx()).find(c => c.key === 'build:training-ground')!.utility
+    s = withLog(s, [{ turn: 5, type: 'building-upgraded', faction: 'johto', building: 'training-ground', level: 1 }])
+    expect(economy(s, ctx()).find(c => c.key === 'build:training-ground')!.utility).toBeLessThan(fresh)
+  })
+
   it('while reinforcing (no battle for stallMonths) the training ground is the top economy pick', () => {
     const s = patch({ ...start(), turn: 6 }, 'johto', f => ({ ...f, badges: 3, resources: { ...f.resources, pokedollar: 100000 } }))
     const best = economy(s, ctx()).sort((a, b) => b.utility - a.utility)[0]!
@@ -81,7 +88,7 @@ describe('AI-5 power', () => {
     const after = cap0.run(s)!
     expect(fac(after, 'johto').pokemon.some(p => p.species === 'dratini')).toBe(true)
     expect(fac(after, 'johto').pokemon).toHaveLength(cap)
-    expect(after.encounters.filter(e => e.faction === 'johto')).toEqual([]) // pidgey skipped
+    expect(after.encounters.filter(e => e.faction === 'johto').map(e => e.id)).toEqual(['e2']) // pidgey left to expire
   })
 })
 
@@ -104,6 +111,30 @@ describe('AI-7 military', () => {
     for (let i = 0; i < 8 && !s.log.some(e => e.type === 'invasion' && e.faction === 'johto'); i++) s = advanceMonth(playAiTurn(s, pack, { league: false }), pack)
     expect(fac(s, 'johto').squads.length).toBeGreaterThan(0)
     expect(s.nodes.some(n => n.regionId !== 'johto' && n.owner === 'johto')).toBe(true)
+  })
+
+  it('CR1: the invasion prediction uses public scouting only — the defenders\' current HP does not change it', () => {
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 60), league: { ...f.league, eliteFourCleared: true } }))
+    const target = 'cherrygrove-city'
+    s = { ...s, nodes: s.nodes.map(n => (n.id === target ? { ...n, owner: 'kanto' } : n)) }
+    s = patch(s, 'kanto', f => ({ ...f, pokemon: [...f.pokemon, ...army('k', 'snorlax', 60, 6)], squads: [{ id: 'sq-k', nodeId: target, pokemonIds: Array.from({ length: 6 }, (_, i) => `k${i}`), movedTurn: null, voyage: null }] }))
+    s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-j', nodeId: 'new-bark-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, voyage: null }] }))
+    const pick = (st: GameState) => military(st, ctx()).filter(c => c.key.includes(':invade:')).map(c => [c.key, c.utility])
+    const hurt = patch(s, 'kanto', f => ({ ...f, pokemon: f.pokemon.map(p => (p.id.startsWith('k') ? { ...p, hp: 1 } : p)) }))
+    expect(pick(s).length).toBeGreaterThan(0)
+    expect(pick(hurt)).toEqual(pick(s))
+  })
+
+  it('truce (integration): a strong AI squad next to another faction\'s node does not invade it while an uprising stands', () => {
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 90), league: { ...f.league, eliteFourCleared: true } }))
+    const target = 'cherrygrove-city'
+    s = { ...s, nodes: s.nodes.map(n => (n.id === target ? { ...n, owner: 'kanto' } : n)) }
+    s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-j', nodeId: 'new-bark-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, voyage: null }] }))
+    const quiet = playAiTurn(s, pack, { league: false })
+    expect(quiet.log.some(e => e.type === 'invasion' && e.nodeId === target)).toBe(true)
+    const truce = { ...s, nodes: s.nodes.map(n => (n.id === 'mahogany-town' ? { ...n, owner: null } : n)), rebellions: [{ id: 'u', kind: 'uprising' as const, group: 'wild', nodeId: 'mahogany-town', against: 'johto', units: [{ species: 'rattata', level: 5 }], legend: null }] }
+    const after = playAiTurn(truce, pack, { league: false })
+    expect(after.log.some(e => e.type === 'invasion' && e.nodeId === target)).toBe(false)
   })
 
   it('nothing to fight before the elite four (own region intact, no rebels): no candidates', () => {

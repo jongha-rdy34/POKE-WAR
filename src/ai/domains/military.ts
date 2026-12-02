@@ -4,7 +4,7 @@
  *  - Organize: the first squad is the strike squad (best ready pokemon); further squads take the
  *    next best, at least three each, up to the squad cap. Only when something can be fought.
  *  - Each squad: invade the adjacent target with the best value × predicted win chance (team
- *    picked against the scouted defenders, best tactic, A5), when the chance meets the war
+ *    picked against the scouted defenders — public data only, full HP (CR1, A9) — best tactic, A5), when the chance meets the war
  *    threshold and wars are not cooling down (A7b). Values: own capital 1.0, hideout against us
  *    0.95 (quest), own-region node 0.85, rebels against us 0.85, uprising 0.8 (great 0.9),
  *    enemy capital 0.7, other nodes 0.5; boss region nodes +0.15 when a quest boss lies there.
@@ -16,7 +16,7 @@
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Faction, GameState, NodeId, Squad } from '../../core/types.ts'
-import { defendersAt, invasionSetup } from '../../systems/conquest/invade.ts'
+import { scoutDefenders, scoutedInvasionSetup } from '../../systems/conquest/invade.ts'
 import { seaNeighbours, squadCap } from '../../systems/conquest/squads.ts'
 import { ownUnits } from '../../systems/battle/deploy.ts'
 import { commandBlocker } from '../../systems/index.ts'
@@ -135,13 +135,12 @@ function squadCandidates(s: GameState, f: Faction, sq: Squad, guardRegion: strin
     const { value, domain } = targetValue(s, f, target, content)
     if (value <= 0 || cooling) continue
     if (guardRegion && content.nodeIndex[target]!.regionId !== guardRegion) continue
-    const def = defendersAt(s, target, content)
-    const enemy = def.garrison.length ? def.garrison.map(g => g.species) : def.stationed.map(o => factionOf(s, def.faction!).pokemon.find(p => p.id === o.pokemonId)!.species)
+    const enemy = scoutDefenders(s, target, content).members.map(m => m.species)
     const team = pickTeam(mons, content.balance.battle.grids.war!.maxUnits, enemy, content)
     const units = ordersFor(team, 'war', content)
     const probe = { type: 'invade' as const, faction: f.id, squadId: sq.id, target, tactic: 'aggressive' as const, units }
     if (commandBlocker(s, probe, content) !== null) continue
-    const plan = bestPlan(t => invasionSetup(s, f.id, target, t, ownUnits(s, f.id, units), content), content, publicSeed(s.seed, s.turn, f.id, sq.id, target), ctx.budget, caution(s, f.id, 'war', content) > 0)
+    const plan = bestPlan(t => scoutedInvasionSetup(s, f.id, target, t, ownUnits(s, f.id, units), content), content, publicSeed(s.seed, s.turn, f.id, sq.id, target), ctx.budget, caution(s, f.id, 'war', content) > 0)
     if (plan.p < threshold) continue
     out.push({
       domain, key: `sq:${sq.id}:invade:${target}`, utility: 0.3 + 0.6 * value * plan.p,
@@ -154,10 +153,9 @@ function squadCandidates(s: GameState, f: Faction, sq: Squad, guardRegion: strin
   const capitalLost = ownerOf(s, capital) !== f.id
   // Goals: value × this squad's estimated chance there (so weak squads do not chase strong forces), minus distance.
   const chance = (goal: NodeId) => {
-    const def = defendersAt(s, goal, content)
-    const enemy = def.garrison.length ? def.garrison.map(g => g.species) : def.stationed.map(o => factionOf(s, def.faction!).pokemon.find(p => p.id === o.pokemonId)!.species)
+    const enemy = scoutDefenders(s, goal, content).members.map(m => m.species)
     const units = ordersFor(pickTeam(mons, content.balance.battle.grids.war!.maxUnits, enemy, content), 'war', content)
-    return estimateBattle(invasionSetup(s, f.id, goal, 'aggressive', ownUnits(s, f.id, units), content), content).p
+    return estimateBattle(scoutedInvasionSetup(s, f.id, goal, 'aggressive', ownUnits(s, f.id, units), content), content).p
   }
   const goals = frontier(s, f, sq.nodeId, content)
     .map(g => ({ ...g, value: capitalLost && g.goal === capital ? 1.2 : targetValue(s, f, g.goal, content).value }))

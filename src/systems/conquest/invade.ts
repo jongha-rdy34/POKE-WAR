@@ -134,6 +134,27 @@ export function invasionSetup(state: GameState, faction: FactionId, target: Node
   }
 }
 
+/** A defender as anyone can scout it (C4): species, level and placement — never its current HP. */
+export interface ScoutedDefender { species: string; level: number }
+
+/** Public scouting view of `node` (UI panel and AI share it; plan-phase7 CR1 / A9). */
+export function scoutDefenders(state: GameState, node: NodeId, content: ContentPack): { faction: FactionId | null; members: ScoutedDefender[]; stationed: boolean } {
+  const d = defendersAt(state, node, content)
+  if (!d.stationed.length) return { faction: d.faction, members: d.garrison.map(g => ({ species: g.species, level: g.level })), stationed: false }
+  const owner = factionOf(state, d.faction!)
+  return { faction: d.faction, members: d.stationed.map(o => owner.pokemon.find(p => p.id === o.pokemonId)!).map(p => ({ species: p.species, level: p.level })), stationed: true }
+}
+
+/**
+ * The invasion battle as the attacker can know it in advance (AI prediction, CR1): the scouted
+ * defenders at full HP in their recommended formation; the attacker's own units as they are.
+ */
+export function scoutedInvasionSetup(state: GameState, faction: FactionId, target: NodeId, tactic: Tactic, attackers: BattleSetup['attacker']['units'], content: ContentPack): BattleSetup {
+  const real = invasionSetup(state, faction, target, tactic, attackers, content)
+  const scout = scoutDefenders(state, target, content)
+  return { ...real, defender: { ...real.defender, units: npcUnits(scout.members, 'defender', 'war', `scout-${target}`, content).map((u, i) => ({ ...u, cell: real.defender.units[i]?.cell ?? u.cell, role: real.defender.units[i]?.role ?? u.role })) } }
+}
+
 /** Fights for `target` with a squad standing next to it; applies the outcome. */
 export function resolveInvasion(state: GameState, faction: FactionId, squadId: string, target: NodeId, tactic: Tactic, units: readonly DeployOrder[], content: ContentPack): { state: GameState; log: BattleLog | null } {
   const def = defendersAt(state, target, content)

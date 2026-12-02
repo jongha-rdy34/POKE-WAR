@@ -5,7 +5,8 @@
  *  - Needs: berry farm when upkeep outruns berry income; friendly shop when pokeballs run low;
  *    pokemon center when many are injured; defense when an enemy squad stands next to the home
  *    region; training ground and node levels as steady growth — urgent while reinforcing
- *    (losing streak or no battle for stallMonths: the training ground is the way to level up). The research lab is the quest
+ *    (losing streak or no battle for stallMonths): reinforcement raises the training ground's
+ *    priority, but A7c diminishing still applies to it (CR3). The research lab is the quest
  *    domain's job while a quest needs it (A8); otherwise it is a low-priority building.
  */
 import type { ContentPack } from '../../content/load.ts'
@@ -54,9 +55,8 @@ export const economy: Generator = (s, ctx) => {
     const cost = nextLevelCost(f, building, ctx.content)
     if (!cost || f.badges < ctx.content.balance.buildings[building]!.unlockBadges) continue
     const level = buildingLevel(f, building)
-    // While reinforcing, the training ground is how idle pokemon level up: A7c does not slow it then.
-    const dim = reinforce && building === 'training-ground' ? 1 : diminishing(s, f.id, `building:${building}`, ctx.content)
-    const utility = buildingNeed(s, f, building, ctx.content, reinforce) * (1 - 0.08 * level) * dim
+    // A7c applies to every building (CR3); only the quest's research lab is exempt (quest.ts).
+    const utility = buildingNeed(s, f, building, ctx.content, reinforce) * (1 - 0.08 * level) * diminishing(s, f.id, `building:${building}`, ctx.content)
     out.push({
       domain: 'economy', key: `build:${building}`, utility, cost: cost.pokedollar ?? 0,
       run: st => tryCommand(st, { type: 'upgrade-building', faction: f.id, building }, ctx.content),

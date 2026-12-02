@@ -414,3 +414,10 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] AI-9 성향 가중치(`balance.ai.trainerWeights`) + A7a 하한·상한·돈 몫 · A7b 연패 억제(로그 기반, 리그는 전투 단위) · A7c 수확 체감 · A7d `npm run sim -- --seeds 10`
 - [x] 결정 반영: 중열 근접 = assault, 중열 원거리 = hold (`balance.battle.formationRoles`)
 - [x] Checkpoint 6B 보고 후 멈춤
+
+## Phase 7 — `tasks/plan-phase7.md`
+### 7R Codex 리뷰 #3
+- [x] CR1 AI 침공 예측은 정찰과 같은 공개 모델(`scoutDefenders`, `scoutedInvasionSetup`: 종·레벨·배치, HP 만량). 상대 HP 불변 테스트
+- [x] CR2 결정 = 예산·A7d 단위로 명시, trace에 실제 명령 수 기록, 리포트에 명령 분포 병기. 원치 않는 조우는 넘기기 명령 없이 만료
+- [x] CR3 훈련장 체감 면제 제거(연구 시설 퀘스트만 면제), 보강은 우선순위로만
+- [x] AI 휴전 통합 테스트(Codex 변이 생존 지점)

@@ -7,6 +7,9 @@
  *     weighted score, so no domain starves whatever the trainer leans to.
  *  3. The remaining action slots go to the highest score = utility × trainer weight (A7), with no
  *     domain taking more than maxDomainShare of the month's slots.
+ *  Unit (CR2): a candidate is one decision and uses one action slot, whatever number of Commands
+ *  it issues (a capture session tries several encounters). The trace records both; the A7d limits
+ *  apply to decisions and the command distribution is reported beside them.
  *  Money: among the domains that want money this month, each may spend at most its share of the
  *  month-start pokedollars (floor + weighted share of the rest); unspent money stays in the treasury.
  *  After a domain acts its own candidates are regenerated (the others re-validate through their
@@ -38,7 +41,11 @@ export interface AiContext {
 
 export type Generator = (state: GameState, ctx: AiContext) => Candidate[]
 
-export interface TraceEntry { turn: number; faction: FactionId; domain: Domain; key: string; utility: number; phase: 'floor' | 'weighted' }
+/**
+ * One planned decision. The planner's unit is the decision (one action slot); `commands` is how
+ * many Commands it actually issued (a capture session may issue several), reported separately (CR2).
+ */
+export interface TraceEntry { turn: number; faction: FactionId; domain: Domain; key: string; utility: number; phase: 'floor' | 'weighted'; commands: number }
 
 export interface PlanResult { state: GameState; trace: TraceEntry[] }
 
@@ -86,10 +93,15 @@ export function planMonth(state: GameState, ctx: AiContext, generators: Record<D
       if (!affordable(c)) continue
       const next = c.run(s)
       if (!next) continue
+      let commands = 0
+      for (let i = s.log.length; i < next.log.length; i++) {
+        const e = next.log[i]!
+        if (e.type === 'command-accepted' && e.command.faction === ctx.faction) commands++
+      }
       s = next
       spent[d] += c.cost ?? 0
       taken[d]++
-      trace.push({ turn: state.turn, faction: ctx.faction, domain: d, key: c.key, utility: c.utility, phase })
+      trace.push({ turn: state.turn, faction: ctx.faction, domain: d, key: c.key, utility: c.utility, phase, commands })
       // Only the acting domain sees its own effects; the others' candidates re-validate when run.
       queues[d] = options(d)
       return true
