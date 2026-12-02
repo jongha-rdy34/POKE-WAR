@@ -35,6 +35,7 @@ for (const size of [{ width: 1280, height: 720 }, { width: 1366, height: 768 }, 
 
 test('release asks for confirmation; formation cells report selection (review I5, I6)', async ({ page }) => {
   await newGame(page)
+  await page.getByRole('tab', { name: '포켓몬' }).click()
   const rows = page.locator('.roster li')
   const before = await rows.count()
   const first = page.getByRole('button', { name: / 방출$/ }).first()

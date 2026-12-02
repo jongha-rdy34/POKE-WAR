@@ -125,6 +125,9 @@ export const RegionNode = z.object({
   kind: z.enum(['city', 'town', 'route', 'cave', 'landmark', 'island']),
   capital: z.boolean(),
   port: z.boolean(),
+  /** Position on the world map (1000 × 600, self-drawn abstract map; plan-phase7 M1). Optional: missing → auto layout. */
+  x: z.number().min(0).max(1000).optional(),
+  y: z.number().min(0).max(600).optional(),
 })
 export type RegionNode = z.infer<typeof RegionNode>
 

@@ -1,8 +1,10 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import type { NewGameOptions } from '../../core/create-game.ts'
 import type { GameLength, Gender } from '../../core/types.ts'
 import type { SaveSummary, SlotId } from '../../persistence/saves.ts'
+import { RegionMini } from '../map/RegionMini.tsx'
+import { Sprite } from '../map/Sprite.tsx'
 
 interface Props {
   content: ContentPack
@@ -50,6 +52,44 @@ const LENGTHS: { value: GameLength; label: string }[] = [
   { value: 'unlimited', label: '긴 판 (무제한)' },
 ]
 
+/** Big selectable cards (radio inputs underneath for keyboard and screen readers; plan-phase7 M7). */
+function CardChoice<T extends string>(props: {
+  legend: string
+  name: string
+  options: { value: T; label: string; hint?: string; art?: ReactNode }[]
+  value: T | null
+  onChange: (v: T) => void
+  className?: string
+}) {
+  return (
+    <fieldset className={`card-choice ${props.className ?? ''}`}>
+      <legend>{props.legend}</legend>
+      <div className="card-choice-grid">
+        {props.options.map(o => (
+          <label key={o.value} className={`choice-card${props.value === o.value ? ' picked' : ''}`}>
+            <input type="radio" name={props.name} checked={props.value === o.value} onChange={() => props.onChange(o.value)} />
+            {o.art}
+            <span className="choice-label">{o.label}</span>
+            {o.hint && <small>{o.hint}</small>}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+/** Self-drawn trainer emblem (no official artwork): the trainer's initial on a role-coloured badge. */
+function Emblem({ name, villain }: { name: string; villain: boolean }) {
+  return (
+    <svg className="emblem" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill={villain ? '#3b2f4a' : '#c0392b'} stroke="#1d2330" strokeWidth="3" />
+      <path d="M6 32 h52" stroke="#fff" strokeWidth="4" />
+      <circle cx="32" cy="32" r="9" fill="#fff" stroke="#1d2330" strokeWidth="3" />
+      <text x="32" y="22" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">{name.slice(0, 1)}</text>
+    </svg>
+  )
+}
+
 function Choice<T extends string | number>(props: {
   legend: string
   name: string
@@ -88,20 +128,21 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
     <section aria-labelledby={`${id}-title`}>
       {saves && onContinue && onDelete && onImport && <Continue content={content} saves={saves} onContinue={onContinue} onDelete={onDelete} onImport={onImport} />}
       <h2 id={`${id}-title`}>새 게임</h2>
-      <Choice
+      <CardChoice
         legend="1. 지역"
         name={`${id}-region`}
+        className="regions-pick"
         value={region}
         onChange={v => { setRegion(v); setTrainerId(null); setStarter(null) }}
-        options={content.regions.map(r => ({ value: r.id, label: r.name, hint: r.trait.name }))}
+        options={content.regions.map(r => ({ value: r.id, label: r.name, hint: `${r.trait.name} — ${r.trait.description}`, art: <RegionMini content={content} region={r.id} /> }))}
       />
       {region && (
-        <Choice
+        <CardChoice
           legend="2. 트레이너"
           name={`${id}-trainer`}
           value={trainerId}
           onChange={v => { setTrainerId(v); setStarter(null) }}
-          options={trainers.map(t => ({ value: t.id, label: t.names ? `${t.names.male} | ${t.names.female}` : t.name, hint: t.ability.name }))}
+          options={trainers.map(t => ({ value: t.id, label: t.names ? `${t.names.male} | ${t.names.female}` : t.name, hint: `${t.ability.name}: ${t.ability.description}`, art: <Emblem name={t.names?.male ?? t.name} villain={t.role === 'villain'} /> }))}
         />
       )}
       {trainer?.names && (
@@ -114,17 +155,20 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
         />
       )}
       {trainer && trainer.starters.choice.length > 0 && (
-        <Choice
+        <CardChoice
           legend={`스타팅 포켓몬${trainer.starters.fixed.length ? ` (함께: ${trainer.starters.fixed.map(speciesName).join(', ')})` : ''}`}
           name={`${id}-starter`}
+          className="starters-pick"
           value={starter}
           onChange={setStarter}
-          options={trainer.starters.choice.map(sp => ({ value: sp, label: speciesName(sp) }))}
+          options={trainer.starters.choice.map(sp => ({ value: sp, label: speciesName(sp), art: <Sprite species={sp} content={content} size={72} /> }))}
         />
       )}
       {trainer && (trainer.starters.choice.length === 0 || starter) && (
         <>
-          {trainer.starters.choice.length === 0 && <p>시작 포켓몬: {trainer.starters.fixed.map(speciesName).join(', ')}</p>}
+          {trainer.starters.choice.length === 0 && (
+            <p className="fixed-starters">시작 포켓몬: {trainer.starters.fixed.map(sp => <span key={sp}><Sprite species={sp} content={content} size={56} /> {speciesName(sp)}</span>)}</p>
+          )}
           <Choice legend="판 길이" name={`${id}-length`} value={length} onChange={setLength} options={LENGTHS} />
           <label className="seed">
             시드 <input type="number" value={seed} onChange={e => setSeed(Number(e.target.value) >>> 0)} />

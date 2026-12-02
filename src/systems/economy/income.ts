@@ -30,7 +30,8 @@ export function productionFactor(stability: number, balance: Balance): number {
 /** Extra monthly production from buildings (filled in by the buildings module). */
 export type BuildingYield = (faction: Faction, content: ContentPack) => Resources
 
-function factionIncome(state: GameState, faction: Faction, content: ContentPack, buildingYield?: BuildingYield): Resources {
+/** One faction's income this month (also the UI's income preview). */
+export function factionIncome(state: GameState, faction: Faction, content: ContentPack, buildingYield?: BuildingYield): Resources {
   // Sum fractional yields over all owned nodes, then round down once per resource.
   let raw: Resources = {}
   for (const node of state.nodes) {

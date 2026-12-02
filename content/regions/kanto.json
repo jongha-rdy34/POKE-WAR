@@ -13,63 +13,81 @@
       "name": "태초마을",
       "kind": "town",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 430,
+      "y": 460
     },
     {
       "id": "viridian-city",
       "name": "상록시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 425,
+      "y": 375
     },
     {
       "id": "pewter-city",
       "name": "회색시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 430,
+      "y": 250
     },
     {
       "id": "cerulean-city",
       "name": "블루시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 545,
+      "y": 205
     },
     {
       "id": "saffron-city",
       "name": "노랑시티",
       "kind": "city",
       "capital": true,
-      "port": false
+      "port": false,
+      "x": 560,
+      "y": 305
     },
     {
       "id": "celadon-city",
       "name": "무지개시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 465,
+      "y": 285
     },
     {
       "id": "vermilion-city",
       "name": "갈색시티",
       "kind": "city",
       "capital": false,
-      "port": true
+      "port": true,
+      "x": 590,
+      "y": 410
     },
     {
       "id": "fuchsia-city",
       "name": "연분홍시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 505,
+      "y": 470
     },
     {
       "id": "cinnabar-island",
       "name": "홍련섬",
       "kind": "island",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 435,
+      "y": 545
     }
   ],
   "edges": [

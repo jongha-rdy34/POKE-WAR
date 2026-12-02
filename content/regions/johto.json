@@ -13,70 +13,90 @@
       "name": "연두마을",
       "kind": "town",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 335,
+      "y": 410
     },
     {
       "id": "cherrygrove-city",
       "name": "무궁시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 300,
+      "y": 345
     },
     {
       "id": "violet-city",
       "name": "도라지시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 205,
+      "y": 210
     },
     {
       "id": "azalea-town",
       "name": "고동마을",
       "kind": "town",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 150,
+      "y": 395
     },
     {
       "id": "goldenrod-city",
       "name": "금빛시티",
       "kind": "city",
       "capital": true,
-      "port": false
+      "port": false,
+      "x": 240,
+      "y": 280
     },
     {
       "id": "ecruteak-city",
       "name": "인주시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 185,
+      "y": 150
     },
     {
       "id": "olivine-city",
       "name": "담청시티",
       "kind": "city",
       "capital": false,
-      "port": true
+      "port": true,
+      "x": 105,
+      "y": 215
     },
     {
       "id": "mahogany-town",
       "name": "황토마을",
       "kind": "town",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 265,
+      "y": 110
     },
     {
       "id": "blackthorn-city",
       "name": "검은먹시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 325,
+      "y": 165
     },
     {
       "id": "cianwood-city",
       "name": "진청시티",
       "kind": "city",
       "capital": false,
-      "port": false
+      "port": false,
+      "x": 55,
+      "y": 300
     }
   ],
   "edges": [

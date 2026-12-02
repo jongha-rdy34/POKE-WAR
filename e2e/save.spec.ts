@@ -14,7 +14,7 @@ test('S3: autosave at month end; after a reload the game continues from the slot
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await start(page)
-  await expect(page.locator('.turn-bar .slot')).toContainText('슬롯 1')
+  await expect(page.locator('.turn-bar .save-slot')).toContainText('슬롯 1')
   await page.getByRole('button', { name: '다음 달' }).click()
   await expect(page.locator('.turn-bar')).toContainText('1년 차 2월')
   await page.reload()
@@ -22,7 +22,7 @@ test('S3: autosave at month end; after a reload the game continues from the slot
   await expect(slot).toContainText('1년 차 2월')
   await slot.getByRole('button', { name: '이어하기' }).click()
   await expect(page.locator('.turn-bar')).toContainText('1년 차 2월')
-  await expect(page.locator('.turn-bar .slot')).toContainText('슬롯 1')
+  await expect(page.locator('.turn-bar .save-slot')).toContainText('슬롯 1')
   expect(errors).toEqual([])
 })
 
