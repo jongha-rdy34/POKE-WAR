@@ -421,3 +421,9 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] CR2 결정 = 예산·A7d 단위로 명시, trace에 실제 명령 수 기록, 리포트에 명령 분포 병기. 원치 않는 조우는 넘기기 명령 없이 만료
 - [x] CR3 훈련장 체감 면제 제거(연구 시설 퀘스트만 면제), 보강은 우선순위로만
 - [x] AI 휴전 통합 테스트(Codex 변이 생존 지점)
+### 7A 플레이테스트 규칙 (`spec/SPEC-delta-playtest1.md`)
+- [x] P1 열린 거점에서만 포획(`openNodes`)
+- [x] P2 야생 레벨 = 주력 평균 + 편차(꼬리), 그 레벨의 진화형(`wildForm`)
+- [x] P3 본대 → 기본 부대, 부대별 체육관·보스 도전(`league.tries`, `squad.challengedTurn`), schema v13 + 마이그레이션, AI는 1부대를 리그 부대로
+- [x] P4 상성 배율 압축 2/1.5/1/0.75/0.5/0.25 + 벤치·예측 재측정
+- [x] Checkpoint 7A 보고
