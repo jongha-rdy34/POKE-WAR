@@ -7,6 +7,7 @@ import { challengeGymWithLogs, challengeLeagueWithLogs } from '../../../src/syst
 import { adjacentNodes } from '../../../src/systems/league/army.ts'
 import { makePokemon } from '../../../src/systems/roster/pokemon.ts'
 import { issueCommand, newGame } from '../../../src/systems/index.ts'
+import { loadGame } from '../../../src/systems/save.ts'
 
 const pack = parseContentPack(readContentDir('content'))
 const red = () => newGame({ seed: 5, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
@@ -156,5 +157,28 @@ describe('L4: elite four → champion', () => {
     const a = issueCommand(s, cmd, pack)
     expect(issueCommand(s, cmd, pack)).toEqual(a)
     expect(deserialize(serialize(a))).toEqual(a)
+  })
+})
+
+describe('R4 save migration (v12 → v13)', () => {
+  it('a faction without squads gets one where the main party stood; move-army log entries go, old challenges get squadId "army"', () => {
+    const team = Array.from({ length: 6 }, (_, i) => makePokemon(`c${i}`, 'charmander', 40 - i, pack))
+    const s = patchKanto(red(), { pokemon: team, squads: [], nextSquadId: 1 })
+    const raw = JSON.parse(serialize(s))
+    raw.schemaVersion = 12
+    for (const f of raw.factions) {
+      f.armyNodeId = f.id === 'kanto' ? 'viridian-city' : f.homeNodeId
+      f.armyMovedTurn = null
+      delete f.league.tries
+      for (const q of f.squads) delete q.challengedTurn
+    }
+    raw.log.push({ turn: 0, type: 'command-accepted', command: { type: 'move-army', faction: 'kanto', to: 'viridian-city' } })
+    raw.log.push({ turn: 0, type: 'command-accepted', command: { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: [] } })
+    const loaded = loadGame(JSON.stringify(raw), pack)
+    expect(loaded.schemaVersion).toBe(13)
+    expect(kanto(loaded).squads).toEqual([{ id: 'sq-kanto-1', nodeId: 'viridian-city', pokemonIds: team.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }])
+    expect(kanto(loaded).league.tries).toEqual({})
+    expect(loaded.log.some(e => e.type === 'command-accepted' && (e.command as { type: string }).type === 'move-army')).toBe(false)
+    expect(loaded.log.find(e => e.type === 'command-accepted' && e.command.type === 'challenge-gym')).toMatchObject({ command: { squadId: 'army' } })
   })
 })
