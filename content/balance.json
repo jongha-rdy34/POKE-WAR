@@ -230,8 +230,7 @@
   },
   "capture": {
     "guaranteedEventChance": 0.15,
-    "wildLevelPerMonth": 1.2,
-    "maxLevelSpread": 10,
+    "wild": { "offset": [-3, 2], "tailChance": 0.08, "tail": [3, 5] },
     "floor": 0.25,
     "ceiling": 0.9,
     "ballModifier": 1.0,

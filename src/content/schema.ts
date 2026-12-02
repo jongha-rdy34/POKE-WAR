@@ -340,10 +340,15 @@ export const Balance = z.object({
   capture: z.object({
     /** Chance per faction per month of one extra guaranteed-capture encounter. */
     guaranteedEventChance: z.number().min(0).max(1),
-    /** Wild level = base + floor(monthsElapsed × this). */
-    wildLevelPerMonth: NonNeg,
-    /** Base level is drawn from [min, min(max, min + spread)] (keeps fishing slots from skewing levels). */
-    maxLevelSpread: z.number().int().min(0),
+    /**
+     * SPEC-delta-playtest1 R2: wild level = the faction's top-6 average + an offset drawn from
+     * [offset0, offset1]; with tailChance the offset comes from [tail0, tail1] instead (a strong one).
+     */
+    wild: z.object({
+      offset: z.tuple([z.number().int(), z.number().int()]),
+      tailChance: z.number().min(0).max(1),
+      tail: z.tuple([z.number().int(), z.number().int()]),
+    }),
     /**
      * SPEC-delta-balance-capture §5: p = (floor + (ceiling − floor) × captureRate/255) × ballModifier
      * × (1 + region captureBonus) + friendly-shop level × shopBonusPerLevel, capped at 1.

@@ -3,18 +3,61 @@
  * Encounters are drawn at month end for the next month; unresolved ones expire.
  */
 import type { ContentPack } from '../../content/load.ts'
-import type { Balance, EncounterEntry, Species } from '../../content/schema.ts'
+import type { Balance, Species } from '../../content/schema.ts'
 import type { CommandHandler } from '../../core/commands.ts'
 import { chance, int, pick, weighted, type Draw, type RngState } from '../../core/rng.ts'
 import type { Command, Encounter, Faction, GameEvent, GameState } from '../../core/types.ts'
 import { buildingLevel, canAfford, payCost } from '../economy/buildings.ts'
 import { addPokemon, encounterGender, rosterCap, rosterCount } from './pokemon.ts'
+import { adjacentNodes } from '../league/army.ts'
+import { topLevel } from '../conquest/invade.ts'
 
-export function wildLevel(rng: RngState, entry: EncounterEntry, monthsElapsed: number, balance: Balance): Draw<number> {
-  const c = balance.capture
-  const top = Math.min(entry.maxLevel, entry.minLevel + c.maxLevelSpread)
-  const base = int(rng, entry.minLevel, top)
-  return { value: Math.min(100, base.value + Math.floor(monthsElapsed * c.wildLevelPerMonth)), rng: base.rng }
+/**
+ * SPEC-delta-playtest1 R2: wild level from the faction's top-6 average level (its own, for the AI
+ * too) plus an offset; a rare strong tail. 1…100.
+ */
+export function wildLevel(rng: RngState, average: number, balance: Balance): Draw<number> {
+  const W = balance.capture.wild
+  const tail = chance(rng, W.tailChance)
+  const [lo, hi] = tail.value ? W.tail : W.offset
+  const off = int(tail.rng, lo, hi)
+  return { value: Math.max(1, Math.min(100, Math.round(average) + off.value)), rng: off.rng }
+}
+
+/**
+ * The form a wild species takes at `level` (R2): it follows plain level evolutions (no other
+ * condition) it would already have reached; a branch is picked by the RNG.
+ */
+export function wildForm(rng: RngState, species: string, level: number, content: ContentPack): Draw<string> {
+  let sp = species
+  let r = rng
+  for (let guard = 0; guard < 4; guard++) {
+    const links = content.species[sp]!.evolution.to.filter(l => l.trigger === 'level' && !l.conditions && l.minLevel !== undefined && l.minLevel <= level && content.species[l.species])
+    if (!links.length) break
+    const p = pick(r, links)
+    r = p.rng
+    sp = p.value.species
+  }
+  return { value: sp, rng: r }
+}
+
+/**
+ * SPEC-delta-playtest1 R1: nodes where wild pokemon can be met (owned ones only) — the trainer's
+ * start node, nodes whose gym the faction cleared, gym-less nodes next to one of those, and nodes
+ * taken in other regions.
+ */
+export function openNodes(state: GameState, faction: string, content: ContentPack): Set<string> {
+  const f = state.factions.find(x => x.id === faction)!
+  const owned = new Set(state.nodes.filter(n => n.owner === faction).map(n => n.id))
+  const gymNodes = new Set(Object.values(content.leagues).flatMap(l => l.gyms.map(g => g.nodeId)))
+  const cleared = new Set(Object.values(content.leagues).flatMap(l => l.gyms.filter(g => f.league.gymsBeaten.includes(g.id)).map(g => g.nodeId)))
+  const base = new Set<string>([f.homeNodeId, ...cleared, ...state.nodes.filter(n => n.owner === faction && n.regionId !== faction).map(n => n.id)])
+  const open = new Set<string>()
+  for (const n of base) {
+    if (owned.has(n)) open.add(n)
+    for (const m of content.nodeIndex[n] ? adjacentNodes(n, content) : []) if (owned.has(m) && !gymNodes.has(m)) open.add(m)
+  }
+  return open
 }
 
 /** Replaces all open encounters with a fresh draw for every faction. */
@@ -27,18 +70,21 @@ export function generateEncounters(state: GameState, content: ContentPack, month
   for (const f of state.factions) {
     const stale = state.encounters.filter(e => e.faction === f.id).length
     if (stale > 0) log.push({ turn: state.turn, type: 'encounters-expired', faction: f.id, count: stale })
-    const owned = state.nodes.filter(n => n.owner === f.id && (content.encounters[n.id]?.length ?? 0) > 0)
+    const open = openNodes(state, f.id, content)
+    const owned = state.nodes.filter(n => open.has(n.id) && (content.encounters[n.id]?.length ?? 0) > 0)
     if (owned.length === 0) continue
+    const average = topLevel(state, f.id)
 
     let i = 0
     const drawAt = (nodeId: string, guaranteed: boolean) => {
       const entry = weighted(rng, content.encounters[nodeId]!.map(e => ({ item: e, weight: e.weight })))
-      const level = wildLevel(entry.rng, entry.value, monthsElapsed, content.balance)
-      rng = level.rng
+      const level = wildLevel(entry.rng, average, content.balance)
+      const form = wildForm(level.rng, entry.value.species, level.value, content)
+      rng = form.rng
       const id = `en-${monthsElapsed}-${f.id}-${i++}`
-      encounters.push({ id, faction: f.id, nodeId, species: entry.value.species, level: level.value, guaranteed, gender: encounterGender(state.seed, id, entry.value.species, content) })
+      encounters.push({ id, faction: f.id, nodeId, species: form.value, level: level.value, guaranteed, gender: encounterGender(state.seed, id, form.value, content) })
     }
-    // SPEC-delta-balance-capture §5: each owned node gives `level` encounters a month.
+    // SPEC-delta-balance-capture §5: each open node gives `level` encounters a month.
     for (const n of owned) for (let k = 0; k < n.level; k++) drawAt(n.id, false)
     const special = chance(rng, c.guaranteedEventChance)
     rng = special.rng
@@ -51,9 +97,10 @@ export function generateEncounters(state: GameState, content: ContentPack, month
   return { ...state, rng, encounters, log }
 }
 
-/** Encounters this faction gets each month (sum of owned node levels with an encounter table). */
+/** Encounters this faction gets each month (sum of open node levels with an encounter table). */
 export function monthlyEncounterSlots(state: GameState, factionId: string, content: ContentPack): number {
-  return state.nodes.filter(n => n.owner === factionId && (content.encounters[n.id]?.length ?? 0) > 0).reduce((a, n) => a + n.level, 0)
+  const open = openNodes(state, factionId, content)
+  return state.nodes.filter(n => open.has(n.id) && (content.encounters[n.id]?.length ?? 0) > 0).reduce((a, n) => a + n.level, 0)
 }
 
 export function captureChance(species: Species, faction: Faction, content: ContentPack): number {

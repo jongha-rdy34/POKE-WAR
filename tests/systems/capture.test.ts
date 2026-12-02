@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { ContentPack } from '../../src/content/load.ts'
 import { deserialize, serialize } from '../../src/core/serialize.ts'
 import type { GameState } from '../../src/core/types.ts'
-import { captureChance, generateEncounters, monthlyEncounterSlots, wildLevel } from '../../src/systems/roster/capture.ts'
+import { captureChance, generateEncounters, monthlyEncounterSlots, openNodes, wildForm, wildLevel } from '../../src/systems/roster/capture.ts'
+import { readContentDir } from '../../scripts/lib/read-content.ts'
+import { parseContentPack } from '../../src/content/load.ts'
 import { advanceMonth, issueCommand, newGame } from '../../src/systems/index.ts'
 import { miniPack } from '../helpers.ts'
 
@@ -58,16 +60,68 @@ describe('encounter generation', () => {
   })
 })
 
-describe('wildLevel', () => {
-  it('adds floor(months × wildLevelPerMonth) and caps the base spread', () => {
-    const entry = { species: 'pidgey', minLevel: 5, maxLevel: 40, weight: 1 }
-    for (let seed = 0; seed < 50; seed++) {
-      const s = start(seed)
-      const lv0 = wildLevel(s.rng, entry, 0, pack.balance).value
-      expect(lv0).toBeGreaterThanOrEqual(5)
-      expect(lv0).toBeLessThanOrEqual(5 + C.maxLevelSpread)
-      expect(wildLevel(s.rng, entry, 10, pack.balance).value).toBe(lv0 + Math.floor(10 * C.wildLevelPerMonth))
+describe('wild level (SPEC-delta-playtest1 R2)', () => {
+  it('top-6 average + offset in [offset0, offset1]; the tail [tail0, tail1] at about tailChance', () => {
+    const W = C.wild
+    let tail = 0
+    const n = 2000
+    let rng = start(1).rng
+    for (let i = 0; i < n; i++) {
+      const d = wildLevel(rng, 30, pack.balance)
+      rng = d.rng
+      const off = d.value - 30
+      if (off > W.offset[1]) {
+        tail++
+        expect(off).toBeGreaterThanOrEqual(W.tail[0])
+        expect(off).toBeLessThanOrEqual(W.tail[1])
+      } else expect(off).toBeGreaterThanOrEqual(W.offset[0])
     }
+    expect(tail / n).toBeGreaterThan(W.tailChance - 0.03)
+    expect(tail / n).toBeLessThan(W.tailChance + 0.03)
+    expect(wildLevel(rng, 1, pack.balance).value).toBeGreaterThanOrEqual(1)
+  })
+
+  it('first month: encounters sit around the starter level (no Lv24 gyarados on turn one)', () => {
+    const s = start()
+    const avg = kanto(s).pokemon.reduce((a, p) => a + p.level, 0) / kanto(s).pokemon.length
+    for (const e of mine(s)) {
+      expect(e.level).toBeGreaterThanOrEqual(Math.round(avg) + C.wild.offset[0])
+      expect(e.level).toBeLessThanOrEqual(Math.round(avg) + C.wild.tail[1])
+    }
+  })
+
+  it('a species that would have evolved by that level appears evolved (plain level evolutions only)', () => {
+    const rng = start().rng
+    const full = parseContentPack(readContentDir('content'))
+    expect(wildForm(rng, 'magikarp', 30, full).value).toBe('gyarados')
+    expect(wildForm(rng, 'magikarp', 10, full).value).toBe('magikarp')
+    expect(wildForm(rng, 'charmander', 40, full).value).toBe('charizard')
+    expect(wildForm(rng, 'eevee', 60, full).value).toBe('eevee') // stone / friendship evolutions are not applied
+  })
+})
+
+describe('open nodes (SPEC-delta-playtest1 R1)', () => {
+  const full = parseContentPack(readContentDir('content'))
+  const game = () => newGame({ seed: 3, playerRegion: 'johto', playerTrainer: 'ethan', gender: 'male', length: 36, starterChoice: 'cyndaquil' }, full)
+  it('start node, gym-less neighbours; closed nodes get no encounters; a cleared gym opens its node and gym-less neighbours', () => {
+    let s = game()
+    const f = s.factions.find(x => x.id === 'johto')!
+    const open = openNodes(s, 'johto', full)
+    expect(open.has(f.homeNodeId)).toBe(true)
+    const gyms = full.leagues.johto!.gyms
+    for (const g of gyms) expect(open.has(g.nodeId)).toBe(g.nodeId === f.homeNodeId)
+    for (const e of s.encounters.filter(x => x.faction === 'johto')) expect(open.has(e.nodeId)).toBe(true)
+    const far = gyms.find(g => !open.has(g.nodeId))!
+    s = { ...s, factions: s.factions.map(x => (x.id === 'johto' ? { ...x, league: { ...x.league, gymsBeaten: [far.id] } } : x)) }
+    const after = openNodes(s, 'johto', full)
+    expect(after.has(far.nodeId)).toBe(true)
+    expect(monthlyEncounterSlots(s, 'johto', full)).toBeGreaterThan(monthlyEncounterSlots(game(), 'johto', full))
+  })
+
+  it('nodes taken in another region are open', () => {
+    let s = game()
+    s = { ...s, nodes: s.nodes.map(n => (n.id === 'pewter-city' ? { ...n, owner: 'johto' } : n)) }
+    expect(openNodes(s, 'johto', full).has('pewter-city')).toBe(true)
   })
 })
 
