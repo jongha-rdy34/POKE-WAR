@@ -66,8 +66,11 @@ export class BattleScene {
   private makeUnit(speciesId: string, ally: boolean, shiny: boolean): UnitView {
     const species = this.content.species[speciesId]!
     const root = new Container()
+    // Ally / enemy mark (plan-phase7 M7): a coloured base under the unit (blue ally, red enemy).
+    const base = new Graphics().ellipse(this.cell / 2, this.cell * 0.84, this.cell * 0.36, this.cell * 0.12)
+      .fill({ color: ally ? 0x2b7bbd : 0xd32f2f, alpha: 0.55 })
     const body = new Container()
-    root.addChild(body)
+    root.addChild(base, body)
     // Fallback icon (shown until / unless the sprite loads): type-coloured disc with the first syllable.
     const icon = new Graphics().circle(this.cell / 2, this.cell / 2, this.cell * 0.36).fill({ color: TYPE_COLORS[species.types[0]!] })
     const label = new Text({ text: species.name.ko.slice(0, 1), style: { fill: 0xffffff, fontSize: Math.round(this.cell * 0.3), fontWeight: '700' } })
@@ -79,9 +82,11 @@ export class BattleScene {
     const url = ally ? ((shiny && sp.backShiny) || sp.back || front) : front
     void this.loadSprite(url).then(tex => {
       if (!tex || body.destroyed) return
+      // The 96 px PokeAPI sprites keep the pokemon in the middle ~60 %: draw them 1.5× and centred (trim).
       const sprite = new Sprite(tex)
-      sprite.width = this.cell
-      sprite.height = this.cell
+      sprite.width = this.cell * 1.5
+      sprite.height = this.cell * 1.5
+      sprite.position.set(-this.cell * 0.25, -this.cell * 0.3)
       body.removeChildren()
       body.addChild(sprite)
     })

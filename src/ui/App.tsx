@@ -18,6 +18,8 @@ export function App() {
   const content = useMemo(() => loadBundledContent(), [])
   const [ui, dispatch] = useUiStore(content)
   const saves = useSaves(content)
+  // A new screen starts at the top (the start button sits low on the new-game page).
+  useEffect(() => { window.scrollTo(0, 0) }, [ui.screen])
   const game = ui.screen === 'new-game' ? null : ui.game
   // S1: autosave whenever a month ends (and when a game starts or is loaded).
   const saved = useRef<string | null>(null)

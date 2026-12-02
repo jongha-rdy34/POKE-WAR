@@ -5,6 +5,7 @@
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Command, Faction, GameState, NodeId, Squad } from '../../core/types.ts'
+import { seaNeighbours } from '../../systems/conquest/squads.ts'
 import { commandBlocker } from '../../systems/index.ts'
 import { adjacentNodes } from '../../systems/league/army.ts'
 import { validateGym } from '../../systems/league/challenge.ts'
@@ -58,6 +59,8 @@ export function NodePanel({ content, game, me, node, squad, onCommand, onChallen
   const invadeCmd: Command | null = squad && !squad.voyage && squad.nodeId !== node && (owner !== me.id || force?.against === me.id)
     ? { type: 'invade', faction: me.id, squadId: squad.id, target: node, tactic: 'aggressive', units: probe } : null
   const invadeBlock = invadeCmd ? (probe.length ? commandBlocker(game, invadeCmd, content) : 'choose at least one pokemon') : null
+  // Only nodes next to the squad get its move / invade buttons (others would always be refused).
+  const near = !!squad && !squad.voyage && [...adjacentNodes(squad.nodeId, content), ...seaNeighbours(squad.nodeId, content)].includes(node)
   const upgrade: Command = { type: 'upgrade-node', faction: me.id, nodeId: node }
   const upgradeBlock = owner === me.id ? commandBlocker(game, upgrade, content) : null
 
@@ -149,7 +152,7 @@ export function NodePanel({ content, game, me, node, squad, onCommand, onChallen
         </div>
       )}
 
-      {squad && (moveCmd || invadeCmd) && (
+      {squad && near && (moveCmd || invadeCmd) && (
         <div className="actions squad-actions" aria-label={`${me.squads.indexOf(squad) + 1}부대 행동`}>
           {moveCmd && owner === me.id && !force && (
             <span>
