@@ -106,12 +106,20 @@ describe('simulateBattle', () => {
     expect(log.result).toMatchObject({ winner: 'defender', reason: 'wipeout' })
   })
 
-  it('mutually immune sides end on the time limit; HP-ratio tie goes to the defender', () => {
-    // rattata (tackle, normal) vs misdreavus (lick, ghost): neither can hurt the other.
-    const s = battle(side([unit('a', 'rattata', 30, { x: 1, y: 3 })]), side([unit('d', 'misdreavus', 30, { x: 10, y: 3 })]), 'league')
-    const log = run(s)
-    expect(log.result).toEqual({ winner: 'defender', reason: 'time-limit', ticks: pack.balance.battle.grids.league!.tickLimit })
-    expect(log.events.filter(e => e.type === 'damage').every(e => e.type === 'damage' && e.amount === 0)).toBe(true)
+  it('formerly immune pairs now trade damage (R5: 0× → 0.25×)', () => {
+    // rattata (tackle, normal) vs misdreavus (lick, ghost) were mutually immune.
+    const log = run(battle(side([unit('a', 'rattata', 30, { x: 1, y: 3 })]), side([unit('d', 'misdreavus', 30, { x: 10, y: 3 })]), 'league'))
+    const dmg = log.events.filter(e => e.type === 'damage')
+    expect(dmg.some(e => e.type === 'damage' && e.amount > 0 && e.effectiveness === 0.25)).toBe(true)
+  })
+
+  it('time limit: the higher remaining-HP ratio wins (a tie goes to the defender)', () => {
+    // Two Lv100 shuckle barely scratch each other.
+    const log = run(battle(side([unit('a', 'shuckle', 100, { x: 1, y: 3 })]), side([unit('d', 'shuckle', 100, { x: 10, y: 3 })]), 'league'))
+    expect(log.result.reason).toBe('time-limit')
+    expect(log.result.ticks).toBe(pack.balance.battle.grids.league!.tickLimit)
+    const ratio = (side: 'attacker' | 'defender') => log.units.filter(u => u.side === side).reduce((a, u) => a + u.hpEnd / u.maxHp, 0)
+    expect(log.result.winner).toBe(ratio('attacker') > ratio('defender') ? 'attacker' : 'defender')
   })
 
   it('rejects invalid setups at the boundary', () => {

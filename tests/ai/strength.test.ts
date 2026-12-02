@@ -26,13 +26,16 @@ describe('AI-2 strength estimate (A3)', () => {
     expect(even).toBeLessThan(0.7)
     expect(ahead).toBeGreaterThan(0.8)
     expect(behind).toBeLessThan(0.2)
-    const water = estimateBattle(setup([['blastoise', 50]], [['arcanine', 50]]), pack).p
-    const fire = estimateBattle(setup([['arcanine', 50]], [['blastoise', 50]]), pack).p
+    // Both ranged, so the type matchup decides (R5 compressed scale: 1.5× vs 0.75×).
+    const water = estimateBattle(setup([['blastoise', 50]], [['charizard', 50]]), pack).p
+    const fire = estimateBattle(setup([['charizard', 50]], [['blastoise', 50]]), pack).p
     expect(water).toBeGreaterThan(fire)
   })
 
-  it('a side that cannot hurt the other loses; an empty side loses', () => {
-    expect(estimateBattle(setup([['rattata', 30]], [['misdreavus', 30]]), pack).p).toBe(0)
+  it('a formerly immune pair still has a small chance (R5: 0× → 0.25×); an empty side loses', () => {
+    const p = estimateBattle(setup([['rattata', 30]], [['misdreavus', 30]]), pack).p
+    expect(p).toBeGreaterThan(0)
+    expect(p).toBeLessThan(0.5)
     expect(estimateBattle({ ...setup([['rattata', 30]], [['misdreavus', 30]]), attacker: { ...setup([], []).attacker, units: [] } }, pack).p).toBe(0)
   })
 

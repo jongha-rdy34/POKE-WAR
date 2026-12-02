@@ -60,6 +60,17 @@ export const TYPE_CHART = Object.fromEntries(
   }))]),
 ) as Record<PokemonType, Record<PokemonType, number>>
 
-export function effectiveness(attack: PokemonType, defender: readonly PokemonType[]): number {
+/** Original multiplier: the product of the chart over the defender's types (0, 0.25 … 4). */
+export function rawEffectiveness(attack: PokemonType, defender: readonly PokemonType[]): number {
   return defender.reduce((m, t) => m * TYPE_CHART[attack][t], 1)
+}
+
+/**
+ * SPEC-delta-playtest1 R5: the original product mapped to a compressed scale — 4 → 2, 2 → 1.5,
+ * 1 → 1, 0.5 → 0.75, 0.25 → 0.5, 0 (immune) → 0.25 (immunities still take some damage).
+ */
+export const COMPRESSED_EFFECTIVENESS: Readonly<Record<string, number>> = { 4: 2, 2: 1.5, 1: 1, 0.5: 0.75, 0.25: 0.5, 0: 0.25 }
+
+export function effectiveness(attack: PokemonType, defender: readonly PokemonType[]): number {
+  return COMPRESSED_EFFECTIVENESS[String(rawEffectiveness(attack, defender))]!
 }

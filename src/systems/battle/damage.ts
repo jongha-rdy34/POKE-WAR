@@ -1,6 +1,7 @@
 /**
  * SPEC damage formula (simplified original):
- *   ((2L/5 + 2) × power × A/D / 50 + 2) × STAB × type × modifier × roll, floored, min 1 (0 if immune).
+ *   ((2L/5 + 2) × power × A/D / 50 + 2) × STAB × type × modifier × roll, floored, min 1.
+ * `type` is the compressed multiplier (SPEC-delta-playtest1 R5): no immunity, the floor is 0.25.
  * `modifier` is the caller's product of role × tactic × commander × area multipliers.
  */
 import type { BattleMove } from '../../content/moves.ts'
@@ -27,7 +28,7 @@ export interface DamageInput {
 
 export function computeDamage(i: DamageInput): { amount: number; effectiveness: number } {
   const eff = effectiveness(i.move.type, i.defenderTypes)
-  if (eff === 0 || i.move.power <= 0) return { amount: 0, effectiveness: eff }
+  if (i.move.power <= 0) return { amount: 0, effectiveness: eff }
   const physical = i.move.damageClass === 'physical'
   const a = physical ? i.attackerStats.attack : i.attackerStats.spAttack
   const d = physical ? i.defenderStats.defense : i.defenderStats.spDefense
