@@ -23,9 +23,13 @@ interface Props {
   /** Dev only (`?dev=1`): mock battles are hidden from normal play (review N13). */
   onMockBattle?: () => void
   onChallenge: (purpose: BattlePurpose) => void
+  /** Downloads the game as a JSON save file (S2). */
+  onExport: () => void
+  /** Save slot this game autosaves to. */
+  slot?: number
 }
 
-export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockBattle, onChallenge }: Props) {
+export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockBattle, onChallenge, onExport, slot }: Props) {
   const { year, month } = calendar(game, content.balance)
   const player = game.factions.find(f => f.controller === 'player')
   const trainerName = (id: string) => content.trainers.find(t => t.id === id)?.name ?? id
@@ -45,6 +49,8 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
         {game.status === 'ended' && <span className="ended">게임 종료</span>}
         <button type="button" className="primary" onClick={onNextMonth} disabled={game.status === 'ended'}>다음 달</button>
         {onMockBattle && <button type="button" onClick={onMockBattle} disabled={game.status === 'ended'}>모의 전투</button>}
+        <button type="button" onClick={onExport}>세이브 내보내기</button>
+        {slot !== undefined && <span className="slot" aria-label="자동 저장 슬롯">자동 저장: 슬롯 {slot}</span>}
         <button type="button" onClick={onQuit}>새 게임</button>
       </header>
 

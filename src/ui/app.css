@@ -85,3 +85,9 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .quest-steps { margin: 4px 0; padding-left: 1.4em; }
 .quest-steps .done { color: #5a6272; }
 .quest-steps .current { font-weight: 700; }
+
+/* Phase 7B: saves */
+.save-warning { background: #fff3cd; color: #5c4400; border: 1px solid #e0c56e; padding: 0.5rem 0.75rem; border-radius: 6px; }
+.continue .save-slots { list-style: none; padding: 0; display: grid; gap: 0.35rem; }
+.continue .import { display: inline-flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+.turn-bar .slot { font-size: 0.85em; opacity: 0.8; }

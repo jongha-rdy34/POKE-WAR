@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
 import { loadBundledContent } from './content.ts'
 import { DISCLAIMER } from './disclaimer.ts'
 import { DebugBattle } from './screens/DebugBattle.tsx'
@@ -9,6 +9,7 @@ import { NewGame } from './screens/NewGame.tsx'
 import { Scouting } from './panels/Scouting.tsx'
 import { battleTexts } from './battle-texts.ts'
 import { purposeKind, useUiStore } from './store.ts'
+import { useSaves } from './saves.ts'
 
 const BattleView = lazy(() => import('../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
 const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then(m => ({ default: m.EffectGallery })))
@@ -16,6 +17,17 @@ const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then
 export function App() {
   const content = useMemo(() => loadBundledContent(), [])
   const [ui, dispatch] = useUiStore(content)
+  const saves = useSaves(content)
+  const game = ui.screen === 'new-game' ? null : ui.game
+  // S1: autosave whenever a month ends (and when a game starts or is loaded).
+  const saved = useRef<string | null>(null)
+  useEffect(() => {
+    if (!game || saves.slot === null) return
+    const key = `${saves.slot}:${game.seed}:${game.turn}:${game.status}`
+    if (saved.current === key) return
+    saved.current = key
+    void saves.autosave(game)
+  }, [game, saves])
   const params = new URLSearchParams(window.location.search)
   const debug = params.get('debug')
   // Mock battles are a dev tool (review N13): only with ?dev=1.
@@ -25,12 +37,21 @@ export function App() {
     <main className="app">
       <h1>POKE-WAR</h1>
       <p className="disclaimer" role="note">{DISCLAIMER}</p>
+      {saves.message && (
+        <p className="save-warning" role="alert">
+          {saves.message} <button type="button" className="small" onClick={saves.dismiss}>닫기</button>
+        </p>
+      )}
       {debug === 'battle' ? (
         <DebugBattle content={content} />
       ) : debug === 'effects' ? (
         <Suspense fallback={<p>불러오는 중…</p>}><EffectGallery /></Suspense>
       ) : ui.screen === 'new-game' ? (
-        <NewGame content={content} onStart={options => dispatch({ type: 'start', options })} />
+        <NewGame content={content} saves={saves.saves}
+          onStart={options => { saves.claimSlot(); dispatch({ type: 'start', options }) }}
+          onContinue={async slot => { const g = await saves.continueSlot(slot); if (g) dispatch({ type: 'load', game: g }) }}
+          onDelete={slot => void saves.removeSlot(slot)}
+          onImport={async file => { const g = await saves.importFile(file); if (g) dispatch({ type: 'load', game: g }) }} />
       ) : ui.screen === 'pre-battle' ? (
         <PreBattle content={content} game={ui.game} kind={purposeKind(ui.purpose)} {...battleTexts(ui.purpose, ui.game, content)}
           {...(ui.error ? { error: ui.error } : {})}
@@ -54,6 +75,8 @@ export function App() {
           game={ui.game}
           onNextMonth={() => dispatch({ type: 'next-month' })}
           onQuit={() => dispatch({ type: 'quit' })}
+          onExport={() => saves.exportGame(ui.game)}
+          {...(saves.slot !== null ? { slot: saves.slot } : {})}
           onCommand={command => dispatch({ type: 'command', command })}
           {...(dev ? { onMockBattle: () => dispatch({ type: 'open-pre-battle', purpose: { kind: 'mock' } }) } : {})}
           onChallenge={purpose => dispatch({ type: 'open-pre-battle', purpose })}

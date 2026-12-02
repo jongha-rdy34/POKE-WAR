@@ -32,6 +32,8 @@ export type UiState =
 
 export type UiAction =
   | { type: 'start'; options: NewGameOptions }
+  /** Continue a saved or imported game (already validated by persistence/readSave). */
+  | { type: 'load'; game: GameState }
   | { type: 'next-month' }
   | { type: 'command'; command: Command }
   | { type: 'open-pre-battle'; purpose?: BattlePurpose }
@@ -77,6 +79,8 @@ export function uiReducer(content: ContentPack) {
     switch (action.type) {
       case 'start':
         return { screen: 'map', game: newGame(action.options, content) }
+      case 'load':
+        return { screen: 'map', game: action.game }
       case 'next-month':
         return state.screen === 'map' ? { ...state, game: advanceMonth(playAiTurn(state.game, content), content) } : state
       case 'command':

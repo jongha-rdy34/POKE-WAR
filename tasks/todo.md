@@ -427,3 +427,7 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] P3 본대 → 기본 부대, 부대별 체육관·보스 도전(`league.tries`, `squad.challengedTurn`), schema v13 + 마이그레이션, AI는 1부대를 리그 부대로
 - [x] P4 상성 배율 압축 2/1.5/1/0.75/0.5/0.25 + 벤치·예측 재측정
 - [x] Checkpoint 7A 보고
+### 7B 저장
+- [x] S1 IndexedDB 자동 저장(월말, 슬롯 3개, 새 게임은 빈 슬롯 또는 가장 오래된 슬롯), 이어하기·삭제, 실패 경고
+- [x] S2 내보내기(JSON 파일)·불러오기(`loadGame` 경로), 한국어 오류
+- [x] S3 E2E: 새로고침 후 이어하기, 내보내기 → 불러오기 왕복, 깨진 파일 안내

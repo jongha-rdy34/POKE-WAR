@@ -2,10 +2,41 @@ import { useId, useState } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import type { NewGameOptions } from '../../core/create-game.ts'
 import type { GameLength, Gender } from '../../core/types.ts'
+import type { SaveSummary, SlotId } from '../../persistence/saves.ts'
 
 interface Props {
   content: ContentPack
   onStart: (options: NewGameOptions) => void
+  /** Saved games (S1): continue or delete; import a save file (S2). */
+  saves?: readonly SaveSummary[]
+  onContinue?: (slot: SlotId) => void
+  onDelete?: (slot: SlotId) => void
+  onImport?: (file: File) => void
+}
+
+function Continue({ content, saves, onContinue, onDelete, onImport }: Required<Pick<Props, 'saves' | 'onContinue' | 'onDelete' | 'onImport'>> & { content: ContentPack }) {
+  const trainer = (id: string) => content.trainers.find(t => t.id === id)
+  const region = (id: string) => content.regions.find(r => r.id === id)?.name ?? id
+  return (
+    <section className="panel continue" aria-labelledby="continue-title">
+      <h3 id="continue-title">이어하기</h3>
+      {saves.length === 0 ? <p>저장된 게임이 없습니다.</p> : (
+        <ul className="save-slots">
+          {saves.map(sv => (
+            <li key={sv.slot}>
+              <strong>슬롯 {sv.slot}</strong> {region(sv.region)} · {trainer(sv.trainerId)?.name ?? sv.trainerId} · {sv.year}년 차 {sv.month}월{sv.ended ? ' · 종료됨' : ''}
+              <small> ({new Date(sv.savedAt).toLocaleString('ko-KR')})</small>{' '}
+              <button type="button" className="primary small" onClick={() => onContinue(sv.slot)}>이어하기</button>{' '}
+              <button type="button" className="small" aria-label={`슬롯 ${sv.slot} 삭제`} onClick={() => { if (window.confirm(`슬롯 ${sv.slot}의 저장을 지울까요?`)) onDelete(sv.slot) }}>삭제</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <label className="import">
+        세이브 파일 불러오기 <input type="file" accept="application/json,.json" onChange={e => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = '' }} />
+      </label>
+    </section>
+  )
 }
 
 /** Seed source at the UI boundary only; the core stays deterministic from here on. */
@@ -40,7 +71,7 @@ function Choice<T extends string | number>(props: {
   )
 }
 
-export function NewGame({ content, onStart }: Props) {
+export function NewGame({ content, onStart, saves, onContinue, onDelete, onImport }: Props) {
   const id = useId()
   const [region, setRegion] = useState<string | null>(null)
   const [trainerId, setTrainerId] = useState<string | null>(null)
@@ -55,6 +86,7 @@ export function NewGame({ content, onStart }: Props) {
 
   return (
     <section aria-labelledby={`${id}-title`}>
+      {saves && onContinue && onDelete && onImport && <Continue content={content} saves={saves} onContinue={onContinue} onDelete={onDelete} onImport={onImport} />}
       <h2 id={`${id}-title`}>새 게임</h2>
       <Choice
         legend="1. 지역"
