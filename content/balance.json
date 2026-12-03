@@ -216,6 +216,7 @@
   },
   "roster": {
     "training": { "slotsPerLevel": 2, "maxSlots": 10 },
+    "recommendTypePenalty": 5,
     "iv": 31,
     "ev": 0,
     "starterLevel": 10,

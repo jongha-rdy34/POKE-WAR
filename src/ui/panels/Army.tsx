@@ -1,0 +1,256 @@
+/**
+ * Pokemon and squads on one screen (docs/design/08-playtest-2.md A, SPEC-delta-playtest2 T):
+ * squads, the training slots and the bench on top as drop zones (drag a pokemon, or pick its place
+ * from the card's list — the keyboard path), the roster below as cards (name, gender, level, HP /
+ * each move with its type mark and power / evolution), sorted by level, dex number or name.
+ * "추천 편성" fills a squad with recommendSquad; bulk release asks once for every checked pokemon.
+ */
+import { useMemo, useState, type DragEvent } from 'react'
+import type { ContentPack } from '../../content/load.ts'
+import { movesForSpecies } from '../../content/moves.ts'
+import type { Command, Faction, GameState, PokemonInstance } from '../../core/types.ts'
+import { squadCap } from '../../systems/conquest/squads.ts'
+import { commandBlocker, issueCommand } from '../../systems/index.ts'
+import { rosterCap, rosterCount } from '../../systems/roster/pokemon.ts'
+import { recommendSquad } from '../../systems/roster/recommend.ts'
+import { canBattle } from '../../systems/roster/recovery.ts'
+import { maxHp } from '../../systems/roster/stats.ts'
+import { trainingSlots } from '../../systems/roster/training.ts'
+import { Gender } from '../components/Gender.tsx'
+import { Reason } from '../components/Reason.tsx'
+import { TypeMark } from '../components/TypeMark.tsx'
+import { speciesInfo } from '../labels.ts'
+import { reasonKo } from '../reasons.ts'
+import { Sprite } from '../map/Sprite.tsx'
+
+interface Props {
+  content: ContentPack
+  game: GameState
+  faction: Faction
+  onCommand: (cmd: Command) => void
+}
+
+/** Where a pokemon is: a squad id, 'training', 'bench'; 'new' only as a destination (forms a squad). */
+type Place = string
+const SORTS = { level: '레벨순', dex: '도감번호순', name: '이름순' } as const
+type SortKey = keyof typeof SORTS
+const TRIGGER_KO = { stone: '돌', trade: '교류', other: '특수', level: '레벨' } as const
+
+export function placeOf(f: Faction, id: string): Place {
+  if (f.training.includes(id)) return 'training'
+  return f.squads.find(q => q.pokemonIds.includes(id))?.id ?? 'bench'
+}
+
+/** Commands that move pokemon `id` to `dest` (empty when it is already there). */
+export function moveCommands(f: Faction, id: string, dest: Place): Command[] {
+  const from = placeOf(f, id)
+  if (from === dest) return []
+  const out: Command[] = []
+  const leaveSquad = () => {
+    const q = f.squads.find(x => x.id === from)
+    if (!q) return
+    const rest = q.pokemonIds.filter(x => x !== id)
+    out.push(rest.length ? { type: 'set-squad', faction: f.id, squadId: q.id, pokemonIds: rest } : { type: 'disband-squad', faction: f.id, squadId: q.id })
+  }
+  if (dest === 'training') return [{ type: 'set-training', faction: f.id, pokemonIds: [...f.training, id] }]
+  if (from === 'training') out.push({ type: 'set-training', faction: f.id, pokemonIds: f.training.filter(x => x !== id) })
+  else leaveSquad()
+  if (dest === 'new') out.push({ type: 'form-squad', faction: f.id, pokemonIds: [id] })
+  else if (dest !== 'bench') out.push({ type: 'set-squad', faction: f.id, squadId: dest, pokemonIds: [...f.squads.find(q => q.id === dest)!.pokemonIds, id] })
+  return out
+}
+
+/** Runs `cmds` on a copy: the first rejection reason, or null when all would be accepted. */
+function dryRun(game: GameState, cmds: Command[], content: ContentPack): string | null {
+  let s = game
+  for (const c of cmds) {
+    const why = commandBlocker(s, c, content)
+    if (why) return why
+    s = issueCommand(s, c, content)
+  }
+  return null
+}
+
+export function Army({ content, game, faction, onCommand }: Props) {
+  const [sort, setSort] = useState<SortKey>('level')
+  const [error, setError] = useState<string | null>(null)
+  const [selecting, setSelecting] = useState(false)
+  const [checked, setChecked] = useState<string[]>([])
+  const [confirmBulk, setConfirmBulk] = useState(false)
+  const [releasing, setReleasing] = useState<string | null>(null)
+  const [over, setOver] = useState<Place | null>(null)
+  const max = content.balance.conquest.maxSquadSize
+  const slots = trainingSlots(faction, content)
+  const cap = squadCap(faction, content)
+  const name = (p: PokemonInstance) => content.species[p.species]!.name.ko
+  const mon = (id: string) => faction.pokemon.find(p => p.id === id)
+
+  const sorted = useMemo(() => [...faction.pokemon].sort((a, b) => {
+    const name = (p: PokemonInstance) => content.species[p.species]!.name.ko
+    if (sort === 'dex') return content.species[a.species]!.dex - content.species[b.species]!.dex || b.level - a.level
+    if (sort === 'name') return name(a).localeCompare(name(b), 'ko') || b.level - a.level
+    return b.level - a.level || content.species[a.species]!.dex - content.species[b.species]!.dex
+  }), [faction.pokemon, sort, content])
+
+  const run = (cmds: Command[]) => {
+    const why = dryRun(game, cmds, content)
+    setError(why ? reasonKo(why) : null)
+    if (!why) for (const c of cmds) onCommand(c)
+  }
+  const moveTo = (id: string, dest: Place) => run(moveCommands(faction, id, dest))
+  const recommend = (squadId: string) => run([{ type: 'set-squad', faction: faction.id, squadId, pokemonIds: recommendSquad(faction, squadId, content) }])
+
+  const dropProps = (dest: Place) => ({
+    onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(dest) },
+    onDragLeave: () => setOver(o => (o === dest ? null : o)),
+    onDrop: (e: DragEvent) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData('text/plain'); if (id) moveTo(id, dest) },
+  })
+  const dragProps = (id: string) => ({ draggable: true, onDragStart: (e: DragEvent) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move' } })
+
+  const chip = (id: string) => {
+    const p = mon(id)
+    if (!p) return null
+    return (
+      <li key={id} className={`army-chip${canBattle(p, game.turn) ? '' : ' fainted'}`} {...dragProps(id)} title={`${name(p)} Lv${p.level}`}>
+        <Sprite species={p.species} content={content} size={36} />
+        <small>Lv{p.level}</small>
+      </li>
+    )
+  }
+  const bench = faction.pokemon.filter(p => placeOf(faction, p.id) === 'bench')
+  const places: { id: Place; label: string }[] = [
+    { id: 'bench', label: '대기' },
+    ...faction.squads.map((q, i) => ({ id: q.id, label: `${i + 1}부대` })),
+    ...(faction.squads.length < cap ? [{ id: 'new', label: '새 부대' }] : []),
+    ...(slots > 0 ? [{ id: 'training', label: '훈련' }] : []),
+  ]
+  const placeLabel = (pl: Place) => places.find(x => x.id === pl)?.label ?? pl
+
+  return (
+    <section className="panel army" aria-labelledby="army-title">
+      <h3 id="army-title">
+        포켓몬·부대 <small>보유 {rosterCount(faction, content)} / {rosterCap(faction, content.balance)}{faction.pokemon.length > rosterCount(faction, content) ? ` (+전설 ${faction.pokemon.length - rosterCount(faction, content)})` : ''} · 부대 {faction.squads.length}/{cap} · 부대마다 최대 {max}마리</small>
+      </h3>
+      <p className="hint">포켓몬 그림을 부대·훈련·대기 칸으로 끌어 놓거나, 카드의 “배치” 목록에서 고르세요.</p>
+      {error && <p className="blocker" role="alert">{error}</p>}
+
+      <div className="army-zones">
+        {faction.squads.map((q, i) => (
+          <section key={q.id} className={`army-zone${over === q.id ? ' over' : ''}`} aria-label={`${i + 1}부대`} {...dropProps(q.id)}>
+            <header>
+              <strong>{i + 1}부대</strong>
+              <small>{content.nodeIndex[q.nodeId]?.node.name}{q.voyage ? ' (항해 중)' : ''} · {q.pokemonIds.length}/{max} · 평균 Lv{Math.round(q.pokemonIds.reduce((a, id) => a + (mon(id)?.level ?? 0), 0) / Math.max(1, q.pokemonIds.length))}</small>
+              <button type="button" className="small" disabled={!!q.voyage} onClick={() => recommend(q.id)}>추천 편성</button>
+              <button type="button" className="small" disabled={!!q.voyage} onClick={() => run([{ type: 'disband-squad', faction: faction.id, squadId: q.id }])}>해산</button>
+            </header>
+            <ul className="army-chips">{q.pokemonIds.map(chip)}</ul>
+          </section>
+        ))}
+        {faction.squads.length < cap && (
+          <section className={`army-zone new${over === 'new' ? ' over' : ''}`} aria-label="새 부대" {...dropProps('new')}>
+            <header><strong>새 부대</strong><small>여기에 놓으면 본거지에서 편성</small></header>
+          </section>
+        )}
+        <section className={`army-zone training${over === 'training' ? ' over' : ''}`} aria-label="훈련 슬롯" {...dropProps('training')}>
+          <header>
+            <strong>🏋️ 훈련</strong>
+            <small>{slots ? `${faction.training.length}/${slots}칸 · 매달 다음 레벨의 ${Math.round((content.balance.buildings['training-ground']?.effect[(faction.buildings['training-ground'] ?? 1) - 1] ?? 0) * 100)}% · 그동안 전투 불가` : '훈련장을 지으면 열립니다'}</small>
+          </header>
+          <ul className="army-chips">{faction.training.map(chip)}</ul>
+        </section>
+        <section className={`army-zone bench${over === 'bench' ? ' over' : ''}`} aria-label="대기" {...dropProps('bench')}>
+          <header><strong>대기</strong><small>{bench.length}마리</small></header>
+          <ul className="army-chips">{bench.map(p => chip(p.id))}</ul>
+        </section>
+      </div>
+
+      <div className="army-tools">
+        <label>정렬
+          <select value={sort} onChange={e => setSort(e.target.value as SortKey)}>
+            {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <button type="button" className="small" aria-pressed={selecting} onClick={() => { setSelecting(x => !x); setChecked([]); setConfirmBulk(false) }}>
+          {selecting ? '선택 끝내기' : '방출할 포켓몬 선택'}
+        </button>
+        {selecting && (confirmBulk ? (
+          <span role="group" aria-label="일괄 방출 확인">
+            <small>{checked.length}마리를 방출합니다. 되돌릴 수 없습니다.</small>{' '}
+            <button type="button" className="small danger" onClick={() => { for (const id of checked) onCommand({ type: 'release-pokemon', faction: faction.id, pokemonId: id }); setChecked([]); setConfirmBulk(false); setSelecting(false) }}>방출 확인</button>{' '}
+            <button type="button" className="small" autoFocus onClick={() => setConfirmBulk(false)}>취소</button>
+          </span>
+        ) : (
+          <button type="button" className="small danger" disabled={checked.length === 0} onClick={() => setConfirmBulk(true)}>선택한 {checked.length}마리 방출</button>
+        ))}
+      </div>
+
+      <ul className="roster mon-cards">
+        {sorted.map(p => {
+          const sp = content.species[p.species]!
+          const place = placeOf(faction, p.id)
+          const info = speciesInfo(sp, content, faction.league.champion)
+          const candy = (faction.resources[content.balance.roster.rareCandyResource] ?? 0) > 0
+          return (
+            <li key={p.id} className={`mon-card${place === 'training' ? ' training' : ''}`} {...dragProps(p.id)}>
+              {selecting && (
+                <input type="checkbox" aria-label={`${sp.name.ko} 방출 선택`} checked={checked.includes(p.id)}
+                  onChange={() => setChecked(xs => (xs.includes(p.id) ? xs.filter(x => x !== p.id) : [...xs, p.id]))} />
+              )}
+              <Sprite species={p.species} content={content} size={48} />
+              <div className="mon-body">
+                <div className="mon-head">
+                  <span className="mon-name">{sp.name.ko}</span>
+                  <Gender gender={p.gender} />
+                  <span>Lv{p.level}</span>
+                  <span className={canBattle(p, game.turn) ? '' : 'fainted'}>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</span>
+                  <label className="mon-place">배치
+                    <select value={place} aria-label={`${sp.name.ko} 배치`} onChange={e => moveTo(p.id, e.target.value)}>
+                      {places.map(pl => <option key={pl.id} value={pl.id}>{placeLabel(pl.id)}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <ul className="mon-moves">
+                  {movesForSpecies(sp, content, faction.league.champion).map(id => {
+                    const m = content.moves[id]
+                    return m ? <li key={id}><TypeMark type={m.type} short /> {m.name.ko} <small>{m.power ?? '-'}</small></li> : null
+                  })}
+                </ul>
+                <div className="mon-evo"><small>{info.evolution}</small>
+                  {candy && (() => {
+                    const cmd: Command = { type: 'use-rare-candy', faction: faction.id, pokemonId: p.id }
+                    const blocker = commandBlocker(game, cmd, content)
+                    return <button type="button" className="small" disabled={blocker !== null} aria-label={`${sp.name.ko} 이상한사탕 사용`} onClick={() => onCommand(cmd)}>이상한사탕</button>
+                  })()}
+                  {sp.evolution.to.filter(l => l.trigger === 'stone' || l.trigger === 'trade').map(l => {
+                    const cmd: Command = { type: 'evolve', faction: faction.id, pokemonId: p.id, into: l.species }
+                    const blocker = commandBlocker(game, cmd, content)
+                    const why = `why-evo-${p.id}-${l.species}`
+                    return (
+                      <span key={l.species}>
+                        <button type="button" className="small" disabled={blocker !== null} aria-describedby={blocker ? why : undefined} onClick={() => onCommand(cmd)}>
+                          {TRIGGER_KO[l.trigger]} 진화: {content.species[l.species]?.name.ko}
+                        </button>
+                        <Reason id={why} reason={blocker} />
+                      </span>
+                    )
+                  })}
+                  <span className="release">
+                    {releasing === p.id ? (
+                      <span role="group" aria-label={`${sp.name.ko} 방출 확인`}>
+                        <small>되돌릴 수 없습니다.</small>{' '}
+                        <button type="button" className="small danger" onClick={() => { setReleasing(null); onCommand({ type: 'release-pokemon', faction: faction.id, pokemonId: p.id }) }}>방출 확인</button>{' '}
+                        <button type="button" className="small" autoFocus onClick={() => setReleasing(null)}>취소</button>
+                      </span>
+                    ) : (
+                      <button type="button" className="small" aria-label={`${sp.name.ko} 방출`} onClick={() => setReleasing(p.id)}>방출</button>
+                    )}
+                  </span>
+                </div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}

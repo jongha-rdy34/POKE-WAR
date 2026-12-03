@@ -331,6 +331,8 @@ export const Balance = z.object({
   roster: z.object({
     /** SPEC-delta-playtest2 T: training slots = training-ground level × slotsPerLevel, at most maxSlots. */
     training: z.object({ slotsPerLevel: z.number().int().min(0), maxSlots: z.number().int().min(0) }),
+    /** Recommended squad (playtest-2 UI A): levels a candidate loses per picked member sharing one of its types. */
+    recommendTypePenalty: NonNeg,
     /** Fixed individual value / effort value for every pokemon (SPEC: IV·EV 고정). */
     iv: z.number().int().min(0).max(31),
     ev: z.number().int().min(0).max(252),

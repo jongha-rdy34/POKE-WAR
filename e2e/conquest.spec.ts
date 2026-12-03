@@ -13,11 +13,12 @@ test('squads: the default squad is listed and on the map; mock battles are hidde
   await expect(page.locator('.resource-bar')).toContainText('도감 2종')
 
   // SPEC-delta-playtest1 R4: the starter begins in a default squad at the start node (the old main party).
-  await expect(page.locator('.squads > li')).toHaveCount(1)
+  await expect(page.locator('.army-zones').getByRole('region', { name: /^\d부대$/ })).toHaveCount(1)
   await expect(page.getByRole('group', { name: '내 부대 선택' }).getByRole('button', { name: /1부대/ })).toContainText('1마리')
 
-  // Before the elite four, a neighbouring region cannot be invaded: the reason is shown in Korean.
-  const invadeButtons = page.getByRole('button', { name: /침공$/ })
-  if (await invadeButtons.count()) await expect(page.locator('.squads .blocker').first()).toContainText(/사천왕|행동/)
+  // playtest-2 A: a pokemon can be moved by its card's list (the keyboard path of drag and drop).
+  const benched = page.locator('.mon-cards select').filter({ has: page.locator('option:checked', { hasText: '대기' }) }).first()
+  await benched.selectOption({ label: '1부대' })
+  await expect(page.getByRole('group', { name: '내 부대 선택' }).getByRole('button', { name: /1부대/ })).toContainText('2마리')
   expect(errors).toEqual([])
 })

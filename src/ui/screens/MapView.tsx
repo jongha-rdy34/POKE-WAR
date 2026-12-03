@@ -18,8 +18,7 @@ import { Encounters } from '../modals/Encounter.tsx'
 import { League } from '../panels/League.tsx'
 import { GameOver } from '../panels/GameOver.tsx'
 import { News } from '../panels/News.tsx'
-import { Roster } from '../panels/Roster.tsx'
-import { Squads } from '../panels/Squads.tsx'
+import { Army } from '../panels/Army.tsx'
 import { QuestPanel } from '../panels/QuestPanel.tsx'
 import { Stability } from '../panels/Stability.tsx'
 import { NodePanel } from '../map/NodePanel.tsx'
@@ -44,8 +43,7 @@ interface Props {
 }
 
 const TABS = [
-  { id: 'squads', label: '부대' },
-  { id: 'pokemon', label: '포켓몬' },
+  { id: 'army', label: '포켓몬·부대' },
   { id: 'encounters', label: '조우' },
   { id: 'buildings', label: '건물' },
   { id: 'league', label: '리그·퀘스트' },
@@ -58,7 +56,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
   const player = game.factions.find(f => f.controller === 'player')
   const [node, setNode] = useState<NodeId | null>(player?.homeNodeId ?? null)
   const [squadId, setSquadId] = useState<string | null>(player?.squads[0]?.id ?? null)
-  const [tab, setTab] = useState<TabId>('squads')
+  const [tab, setTab] = useState<TabId>('army')
   const squad = player?.squads.find(q => q.id === squadId) ?? null
 
   // M2: where the selected squad can move (green) or attack (red) this month.
@@ -136,8 +134,7 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
             ))}
           </div>
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tab-panel">
-            {tab === 'squads' && <Squads content={content} game={game} faction={player} onCommand={onCommand} onInvade={onChallenge} />}
-            {tab === 'pokemon' && <Roster content={content} game={game} faction={player} onCommand={onCommand} />}
+            {tab === 'army' && <Army content={content} game={game} faction={player} onCommand={onCommand} />}
             {tab === 'encounters' && <Encounters content={content} game={game} faction={player} onCommand={onCommand} />}
             {tab === 'buildings' && <Buildings content={content} game={game} faction={player} onCommand={onCommand} />}
             {tab === 'league' && (
