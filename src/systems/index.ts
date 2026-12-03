@@ -15,7 +15,7 @@ import { checkUprisings } from './unrest/uprising.ts'
 import { challengeGym, challengeLeague } from './league/challenge.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
 import { collectIncome, payUpkeep } from './economy/income.ts'
-import { attemptCapture, generateEncounters, skipEncounter, upgradeNode } from './roster/capture.ts'
+import { attemptCapture, generateEncounters, pruneEncounters, skipEncounter, upgradeNode } from './roster/capture.ts'
 import { evolvePokemon, useRareCandy } from './roster/evolution.ts'
 import { releasePokemon } from './roster/pokemon.ts'
 import { monthlyRecovery } from './roster/recovery.ts'
@@ -29,8 +29,8 @@ export const SYSTEM_HOOKS: TurnHooks = {
   events: [(s, c) => generateEncounters(s, c, s.turn + 1)],
   // Voyages land (sea invasions), then idle training, special-condition evolutions, monthly recovery.
   'movement-battle': [landVoyages, idleTraining, specialEvolutions, monthlyRecovery],
-  // Stability, then rebels (phase 5A).
-  'stability-tension': [updateStability, checkRebels, checkUprisings],
+  // Stability, then rebels (phase 5A); encounters on nodes that closed this month go (Codex #4-1).
+  'stability-tension': [updateStability, checkRebels, checkUprisings, pruneEncounters],
   // Quests (phase 5C), then capitals, conquest and the final score (phase 4C).
   'quests-victory': [advanceQuests, checkVictory],
 }

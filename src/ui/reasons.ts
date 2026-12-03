@@ -22,6 +22,7 @@ const REASONS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
   [/special evolution condition/, '특수 조건 진화(아직 미지원)'],
   [/no rare candy/, '이상한사탕 없음'],
   [/roster full/, '보유 상한 도달'],
+  [/the node is closed/, '닫힌 거점(이번 달에 잃었거나 막힘)'],
   [/node is not yours/, '내 거점이 아님'],
   [/only move inside own territory/, '내 영토 안에서만 이동 가능'],
   [/not in your territory/, '영토 밖'],

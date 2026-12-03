@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { ContentPack } from '../../src/content/load.ts'
 import { deserialize, serialize } from '../../src/core/serialize.ts'
 import type { GameState } from '../../src/core/types.ts'
-import { captureChance, generateEncounters, monthlyEncounterSlots, openNodes, wildForm, wildLevel } from '../../src/systems/roster/capture.ts'
+import { captureChance, generateEncounters, monthlyEncounterSlots, openNodes, pruneEncounters, wildForm, wildLevel } from '../../src/systems/roster/capture.ts'
 import { readContentDir } from '../../scripts/lib/read-content.ts'
 import { parseContentPack } from '../../src/content/load.ts'
-import { advanceMonth, issueCommand, newGame } from '../../src/systems/index.ts'
+import { advanceMonth, commandBlocker, issueCommand, newGame } from '../../src/systems/index.ts'
 import { miniPack } from '../helpers.ts'
 
 const pack = miniPack()
@@ -240,5 +240,18 @@ describe('capture statistics over 1000 seeds', () => {
     expect(low).toBeLessThan(expected + 0.05)
     const better = { ...pack, balance: { ...pack.balance, capture: { ...C, ballModifier: C.ballModifier * 1.3 } } }
     expect(successRate('charmander', better)).toBeGreaterThan(low)
+  })
+})
+
+describe('Codex review #4-1: encounters on a node that closed', () => {
+  const full = parseContentPack(readContentDir('content'))
+  it('capture is refused once the node is no longer open, and month end drops such encounters', () => {
+    let s = newGame({ seed: 3, playerRegion: 'johto', playerTrainer: 'ethan', gender: 'male', length: 36, starterChoice: 'cyndaquil' }, full)
+    const enc = s.encounters.find(e => e.faction === 'johto')!
+    // The node defects (rebels) after the draw.
+    s = { ...s, nodes: s.nodes.map(n => (n.id === enc.nodeId ? { ...n, owner: null } : n)) }
+    const cmd = { type: 'attempt-capture' as const, faction: 'johto', encounterId: enc.id }
+    expect(commandBlocker(s, cmd, full)).toBe('the node is closed')
+    expect(pruneEncounters(s, full).encounters.some(e => e.id === enc.id)).toBe(false)
   })
 })

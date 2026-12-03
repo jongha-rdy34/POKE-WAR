@@ -57,6 +57,14 @@ export function memoryStore(): SaveStore {
   }
 }
 
+/** IndexedDB could not be opened at all (the store then falls back to memory). */
+export class OpenError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'OpenError'
+  }
+}
+
 const DB = 'poke-war'
 const STORE = 'saves'
 
@@ -76,14 +84,56 @@ export function indexedDbStore(factory: IDBFactory = indexedDB, name = DB): Save
       if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: 'slot' })
     }
     req.onsuccess = () => resolve(req.result)
-    req.onerror = () => { db = null; reject(req.error ?? new Error('IndexedDB open failed')) }
+    req.onerror = () => { db = null; reject(new OpenError(req.error?.message ?? 'IndexedDB open failed')) }
+    req.onblocked = () => { db = null; reject(new OpenError('IndexedDB open blocked')) }
   }))
   const tx = async (mode: IDBTransactionMode) => (await open()).transaction(STORE, mode).objectStore(STORE)
+  /** A write counts only once its transaction commits; abort / error are failures (Codex review #4-2). */
+  const write = async (fn: (store: IDBObjectStore) => IDBRequest) => {
+    const store = await tx('readwrite')
+    const t = store.transaction
+    const done = new Promise<void>((resolve, reject) => {
+      t.oncomplete = () => resolve()
+      t.onabort = () => reject(t.error ?? new Error('IndexedDB transaction aborted'))
+      t.onerror = () => reject(t.error ?? new Error('IndexedDB transaction failed'))
+    })
+    await Promise.all([request(fn(store)), done])
+  }
   return {
     list: async () => ((await request((await tx('readonly')).getAll())) as SaveRecord[]).map(strip).sort(bySlot),
     get: async slot => (await request((await tx('readonly')).get(slot))) as SaveRecord | undefined,
-    put: async record => { await request((await tx('readwrite')).put(record)) },
-    remove: async slot => { await request((await tx('readwrite')).delete(slot)) },
+    put: async record => { await write(st => st.put(record)) },
+    remove: async slot => { await write(st => st.delete(slot)) },
+  }
+}
+
+/**
+ * Uses `primary` until its first failure to open, then switches to `fallback` for good and calls
+ * `onFallback` once (IndexedDB exposed but unusable, e.g. private mode; Codex review #4-3).
+ * Other failures (a write aborted, a read failing) still reject so the UI can show them.
+ */
+export function withFallback(primary: SaveStore, fallback: SaveStore, onFallback: (e: unknown) => void, isOpenFailure: (e: unknown) => boolean = () => true): SaveStore {
+  let active = primary
+  let probed = false
+  const call = async <T>(op: (s: SaveStore) => Promise<T>): Promise<T> => {
+    if (probed || active === fallback) return op(active)
+    try {
+      const r = await op(active)
+      probed = true
+      return r
+    } catch (e) {
+      if (!isOpenFailure(e)) throw e
+      active = fallback
+      probed = true
+      onFallback(e)
+      return op(active)
+    }
+  }
+  return {
+    list: () => call(s => s.list()),
+    get: slot => call(s => s.get(slot)),
+    put: record => call(s => s.put(record)),
+    remove: slot => call(s => s.remove(slot)),
   }
 }
 
@@ -106,8 +156,33 @@ export function slotForNewGame(saves: readonly SaveSummary[]): SlotId {
 
 export type LoadResult = { ok: true; state: GameState } | { ok: false; message: string }
 
+/** Upper bounds for a save before parsing (Codex review #4-4): a real save is far below both. */
+export const SAVE_LIMITS = { maxBytes: 8 * 1024 * 1024, maxDepth: 32 }
+
+/** Size and nesting check on the raw text, before JSON.parse (strings are skipped). */
+export function saveTextProblem(text: string, limits = SAVE_LIMITS): string | null {
+  if (text.length > limits.maxBytes) return `세이브 파일이 너무 큽니다 (${(text.length / 1024 / 1024).toFixed(1)}MB, 최대 ${limits.maxBytes / 1024 / 1024}MB).`
+  let depth = 0
+  let inString = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i)
+    if (inString) {
+      if (c === 92) i++ // backslash: skip the escaped character
+      else if (c === 34) inString = false
+      continue
+    }
+    if (c === 34) inString = true
+    else if (c === 123 || c === 91) {
+      if (++depth > limits.maxDepth) return `세이브 파일의 구조가 너무 깊습니다 (중첩 ${limits.maxDepth}단계 초과). 이 게임의 세이브가 아닙니다.`
+    } else if (c === 125 || c === 93) depth--
+  }
+  return null
+}
+
 /** Parses and validates a save (slot or file); explains failures in Korean (S2). */
 export function readSave(json: string, content: ContentPack): LoadResult {
+  const problem = saveTextProblem(json)
+  if (problem) return { ok: false, message: problem }
   try {
     return { ok: true, state: loadGame(json, content) }
   } catch (e) {

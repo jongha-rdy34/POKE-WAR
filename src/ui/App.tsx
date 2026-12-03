@@ -9,7 +9,7 @@ import { NewGame } from './screens/NewGame.tsx'
 import { Scouting } from './panels/Scouting.tsx'
 import { battleTexts } from './battle-texts.ts'
 import { purposeKind, useUiStore } from './store.ts'
-import { useSaves } from './saves.ts'
+import { MEMORY_ONLY, useSaves } from './saves.ts'
 
 const BattleView = lazy(() => import('../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
 const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then(m => ({ default: m.EffectGallery })))
@@ -39,6 +39,7 @@ export function App() {
     <main className="app">
       <h1>POKE-WAR</h1>
       <p className="disclaimer" role="note">{DISCLAIMER}</p>
+      {saves.memoryOnly && <p className="save-warning" role="status">{MEMORY_ONLY}</p>}
       {saves.message && (
         <p className="save-warning" role="alert">
           {saves.message} <button type="button" className="small" onClick={saves.dismiss}>닫기</button>

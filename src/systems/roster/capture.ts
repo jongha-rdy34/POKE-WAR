@@ -97,6 +97,13 @@ export function generateEncounters(state: GameState, content: ContentPack, month
   return { ...state, rng, encounters, log }
 }
 
+/** Month end, after ownership settled: encounters on nodes that are no longer open for their faction go. */
+export function pruneEncounters(state: GameState, content: ContentPack): GameState {
+  const open = new Map(state.factions.map(f => [f.id, openNodes(state, f.id, content)]))
+  const encounters = state.encounters.filter(e => open.get(e.faction)?.has(e.nodeId))
+  return encounters.length === state.encounters.length ? state : { ...state, encounters }
+}
+
 /** Encounters this faction gets each month (sum of open node levels with an encounter table). */
 export function monthlyEncounterSlots(state: GameState, factionId: string, content: ContentPack): number {
   const open = openNodes(state, factionId, content)
@@ -145,7 +152,10 @@ function ownEncounter(state: GameState, cmd: Attempt | Skip): Encounter | undefi
 
 export const attemptCapture: CommandHandler<Attempt> = {
   validate(state, cmd, content) {
-    if (!ownEncounter(state, cmd)) return `no open encounter "${cmd.encounterId}" for this faction`
+    const enc = ownEncounter(state, cmd)
+    if (!enc) return `no open encounter "${cmd.encounterId}" for this faction`
+    // The node may have closed since the draw (lost, rebels, uprising; Codex review #4-1).
+    if (!openNodes(state, cmd.faction, content).has(enc.nodeId)) return 'the node is closed'
     const f = state.factions.find(x => x.id === cmd.faction)!
     if ((f.resources.pokeballs ?? 0) < 1) return 'not enough pokeballs'
     if (rosterCount(f, content) >= rosterCap(f, content.balance)) return 'roster full'

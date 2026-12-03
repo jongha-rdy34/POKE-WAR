@@ -441,3 +441,11 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] M7 지역 선택 카드(미니 지도·특성), 트레이너 엠블럼(자체 SVG), 스타팅 스프라이트 카드·애니메이션, 스프라이트 여백 정리, 아군·적 표식(목록·전투)
 - [x] M8 키보드 거점 선택(Tab·Enter), 탭 화살표 키, 1280×720~1920×1080, 다크 모드 토큰
 - [x] Checkpoint 7 보고(스크린샷 `docs/screenshots/phase7/`) 후 멈춤
+
+## Phase 8 — `tasks/plan-phase8.md` (8X는 사용자 승인 전이라 하지 않음)
+### 8R Codex 리뷰 #4
+- [x] 닫힌 거점의 기존 조우: 포획 명령이 열림을 다시 검사, 월말 소유권 확정 후 조우 정리(`pruneEncounters`)
+- [x] 자동 저장은 트랜잭션 complete 후 성공, abort/error는 실패
+- [x] IndexedDB 열기 실패 → 메모리 저장 전환(`withFallback`) + "이 탭에서만 저장" 안내, 읽기·삭제 실패 한국어 안내
+- [x] 가져오기: 파일 크기 8MB·중첩 32단계 상한(파싱 전), 읽기 예외 한국어 안내
+- [x] 다크 모드 경고색 대비(≥4.5:1)

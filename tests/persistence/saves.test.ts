@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { playAiTurn } from '../../src/ai/index.ts'
 import { serialize } from '../../src/core/serialize.ts'
-import { exportFileName, memoryStore, readSave, saveToSlot, slotForNewGame, summarize, type SaveStore } from '../../src/persistence/saves.ts'
+import { exportFileName, indexedDbStore, memoryStore, OpenError, readSave, saveTextProblem, saveToSlot, slotForNewGame, summarize, withFallback, type SaveStore } from '../../src/persistence/saves.ts'
 import { advanceMonth, newGame } from '../../src/systems/index.ts'
 import { miniPack } from '../helpers.ts'
 
@@ -47,5 +47,75 @@ describe('persistence: import errors in Korean (S2)', () => {
 
   it('export file name carries region and in-game date', () => {
     expect(exportFileName(game(), pack)).toBe('poke-war-kanto-y1m1.json')
+  })
+})
+
+/** Minimal IndexedDB stand-in: requests succeed on a microtask; the transaction then completes or aborts. */
+function fakeIdb(opts: { failOpen?: boolean; abortWrites?: boolean } = {}): IDBFactory {
+  const data = new Map<unknown, unknown>()
+  const later = (fn: () => void) => queueMicrotask(fn)
+  const req = <T>(value: () => T) => {
+    const r: Record<string, unknown> = {}
+    later(() => { r.result = value(); (r.onsuccess as (() => void) | undefined)?.() })
+    return r as unknown as IDBRequest<T>
+  }
+  const db = {
+    objectStoreNames: { contains: () => true },
+    transaction: (_name: string, mode: IDBTransactionMode) => {
+      const t: Record<string, unknown> = { error: null }
+      const finish = () => later(() => later(() => {
+        if (mode === 'readwrite' && opts.abortWrites) { t.error = new Error('QuotaExceededError'); (t.onabort as (() => void) | undefined)?.() }
+        else (t.oncomplete as (() => void) | undefined)?.()
+      }))
+      const store = {
+        transaction: t,
+        getAll: () => req(() => [...data.values()]),
+        get: (k: unknown) => req(() => data.get(k)),
+        put: (v: { slot: number }) => { finish(); return req(() => { if (!opts.abortWrites) data.set(v.slot, v); return v.slot }) },
+        delete: (k: unknown) => { finish(); return req(() => { data.delete(k); return undefined }) },
+      }
+      return { objectStore: () => store }
+    },
+  }
+  return {
+    open: () => {
+      const r: Record<string, unknown> = {}
+      later(() => {
+        if (opts.failOpen) { r.error = new Error('SecurityError'); (r.onerror as (() => void) | undefined)?.() }
+        else { r.result = db; (r.onsuccess as (() => void) | undefined)?.() }
+      })
+      return r as unknown as IDBOpenDBRequest
+    },
+  } as unknown as IDBFactory
+}
+
+describe('Codex review #4: IndexedDB writes, fallback, import limits', () => {
+  it('a write reports success only after the transaction completes; an abort is a failure', async () => {
+    const ok = indexedDbStore(fakeIdb())
+    expect(await saveToSlot(ok, 1, game(), pack)).toBeNull()
+    expect((await ok.list()).map(s => s.slot)).toEqual([1])
+    const aborting = indexedDbStore(fakeIdb({ abortWrites: true }))
+    expect(await saveToSlot(aborting, 1, game(), pack)).toMatch(/자동 저장에 실패했습니다.*QuotaExceededError/)
+  })
+
+  it('an IndexedDB that cannot be opened switches to memory once and keeps working', async () => {
+    let fallbacks = 0
+    const store = withFallback(indexedDbStore(fakeIdb({ failOpen: true })), memoryStore(), () => fallbacks++, e => e instanceof OpenError)
+    expect(await store.list()).toEqual([])
+    expect(await saveToSlot(store, 2, game(), pack)).toBeNull()
+    expect((await store.list()).map(s => s.slot)).toEqual([2])
+    expect(fallbacks).toBe(1)
+    // A failure other than opening is passed on, not hidden by a switch.
+    const broken: SaveStore = { ...memoryStore(), list: async () => { throw new Error('read failed') } }
+    await expect(withFallback(broken, memoryStore(), () => fallbacks++, e => e instanceof OpenError).list()).rejects.toThrow('read failed')
+    expect(fallbacks).toBe(1)
+  })
+
+  it('import: size and nesting limits are checked before parsing (strings do not count)', () => {
+    expect(saveTextProblem('x'.repeat(11), { maxBytes: 10, maxDepth: 5 })).toMatch(/너무 큽니다/)
+    expect(saveTextProblem('[[[[[[1]]]]]]', { maxBytes: 100, maxDepth: 5 })).toMatch(/너무 깊습니다/)
+    expect(saveTextProblem('{"a":"[[[[[[[[[[\\"]]]]"}', { maxBytes: 100, maxDepth: 2 })).toBeNull()
+    expect(readSave('['.repeat(100) + ']'.repeat(100), pack)).toMatchObject({ ok: false, message: expect.stringMatching(/너무 깊습니다/) })
+    expect(saveTextProblem(serialize(game()))).toBeNull()
   })
 })

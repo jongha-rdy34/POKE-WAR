@@ -6,19 +6,26 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ContentPack } from '../content/load.ts'
 import { serialize } from '../core/serialize.ts'
 import type { GameState } from '../core/types.ts'
-import { exportFileName, indexedDbStore, memoryStore, readSave, saveToSlot, slotForNewGame, type SaveStore, type SaveSummary, type SlotId } from '../persistence/saves.ts'
+import { exportFileName, indexedDbStore, memoryStore, OpenError, readSave, SAVE_LIMITS, saveToSlot, slotForNewGame, withFallback, type SaveStore, type SaveSummary, type SlotId } from '../persistence/saves.ts'
 
-function makeStore(): SaveStore {
+/** Shown when saves can only live in memory (Codex review #4-3). */
+export const MEMORY_ONLY = '브라우저 저장소를 쓸 수 없어 이 탭이 열려 있는 동안만 저장됩니다. 세이브를 파일로 내보내 두세요.'
+
+function makeStore(onFallback: () => void): SaveStore {
   try {
-    if (typeof indexedDB !== 'undefined') return indexedDbStore()
+    if (typeof indexedDB !== 'undefined') return withFallback(indexedDbStore(), memoryStore(), onFallback, e => e instanceof OpenError)
   } catch {
-    // Private mode or blocked storage: fall back to memory (saves last until the tab closes).
+    // indexedDB access itself throws (blocked storage): memory from the start.
   }
+  onFallback()
   return memoryStore()
 }
 
+const why = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
 export function useSaves(content: ContentPack) {
-  const store = useMemo(() => makeStore(), [])
+  const [memoryOnly, setMemoryOnly] = useState(false)
+  const store = useMemo(() => makeStore(() => setMemoryOnly(true)), [])
   const [saves, setSaves] = useState<SaveSummary[]>([])
   const [slot, setSlot] = useState<SlotId | null>(null)
   /** Autosave failure or import error, shown until dismissed or the next success. */
@@ -54,7 +61,13 @@ export function useSaves(content: ContentPack) {
   }, [store, slot, content, refresh])
 
   const continueSlot = useCallback(async (s: SlotId): Promise<GameState | null> => {
-    const record = await store.get(s)
+    let record
+    try {
+      record = await store.get(s)
+    } catch (e) {
+      setMessage(`슬롯 ${s}을(를) 읽지 못했습니다. (${why(e)})`)
+      return null
+    }
     if (!record) {
       setMessage(`슬롯 ${s}에 저장된 게임이 없습니다.`)
       return null
@@ -70,14 +83,31 @@ export function useSaves(content: ContentPack) {
   }, [store, content])
 
   const removeSlot = useCallback(async (s: SlotId) => {
-    await store.remove(s)
+    try {
+      await store.remove(s)
+    } catch (e) {
+      setMessage(`슬롯 ${s}을(를) 지우지 못했습니다. (${why(e)})`)
+      return
+    }
     if (slot === s) setSlot(null)
     void refresh()
   }, [store, slot, refresh])
 
   /** Imports a file into a slot (first empty / oldest); null and a message when it fails. */
   const importFile = useCallback(async (file: File): Promise<GameState | null> => {
-    const r = readSave(await file.text(), content)
+    // Size first: a huge file is refused before it is read (Codex review #4-4).
+    if (file.size > SAVE_LIMITS.maxBytes) {
+      setMessage(`불러오기 실패: 세이브 파일이 너무 큽니다 (${(file.size / 1024 / 1024).toFixed(1)}MB, 최대 ${SAVE_LIMITS.maxBytes / 1024 / 1024}MB).`)
+      return null
+    }
+    let text: string
+    try {
+      text = await file.text()
+    } catch (e) {
+      setMessage(`불러오기 실패: 파일을 읽지 못했습니다. (${why(e)})`)
+      return null
+    }
+    const r = readSave(text, content)
     if (!r.ok) {
       setMessage(`불러오기 실패: ${r.message}`)
       return null
@@ -100,5 +130,5 @@ export function useSaves(content: ContentPack) {
     URL.revokeObjectURL(url)
   }, [content])
 
-  return { saves, slot, message, dismiss: () => setMessage(null), claimSlot, autosave, continueSlot, removeSlot, importFile, exportGame }
+  return { saves, slot, message, memoryOnly, dismiss: () => setMessage(null), claimSlot, autosave, continueSlot, removeSlot, importFile, exportGame }
 }

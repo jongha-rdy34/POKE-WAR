@@ -206,6 +206,11 @@ button.danger { border-color: #c0392b; color: #c0392b; }
   :root:not([data-theme="light"]) .node-name { fill: #f3f4f6; stroke: #1e232b; }
   :root:not([data-theme="light"]) .region-label { fill: #d8cfb3; }
   :root:not([data-theme="light"]) .overlay-card { background: rgb(30 35 43 / 90%); }
+  /* Codex review #4-5: warning text needs its own dark-mode colour (≥ 4.5:1 on the overlay). */
+  :root:not([data-theme="light"]) .overlay-card .stab.low, :root:not([data-theme="light"]) .resource-bar .neg { color: #ff9b8f; }
+  :root:not([data-theme="light"]) .save-warning { background: #3d3214; color: #ffe08a; border-color: #6b5520; }
+  :root:not([data-theme="light"]) .resource-bar li.warn { background: #3d3214; }
+  :root:not([data-theme="light"]) .resource-bar .alert, :root:not([data-theme="light"]) .blocker { color: #ffcf6e; }
   :root:not([data-theme="light"]) .gym-card { background: #232933; }
   :root:not([data-theme="light"]) .tab-list [role=tab] { background: #262c36; }
   :root:not([data-theme="light"]) .sprite { background: #2a303a; }
