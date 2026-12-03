@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { analyzeChain, idFromUrl, toSpecies } from '../../scripts/content-build/species.ts'
+import { analyzeChain, classifyLink, idFromUrl, toSpecies } from '../../scripts/content-build/species.ts'
 import { Species } from '../../src/content/schema.ts'
 
 const fx = (name: string) => JSON.parse(readFileSync(`tests/fixtures/pokeapi/${name}.json`, 'utf8'))
@@ -77,6 +77,56 @@ describe('analyzeChain: gen 1–4 mechanics win over later-game alternatives', (
     const chain = analyzeChain(fx('evolution-chain-250'), 493)
     expect(chain.phione).toEqual({ stage: 1, maxStage: 1, from: null, to: [] })
     expect(chain.manaphy).toEqual({ stage: 1, maxStage: 1, from: null, to: [] })
+  })
+})
+
+describe('regional forms do not leak into base evolutions (playtest-2 B)', () => {
+  const ref = (name: string) => ({ name, url: '' })
+  const level = (min: number, extra = {}) => ({ trigger: ref('level-up'), min_level: min, ...extra })
+  const stone = (item: string, extra = {}) => ({ trigger: ref('use-item'), item: ref(item), ...extra })
+
+  it('sandshrew → sandslash at level 22, not the Alolan ice stone', () => {
+    const details = [level(22), stone('ice-stone', { required_pokemon_form: ref('sandshrew-alola'), evolved_pokemon_form: ref('sandslash-alola') })]
+    expect(classifyLink('sandslash', details, 'sandshrew')).toEqual({ species: 'sandslash', trigger: 'level', minLevel: 22 })
+  })
+
+  it('voltorb → electrode at level 30, not the Hisuian leaf stone', () => {
+    const details = [level(30), stone('leaf-stone', { required_pokemon_form: ref('voltorb-hisui'), evolved_pokemon_form: ref('electrode-hisui') })]
+    expect(classifyLink('electrode', details, 'voltorb')).toEqual({ species: 'electrode', trigger: 'level', minLevel: 30 })
+  })
+
+  it('a regional target form is dropped too (vulpix keeps the fire stone)', () => {
+    const details = [stone('fire-stone'), stone('ice-stone', { required_pokemon_form: ref('vulpix-alola'), evolved_pokemon_form: ref('ninetales-alola') })]
+    expect(classifyLink('ninetales', details, 'vulpix')).toEqual({ species: 'ninetales', trigger: 'stone', item: 'fire-stone' })
+  })
+
+  it('a species that evolves only through forms keeps its details (burmy)', () => {
+    const details = [level(20, { required_pokemon_form: ref('burmy-plant'), evolved_pokemon_form: ref('wormadam-plant') })]
+    expect(classifyLink('wormadam', details, 'burmy')).toMatchObject({ trigger: 'level', minLevel: 20 })
+  })
+
+  it('generated pack: audited lines with regional variants evolve the base-game way', () => {
+    type Link = { species: string; trigger: string; minLevel?: number; item?: string }
+    const pack = JSON.parse(readFileSync('content/generated/species.json', 'utf8')) as { id: string; evolution: { to: Link[] } }[]
+    const link = (from: string, to: string) => pack.find(s => s.id === from)!.evolution.to.find(l => l.species === to)
+    expect(link('sandshrew', 'sandslash')).toEqual({ species: 'sandslash', trigger: 'level', minLevel: 22 })
+    expect(link('voltorb', 'electrode')).toEqual({ species: 'electrode', trigger: 'level', minLevel: 30 })
+    expect(link('diglett', 'dugtrio')).toMatchObject({ trigger: 'level', minLevel: 26 })
+    expect(link('meowth', 'persian')).toMatchObject({ trigger: 'level', minLevel: 28 })
+    expect(link('geodude', 'graveler')).toMatchObject({ trigger: 'level', minLevel: 25 })
+    expect(link('grimer', 'muk')).toMatchObject({ trigger: 'level', minLevel: 38 })
+    expect(link('rattata', 'raticate')).toMatchObject({ trigger: 'level', minLevel: 20 })
+    expect(link('ponyta', 'rapidash')).toMatchObject({ trigger: 'level', minLevel: 40 })
+    expect(link('cubone', 'marowak')).toMatchObject({ trigger: 'level', minLevel: 28 })
+    expect(link('koffing', 'weezing')).toMatchObject({ trigger: 'level', minLevel: 35 })
+    expect(link('zigzagoon', 'linoone')).toMatchObject({ trigger: 'level', minLevel: 20 })
+    expect(link('quilava', 'typhlosion')).toMatchObject({ trigger: 'level', minLevel: 36 })
+    expect(link('vulpix', 'ninetales')).toMatchObject({ trigger: 'stone', item: 'fire-stone' })
+    expect(link('growlithe', 'arcanine')).toMatchObject({ trigger: 'stone', item: 'fire-stone' })
+    expect(link('exeggcute', 'exeggutor')).toMatchObject({ trigger: 'stone', item: 'leaf-stone' })
+    expect(link('pikachu', 'raichu')).toMatchObject({ trigger: 'stone', item: 'thunder-stone' })
+    expect(link('graveler', 'golem')).toMatchObject({ trigger: 'trade' })
+    expect(link('slowpoke', 'slowbro')).toMatchObject({ trigger: 'level', minLevel: 37 })
   })
 })
 

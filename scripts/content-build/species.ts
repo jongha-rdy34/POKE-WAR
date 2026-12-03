@@ -45,8 +45,22 @@ const EVOLUTION_STONES = new Set([
   'shiny-stone', 'dusk-stone', 'dawn-stone', 'ice-stone',
 ])
 
-/** Priority: stone > trade > level > other (gen 1–4 mechanics first). */
-export function classifyLink(species: string, details: ApiEvolutionDetail[]): EvolutionLink {
+/**
+ * Drops evolution details that belong to another form (playtest-2 B): PokeAPI lists e.g. Alolan
+ * Sandshrew's ice stone next to Sandshrew's level 22, and the stone used to win. A detail is kept when
+ * it needs no form or the species' own default form, and yields no form or the target's own. When no
+ * detail is left (a species that only evolves through forms, e.g. Burmy), all of them are kept.
+ */
+export function baseFormDetails(from: string, to: string, details: ApiEvolutionDetail[]): ApiEvolutionDetail[] {
+  const own = details.filter(d =>
+    (!d.required_pokemon_form || d.required_pokemon_form.name === from) &&
+    (!d.evolved_pokemon_form || d.evolved_pokemon_form.name === to))
+  return own.length ? own : details
+}
+
+/** Priority: stone > trade > level > other (gen 1–4 mechanics first), among the base form's details. */
+export function classifyLink(species: string, details: ApiEvolutionDetail[], from?: string): EvolutionLink {
+  if (from) details = baseFormDetails(from, species, details)
   const stone = details.find(d => d.trigger.name === 'use-item' && d.item && EVOLUTION_STONES.has(d.item.name))
   if (stone) {
     // Keep a gender condition (Gallade: male, Froslass: female); the item itself is in `item`.
@@ -99,7 +113,7 @@ export function analyzeChain(raw: unknown, maxDex: number): Record<string, Evolu
       stage: stage as Stage,
       maxStage: deepest as Stage,
       from,
-      to: kids.map(k => classifyLink(k.species.name, k.evolution_details)),
+      to: kids.map(k => classifyLink(k.species.name, k.evolution_details, node.species.name)),
     }
     return deepest
   }

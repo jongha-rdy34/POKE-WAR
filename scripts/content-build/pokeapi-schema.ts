@@ -35,6 +35,10 @@ export const ApiEvolutionDetail = z.looseObject({
   min_level: z.number().nullable().optional(),
   item: NamedRef.nullable().optional(),
   held_item: NamedRef.nullable().optional(),
+  /** Set when only one form evolves this way (e.g. sandshrew-alola + ice stone). */
+  required_pokemon_form: NamedRef.nullable().optional(),
+  /** Set when the evolution yields a specific form (e.g. raichu-alola). */
+  evolved_pokemon_form: NamedRef.nullable().optional(),
 })
 export type ApiEvolutionDetail = z.infer<typeof ApiEvolutionDetail>
 

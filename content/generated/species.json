@@ -1074,8 +1074,8 @@
    "to": [
     {
      "species": "sandslash",
-     "trigger": "stone",
-     "item": "ice-stone"
+     "trigger": "level",
+     "minLevel": 22
     }
    ]
   },
@@ -4009,8 +4009,8 @@
    "to": [
     {
      "species": "electrode",
-     "trigger": "stone",
-     "item": "leaf-stone"
+     "trigger": "level",
+     "minLevel": 30
     }
    ]
   },

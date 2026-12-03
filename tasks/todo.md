@@ -449,3 +449,6 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] IndexedDB 열기 실패 → 메모리 저장 전환(`withFallback`) + "이 탭에서만 저장" 안내, 읽기·삭제 실패 한국어 안내
 - [x] 가져오기: 파일 크기 8MB·중첩 32단계 상한(파싱 전), 읽기 예외 한국어 안내
 - [x] 다크 모드 경고색 대비(≥4.5:1)
+### 8A 규칙
+- [x] E 종족당 물리/특수 하나(공격 ≥ 특공 → 물리), `styleRatio` 제거
+- [x] B 진화 데이터: 다른 폼(리전폼) 전용 진화 조건 제외(`baseFormDetails`). 고친 것 모래두지→고지 Lv22, 찌리리공→붐볼 Lv30. 리전폼 섞인 계통 전수 점검 테스트
