@@ -87,7 +87,9 @@ describe('AI-5 power', () => {
     let s = start()
     const cap = pack.balance.roster.baseCap
     s = patch(s, 'johto', f => ({ ...f, pokemon: army('w', 'rattata', 5, cap), resources: { ...f.resources, pokeballs: 5 } }))
-    s = { ...s, encounters: [{ id: 'e1', faction: 'johto', nodeId: 'violet-city', species: 'dratini', level: 20, guaranteed: true, gender: 'male' }, { id: 'e2', faction: 'johto', nodeId: 'violet-city', species: 'pidgey', level: 5, guaranteed: false, gender: 'male' }] }
+    // Encounters on an open node (the start node; R1 / Codex #4-1).
+    const home = fac(s, 'johto').homeNodeId
+    s = { ...s, encounters: [{ id: 'e1', faction: 'johto', nodeId: home, species: 'dratini', level: 20, guaranteed: true, gender: 'male' }, { id: 'e2', faction: 'johto', nodeId: home, species: 'pidgey', level: 5, guaranteed: false, gender: 'male' }] }
     const cap0 = power(s, ctx()).find(c => c.key === 'capture')!
     const after = cap0.run(s)!
     expect(fac(after, 'johto').pokemon.some(p => p.species === 'dratini')).toBe(true)
