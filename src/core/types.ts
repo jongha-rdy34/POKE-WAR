@@ -41,6 +41,8 @@ export interface Faction {
   squads: Squad[]
   /** Counter for squad ids (`sq-<faction>-<n>`). */
   nextSquadId: number
+  /** Wanted species per node (up to balance.capture.wantedMax, from that node's table): drawn ×wantedWeight (SPEC-delta-playtest2 W). */
+  wanted: Record<NodeId, string[]>
   /** Turn the capital was lost, or null; not regained within the limit → defeat (SPEC 승리). */
   capitalLostTurn: number | null
   /** Out of the game: issues no commands. */
@@ -242,6 +244,8 @@ export type Command =
   | { type: 'release-pokemon'; faction: FactionId; pokemonId: string }
   | { type: 'attempt-capture'; faction: FactionId; encounterId: string }
   | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
+  /** Replaces the wanted species of one open node (empty list clears it, playtest-2 W). */
+  | { type: 'set-wanted'; faction: FactionId; nodeId: NodeId; species: string[] }
   | { type: 'evolve'; faction: FactionId; pokemonId: string; into: string }
   | { type: 'upgrade-node'; faction: FactionId; nodeId: NodeId }
   /** A squad standing on the gym node challenges it with up to six of its members (R4). */

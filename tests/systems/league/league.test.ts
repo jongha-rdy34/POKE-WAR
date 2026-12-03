@@ -212,6 +212,7 @@ describe('playtest-2 L save migration (v13 → v14)', () => {
     expect(league('johto')).toMatchObject({ eliteFourBeaten: [0, 1, 2, 3], eliteFourCleared: true })
     expect(league('hoenn').eliteFourBeaten).toEqual([])
     expect('lastChallengeTurn' in league('kanto')).toBe(false)
+    expect(loaded.factions.every(f => Object.keys(f.wanted).length === 0)).toBe(true)
     expect(loaded.log.find(e => e.type === 'command-rejected' && e.command.type === 'challenge-league')).toMatchObject({ command: { opponent: 0, squadId: 'army' } })
   })
 })

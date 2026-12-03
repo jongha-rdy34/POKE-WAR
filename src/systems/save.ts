@@ -55,6 +55,12 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     if (beaten.some(i => i >= e4) || new Set(beaten).size !== beaten.length) bad(`${at}: elite four members beaten [${beaten.join(', ')}] (league has ${e4})`)
     if (f.league.eliteFourCleared !== (e4 > 0 && beaten.length === e4)) bad(`${at}: elite four cleared flag does not match the members beaten`)
     if (f.league.champion && !f.league.eliteFourCleared) bad(`${at}: champion without clearing the elite four`)
+    for (const [node, species] of Object.entries(f.wanted)) {
+      const table = new Set((content.encounters[node] ?? []).map(e => e.species))
+      if (!content.nodeIndex[node]) bad(`${at}: wanted species at unknown node "${node}"`)
+      if (species.length > content.balance.capture.wantedMax || new Set(species).size !== species.length) bad(`${at}: bad wanted list at "${node}"`)
+      for (const sp of species) if (!table.has(sp)) bad(`${at}: wanted "${sp}" does not appear at "${node}"`)
+    }
     if (rosterCount(f, content) > rosterCap(f, content.balance)) bad(`${at}: ${rosterCount(f, content)} pokemon exceed the roster cap ${rosterCap(f, content.balance)}`)
 
     for (const p of f.pokemon) {
@@ -358,7 +364,7 @@ function migrateV12(raw: Raw, content: ContentPack): Raw {
  * `eliteFourBest` (members beaten in one run, always the first ones) becomes the list of those
  * members (all four once cleared); `lastChallengeTurn` is gone (per-opponent `tries` instead).
  * Logged league runs become a challenge of the first member by squad "army".
- * Forces get `since` (playtest-2 U): the turn in their id (`up-<turn>-…`, `rb-<turn>-…`,
+ * Factions get an empty `wanted` map (playtest-2 W). Forces get `since` (playtest-2 U): the turn in their id (`up-<turn>-…`, `rb-<turn>-…`,
  * `hideout-…-<turn>`), else the save's turn.
  */
 function migrateV13(raw: Raw, content: ContentPack): Raw {
@@ -366,7 +372,7 @@ function migrateV13(raw: Raw, content: ContentPack): Raw {
     const { lastChallengeTurn: _last, eliteFourBest, ...league } = (f.league ?? {}) as Raw
     const size = content.leagues[String(f.id)]?.eliteFour.length ?? 0
     const count = league.eliteFourCleared === true ? size : Math.min(size, Math.max(0, Number(eliteFourBest) || 0))
-    return { ...f, league: { ...league, eliteFourBeaten: Array.from({ length: count }, (_, i) => i) } }
+    return { ...f, wanted: {}, league: { ...league, eliteFourBeaten: Array.from({ length: count }, (_, i) => i) } }
   })
   const log = (Array.isArray(raw.log) ? raw.log : []).map((e: Raw) => {
     const c = e.command as Raw | undefined

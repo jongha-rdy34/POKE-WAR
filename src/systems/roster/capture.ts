@@ -77,7 +77,9 @@ export function generateEncounters(state: GameState, content: ContentPack, month
 
     let i = 0
     const drawAt = (nodeId: string, guaranteed: boolean) => {
-      const entry = weighted(rng, content.encounters[nodeId]!.map(e => ({ item: e, weight: e.weight })))
+      // playtest-2 W: wanted species weigh ×wantedWeight.
+      const wanted = f.wanted[nodeId] ?? []
+      const entry = weighted(rng, content.encounters[nodeId]!.map(e => ({ item: e, weight: wanted.includes(e.species) ? e.weight * c.wantedWeight : e.weight })))
       const level = wildLevel(entry.rng, average, content.balance)
       const form = wildForm(level.rng, entry.value.species, level.value, content)
       rng = form.rng
@@ -177,6 +179,31 @@ export const attemptCapture: CommandHandler<Attempt> = {
     s = added.state
     return { ...s, log: [...s.log, { turn: s.turn, type: 'capture-succeeded', faction: cmd.faction, species: enc.species, level: enc.level, pokemonId: added.pokemonId! }] }
   },
+}
+
+type SetWanted = Extract<Command, { type: 'set-wanted' }>
+
+/** Why `species` cannot be the wanted list of `nodeId` (playtest-2 W), or null. */
+export function wantedProblem(state: GameState, faction: string, nodeId: string, species: readonly string[], content: ContentPack): string | null {
+  if (!content.nodeIndex[nodeId]) return `unknown node "${nodeId}"`
+  if (!openNodes(state, faction, content).has(nodeId)) return 'the node is closed'
+  if (species.length > content.balance.capture.wantedMax) return `at most ${content.balance.capture.wantedMax} wanted species per node`
+  if (new Set(species).size !== species.length) return 'a wanted species is listed twice'
+  const table = new Set((content.encounters[nodeId] ?? []).map(e => e.species))
+  const stranger = species.find(sp => !table.has(sp))
+  return stranger ? `"${stranger}" does not appear at this node` : null
+}
+
+export const setWanted: CommandHandler<SetWanted> = {
+  validate: (state, cmd, content) => wantedProblem(state, cmd.faction, cmd.nodeId, cmd.species, content),
+  apply: (state, cmd) => ({
+    ...state,
+    factions: state.factions.map(f => {
+      if (f.id !== cmd.faction) return f
+      const { [cmd.nodeId]: _old, ...rest } = f.wanted
+      return { ...f, wanted: cmd.species.length ? { ...rest, [cmd.nodeId]: [...cmd.species] } : rest }
+    }),
+  }),
 }
 
 export const skipEncounter: CommandHandler<Skip> = {

@@ -15,7 +15,7 @@ import { checkUprisings } from './unrest/uprising.ts'
 import { challengeGym, challengeLeague } from './league/challenge.ts'
 import { buildingYield, upgradeBuilding } from './economy/buildings.ts'
 import { collectIncome, payUpkeep } from './economy/income.ts'
-import { attemptCapture, generateEncounters, pruneEncounters, skipEncounter, upgradeNode } from './roster/capture.ts'
+import { attemptCapture, generateEncounters, pruneEncounters, setWanted, skipEncounter, upgradeNode } from './roster/capture.ts'
 import { evolvePokemon, useRareCandy } from './roster/evolution.ts'
 import { releasePokemon } from './roster/pokemon.ts'
 import { monthlyRecovery } from './roster/recovery.ts'
@@ -41,6 +41,7 @@ export const COMMAND_HANDLERS: CommandHandlers = {
   'release-pokemon': releasePokemon,
   'attempt-capture': attemptCapture,
   'skip-encounter': skipEncounter,
+  'set-wanted': setWanted,
   evolve: evolvePokemon,
   'use-rare-candy': useRareCandy,
   'mock-battle': mockBattle,

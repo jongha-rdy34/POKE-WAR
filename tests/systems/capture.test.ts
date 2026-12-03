@@ -255,3 +255,54 @@ describe('Codex review #4-1: encounters on a node that closed', () => {
     expect(pruneEncounters(s, full).encounters.some(e => e.id === enc.id)).toBe(false)
   })
 })
+
+describe('playtest-2 W: wanted pokemon', () => {
+  const full = parseContentPack(readContentDir('content'))
+  const fresh = (seed: number) => newGame({ seed, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, full)
+  const s0 = fresh(1)
+  const node = [...openNodes(s0, 'kanto', full)].sort().find(n => (full.encounters[n]?.length ?? 0) >= 4)!
+  const table = full.encounters[node]!
+  // A mid-weight species that wild forms never evolve into or out of (so draws count exactly).
+  const inTable = new Set(table.map(e => e.species))
+  const target = table.find(e => e.weight >= 3 && e.weight <= 15
+    && full.species[e.species]!.evolution.to.every(l => l.trigger !== 'level')
+    && !inTable.has(full.species[e.species]!.evolution.from ?? ''))!.species
+  const want = (s: GameState, species: string[]) => issueCommand(s, { type: 'set-wanted', faction: 'kanto', nodeId: node, species }, full)
+
+  it('only species of that node\'s table, at most wantedMax, on an open node', () => {
+    expect(commandBlocker(s0, { type: 'set-wanted', faction: 'kanto', nodeId: node, species: ['mewtwo'] }, full)).toMatch(/does not appear/)
+    const four = [...new Set(table.map(e => e.species))].slice(0, full.balance.capture.wantedMax + 1)
+    if (four.length > full.balance.capture.wantedMax) expect(commandBlocker(s0, { type: 'set-wanted', faction: 'kanto', nodeId: node, species: four }, full)).toMatch(/at most/)
+    expect(commandBlocker(s0, { type: 'set-wanted', faction: 'kanto', nodeId: node, species: [target, target] }, full)).toMatch(/twice/)
+    const closed = s0.nodes.find(n => n.owner !== 'kanto' && (full.encounters[n.id]?.length ?? 0) > 0)!
+    expect(commandBlocker(s0, { type: 'set-wanted', faction: 'kanto', nodeId: closed.id, species: [full.encounters[closed.id]![0]!.species] }, full)).toMatch(/closed/)
+    const set = want(s0, [target])
+    expect(kanto(set).wanted).toEqual({ [node]: [target] })
+    expect(kanto(want(set, [])).wanted).toEqual({})
+    expect(deserialize(serialize(set))).toEqual(set)
+  })
+
+  it(`a wanted species is drawn about ×wantedWeight as often (sim over 1500 seeds)`, () => {
+    const total = table.reduce((a, e) => a + e.weight, 0)
+    const w = table.filter(e => e.species === target).reduce((a, e) => a + e.weight, 0)
+    const W = full.balance.capture.wantedWeight
+    const share = (wanted: boolean) => {
+      let hit = 0
+      let all = 0
+      for (let seed = 1; seed <= 1500; seed++) {
+        let s = fresh(seed)
+        if (wanted) s = want(s, [target])
+        const drawn = generateEncounters(s, full, 1).encounters.filter(e => e.faction === 'kanto' && e.nodeId === node)
+        all += drawn.length
+        hit += drawn.filter(e => e.species === target).length
+      }
+      return hit / all
+    }
+    const base = share(false)
+    const boosted = share(true)
+    expect(base).toBeCloseTo(w / total, 1)
+    const expected = (w * W) / (total - w + w * W)
+    expect(Math.abs(boosted - expected)).toBeLessThan(0.04)
+    expect(boosted).toBeGreaterThan(base * 2)
+  })
+})

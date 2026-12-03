@@ -26,12 +26,13 @@ export class GameSetupError extends Error {
 const GENDERS: readonly Gender[] = ['male', 'female']
 
 /** Fresh league / squad state. The default squad is formed at `startNode` once the starter joins (systems/index.ts newGame). */
-function armyAt(_startNode: string): Pick<Faction, 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'capitalLostTurn' | 'defeated' | 'dex' | 'quest'> {
+function armyAt(_startNode: string): Pick<Faction, 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'wanted' | 'capitalLostTurn' | 'defeated' | 'dex' | 'quest'> {
   return {
     starterSpecies: null,
     league: { gymsBeaten: [], tries: {}, eliteFourBeaten: [], eliteFourCleared: false, champion: false },
     squads: [],
     nextSquadId: 1,
+    wanted: {},
     capitalLostTurn: null,
     defeated: false,
     dex: [],

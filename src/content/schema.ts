@@ -341,6 +341,9 @@ export const Balance = z.object({
   capture: z.object({
     /** Chance per faction per month of one extra guaranteed-capture encounter. */
     guaranteedEventChance: z.number().min(0).max(1),
+    /** SPEC-delta-playtest2 W: wanted species per node and their draw weight multiplier. */
+    wantedMax: z.number().int().min(0),
+    wantedWeight: z.number().positive(),
     /**
      * SPEC-delta-playtest1 R2: wild level = the faction's top-6 average + an offset drawn from
      * [offset0, offset1]; with tailChance the offset comes from [tail0, tail1] instead (a strong one).
