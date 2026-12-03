@@ -431,7 +431,6 @@
    "pokeballs": 5
   },
   "failPenaltyPokedollar": 0.2,
-  "challengesPerMonth": 1,
   "armyMovesPerMonth": 1
  },
  "conquest": {
@@ -476,7 +475,6 @@
   "mockBand": [0.3, 0.95],
   "mockPerTurn": 4,
   "thresholds": { "gym": 0.5, "league": 0.45, "boss": 0.6, "war": 0.6 },
-  "leagueTraining": { "firstWin": 0.75, "expectedWins": 2 },
   "actionsPerMonth": 6,
   "minUtility": 0.05,
   "domainFloor": 0.1,

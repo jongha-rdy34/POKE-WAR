@@ -116,14 +116,14 @@ describe('AI-6 league', () => {
 
 describe('AI-7 military', () => {
   it('after the elite four: forms squads, marches and invades a weaker neighbour', () => {
-    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 80), league: { ...f.league, eliteFourCleared: true } }))
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 80), league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3] } }))
     for (let i = 0; i < 8 && !s.log.some(e => e.type === 'invasion' && e.faction === 'johto'); i++) s = advanceMonth(playAiTurn(s, pack, { league: false }), pack)
     expect(fac(s, 'johto').squads.length).toBeGreaterThan(0)
     expect(s.nodes.some(n => n.regionId !== 'johto' && n.owner === 'johto')).toBe(true)
   })
 
   it('CR1: the invasion prediction uses public scouting only — the defenders\' current HP does not change it', () => {
-    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 60), league: { ...f.league, eliteFourCleared: true, champion: true } }))
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 60), league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3], champion: true } }))
     const target = 'cherrygrove-city'
     s = { ...s, nodes: s.nodes.map(n => (n.id === target ? { ...n, owner: 'kanto' } : n)) }
     s = patch(s, 'kanto', f => ({ ...f, pokemon: [...f.pokemon, ...army('k', 'snorlax', 60, 6)], squads: [{ id: 'sq-k', nodeId: target, pokemonIds: Array.from({ length: 6 }, (_, i) => `k${i}`), movedTurn: null, challengedTurn: null, voyage: null }] }))
@@ -135,7 +135,7 @@ describe('AI-7 military', () => {
   })
 
   it('truce (integration): a strong AI squad next to another faction\'s node does not invade it while an uprising stands', () => {
-    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 90), league: { ...f.league, eliteFourCleared: true, champion: true } }))
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 90), league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3], champion: true } }))
     const target = 'cherrygrove-city'
     s = { ...s, nodes: s.nodes.map(n => (n.id === target ? { ...n, owner: 'kanto' } : n)) }
     s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-j', nodeId: 'new-bark-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }] }))
@@ -190,7 +190,7 @@ describe('whole games', () => {
   }, 60_000)
 
   it('smoke: a player who does nothing is attacked by a strong AI neighbour', () => {
-    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 70, 20), league: { ...f.league, eliteFourCleared: true, champion: true } }))
+    let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 70, 20), league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3], champion: true } }))
     for (let i = 0; i < 12 && !s.log.some(e => e.type === 'invasion' && e.defender === 'hoenn'); i++) s = advanceMonth(playAiTurn(s, pack), pack)
     expect(s.log.some(e => e.type === 'invasion' && e.faction !== 'hoenn' && e.defender === 'hoenn')).toBe(true)
   }, 60_000)

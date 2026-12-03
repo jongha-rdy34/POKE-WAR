@@ -1,5 +1,5 @@
 import type { ContentPack } from '../../content/load.ts'
-import type { Faction, GameState } from '../../core/types.ts'
+import type { Faction, GameState, LeagueOpponent } from '../../core/types.ts'
 import { gymTeam } from '../../systems/league/teams.ts'
 import { validateGym, validateLeague } from '../../systems/league/challenge.ts'
 import { Reason } from '../components/Reason.tsx'
@@ -20,11 +20,16 @@ export function League({ content, game, faction, onChallenge }: Props) {
   if (!league) return null
   // A placeholder deploy so availability ignores the team (the pre-battle screen checks it).
   const probe = faction.pokemon[0] ? [{ pokemonId: faction.pokemon[0].id, role: 'assault' as const, cell: { x: 0, y: 0 } }] : []
-  const leagueBlock = validateLeague(game, { type: 'challenge-league', faction: faction.id, tactic: 'aggressive', units: probe }, content)
+  const squads = faction.squads.filter(q => !q.voyage)
+  /** playtest-2 L: each member (then the champion) is its own challenge, by any squad, anywhere. */
+  const opponents: { o: LeagueOpponent; name: string; beaten: boolean }[] = [
+    ...league.eliteFour.map((m, i) => ({ o: i as LeagueOpponent, name: `사천왕 ${m.name}`, beaten: faction.league.eliteFourBeaten.includes(i) })),
+    { o: 'champion', name: `챔피언 ${league.champions[faction.trainerId]?.name ?? ''}`, beaten: faction.league.champion },
+  ]
   return (
     <section className="panel" aria-labelledby="league-title">
       <h3 id="league-title">
-        리그 <small>배지 {faction.badges}/8 · 사천왕 {faction.league.eliteFourCleared ? '통과' : `${faction.league.eliteFourBest}/4`} · {faction.league.champion ? '챔피언' : '챔피언 아님'}</small>
+        리그 <small>배지 {faction.badges}/8 · 사천왕 {faction.league.eliteFourCleared ? '통과' : `${faction.league.eliteFourBeaten.length}/${league.eliteFour.length}`} · {faction.league.champion ? '챔피언' : '챔피언 아님'}</small>
       </h3>
       <table className="buildings">
         <thead><tr><th scope="col">체육관</th><th scope="col">관장</th><th scope="col">엔트리(현재 단계)</th><th scope="col" /></tr></thead>
@@ -57,10 +62,33 @@ export function League({ content, game, faction, onChallenge }: Props) {
           })}
         </tbody>
       </table>
-      <p>
-        <button type="button" disabled={leagueBlock !== null} aria-describedby={leagueBlock ? 'why-league' : undefined} onClick={() => onChallenge({ kind: 'league' })}>사천왕 → 챔피언 도전</button>{' '}
-        <Reason id="why-league" reason={leagueBlock} />
-      </p>
+      <table className="buildings" aria-label="사천왕과 챔피언">
+        <thead><tr><th scope="col">상대</th><th scope="col">상태</th><th scope="col" /></tr></thead>
+        <tbody>
+          {opponents.map(({ o, name, beaten }) => {
+            const key = String(o)
+            const tries = squads.map(q => ({ q, reason: validateLeague(game, { type: 'challenge-league', faction: faction.id, opponent: o, squadId: q.id, tactic: 'aggressive', units: q.pokemonIds.slice(0, 1).map(id => ({ pokemonId: id, role: 'assault' as const, cell: { x: 0, y: 0 } })) }, content) }))
+            const reason = squads.length ? (tries.find(t => t.reason === null) ? null : tries[0]!.reason) : '부대가 있어야 도전할 수 있습니다'
+            return (
+              <tr key={key}>
+                <th scope="row">{name}</th>
+                <td>{beaten ? <span className="tag capital">격파</span> : <small>미격파</small>}</td>
+                <td>
+                  {!beaten && (
+                    <>
+                      {tries.map(({ q, reason: r }) => (
+                        <button key={q.id} type="button" className="small" disabled={r !== null}
+                          aria-label={`${name} 도전 (${faction.squads.indexOf(q) + 1}부대)`} onClick={() => onChallenge({ kind: 'league', opponent: o, squadId: q.id })}>{faction.squads.indexOf(q) + 1}부대</button>
+                      ))}
+                      <Reason id={`why-league-${key}`} reason={reason} />
+                    </>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </section>
   )
 }

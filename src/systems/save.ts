@@ -50,7 +50,10 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     for (const g of f.league.gymsBeaten) if (!gymIds.has(g)) bad(`${at}: unknown gym "${g}"`)
     if (new Set(f.league.gymsBeaten).size !== f.league.gymsBeaten.length) bad(`${at}: a gym is beaten twice`)
     if (f.badges > 8) bad(`${at}: ${f.badges} badges (max 8)`)
-    if (f.league.eliteFourBest > 4) bad(`${at}: elite four progress ${f.league.eliteFourBest} (max 4)`)
+    const e4 = league?.eliteFour.length ?? 0
+    const beaten = f.league.eliteFourBeaten
+    if (beaten.some(i => i >= e4) || new Set(beaten).size !== beaten.length) bad(`${at}: elite four members beaten [${beaten.join(', ')}] (league has ${e4})`)
+    if (f.league.eliteFourCleared !== (e4 > 0 && beaten.length === e4)) bad(`${at}: elite four cleared flag does not match the members beaten`)
     if (f.league.champion && !f.league.eliteFourCleared) bad(`${at}: champion without clearing the elite four`)
     if (rosterCount(f, content) > rosterCap(f, content.balance)) bad(`${at}: ${rosterCount(f, content)} pokemon exceed the roster cap ${rosterCap(f, content.balance)}`)
 
@@ -146,7 +149,7 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
       const fail = (why: string) => bad(`${at}: step ${i + 1} (${st.type}) passed without ${why}`)
       switch (st.type) {
         case 'forced-hideouts': if (qp.hideouts.length !== st.nodes.length || qp.hideouts.some(h => h.state !== 'cleared')) fail('clearing every hideout'); break
-        case 'elite-four-any': if (f.league.eliteFourBest < 1 && !f.league.eliteFourCleared) fail('beating an elite four member'); break
+        case 'elite-four-any': if (f.league.eliteFourBeaten.length < 1) fail('beating an elite four member'); break
         case 'elite-four-cleared': if (!f.league.eliteFourCleared) fail('clearing the elite four'); break
         case 'champion': if (!f.league.champion) fail('becoming champion'); break
         case 'research-lab': if ((f.buildings['research-lab'] ?? 0) < (content.balance.trainers[f.trainerId]?.questResearchLevel ?? 3)) fail('the research lab level'); break
@@ -350,6 +353,27 @@ function migrateV12(raw: Raw, content: ContentPack): Raw {
   return { ...raw, schemaVersion: 13, factions, log }
 }
 
+/**
+ * v13 → v14 (SPEC-delta-playtest2 L): elite four members are beaten one by one and stay beaten.
+ * `eliteFourBest` (members beaten in one run, always the first ones) becomes the list of those
+ * members (all four once cleared); `lastChallengeTurn` is gone (per-opponent `tries` instead).
+ * Logged league runs become a challenge of the first member by squad "army".
+ */
+function migrateV13(raw: Raw, content: ContentPack): Raw {
+  const factions = (Array.isArray(raw.factions) ? raw.factions : []).map((f: Raw) => {
+    const { lastChallengeTurn: _last, eliteFourBest, ...league } = (f.league ?? {}) as Raw
+    const size = content.leagues[String(f.id)]?.eliteFour.length ?? 0
+    const count = league.eliteFourCleared === true ? size : Math.min(size, Math.max(0, Number(eliteFourBest) || 0))
+    return { ...f, league: { ...league, eliteFourBeaten: Array.from({ length: count }, (_, i) => i) } }
+  })
+  const log = (Array.isArray(raw.log) ? raw.log : []).map((e: Raw) => {
+    const c = e.command as Raw | undefined
+    return (e.type === 'command-accepted' || e.type === 'command-rejected') && c?.type === 'challenge-league'
+      ? { ...e, command: { ...c, opponent: 0, squadId: 'army' } } : e
+  })
+  return { ...raw, schemaVersion: 14, factions, log }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
@@ -364,6 +388,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
       if (raw.schemaVersion === 10) raw = migrateV10(raw, content)
       if (raw.schemaVersion === 11) raw = migrateV11(raw, content)
       if (raw.schemaVersion === 12) raw = migrateV12(raw, content)
+      if (raw.schemaVersion === 13) raw = migrateV13(raw, content)
       text = JSON.stringify(raw)
     }
   } catch {

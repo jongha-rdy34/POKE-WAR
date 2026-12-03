@@ -88,7 +88,7 @@ describe('the seven quest paths', () => {
     expect(me(s).quest!.hideouts.map(h => h.state)).toEqual(['cleared', 'cleared'])
     s = advanceQuests(s, pack)
     expect(me(s).quest!.step).toBe(1) // waiting for the elite four
-    s = advanceQuests(patchMe(s, f => ({ ...f, league: { ...f.league, eliteFourCleared: true, eliteFourBest: 4 } })), pack)
+    s = advanceQuests(patchMe(s, f => ({ ...f, league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3] } })), pack)
     expect(availableBosses(s, 'kanto', pack).map(b => b.boss.id)).toEqual(['giovanni'])
     s = beatBosses(s)
     expect(completed(s)).toMatchObject({ reward: 'mewtwo', substitute: false })
@@ -100,12 +100,12 @@ describe('the seven quest paths', () => {
     let s = patchMe(game('giovanni'), f => ({ ...f, buildings: { ...f.buildings, 'research-lab': 3 } }))
     s = advanceQuests(s, pack)
     expect(me(s).quest!.step).toBe(1)
-    s = advanceQuests(patchMe(s, f => ({ ...f, league: { ...f.league, champion: true, eliteFourCleared: true } })), pack)
+    s = advanceQuests(patchMe(s, f => ({ ...f, league: { ...f.league, champion: true, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3] } })), pack)
     expect(completed(s)).toMatchObject({ reward: 'mewtwo' })
   })
 
   it('Ethan: champion → special boss Red (New Bark Town) → Ho-Oh', () => {
-    let s = advanceQuests(strong(game('ethan'), { champion: true, eliteFourCleared: true }), pack)
+    let s = advanceQuests(strong(game('ethan'), { champion: true, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3] }), pack)
     const red = availableBosses(s, 'johto', pack)
     expect(red.map(b => [b.boss.id, b.nodeId])).toEqual([['red', 'new-bark-town']])
     expect(s.log.some(e => e.type === 'boss-appeared' && e.boss === 'red')).toBe(true)
@@ -114,14 +114,14 @@ describe('the seven quest paths', () => {
   })
 
   it('Silver: champion → special boss Giovanni (Viridian, reachable from New Bark Town) → Lugia', () => {
-    let s = advanceQuests(strong(game('silver'), { champion: true, eliteFourCleared: true }), pack)
+    let s = advanceQuests(strong(game('silver'), { champion: true, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3] }), pack)
     expect(availableBosses(s, 'johto', pack)[0]!.nodeId).toBe('viridian-city')
     s = beatBosses(s)
     expect(completed(s)).toMatchObject({ reward: 'lugia' })
   })
 
   it('Brendan: one elite four member beaten → Maxie and Archie appear in Hoenn → beat both → Rayquaza', () => {
-    let s = advanceQuests(strong(game('brendan'), { eliteFourBest: 1 }), pack)
+    let s = advanceQuests(strong(game('brendan'), { eliteFourBeaten: [0] }), pack)
     const bosses = availableBosses(s, 'hoenn', pack)
     expect(bosses.map(b => b.boss.id).sort()).toEqual(['archie', 'maxie'])
     for (const b of bosses) expect(pack.nodeIndex[b.nodeId]!.regionId).toBe('hoenn')
@@ -131,7 +131,7 @@ describe('the seven quest paths', () => {
   })
 
   it('Maxie: elite four member → Archie drops the red orb → research lab Lv3 → offered → Groudon, tension +20', () => {
-    let s = advanceQuests(strong(game('maxie'), { eliteFourBest: 1 }), pack)
+    let s = advanceQuests(strong(game('maxie'), { eliteFourBeaten: [0] }), pack)
     s = beatBosses(s)
     expect(s.log.some(e => e.type === 'boss-defeated' && e.item === 'red-orb')).toBe(true)
     expect(me(s).quest!.items).toEqual(['red-orb'])
@@ -144,7 +144,7 @@ describe('the seven quest paths', () => {
   })
 
   it('Archie: elite four member → Maxie drops the blue orb → research lab → Kyogre', () => {
-    let s = patchMe(strong(game('archie'), { eliteFourBest: 1 }), f => ({ ...f, buildings: { ...f.buildings, 'research-lab': 3 } }))
+    let s = patchMe(strong(game('archie'), { eliteFourBeaten: [0] }), f => ({ ...f, buildings: { ...f.buildings, 'research-lab': 3 } }))
     s = beatBosses(advanceQuests(s, pack))
     expect(completed(s)).toMatchObject({ reward: 'kyogre' })
   })
@@ -152,7 +152,7 @@ describe('the seven quest paths', () => {
 
 describe('legends and rewards (R-4)', () => {
   it('a legend already claimed elsewhere gives rare candies instead (T6)', () => {
-    let s = patchMe(game('giovanni'), f => ({ ...f, buildings: { ...f.buildings, 'research-lab': 3 }, league: { ...f.league, champion: true, eliteFourCleared: true } }))
+    let s = patchMe(game('giovanni'), f => ({ ...f, buildings: { ...f.buildings, 'research-lab': 3 }, league: { ...f.league, champion: true, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3] } }))
     s = { ...s, legends: { mewtwo: 'johto' } }
     const candies = me(s).resources['rare-candy'] ?? 0
     s = advanceQuests(s, pack)
@@ -173,7 +173,7 @@ describe('legends and rewards (R-4)', () => {
   })
 
   it('quest state survives a save round trip and month ends', () => {
-    let s = beatBosses(advanceQuests(strong(game('brendan'), { eliteFourBest: 1 }), pack))
+    let s = beatBosses(advanceQuests(strong(game('brendan'), { eliteFourBeaten: [0] }), pack))
     s = advanceMonth(s, pack)
     expect(loadGame(serialize(s), pack)).toEqual(s)
   })
@@ -221,7 +221,7 @@ describe('Codex review #2 regressions', () => {
   })
 
   it('I4: quest saves need evidence for every passed step', () => {
-    const base = strong(game('maxie'), { eliteFourBest: 1 })
+    const base = strong(game('maxie'), { eliteFourBeaten: [0] })
     const bad = (fn: (f: Faction) => Faction) => () => loadGame(serialize(patchMe(base, fn)), pack)
     expect(bad(f => ({ ...f, quest: { ...f.quest!, step: 2 } }))).toThrow(/passed without beating its bosses/)
     expect(bad(f => ({ ...f, quest: { ...f.quest!, bossesDefeated: ['red'] } }))).toThrow(/not part of this quest/)
@@ -229,7 +229,7 @@ describe('Codex review #2 regressions', () => {
     expect(bad(f => ({ ...f, quest: { ...f.quest!, items: ['blue-orb'], bossesDefeated: ['archie'] } }))).toThrow(/does not belong to this quest/)
     expect(bad(f => ({ ...f, quest: { ...f.quest!, step: 4, done: true, bossesDefeated: ['archie'], items: [] }, buildings: { 'research-lab': 3 } }))).toThrow(/not in the legend registry/)
     expect(bad(f => ({ ...f, quest: null }))).toThrow(/quest "ancient-awakening" missing/)
-    expect(bad(f => ({ ...f, league: { ...f.league, eliteFourBest: 0 }, quest: { ...f.quest!, step: 1 } }))).toThrow(/passed without beating an elite four member/)
+    expect(bad(f => ({ ...f, league: { ...f.league, eliteFourBeaten: [] }, quest: { ...f.quest!, step: 1 } }))).toThrow(/passed without beating an elite four member/)
     const red = strong(game('red'))
     expect(() => loadGame(serialize(patchMe(red, f => ({ ...f, quest: { ...f.quest!, step: 1 } }))), pack)).toThrow(/passed without clearing every hideout/)
   })
@@ -241,7 +241,7 @@ describe('Codex review #2 regressions', () => {
     raw.schemaVersion = 11
     for (const f of raw.factions) if (f.quest) { delete f.quest.hideouts; f.quest.hideoutsSpawned = f.id === 'kanto' }
     const loaded = loadGame(JSON.stringify(raw), pack)
-    expect(loaded.schemaVersion).toBe(13)
+    expect(loaded.schemaVersion).toBe(14)
     expect(me(loaded).quest!.hideouts.map(h => h.state).sort()).toEqual(['active', 'cleared'])
   })
 })

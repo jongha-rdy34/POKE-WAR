@@ -158,12 +158,12 @@ export function sail(state: GameState, faction: FactionId, squadId: string, to: 
  * once a month per squad, and each gym / boss once a month per faction (`key`); the team is up to
  * six of that squad's members.
  */
-export function squadChallengeProblem(state: GameState, faction: string, squadId: string, nodeId: string, key: string, units: readonly DeployOrder[] | null): string | null {
+export function squadChallengeProblem(state: GameState, faction: string, squadId: string, nodeId: string | null, key: string, units: readonly DeployOrder[] | null): string | null {
   const f = state.factions.find(x => x.id === faction)!
   const sq = f.squads.find(q => q.id === squadId)
   if (!sq) return `unknown squad "${squadId}"`
   if (sq.voyage) return 'the squad is at sea'
-  if (sq.nodeId !== nodeId) return 'a squad must stand on that node'
+  if (nodeId !== null && sq.nodeId !== nodeId) return 'a squad must stand on that node'
   if (sq.challengedTurn === state.turn) return 'the squad already challenged this month'
   if (f.league.tries[key] === state.turn) return 'already challenged there this month'
   const outside = units?.find(u => !sq.pokemonIds.includes(u.pokemonId))

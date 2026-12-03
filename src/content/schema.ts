@@ -392,7 +392,6 @@ export const Balance = z.object({
     gymReward: z.record(Slug, NonNeg),
     /** Fraction of pokedollars lost on a failed challenge. */
     failPenaltyPokedollar: z.number().min(0).max(1),
-    challengesPerMonth: z.number().int().positive(),
     /** Tiles the trainer's main party (본대) moves per month inside own territory. */
     armyMovesPerMonth: z.number().int().positive(),
   }),
@@ -460,13 +459,8 @@ export const Balance = z.object({
     mockBand: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
     /** Mock runs per AI faction per month. */
     mockPerTurn: z.number().int().min(0),
-    /**
-     * Fight only at or above this predicted win chance (A3), per battle class. league = chance of
-     * beating all four elite four members in one run (HP carries over).
-     */
+    /** Fight only at or above this predicted win chance (A3), per battle class (league: one elite four member or the champion). */
     thresholds: z.object({ gym: z.number().min(0).max(1), league: z.number().min(0).max(1), boss: z.number().min(0).max(1), war: z.number().min(0).max(1) }),
-    /** League training run: first member win chance and expected wins in a row needed (never while cautious). */
-    leagueTraining: z.object({ firstWin: z.number().min(0).max(1), expectedWins: z.number().min(0).max(5) }),
     /** Planned actions per AI faction per month (A1). */
     actionsPerMonth: z.number().int().positive(),
     /** Candidates below this utility are ignored. */

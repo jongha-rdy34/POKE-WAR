@@ -126,15 +126,19 @@ export interface GameResult {
   scores: Record<FactionId, number>
 }
 
+/** An elite four member by index (0–3) or the champion. */
+export type LeagueOpponent = number | 'champion'
+
 export interface LeagueProgress {
   gymsBeaten: string[]
-  /** Turn of the last elite four / champion challenge (one per month), or null. */
-  lastChallengeTurn: number | null
-  /** Last turn each gym ("gym:<id>") or special boss ("boss:<id>") was challenged (once per faction a month, R4). */
+  /**
+   * Last turn each gym ("gym:<id>"), special boss ("boss:<id>"), elite four member ("e4:<index>") or
+   * the champion ("champion") was challenged (once per faction a month, R4 / playtest-2 L).
+   */
   tries: Record<string, number>
-  /** Most elite four members beaten in one run. */
-  eliteFourBest: number
-  /** Passed the elite four: may invade other regions. */
+  /** Elite four members beaten (indexes into the league's eliteFour, sorted); they stay beaten (playtest-2 L). */
+  eliteFourBeaten: number[]
+  /** All four beaten: may invade other regions and challenge the champion. */
   eliteFourCleared: boolean
   champion: boolean
 }
@@ -240,7 +244,8 @@ export type Command =
   | { type: 'upgrade-node'; faction: FactionId; nodeId: NodeId }
   /** A squad standing on the gym node challenges it with up to six of its members (R4). */
   | { type: 'challenge-gym'; faction: FactionId; gymId: string; squadId: string; tactic: BattleTactic; units: DeployOrder[] }
-  | { type: 'challenge-league'; faction: FactionId; tactic: BattleTactic; units: DeployOrder[] }
+  /** One elite four member (index) or the champion, by one squad, as a single battle (playtest-2 L). */
+  | { type: 'challenge-league'; faction: FactionId; opponent: LeagueOpponent; squadId: string; tactic: BattleTactic; units: DeployOrder[] }
   | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string }
   | { type: 'form-squad'; faction: FactionId; pokemonIds: string[] }
   | { type: 'set-squad'; faction: FactionId; squadId: string; pokemonIds: string[] }

@@ -26,9 +26,13 @@ describe('R-1 abilities from balance.trainers', () => {
     const balls = me(s).resources.pokeballs!
     const won = challengeGymWithLogs(s, { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', squadId: me(s).squads[0]!.id, tactic: 'aggressive', units: order(s) }, pack).state
     expect(me(won).resources.pokeballs).toBe(balls + pack.balance.league.gymReward.pokeballs! + T.red!.gymRewardPokeballs!)
-    s = patchMe(strong(g('kanto', 'red', 'charmander')), f => ({ ...f, badges: 8, league: { ...f.league, gymsBeaten: pack.leagues.kanto!.gyms.map(x => x.id) } }))
+    s = patchMe(strong(g('kanto', 'red', 'charmander')), f => ({ ...f, badges: 8, league: { ...f.league, gymsBeaten: pack.leagues.kanto!.gyms.map(x => x.id) }, squads: [{ ...f.squads[0]!, pokemonIds: f.pokemon.map(p => p.id) }] }))
     const candy = me(s).resources['rare-candy'] ?? 0
-    const run = challengeLeagueWithLogs(s, { type: 'challenge-league', faction: 'kanto', tactic: 'aggressive', units: order(s) }, pack).state
+    let run = s
+    for (const opponent of [0, 1, 2, 3, 'champion'] as const) {
+      run = challengeLeagueWithLogs(run, { type: 'challenge-league', faction: 'kanto', opponent, squadId: me(run).squads[0]!.id, tactic: 'aggressive', units: order(run) }, pack).state
+      run = { ...run, turn: run.turn + 1 }
+    }
     expect(me(run).league.champion).toBe(true)
     expect(me(run).resources['rare-candy']).toBe(candy + 4 * T.red!.eliteFourRewardRareCandy!)
     expect(me(run).pokemon.some(p => pack.legends.championCapture.includes(p.species))).toBe(true)

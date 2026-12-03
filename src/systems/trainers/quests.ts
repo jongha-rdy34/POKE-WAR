@@ -135,7 +135,7 @@ export function hideoutRemoved(state: GameState, against: FactionId, node: NodeI
 /** Is this step satisfied now? (May change the state: hideouts spawn, items are offered.) */
 function evaluate(state: GameState, f: Faction, step: QuestStep, content: ContentPack): { state: GameState; done: boolean } {
   switch (step.type) {
-    case 'elite-four-any': return { state, done: f.league.eliteFourBest >= 1 || f.league.eliteFourCleared }
+    case 'elite-four-any': return { state, done: f.league.eliteFourBeaten.length >= 1 }
     case 'elite-four-cleared': return { state, done: f.league.eliteFourCleared }
     case 'champion': return { state, done: f.league.champion }
     case 'research-lab': return { state, done: buildingLevel(f, 'research-lab') >= abilityValue(f, 'questResearchLevel', content, 3) }

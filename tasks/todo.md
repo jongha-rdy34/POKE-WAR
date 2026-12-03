@@ -452,3 +452,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ### 8A 규칙
 - [x] E 종족당 물리/특수 하나(공격 ≥ 특공 → 물리), `styleRatio` 제거
 - [x] B 진화 데이터: 다른 폼(리전폼) 전용 진화 조건 제외(`baseFormDetails`). 고친 것 모래두지→고지 Lv22, 찌리리공→붐볼 Lv30. 리전폼 섞인 계통 전수 점검 테스트
+- [x] L 사천왕 개별 도전(순서 자유, 부대당 월 1회·같은 사천왕 월 1회, 위치 무관, 격파 유지) → 4명 격파 시 챔피언 단독 전투. `eliteFourBeaten`, 세이브 v14(`migrateV13`), AI는 부대×상대 단일 전투 예측(체육관과 같은 방식), `leagueTraining`·`challengesPerMonth` 제거. sim 10시드 36개월: 사천왕 통과 0/30 → 7/30

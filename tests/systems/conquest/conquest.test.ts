@@ -31,7 +31,7 @@ function strong(opts: { e4?: boolean; champion?: boolean; level?: number } = {})
   return {
     ...s,
     factions: s.factions.map(f => (f.id === 'kanto'
-      ? recordDex({ ...f, pokemon: army(opts.level ?? 90), league: { ...f.league, eliteFourCleared: !!opts.e4 || !!opts.champion, champion: !!opts.champion } }, ['machamp'])
+      ? recordDex({ ...f, pokemon: army(opts.level ?? 90), league: { ...f.league, eliteFourCleared: !!opts.e4 || !!opts.champion, eliteFourBeaten: opts.e4 || opts.champion ? [0, 1, 2, 3] : [], champion: !!opts.champion } }, ['machamp'])
       : f)),
   }
 }

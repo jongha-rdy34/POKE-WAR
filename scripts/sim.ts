@@ -237,7 +237,7 @@ const summary = {
     pokemon: f.pokemon.length,
     top6Avg: round(topAverage(state, f.id)),
     badges: f.badges,
-    e4: f.league.eliteFourCleared ? 'cleared' : `best ${f.league.eliteFourBest}`,
+    e4: f.league.eliteFourCleared ? 'cleared' : `${f.league.eliteFourBeaten.length}/4`,
     champion: f.league.champion,
     buildings: Object.entries(f.buildings).map(([k, v]) => `${k}:${v}`).join(' '),
     ...f.resources,

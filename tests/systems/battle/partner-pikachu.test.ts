@@ -39,7 +39,7 @@ describe('partner pikachu (SPEC-delta-partner-moves §3)', () => {
     const id = kanto(s).pokemon.find(p => p.species === 'pikachu-partner')!.id
     const order = [{ pokemonId: id, role: 'assault' as const, cell: { x: 0, y: 0 } }]
     expect(ownUnits(s, 'kanto', order)[0]!.champion).toBeUndefined()
-    const champ: GameState = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? { ...f, league: { ...f.league, eliteFourCleared: true, champion: true } } : f)) }
+    const champ: GameState = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? { ...f, league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3], champion: true } } : f)) }
     expect(ownUnits(champ, 'kanto', order)[0]!.champion).toBe(true)
   })
 

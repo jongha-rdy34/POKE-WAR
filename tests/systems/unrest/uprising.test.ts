@@ -69,7 +69,7 @@ describe('B-2 minor uprising', () => {
 
   it('truce: no invasions of other factions while it stands; uprisings may be attacked by anyone', () => {
     let s = checkUprisings(tension(game(), U.minorThreshold), pack)
-    s = { ...squadNextTo(s, 'new-bark-town'), factions: squadNextTo(s, 'new-bark-town').factions.map(f => (f.id === 'kanto' ? { ...f, league: { ...f.league, eliteFourCleared: true } } : f)) }
+    s = { ...squadNextTo(s, 'new-bark-town'), factions: squadNextTo(s, 'new-bark-town').factions.map(f => (f.id === 'kanto' ? { ...f, league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3] } } : f)) }
     expect(uprisingActive(s)).toBe(true)
     expect(commandBlocker(s, invade(s, 'new-bark-town'), pack)).toMatch(/truce/)
     const johtoUprising = s.rebellions.find(r => r.against === 'johto')!

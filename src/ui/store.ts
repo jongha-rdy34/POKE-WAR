@@ -3,7 +3,7 @@ import { useReducer } from 'react'
 import { playAiTurn } from '../ai/index.ts'
 import type { ContentPack } from '../content/load.ts'
 import type { NewGameOptions } from '../core/create-game.ts'
-import type { BattleKind, BattleTactic, Command, DeployOrder, GameState } from '../core/types.ts'
+import type { BattleKind, BattleTactic, Command, DeployOrder, GameState, LeagueOpponent } from '../core/types.ts'
 import { mockBattleWithLog } from '../systems/battle/mock.ts'
 import type { BattleLog } from '../systems/battle/types.ts'
 import { invadeWithLog } from '../systems/conquest/invade.ts'
@@ -12,7 +12,7 @@ import { challengeGymWithLogs, challengeLeagueWithLogs } from '../systems/league
 import { advanceMonth, commandBlocker, issueCommand, newGame } from '../systems/index.ts'
 
 /** What the pre-battle screen is preparing. */
-export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string; squadId: string } | { kind: 'league' } | { kind: 'invasion'; squadId: string; target: string } | { kind: 'boss'; bossId: string; squadId: string }
+export type BattlePurpose = { kind: 'mock' } | { kind: 'gym'; gymId: string; squadId: string } | { kind: 'league'; opponent: LeagueOpponent; squadId: string } | { kind: 'invasion'; squadId: string; target: string } | { kind: 'boss'; bossId: string; squadId: string }
 
 export const purposeKind = (p: BattlePurpose): BattleKind => (p.kind === 'mock' ? 'mock' : p.kind === 'invasion' ? 'war' : 'league')
 
@@ -50,7 +50,7 @@ function commandFor(purpose: BattlePurpose, faction: string, units: DeployOrder[
   switch (purpose.kind) {
     case 'mock': return { type: 'mock-battle', faction, tactic, units }
     case 'gym': return { type: 'challenge-gym', faction, gymId: purpose.gymId, squadId: purpose.squadId, tactic, units }
-    case 'league': return { type: 'challenge-league', faction, tactic, units }
+    case 'league': return { type: 'challenge-league', faction, opponent: purpose.opponent, squadId: purpose.squadId, tactic, units }
     case 'invasion': return { type: 'invade', faction, squadId: purpose.squadId, target: purpose.target, tactic, units }
     case 'boss': return { type: 'challenge-boss', faction, bossId: purpose.bossId, squadId: purpose.squadId, tactic, units }
   }

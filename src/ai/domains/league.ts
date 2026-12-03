@@ -6,22 +6,19 @@
  *    gyms are cooling down; the league squad walks toward the most winnable reachable gym.
  *    Stalled (no battle for stallMonths, gyms not cautious): the threshold drops by stallRelief —
  *    a lost battle still pays experience, and the A7b streak rule caps the losses.
- *  - Elite four: chance of beating the four members in one run (chained, HP wears down; clearing
- *    them unlocks invasions abroad), then of the whole run with the champion once cleared, refined
- *    by one real mock run (leagueChance). Challenge when it meets the league threshold, or — when a
- *    quest only needs elite four progress — when the first battle alone does, or as a training
- *    run (balance.ai.leagueTraining: first win likely and enough expected wins; never while the
- *    league is cautious after a losing streak, A7b).
+ *  - Elite four (playtest-2 L): every squad not yet in a battle this month may take one member
+ *    still standing (any order; each member once a month), then the champion once all four fell —
+ *    single battles like gyms: the squad's best six for that team, best tactic, predicted chance at
+ *    least the league threshold (lowered when stalled, never while cautious, A7b). Best squad and
+ *    opponent pairs first, each used once.
  */
-import type { ContentPack } from '../../content/load.ts'
-import { createRng } from '../../core/rng.ts'
-import type { DeployOrder, GameState } from '../../core/types.ts'
-import { challengeLeagueWithLogs, gymSetup, leagueSetups } from '../../systems/league/challenge.ts'
+import type { LeagueOpponent } from '../../core/types.ts'
+import { eliteFourLeft, gymSetup, leagueKey, leagueSetup, leagueSpecies } from '../../systems/league/challenge.ts'
 import { gymTeam } from '../../systems/league/teams.ts'
 import { currentStep } from '../../systems/trainers/quests.ts'
 import { caution, coolingDown, idleMonths, thresholdFor } from '../memory.ts'
 import type { Candidate, Generator } from '../plan.ts'
-import { estimateBattle, publicSeed, type MockBudget } from '../strength.ts'
+import { publicSeed } from '../strength.ts'
 import { bestPlan, ordersFor, pickTeam } from '../team.ts'
 import { factionOf, leagueSquadRefresh, ownerOf, pathStep, readyMons, squadReadyMons, tryCommand } from '../util.ts'
 
@@ -79,69 +76,37 @@ export const league: Generator = (s, ctx) => {
     return out
   }
 
-  // All badges: elite four (then the champion).
+  // All badges: the elite four members one by one, in any order, then the champion (playtest-2 L).
   if (coolingDown(s, f.id, 'league', content)) return out
-  const team = pickTeam(ready, n, [], content)
-  const units = ordersFor(team, 'league', content)
   const cautious = caution(s, f.id, 'league', content) > 0
-  const p = leagueChance(s, f.id, units, content, ctx.budget, cautious)
-  const step = currentStep(f, content)
-  // A quest that only needs elite four progress: the first member alone is worth a try.
-  const first = step?.type === 'elite-four-any' && f.league.eliteFourBest === 0 ? chain(s, f.id, units, content, 1) : 0
-  const threshold = thresholdFor(s, f.id, 'league', content)
-  // Training run (not while cautious): the first member is likely beaten and two or more wins are
-  // expected — the league battles are the best experience there is, and they count as progress.
-  const T = content.balance.ai.leagueTraining
-  const training = !cautious && chain(s, f.id, units, content, 1) >= T.firstWin && expectedWins(s, f.id, units, content) >= T.expectedWins
-  if (p >= threshold || first >= threshold || training) {
+  const stalled = !cautious && idleMonths(s, f.id) >= content.balance.ai.stallMonths
+  const threshold = thresholdFor(s, f.id, 'league', content) - (stalled ? content.balance.ai.stallRelief : 0)
+  // A quest that needs elite four progress makes the first member worth a little more.
+  const questBoost = currentStep(f, content)?.type === 'elite-four-any' && f.league.eliteFourBeaten.length === 0 ? 0.1 : 0
+  const targets: LeagueOpponent[] = (f.league.eliteFourCleared ? ['champion' as const] : eliteFourLeft(f, content))
+    .filter(o => f.league.tries[leagueKey(o)] !== s.turn)
+  const plans = f.squads.filter(sq => !sq.voyage && sq.challengedTurn !== s.turn).flatMap(sq => {
+    const mons = squadReadyMons(s, f, sq.id)
+    if (!mons.length) return []
+    return targets.map(o => {
+      const units = ordersFor(pickTeam(mons, n, leagueSpecies(f, o, content), content), 'league', content)
+      const plan = bestPlan(t => leagueSetup(s, f.id, o, t, units, content), content, publicSeed(s.seed, s.turn, f.id, sq.id, leagueKey(o)), ctx.budget, cautious)
+      return { sq, o, units, ...plan }
+    })
+  }).filter(x => x.units.length && x.p >= threshold)
+    .sort((a, b) => b.p - a.p || (a.sq.id < b.sq.id ? -1 : a.sq.id > b.sq.id ? 1 : 0))
+  // Each squad and each opponent once a month: best pairs first.
+  const usedSquads = new Set<string>()
+  const usedTargets = new Set<string>()
+  for (const x of plans) {
+    const key = leagueKey(x.o)
+    if (usedSquads.has(x.sq.id) || usedTargets.has(key)) continue
+    usedSquads.add(x.sq.id)
+    usedTargets.add(key)
     out.push({
-      domain: 'league', key: 'elite-four', utility: 0.6 + 0.3 * Math.max(p, first, training ? T.firstWin : 0),
-      run: st => tryCommand(st, { type: 'challenge-league', faction: f.id, tactic: LEAGUE_TACTIC, units }, content),
+      domain: 'league', key: `${key}:${x.sq.id}`, utility: 0.6 + 0.3 * x.p + questBoost,
+      run: st => tryCommand(st, { type: 'challenge-league', faction: f.id, opponent: x.o, squadId: x.sq.id, tactic: x.tactic, units: x.units }, content),
     })
   }
   return out
-}
-
-const LEAGUE_TACTIC = 'type-advantage' as const
-
-/**
- * Closed-form chance of winning the first `battles` league battles in a row. HP carries over:
- * after a won battle with kill-speed ratio r the team keeps about √(1 − 1/r) of its HP (square law).
- */
-export function chain(s: GameState, faction: string, units: DeployOrder[], content: ContentPack, battles: number): number {
-  let scale = 1
-  let p = 1
-  for (const setup of leagueSetups(s, faction, LEAGUE_TACTIC, units, content).slice(0, battles)) {
-    const worn = { ...setup, attacker: { ...setup.attacker, units: setup.attacker.units.map(u => ({ ...u, hp: Math.max(1, Math.round(u.hp * scale)) })) } }
-    const e = estimateBattle(worn, content)
-    p *= e.p
-    scale *= Math.sqrt(Math.max(0.05, 1 - 1 / Math.max(1, e.ratio)))
-  }
-  return p
-}
-
-/** Expected battles won in a row in a league run (sum over k of the chance to win the first k). */
-export function expectedWins(s: GameState, faction: string, units: DeployOrder[], content: ContentPack): number {
-  let sum = 0
-  for (let k = 1; k <= 5; k++) sum += chain(s, faction, units, content, k)
-  return sum
-}
-
-/**
- * The league goal's chance: the elite four (4 battles) until cleared, then the champion run (5).
- * Inside the mock band one real run of the whole challenge on a copy with a public seed refines
- * it (A3; nothing of the copy is kept). `cautious`: the run can only lower it (A7b).
- */
-export function leagueChance(s: GameState, faction: string, units: DeployOrder[], content: ContentPack, budget?: MockBudget, cautious = false): number {
-  const f = factionOf(s, faction)
-  const goal = f.league.eliteFourCleared ? 5 : 4
-  const est = chain(s, faction, units, content, goal)
-  const [lo, hi] = content.balance.ai.mockBand
-  if (!budget || budget.left <= 0 || est < lo || est > hi) return est
-  budget.left--
-  const copy = { ...s, rng: createRng(publicSeed(s.seed, s.turn, faction, 'league')) }
-  const after = factionOf(challengeLeagueWithLogs(copy, { type: 'challenge-league', faction, tactic: LEAGUE_TACTIC, units }, content).state, faction)
-  const won = goal === 4 ? after.league.eliteFourCleared : after.league.champion
-  const p = (est + (won ? 1 : 0)) / 2
-  return cautious ? Math.min(est, p) : p
 }

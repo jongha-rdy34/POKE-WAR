@@ -106,57 +106,113 @@ describe('L3 / R4: gym challenge by a squad on the gym node', () => {
   })
 })
 
-describe('L4: elite four → champion', () => {
-  const eightBadges = (s: GameState) => patchKanto(s, { badges: 8, league: { ...kanto(s).league, gymsBeaten: pack.leagues.kanto!.gyms.map(g => g.id) } })
+describe('L4 / playtest-2 L: elite four one by one, then the champion', () => {
+  /** All 8 badges, every pokemon in squad "a" standing at the home node. */
+  const ready = (s: GameState) => {
+    const k = kanto(s)
+    return patchKanto(s, { badges: 8, league: { ...k.league, gymsBeaten: pack.leagues.kanto!.gyms.map(g => g.id) }, squads: [{ ...k.squads[0]!, id: 'a', nodeId: 'pallet-town', pokemonIds: k.pokemon.map(p => p.id) }] })
+  }
+  const cmd = (s: GameState, opponent: number | 'champion', squadId = 'a') =>
+    ({ type: 'challenge-league' as const, faction: 'kanto', opponent, squadId, tactic: 'aggressive' as const, units: order(kanto(s).pokemon) })
+  /** Next month without month-end processing (squad and opponent limits reset). */
+  const nextMonth = (s: GameState): GameState => ({ ...s, turn: s.turn + 1 })
 
   it('needs all 8 home gyms', () => {
     const s = patchKanto(red(), { pokemon: strong() })
-    expect(reason(issueCommand(s, { type: 'challenge-league', faction: 'kanto', tactic: 'aggressive', units: order(kanto(s).pokemon) }, pack))).toMatch(/8 badges/)
+    const k = kanto(s)
+    const t = patchKanto(s, { squads: [{ ...k.squads[0]!, id: 'a', pokemonIds: k.pokemon.map(p => p.id) }] })
+    expect(reason(issueCommand(t, cmd(t, 0), pack))).toMatch(/8 badges/)
   })
 
-  it('a strong team clears four battles with carried HP, then the champion (Green for Red)', () => {
-    const s = eightBadges(patchKanto(red(), { pokemon: strong() }))
-    const { state, logs } = challengeLeagueWithLogs(s, { type: 'challenge-league', faction: 'kanto', tactic: 'aggressive', units: order(kanto(s).pokemon) }, pack)
-    expect(logs).toHaveLength(5)
-    // HP carries over between battles of the run.
-    for (let i = 1; i < logs.length; i++) {
-      for (const u of logs[i]!.units.filter(x => x.side === 'attacker')) {
-        const prev = logs[i - 1]!.units.find(x => x.pokemonId === u.pokemonId)
-        if (prev) expect(u.hpStart).toBe(prev.hpEnd)
-      }
+  it('members in any order, one battle each, from anywhere; they stay beaten; then the champion', () => {
+    let s = ready(patchKanto(red(), { pokemon: strong() }))
+    expect(reason(issueCommand(s, cmd(s, 'champion'), pack))).toMatch(/beat all four/)
+    const order4 = [2, 0, 3, 1]
+    for (const [k, i] of order4.entries()) {
+      const { state, logs } = challengeLeagueWithLogs(s, cmd(s, i), pack)
+      expect(logs).toHaveLength(1)
+      expect(kanto(state).league.eliteFourBeaten).toEqual(order4.slice(0, k + 1).sort((a, b) => a - b))
+      expect(kanto(state).league.eliteFourCleared).toBe(k === 3)
+      s = nextMonth(state)
     }
-    expect(kanto(state).league).toMatchObject({ eliteFourCleared: true, champion: true, eliteFourBest: 4 })
+    expect(reason(issueCommand(s, cmd(s, 0), pack))).toMatch(/already beaten/)
+    const { state, logs } = challengeLeagueWithLogs(s, cmd(s, 'champion'), pack)
+    expect(logs).toHaveLength(1)
+    expect(kanto(state).league).toMatchObject({ eliteFourCleared: true, champion: true, eliteFourBeaten: [0, 1, 2, 3] })
     expect(state.log.filter(e => e.type === 'elite-four-member-defeated')).toHaveLength(4)
     expect(state.log.some(e => e.type === 'became-champion')).toBe(true)
   })
 
-  it('a weak team loses the first battle and pays the penalty', () => {
-    const s = eightBadges(patchKanto(red(), { pokemon: weak() }))
-    const { state, logs } = challengeLeagueWithLogs(s, { type: 'challenge-league', faction: 'kanto', tactic: 'aggressive', units: order(kanto(s).pokemon) }, pack)
-    expect(logs).toHaveLength(1)
-    expect(kanto(state).league.eliteFourCleared).toBe(false)
+  it('a month allows one challenge per squad and each member once per faction', () => {
+    const mons = [...strong(), ...Array.from({ length: 6 }, (_, i) => makePokemon(`t${i}`, 'mewtwo', 100, pack))]
+    let s = ready(patchKanto(red(), { pokemon: mons }))
+    const k = kanto(s)
+    s = patchKanto(s, { squads: [{ ...k.squads[0]!, pokemonIds: mons.slice(0, 6).map(p => p.id) }, { ...k.squads[0]!, id: 'b', pokemonIds: mons.slice(6).map(p => p.id) }] })
+    const units = (q: string) => order(mons.filter(p => kanto(s).squads.find(x => x.id === q)!.pokemonIds.includes(p.id)))
+    const by = (st: GameState, opponent: number, q: string) => issueCommand(st, { ...cmd(st, opponent, q), units: units(q) }, pack)
+    const one = by(s, 0, 'a')
+    expect(kanto(one).league.eliteFourBeaten).toEqual([0])
+    expect(reason(by(one, 1, 'a'))).toMatch(/squad already challenged/)
+    const two = by(one, 1, 'b')
+    expect(kanto(two).league.eliteFourBeaten).toEqual([0, 1])
+    // A lost member cannot be retried by another squad the same month.
+    const weakS = ready(patchKanto(red(), { pokemon: [...weak(), makePokemon('w1', 'magikarp', 2, pack)] }))
+    const w = kanto(weakS)
+    const split = patchKanto(weakS, { squads: [{ ...w.squads[0]!, pokemonIds: ['w0'] }, { ...w.squads[0]!, id: 'b', pokemonIds: ['w1'] }] })
+    const lost = issueCommand(split, { ...cmd(split, 0, 'a'), units: order(kanto(split).pokemon.filter(p => p.id === 'w0')) }, pack)
+    expect(kanto(lost).league.eliteFourBeaten).toEqual([])
+    expect(reason(issueCommand(lost, { ...cmd(lost, 0, 'b'), units: order(kanto(lost).pokemon.filter(p => p.id === 'w1')) }, pack))).toMatch(/already challenged there/)
   })
 
-  it("Brendan's gym-loss waiver does not cover the elite four / champion run (CX1)", () => {
+  it('a weak team loses and pays the penalty', () => {
+    const s = ready(patchKanto(red(), { pokemon: weak() }))
+    const { state, logs } = challengeLeagueWithLogs(s, cmd(s, 0), pack)
+    expect(logs).toHaveLength(1)
+    expect(kanto(state).league.eliteFourBeaten).toEqual([])
+    expect(state.log.some(e => e.type === 'league-challenge-failed')).toBe(true)
+  })
+
+  it("Brendan's gym-loss waiver does not cover the elite four / champion (CX1)", () => {
     let s = newGame({ seed: 5, playerRegion: 'hoenn', playerTrainer: 'brendan', gender: 'male', length: 36, starterChoice: 'mudkip' }, pack)
     const hoenn = (st: GameState) => st.factions.find(f => f.id === 'hoenn')!
     s = { ...s, factions: s.factions.map(f => (f.id === 'hoenn'
-      ? { ...f, pokemon: weak(), badges: 8, league: { ...f.league, gymsBeaten: pack.leagues.hoenn!.gyms.map(g => g.id) } }
+      ? { ...f, pokemon: weak(), badges: 8, league: { ...f.league, gymsBeaten: pack.leagues.hoenn!.gyms.map(g => g.id) }, squads: [{ ...f.squads[0]!, pokemonIds: ['w0'] }] }
       : f)) }
     const before = hoenn(s).resources.pokedollar!
-    const { state } = challengeLeagueWithLogs(s, { type: 'challenge-league', faction: 'hoenn', tactic: 'aggressive', units: order(hoenn(s).pokemon) }, pack)
-    expect(hoenn(state).league.eliteFourCleared).toBe(false)
+    const { state } = challengeLeagueWithLogs(s, { type: 'challenge-league', faction: 'hoenn', opponent: 0, squadId: hoenn(s).squads[0]!.id, tactic: 'aggressive', units: order(hoenn(s).pokemon) }, pack)
+    expect(hoenn(state).league.eliteFourBeaten).toEqual([])
     expect(hoenn(state).resources.pokedollar).toBe(Math.floor(before * (1 - pack.balance.league.failPenaltyPokedollar)))
     const failed = state.log.find(e => e.type === 'league-challenge-failed')
     expect(failed?.type === 'league-challenge-failed' && failed.penalty).toBeGreaterThan(0)
   })
 
   it('league progress survives a save round trip and is deterministic', () => {
-    const s = eightBadges(patchKanto(red(), { pokemon: strong() }))
-    const cmd = { type: 'challenge-league' as const, faction: 'kanto', tactic: 'aggressive' as const, units: order(kanto(s).pokemon) }
-    const a = issueCommand(s, cmd, pack)
-    expect(issueCommand(s, cmd, pack)).toEqual(a)
+    const s = ready(patchKanto(red(), { pokemon: strong() }))
+    const a = issueCommand(s, cmd(s, 1), pack)
+    expect(issueCommand(s, cmd(s, 1), pack)).toEqual(a)
     expect(deserialize(serialize(a))).toEqual(a)
+  })
+})
+
+describe('playtest-2 L save migration (v13 → v14)', () => {
+  it('eliteFourBest becomes the first members beaten (all four once cleared); old league runs become member 0 by squad "army"', () => {
+    const raw = JSON.parse(serialize(red()))
+    raw.schemaVersion = 13
+    for (const f of raw.factions) {
+      delete f.league.eliteFourBeaten
+      f.league.lastChallengeTurn = null
+      f.league.eliteFourBest = f.id === 'kanto' ? 2 : f.id === 'johto' ? 4 : 0
+      f.league.eliteFourCleared = f.id === 'johto'
+    }
+    raw.log.push({ turn: 0, type: 'command-rejected', reason: 'x', command: { type: 'challenge-league', faction: 'kanto', tactic: 'aggressive', units: [] } })
+    const loaded = loadGame(JSON.stringify(raw), pack)
+    expect(loaded.schemaVersion).toBe(14)
+    const league = (id: string) => loaded.factions.find(f => f.id === id)!.league
+    expect(league('kanto').eliteFourBeaten).toEqual([0, 1])
+    expect(league('johto')).toMatchObject({ eliteFourBeaten: [0, 1, 2, 3], eliteFourCleared: true })
+    expect(league('hoenn').eliteFourBeaten).toEqual([])
+    expect('lastChallengeTurn' in league('kanto')).toBe(false)
+    expect(loaded.log.find(e => e.type === 'command-rejected' && e.command.type === 'challenge-league')).toMatchObject({ command: { opponent: 0, squadId: 'army' } })
   })
 })
 
@@ -175,7 +231,7 @@ describe('R4 save migration (v12 → v13)', () => {
     raw.log.push({ turn: 0, type: 'command-accepted', command: { type: 'move-army', faction: 'kanto', to: 'viridian-city' } })
     raw.log.push({ turn: 0, type: 'command-accepted', command: { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: [] } })
     const loaded = loadGame(JSON.stringify(raw), pack)
-    expect(loaded.schemaVersion).toBe(13)
+    expect(loaded.schemaVersion).toBe(14)
     expect(kanto(loaded).squads).toEqual([{ id: 'sq-kanto-1', nodeId: 'viridian-city', pokemonIds: team.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }])
     expect(kanto(loaded).league.tries).toEqual({})
     expect(loaded.log.some(e => e.type === 'command-accepted' && (e.command as { type: string }).type === 'move-army')).toBe(false)

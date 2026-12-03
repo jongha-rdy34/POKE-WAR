@@ -29,6 +29,8 @@ const REASONS: [RegExp, string | ((m: RegExpMatchArray) => string)][] = [
   [/a squad must stand on that node/, '부대가 그 거점에 있어야 함'],
   [/the squad already challenged this month/, '이 부대는 이번 달 이미 도전함'],
   [/already challenged there this month/, '이번 달 이미 도전한 곳'],
+  [/beat all four elite four members first/, '사천왕 4명을 모두 이겨야 챔피언에 도전'],
+  [/elite four member already beaten/, '이미 이긴 사천왕'],
   [/gym already beaten/, '클리어함'],
   [/already challenged this month/, '이번 달 이미 도전함'],
   [/already champion/, '이미 챔피언'],
