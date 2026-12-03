@@ -55,7 +55,7 @@ export function raiseRebellion(state: GameState, f: Faction, region: RegionId, n
   const pick = groups.length === 1 ? groups[0]! : groups[int(createRng(hashSeed(state, 'group', region)), 0, groups.length - 1).value]!
   const rebellion: Rebellion = {
     id: `rb-${state.turn}-${node}`, kind: 'rebels', group: pick.id, nodeId: node, against: f.id,
-    units: rebelUnits(state, pick, f.id, node, content), legend: null,
+    units: rebelUnits(state, pick, f.id, node, content), legend: null, since: state.turn,
   }
   return {
     ...state,

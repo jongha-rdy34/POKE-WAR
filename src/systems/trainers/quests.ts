@@ -113,7 +113,7 @@ function placeHideouts(state: GameState, f: Faction, step: Extract<QuestStep, { 
     if (!node) return r
     taken.add(node)
     forces.push({
-      id: `hideout-${f.id}-${node}-${state.turn}`, kind: 'hideout', group: group.id, nodeId: node, against: f.id, legend: null,
+      id: `hideout-${f.id}-${node}-${state.turn}`, kind: 'hideout', group: group.id, nodeId: node, against: f.id, legend: null, since: state.turn,
       units: Array.from({ length: H.size }, (_, i) => ({ species: group.species[(hash(state, node, String(i)) % group.species.length)]!, level })),
     })
     return { ...r, node, state: 'active' as const }

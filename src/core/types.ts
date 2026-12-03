@@ -94,6 +94,8 @@ export interface Rebellion {
   units: { species: string; level: number }[]
   /** Great uprising: the ownerless legendary leading it. */
   legend: string | null
+  /** Turn it appeared (uprising truce length, SPEC-delta-playtest2 U). */
+  since: number
 }
 
 /** A war squad: the trainer commands up to 10 pokemon (SPEC 부대). */

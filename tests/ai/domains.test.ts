@@ -141,7 +141,7 @@ describe('AI-7 military', () => {
     s = patch(s, 'johto', f => ({ ...f, squads: [{ id: 'sq-j', nodeId: 'new-bark-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }] }))
     const quiet = playAiTurn(s, pack, { league: false })
     expect(quiet.log.some(e => e.type === 'invasion' && e.nodeId === target)).toBe(true)
-    const truce = { ...s, nodes: s.nodes.map(n => (n.id === 'mahogany-town' ? { ...n, owner: null } : n)), rebellions: [{ id: 'u', kind: 'uprising' as const, group: 'wild', nodeId: 'mahogany-town', against: 'johto', units: [{ species: 'rattata', level: 5 }], legend: null }] }
+    const truce = { ...s, nodes: s.nodes.map(n => (n.id === 'mahogany-town' ? { ...n, owner: null } : n)), rebellions: [{ id: 'u', kind: 'uprising' as const, group: 'wild', nodeId: 'mahogany-town', against: 'johto', units: [{ species: 'rattata', level: 5 }], legend: null, since: 0 }] }
     const after = playAiTurn(truce, pack, { league: false })
     expect(after.log.some(e => e.type === 'invasion' && e.nodeId === target)).toBe(false)
   })
@@ -156,7 +156,7 @@ describe('AI-7 military', () => {
     const enemy = 'cherrygrove-city'
     s = { ...s, nodes: s.nodes.map(n => (n.id === enemy ? { ...n, owner: 'kanto' } : n)) }
     expect(targetValue(s, fac(s, 'johto'), enemy, pack).value).toBeGreaterThan(0)
-    s = { ...s, nodes: s.nodes.map(n => (n.id === 'violet-city' ? { ...n, owner: null } : n)), rebellions: [{ id: 'u', kind: 'uprising', group: 'wild', nodeId: 'violet-city', against: 'johto', units: [{ species: 'rattata', level: 5 }], legend: null }] }
+    s = { ...s, nodes: s.nodes.map(n => (n.id === 'violet-city' ? { ...n, owner: null } : n)), rebellions: [{ id: 'u', kind: 'uprising', group: 'wild', nodeId: 'violet-city', against: 'johto', units: [{ species: 'rattata', level: 5 }], legend: null, since: 0 }] }
     expect(targetValue(s, fac(s, 'johto'), enemy, pack).value).toBe(0)
     expect(targetValue(s, fac(s, 'johto'), 'violet-city', pack).value).toBeGreaterThan(0.7)
   })

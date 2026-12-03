@@ -19,7 +19,7 @@ import { adjacentNodes } from '../league/army.ts'
 import { canBattle } from '../roster/recovery.ts'
 import { factionModifiers } from '../trainers/abilities.ts'
 import { rebellionAt, suppressAt } from '../unrest/rebels.ts'
-import { uprisingActive } from '../unrest/uprising.ts'
+import { truceBetween } from '../unrest/uprising.ts'
 import { factionOf, findSquad, ownerOf, patchSquad, removeSquad, sail, seaNeighbours, squadReady } from './squads.ts'
 
 type Invade = Extract<Command, { type: 'invade' }>
@@ -94,8 +94,8 @@ function eligibility(state: GameState, faction: FactionId, target: NodeId, conte
   if (!region) return `unknown node "${target}"`
   // Rebels that rose against this faction may always be put down; uprisings by anyone (phase 5).
   if (force && (force.against === faction || force.kind === 'uprising' || force.kind === 'great-uprising')) return null
-  // Truce while an uprising stands (plan U8): no invasions of other factions.
-  if (owner !== null && uprisingActive(state)) return 'truce during an uprising'
+  // Uprising truce (plan U8, playtest-2 U): limited in time and to the regions touching the uprising.
+  if (owner !== null && truceBetween(state, faction, owner, content)) return 'truce during an uprising'
   if (region !== faction && !factionOf(state, faction).league.eliteFourCleared) return 'invading another region needs the elite four cleared'
   return null
 }

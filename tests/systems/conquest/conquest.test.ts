@@ -266,8 +266,8 @@ describe('C3 victory and defeat', () => {
     const rebelNode = johtoNodes.find(n => n !== 'goldenrod-city')!
     const hideoutNode = johtoNodes.filter(n => n !== 'goldenrod-city' && n !== rebelNode)[0]!
     s = { ...s, rebellions: [
-      { id: 'r1', kind: 'rebels', group: 'wild', nodeId: rebelNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null },
-      { id: 'h1', kind: 'hideout', group: 'wild', nodeId: hideoutNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null },
+      { id: 'r1', kind: 'rebels', group: 'wild', nodeId: rebelNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null, since: 0 },
+      { id: 'h1', kind: 'hideout', group: 'wild', nodeId: hideoutNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null, since: 0 },
     ] }
     for (let i = 0; i <= C.capitalRecoveryTurns && !johto(s).defeated; i++) s = checkVictory({ ...s, turn: s.turn + 1 }, pack)
     expect(johto(s).defeated).toBe(true)

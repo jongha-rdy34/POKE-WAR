@@ -454,3 +454,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] B 진화 데이터: 다른 폼(리전폼) 전용 진화 조건 제외(`baseFormDetails`). 고친 것 모래두지→고지 Lv22, 찌리리공→붐볼 Lv30. 리전폼 섞인 계통 전수 점검 테스트
 - [x] L 사천왕 개별 도전(순서 자유, 부대당 월 1회·같은 사천왕 월 1회, 위치 무관, 격파 유지) → 4명 격파 시 챔피언 단독 전투. `eliteFourBeaten`, 세이브 v14(`migrateV13`), AI는 부대×상대 단일 전투 예측(체육관과 같은 방식), `leagueTraining`·`challengesPerMonth` 제거. sim 10시드 36개월: 사천왕 통과 0/30 → 7/30
 - [x] C 수도 3턴 미탈환 → 패배 + 수도 보유 진영이 남은 거점 전부 흡수(`absorb`, `region-absorbed` 소식). 반란·봉기는 그대로 두고 상대만 새 주인으로, 아지트는 그대로. 새 지역 안정도는 점령지 시작값
+- [x] U 봉기 휴전: 시작 후 `truceMonths`(3)개월까지만, 봉기 지역과 맞닿은 지역 진영끼리만(`truceBetween`). 부대가 닿을 수 있는 거점에만 생성(`reachable`), AI는 옆에 자기 거점이 없는 봉기를 목표에서 뺌. 세력에 `since`(v14 마이그레이션은 id에서 추출). sim 72개월 10시드: 봉기 서 있는 달 중 침공 없는 달 53/99 → 27/124, 최악 판 18 → 6

@@ -8,7 +8,8 @@ import { recommendFormation } from '../../../src/systems/battle/deploy.ts'
 import type { BattleLog } from '../../../src/systems/battle/types.ts'
 import { adjacentNodes } from '../../../src/systems/league/army.ts'
 import { makePokemon, recordDex } from '../../../src/systems/roster/pokemon.ts'
-import { centralNodes, checkUprisings, uprisingActive } from '../../../src/systems/unrest/uprising.ts'
+import { centralNodes, checkUprisings, reachable, touchingRegions, truceBetween, uprisingActive } from '../../../src/systems/unrest/uprising.ts'
+import { targetValue } from '../../../src/ai/domains/military.ts'
 import { commandBlocker, issueCommand, newGame } from '../../../src/systems/index.ts'
 import { loadGame } from '../../../src/systems/save.ts'
 
@@ -90,6 +91,59 @@ describe('B-2 minor uprising', () => {
     expect(ended).toMatchObject({ faction: 'kanto' })
     expect(s.tension.value).toBeLessThan(50)
     expect(s.tension.value).toBe(ended?.type === 'uprising-ended' ? ended.tension : -1)
+  })
+})
+
+describe('playtest-2 U: uprisings do not stall the game', () => {
+  const e4 = (s: GameState): GameState => ({ ...s, factions: s.factions.map(f => (f.id === 'kanto' ? { ...f, league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3] } } : f)) })
+
+  it('the truce ends truceMonths after the uprising started, even while its force stands', () => {
+    const s = e4(squadNextTo(checkUprisings(tension(game(), U.minorThreshold), pack), 'new-bark-town'))
+    expect(commandBlocker(s, invade(s, 'new-bark-town'), pack)).toMatch(/truce/)
+    const later = { ...s, turn: s.turn + U.truceMonths - 1 }
+    expect(commandBlocker(later, invade(later, 'new-bark-town'), pack)).toMatch(/truce/)
+    const over = { ...s, turn: s.turn + U.truceMonths }
+    expect(uprisingActive(over)).toBe(true)
+    expect(commandBlocker(over, invade(over, 'new-bark-town'), pack)).toBeNull()
+  })
+
+  it('the truce covers only factions whose regions touch the uprising region', () => {
+    // Only the Kanto–Johto land link: Hoenn touches nobody.
+    const only = { ...pack, connections: pack.connections.filter(e => e.from === 'viridian-city' && e.to === 'new-bark-town') }
+    expect([...touchingRegions('hoenn', only)]).toEqual(['hoenn'])
+    expect([...touchingRegions('kanto', only)].sort()).toEqual(['johto', 'kanto'])
+    const s = checkUprisings(tension(game(), U.minorThreshold), pack)
+    const hoennOnly = { ...s, rebellions: s.rebellions.filter(r => r.against === 'hoenn') }
+    expect(truceBetween(hoennOnly, 'kanto', 'johto', only)).toBe(false)
+    expect(truceBetween(hoennOnly, 'kanto', 'johto', pack)).toBe(true) // all three regions are linked in the real map
+    const kantoOnly = { ...s, rebellions: s.rebellions.filter(r => r.against === 'kanto') }
+    expect(truceBetween(kantoOnly, 'kanto', 'johto', only)).toBe(true)
+    expect(truceBetween(kantoOnly, 'kanto', 'hoenn', only)).toBe(false)
+  })
+
+  it('forces only appear where some faction\'s squads can reach', () => {
+    const noSquads = (s: GameState): GameState => ({ ...s, factions: s.factions.map(f => ({ ...f, squads: [] })) })
+    expect(checkUprisings(tension(noSquads(game()), U.minorThreshold), pack).rebellions).toEqual([])
+    expect(checkUprisings(tension(noSquads(game()), U.greatThreshold), pack).rebellions).toEqual([])
+    const s = checkUprisings(tension(game(), U.minorThreshold), pack)
+    for (const r of s.rebellions) expect(reachable({ ...s, nodes: s.nodes.map(n => (n.id === r.nodeId ? { ...n, owner: r.against } : n)) }, r.nodeId, pack)).toBe(true)
+  })
+
+  it('the AI drops an uprising none of its nodes is next to', () => {
+    const s = checkUprisings(tension(game(), U.minorThreshold), pack)
+    const johtoUp = s.rebellions.find(r => r.against === 'johto')!
+    expect(targetValue(s, fac(s, 'johto'), johtoUp.nodeId, pack).value).toBeGreaterThan(0)
+    expect(targetValue(s, fac(s, 'hoenn'), johtoUp.nodeId, pack).value).toBe(0) // Hoenn holds nothing next to it
+  })
+
+  it('v13 saves: forces get `since` from their id', () => {
+    const s = checkUprisings(tension({ ...game(), turn: 4 }, U.minorThreshold), pack)
+    const raw = JSON.parse(serialize({ ...s, turn: 6 }))
+    raw.schemaVersion = 13
+    for (const f of raw.factions) { f.league.eliteFourBest = 0; f.league.lastChallengeTurn = null; delete f.league.eliteFourBeaten }
+    for (const r of raw.rebellions) delete r.since
+    const loaded = loadGame(JSON.stringify(raw), pack)
+    expect(loaded.rebellions.map(r => r.since)).toEqual(s.rebellions.map(() => 4))
   })
 })
 

@@ -6,17 +6,55 @@
  *    not yet in the registry) leads wild armies on `great.nodes` central nodes (ends of the links
  *    between regions, capitals excluded). Whoever beats the legend's force claims the legend.
  *  - Putting down the last uprising force lowers tension by `suppressRelief`.
- *  - Truce: while any uprising force stands, factions may not invade each other (rebels and
- *    uprisings may still be attacked by anyone).
+ *  - Truce (SPEC-delta-playtest2 U): for `truceMonths` after an uprising force appears, the
+ *    factions whose home regions touch its region (that region and those linked to it) may not
+ *    invade each other; other fronts go on. Rebels and uprisings may always be attacked.
+ *  - Forces only appear where some faction's squads can reach (a neighbour held by a faction that
+ *    has squads), so a truce never waits on a force nobody can attack.
  */
 import type { ContentPack } from '../../content/load.ts'
 import { createRng, weighted } from '../../core/rng.ts'
 import type { FactionId, GameState, NodeId, Rebellion } from '../../core/types.ts'
 import { topLevel } from '../conquest/invade.ts'
+import { seaNeighbours } from '../conquest/squads.ts'
+import { adjacentNodes } from '../league/army.ts'
 import { addPokemon } from '../roster/pokemon.ts'
 
 const isUprising = (r: Rebellion) => r.kind === 'uprising' || r.kind === 'great-uprising'
 export const uprisingActive = (state: GameState): boolean => state.rebellions.some(isUprising)
+
+/** A region and the regions linked to it by a cross-region connection. */
+export function touchingRegions(region: string, content: ContentPack): Set<string> {
+  const out = new Set([region])
+  for (const e of content.connections) {
+    const a = content.nodeIndex[e.from]?.regionId
+    const b = content.nodeIndex[e.to]?.regionId
+    if (a === region && b) out.add(b)
+    if (b === region && a) out.add(a)
+  }
+  return out
+}
+
+/** Uprising forces still imposing a truce (appeared less than `truceMonths` ago). */
+export const truceForces = (state: GameState, content: ContentPack): Rebellion[] =>
+  state.rebellions.filter(r => isUprising(r) && state.turn - r.since < content.balance.uprising.truceMonths)
+
+/** True when an uprising truce forbids factions `a` and `b` invading each other (playtest-2 U). */
+export function truceBetween(state: GameState, a: FactionId, b: FactionId, content: ContentPack): boolean {
+  return truceForces(state, content).some(r => {
+    const near = touchingRegions(content.nodeIndex[r.nodeId]?.regionId ?? '', content)
+    return near.has(a) && near.has(b)
+  })
+}
+
+/** Some faction with squads holds a node next to `node` (land, water or sea route): its squads can reach it. */
+export function reachable(state: GameState, node: NodeId, content: ContentPack): boolean {
+  return [...adjacentNodes(node, content), ...seaNeighbours(node, content)].some(n => {
+    const owner = state.nodes.find(x => x.id === n)?.owner
+    const f = owner ? state.factions.find(x => x.id === owner) : undefined
+    return !!f && !f.defeated && f.squads.length > 0 && !state.rebellions.some(r => r.nodeId === n)
+  })
+}
 
 function hash(state: GameState, ...parts: string[]): number {
   let h = (state.seed ^ Math.imul(state.turn + 11, 0x85ebca6b)) >>> 0
@@ -47,7 +85,7 @@ export function centralNodes(state: GameState, content: ContentPack): NodeId[] {
 
 function seize(state: GameState, node: NodeId, kind: Rebellion['kind'], units: Rebellion['units'], legend: string | null): GameState {
   const against = state.nodes.find(n => n.id === node)?.owner ?? null
-  const r: Rebellion = { id: `up-${state.turn}-${node}`, kind, group: 'wild', nodeId: node, against, units, legend }
+  const r: Rebellion = { id: `up-${state.turn}-${node}`, kind, group: 'wild', nodeId: node, against, units, legend, since: state.turn }
   return { ...state, nodes: state.nodes.map(n => (n.id === node ? { ...n, owner: null } : n)), rebellions: [...state.rebellions, r] }
 }
 
@@ -58,7 +96,7 @@ function startMinor(state: GameState, content: ContentPack): GameState {
   for (const f of state.factions) {
     if (f.defeated) continue
     const guarded = new Set(f.squads.filter(q => !q.voyage).map(q => q.nodeId))
-    const options = s.nodes.filter(n => n.owner === f.id && content.capitals[n.regionId] !== n.id && !guarded.has(n.id) && !s.rebellions.some(r => r.nodeId === n.id) && (content.encounters[n.id]?.length ?? 0) > 0)
+    const options = s.nodes.filter(n => n.owner === f.id && content.capitals[n.regionId] !== n.id && !guarded.has(n.id) && !s.rebellions.some(r => r.nodeId === n.id) && (content.encounters[n.id]?.length ?? 0) > 0 && reachable(s, n.id, content))
       .map(n => n.id).sort((a, b) => hash(s, f.id, a) - hash(s, f.id, b) || (a < b ? -1 : 1))
     const node = options[0]
     if (!node) continue
@@ -71,7 +109,7 @@ function startMinor(state: GameState, content: ContentPack): GameState {
 function startGreat(state: GameState, content: ContentPack): GameState {
   const G = content.balance.uprising.great
   const free = content.legends.uprisingCandidates.filter(sp => state.legends[sp] === undefined && !state.factions.some(f => f.pokemon.some(p => p.species === sp)))
-  const sites = centralNodes(state, content).sort((a, b) => hash(state, 'site', a) - hash(state, 'site', b) || (a < b ? -1 : 1)).slice(0, G.nodes)
+  const sites = centralNodes(state, content).filter(n => reachable(state, n, content)).sort((a, b) => hash(state, 'site', a) - hash(state, 'site', b) || (a < b ? -1 : 1)).slice(0, G.nodes)
   if (free.length === 0 || sites.length === 0) return state
   const legend = free[hash(state, 'legend') % free.length]!
   const strongest = Math.max(...state.factions.filter(f => !f.defeated).map(f => topLevel(state, f.id)))

@@ -172,6 +172,7 @@ export const GameStateSchema = z.object({
     against: Id.nullable(),
     units: z.array(z.object({ species: Id, level: z.number().int().min(1).max(100) })).max(20),
     legend: Id.nullable(),
+    since: TurnNo,
   })).max(1000),
   legends: z.record(Id, Id),
   encounters: z.array(z.object({

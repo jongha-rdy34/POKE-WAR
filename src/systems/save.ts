@@ -358,6 +358,8 @@ function migrateV12(raw: Raw, content: ContentPack): Raw {
  * `eliteFourBest` (members beaten in one run, always the first ones) becomes the list of those
  * members (all four once cleared); `lastChallengeTurn` is gone (per-opponent `tries` instead).
  * Logged league runs become a challenge of the first member by squad "army".
+ * Forces get `since` (playtest-2 U): the turn in their id (`up-<turn>-…`, `rb-<turn>-…`,
+ * `hideout-…-<turn>`), else the save's turn.
  */
 function migrateV13(raw: Raw, content: ContentPack): Raw {
   const factions = (Array.isArray(raw.factions) ? raw.factions : []).map((f: Raw) => {
@@ -371,7 +373,14 @@ function migrateV13(raw: Raw, content: ContentPack): Raw {
     return (e.type === 'command-accepted' || e.type === 'command-rejected') && c?.type === 'challenge-league'
       ? { ...e, command: { ...c, opponent: 0, squadId: 'army' } } : e
   })
-  return { ...raw, schemaVersion: 14, factions, log }
+  const turn = Number(raw.turn) || 0
+  const rebellions = (Array.isArray(raw.rebellions) ? raw.rebellions : []).map((r: Raw) => {
+    const id = String(r.id)
+    const m = /^(?:up|rb)-(\d+)-/.exec(id) ?? /-(\d+)$/.exec(id)
+    const since = m ? Math.min(turn, Number(m[1])) : turn
+    return { ...r, since }
+  })
+  return { ...raw, schemaVersion: 14, factions, rebellions, log }
 }
 
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */

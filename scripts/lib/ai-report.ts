@@ -46,7 +46,28 @@ export interface GameMetrics {
   /** Uprising forces raised (nodes) and put down. */
   uprisings: number
   uprisingsEnded: number
+  /** Months with an uprising force standing, and those of them without any invasion (playtest-2 U stall). */
+  uprisingMonths: number
+  uprisingStallMonths: number
   aiMsMax: number
+}
+
+/** Months an uprising force stood (raised at an earlier month end, not yet put down) and how many had no invasion. */
+export function uprisingStall(state: GameState): { months: number; stall: number } {
+  const standing = new Set<string>()
+  let months = 0
+  let stall = 0
+  for (let m = 0; m < state.turn; m++) {
+    for (const e of state.log) {
+      if (e.turn === m - 1 && e.type === 'uprising-started') for (const n of e.nodes) standing.add(n)
+    }
+    const up = standing.size > 0
+    for (const e of state.log) if (e.turn === m && e.type === 'rebellion-suppressed' && e.group === 'wild') standing.delete(e.nodeId)
+    if (!up) continue
+    months++
+    if (!state.log.some(e => e.turn === m && e.type === 'invasion')) stall++
+  }
+  return { months, stall }
 }
 
 export function gameMetrics(seed: number, state: GameState, trace: readonly TraceEntry[], aiMsMax: number, content: ContentPack): GameMetrics {
@@ -107,6 +128,8 @@ export function gameMetrics(seed: number, state: GameState, trace: readonly Trac
     factions,
     uprisings: state.log.reduce((a, e) => a + (e.type === 'uprising-started' ? e.nodes.length : 0), 0),
     uprisingsEnded: state.log.filter(e => e.type === 'rebellion-suppressed' && e.group === 'wild').length,
+    uprisingMonths: uprisingStall(state).months,
+    uprisingStallMonths: uprisingStall(state).stall,
     aiMsMax: aiMsMax,
   }
   void content
@@ -151,6 +174,7 @@ export function printReport(games: GameMetrics[]): { failures: string[] } {
   console.log(`quests completed: ${all.filter(f => f.questDone).length} (${(all.filter(f => f.questDone).length / games.length).toFixed(2)} per game) · by trainer ${trainers.map(t => `${t} ${all.filter(f => f.trainer === t && f.questDone).length}/${all.filter(f => f.trainer === t).length}`).join(' ')}`)
   console.log(`garrison: ${all.reduce((a, f) => a + f.garrisoned, 0)}/${occupied} occupied nodes guarded at the end · rebels started ${all.reduce((a, f) => a + f.rebellions, 0)}, own rebels put down ${all.reduce((a, f) => a + f.suppressedOwnRebels, 0)}`)
   console.log(`uprising forces: ${games.reduce((a, g) => a + g.uprisings, 0)} nodes seized, ${games.reduce((a, g) => a + g.uprisingsEnded, 0)} put down`)
+  console.log(`uprising stall (playtest-2 U): months with a force standing ${games.reduce((a, g) => a + g.uprisingMonths, 0)} · of them without any invasion ${games.reduce((a, g) => a + g.uprisingStallMonths, 0)} · worst game ${Math.max(0, ...games.map(g => g.uprisingStallMonths))}`)
   const winners: Record<string, number> = {}
   for (const g of games) winners[g.winner ?? 'none'] = (winners[g.winner ?? 'none'] ?? 0) + 1
   console.log(`winners: ${Object.entries(winners).map(([k, v]) => `${k} ${v}`).join(' · ')} · AI turn max ${Math.max(...games.map(g => g.aiMsMax)).toFixed(0)}ms`)

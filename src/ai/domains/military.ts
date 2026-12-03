@@ -22,6 +22,7 @@ import { ownUnits } from '../../systems/battle/deploy.ts'
 import { commandBlocker } from '../../systems/index.ts'
 import { adjacentNodes } from '../../systems/league/army.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
+import { truceBetween } from '../../systems/unrest/uprising.ts'
 import { availableBosses } from '../../systems/trainers/quests.ts'
 import { caution, coolingDown, thresholdFor } from '../memory.ts'
 import type { Candidate, Domain, Generator } from '../plan.ts'
@@ -42,8 +43,10 @@ export function targetValue(s: GameState, f: Faction, node: NodeId, content: Con
   const bonus = bossRegions.has(region) && region !== f.id ? 0.15 : 0
   if (force?.kind === 'hideout') return force.against === f.id ? { value: 0.95, domain: 'quest' } : { value: 0, domain: 'military' }
   if (owner === f.id) return { value: 0, domain: 'military' }
-  // Truce while an uprising stands (U8): other factions' nodes cannot be attacked, so they are not goals.
-  if (owner !== null && !force && s.rebellions.some(r => isUprising(r.kind))) return { value: 0, domain: 'military' }
+  // Uprising truce (U8, playtest-2 U): those factions' nodes cannot be attacked, so they are not goals.
+  if (owner !== null && !force && truceBetween(s, f.id, owner, content)) return { value: 0, domain: 'military' }
+  // An uprising no squad of ours can get next to is no goal (playtest-2 U).
+  if (force && isUprising(force.kind) && !reachableBy(s, f, node, content)) return { value: 0, domain: 'military' }
   if (content.capitals[f.id] === node) return { value: 1, domain: 'military' }
   if (force && force.against === f.id && force.kind === 'rebels') return { value: 0.85, domain: 'military' }
   if (force && isUprising(force.kind)) return { value: force.kind === 'great-uprising' ? 0.9 : 0.8, domain: 'military' }
@@ -52,11 +55,16 @@ export function targetValue(s: GameState, f: Faction, node: NodeId, content: Con
   return { value: 0.5 + bonus, domain: 'military' }
 }
 
+/** `f` holds a node next to `node` (a squad can walk there and attack). */
+function reachableBy(s: GameState, f: Faction, node: NodeId, content: ContentPack): boolean {
+  return [...adjacentNodes(node, content), ...seaNeighbours(node, content)].some(n => ownerOf(s, n) === f.id && !s.rebellions.some(r => r.nodeId === n))
+}
+
 /** Something the faction may fight now: own-region losses, forces it may attack, or (after the elite four) anything. */
-function hasWork(s: GameState, f: Faction): boolean {
+function hasWork(s: GameState, f: Faction, content: ContentPack): boolean {
   if (f.league.eliteFourCleared) return true
   if (s.nodes.some(n => n.regionId === f.id && n.owner !== f.id)) return true
-  return s.rebellions.some(r => r.against === f.id || isUprising(r.kind))
+  return s.rebellions.some(r => r.against === f.id || (isUprising(r.kind) && reachableBy(s, f, r.nodeId, content)))
 }
 
 function garrisonRegions(s: GameState, f: Faction, content: ContentPack): string[] {
@@ -186,7 +194,7 @@ function squadCandidates(s: GameState, f: Faction, sq: Squad, guardRegion: strin
 export const military: Generator = (s, ctx) => {
   const content = ctx.content
   const f = factionOf(s, ctx.faction)
-  if (!hasWork(s, f) && !s.rebellions.some(r => r.kind === 'hideout' && r.against === f.id)) return []
+  if (!hasWork(s, f, content) && !s.rebellions.some(r => r.kind === 'hideout' && r.against === f.id)) return []
   const out: Candidate[] = [{ domain: 'military', key: `organize:${s.turn}`, utility: f.squads.length ? 0.3 : 0.7, run: st => organize(st, f.id, content) }]
   const guards = garrisonSquads(s, f, content)
   const busy = leagueBusy(s, f, content)

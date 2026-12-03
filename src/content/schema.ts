@@ -431,6 +431,8 @@ export const Balance = z.object({
     greatThreshold: z.number().min(0).max(100),
     /** Tension relief when every uprising force is put down. */
     suppressRelief: NonNeg,
+    /** Months after an uprising force appears during which it imposes a truce (SPEC-delta-playtest2 U). */
+    truceMonths: z.number().int().min(0),
     minor: z.object({ size: z.number().int().positive(), levelRatio: z.number().positive() }),
     great: z.object({ nodes: z.number().int().positive(), size: z.number().int().positive(), levelRatio: z.number().positive(), legendLevelBonus: z.number().int() }),
   }),
