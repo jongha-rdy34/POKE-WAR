@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { attackStyle, battleMove, movesForSpecies, pickTableMove, tableStage } from '../../src/content/moves.ts'
 import { miniPack } from '../helpers.ts'
+import { readContentDir } from '../../scripts/lib/read-content.ts'
+import { parseContentPack } from '../../src/content/load.ts'
 
 describe('tableStage (SPEC open question → SPEC-battle.md)', () => {
   it('3-stage lines map 1:1', () => {
@@ -15,12 +17,33 @@ describe('tableStage (SPEC open question → SPEC-battle.md)', () => {
   })
 })
 
-describe('attackStyle (SPEC-delta-balance-capture §4)', () => {
+describe('attackStyle (SPEC-delta-playtest2 E: one class, no mixed)', () => {
   const pack = miniPack()
-  it('physical if atk ≥ spa × ratio, special if spa ≥ atk × ratio, else mixed', () => {
-    expect(attackStyle(pack.species.charizard!, pack.balance)).toBe('special') // 84 / 109
-    expect(attackStyle(pack.species.rattata!, pack.balance)).toBe('physical') // 56 / 25
-    expect(attackStyle(pack.species.pikachu!, pack.balance)).toBe('mixed') // 55 / 50
+  it('physical if atk ≥ spa (a tie is physical), else special', () => {
+    expect(attackStyle(pack.species.charizard!)).toBe('special') // 84 / 109
+    expect(attackStyle(pack.species.rattata!)).toBe('physical') // 56 / 25
+    expect(attackStyle(pack.species.pikachu!)).toBe('physical') // 55 / 50 (was mixed)
+    expect(attackStyle({ ...pack.species.pikachu!, baseStats: { ...pack.species.pikachu!.baseStats, attack: 50, spAttack: 50 } })).toBe('physical')
+  })
+
+  it('every move of a species comes from its class when the table has one (the Chimchar line: punches, no aura sphere)', () => {
+    const full = parseContentPack(readContentDir('content'))
+    for (const sp of ['chimchar', 'monferno', 'infernape']) {
+      const s = full.species[sp]
+      if (!s) continue
+      const cls = attackStyle(s)
+      for (const id of movesForSpecies(s, full)) expect(full.moves[id]!.damageClass, `${sp} ${id}`).toBe(cls)
+    }
+    // Across the whole pack: any move of the other class is a fallback (that table row has none).
+    for (const s of Object.values(full.species)) {
+      if (full.moveOverrides.species[s.id]) continue
+      const cls = attackStyle(s)
+      const stage = tableStage(s.evolution.stage, s.evolution.maxStage)
+      for (const t of s.types) {
+        const picked = pickTableMove(full, t, cls, stage)
+        if (picked && full.moves[picked]!.damageClass !== cls) expect(full.movesByType[t]![cls].every(x => !x), `${s.id} ${t}`).toBe(true)
+      }
+    }
   })
 })
 

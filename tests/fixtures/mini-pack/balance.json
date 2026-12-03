@@ -274,8 +274,7 @@
   "areaTargets": [
    "all-opponents",
    "all-other-pokemon"
-  ],
-  "styleRatio": 1.1
+  ]
  },
  "battle": {
   "ticksPerSecond": 10,

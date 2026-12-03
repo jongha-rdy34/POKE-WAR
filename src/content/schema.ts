@@ -327,8 +327,6 @@ export const Balance = z.object({
     }),
     /** PokeAPI targets that make a move an area move. */
     areaTargets: z.array(Slug),
-    /** Attack style: physical if atk ≥ spa × ratio, special if spa ≥ atk × ratio, else mixed (SPEC-delta §4). */
-    styleRatio: z.number().min(1),
   }),
   roster: z.object({
     /** Fixed individual value / effort value for every pokemon (SPEC: IV·EV 고정). */

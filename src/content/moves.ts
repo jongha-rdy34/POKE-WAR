@@ -1,10 +1,11 @@
 /**
  * Representative-move rules (SPEC 기술, SPEC-battle.md §대표 기술).
- * A species knows its primary type's move for its table stage, plus its
- * secondary type's move for the same stage. Species overrides replace both.
+ * A species knows its primary type's move for its table stage, plus its secondary type's move for
+ * the same stage, all from one damage class (SPEC-delta-playtest2 E): physical when base Attack ≥
+ * Sp. Atk (a tie is physical), else special. Species overrides replace both.
  */
 import type { ContentPack } from './load.ts'
-import type { Balance, Move, PokemonType, Species } from './schema.ts'
+import type { Move, PokemonType, Species } from './schema.ts'
 
 type Stage = 1 | 2 | 3
 
@@ -17,15 +18,11 @@ export function tableStage(stage: Stage, maxStage: Stage): Stage {
 
 type MoveTables = Pick<ContentPack, 'movesByType' | 'moveOverrides' | 'balance'>
 export type MoveClass = 'physical' | 'special'
-export type AttackStyle = MoveClass | 'mixed'
 
-/** SPEC-delta-balance-capture §4: style from base Attack vs Sp. Atk. */
-export function attackStyle(species: Species, balance: Balance): AttackStyle {
+/** SPEC-delta-playtest2 E: one class per species — physical if base Attack ≥ Sp. Atk, else special. */
+export function attackStyle(species: Species): MoveClass {
   const { attack, spAttack } = species.baseStats
-  const r = balance.moves.styleRatio
-  if (attack >= spAttack * r) return 'physical'
-  if (spAttack >= attack * r) return 'special'
-  return 'mixed'
+  return attack >= spAttack ? 'physical' : 'special'
 }
 
 /**
@@ -51,10 +48,8 @@ export function movesForSpecies(species: Species, content: MoveTables, champion 
   const override = content.moveOverrides.species[species.id]
   if (override) return [...override]
   const stage = tableStage(species.evolution.stage, species.evolution.maxStage)
-  const style = attackStyle(species, content.balance)
-  const primary: MoveClass = style === 'mixed' ? (species.baseStats.attack >= species.baseStats.spAttack ? 'physical' : 'special') : style
-  const secondary: MoveClass = style === 'mixed' ? (primary === 'physical' ? 'special' : 'physical') : style
-  const out = species.types.map((t, i) => pickTableMove(content, t, i === 0 ? primary : secondary, stage)).filter((id): id is string => id !== undefined)
+  const cls = attackStyle(species)
+  const out = species.types.map(t => pickTableMove(content, t, cls, stage)).filter((id): id is string => id !== undefined)
   return [...new Set(out)]
 }
 

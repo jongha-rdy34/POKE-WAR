@@ -277,8 +277,7 @@
       "all-pokemon",
       "entire-field",
       "opponents-field"
-    ],
-    "styleRatio": 1.1
+    ]
   },
   "battle": {
     "ticksPerSecond": 10,
