@@ -41,6 +41,8 @@ export interface Faction {
   squads: Squad[]
   /** Counter for squad ids (`sq-<faction>-<n>`). */
   nextSquadId: number
+  /** Pokemon in training slots (SPEC-delta-playtest2 T): grow every month, never in a squad, cannot battle. */
+  training: string[]
   /** Wanted species per node (up to balance.capture.wantedMax, from that node's table): drawn ×wantedWeight (SPEC-delta-playtest2 W). */
   wanted: Record<NodeId, string[]>
   /** Turn the capital was lost, or null; not regained within the limit → defeat (SPEC 승리). */
@@ -244,6 +246,8 @@ export type Command =
   | { type: 'release-pokemon'; faction: FactionId; pokemonId: string }
   | { type: 'attempt-capture'; faction: FactionId; encounterId: string }
   | { type: 'skip-encounter'; faction: FactionId; encounterId: string }
+  /** Replaces the training slots (playtest-2 T); assigned pokemon leave their squads. */
+  | { type: 'set-training'; faction: FactionId; pokemonIds: string[] }
   /** Replaces the wanted species of one open node (empty list clears it, playtest-2 W). */
   | { type: 'set-wanted'; faction: FactionId; nodeId: NodeId; species: string[] }
   | { type: 'evolve'; faction: FactionId; pokemonId: string; into: string }

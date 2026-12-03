@@ -12,6 +12,7 @@ import { expForLevel, MAX_LEVEL } from './roster/exp.ts'
 import { maxHp } from './roster/stats.ts'
 import { initialQuest } from './trainers/quests.ts'
 import { squadCap } from './conquest/squads.ts'
+import { trainingSlots } from './roster/training.ts'
 
 /** Every way the state contradicts the content pack or the game's invariants (empty = valid). */
 export function saveIssues(state: GameState, content: ContentPack): string[] {
@@ -55,6 +56,13 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     if (beaten.some(i => i >= e4) || new Set(beaten).size !== beaten.length) bad(`${at}: elite four members beaten [${beaten.join(', ')}] (league has ${e4})`)
     if (f.league.eliteFourCleared !== (e4 > 0 && beaten.length === e4)) bad(`${at}: elite four cleared flag does not match the members beaten`)
     if (f.league.champion && !f.league.eliteFourCleared) bad(`${at}: champion without clearing the elite four`)
+    const ownIds = new Set(f.pokemon.map(p => p.id))
+    if (f.training.length > trainingSlots(f, content)) bad(`${at}: ${f.training.length} pokemon in training exceed ${trainingSlots(f, content)} slots`)
+    if (new Set(f.training).size !== f.training.length) bad(`${at}: a pokemon is in training twice`)
+    for (const id of f.training) {
+      if (!ownIds.has(id)) bad(`${at}: unknown pokemon "${id}" in training`)
+      if (f.squads.some(q => q.pokemonIds.includes(id))) bad(`${at}: pokemon "${id}" is both in training and in a squad`)
+    }
     for (const [node, species] of Object.entries(f.wanted)) {
       const table = new Set((content.encounters[node] ?? []).map(e => e.species))
       if (!content.nodeIndex[node]) bad(`${at}: wanted species at unknown node "${node}"`)
@@ -364,7 +372,7 @@ function migrateV12(raw: Raw, content: ContentPack): Raw {
  * `eliteFourBest` (members beaten in one run, always the first ones) becomes the list of those
  * members (all four once cleared); `lastChallengeTurn` is gone (per-opponent `tries` instead).
  * Logged league runs become a challenge of the first member by squad "army".
- * Factions get an empty `wanted` map (playtest-2 W). Forces get `since` (playtest-2 U): the turn in their id (`up-<turn>-…`, `rb-<turn>-…`,
+ * Factions get an empty `wanted` map (playtest-2 W) and no training slots in use (T). Forces get `since` (playtest-2 U): the turn in their id (`up-<turn>-…`, `rb-<turn>-…`,
  * `hideout-…-<turn>`), else the save's turn.
  */
 function migrateV13(raw: Raw, content: ContentPack): Raw {
@@ -372,7 +380,7 @@ function migrateV13(raw: Raw, content: ContentPack): Raw {
     const { lastChallengeTurn: _last, eliteFourBest, ...league } = (f.league ?? {}) as Raw
     const size = content.leagues[String(f.id)]?.eliteFour.length ?? 0
     const count = league.eliteFourCleared === true ? size : Math.min(size, Math.max(0, Number(eliteFourBest) || 0))
-    return { ...f, wanted: {}, league: { ...league, eliteFourBeaten: Array.from({ length: count }, (_, i) => i) } }
+    return { ...f, wanted: {}, training: [], league: { ...league, eliteFourBeaten: Array.from({ length: count }, (_, i) => i) } }
   })
   const log = (Array.isArray(raw.log) ? raw.log : []).map((e: Raw) => {
     const c = e.command as Raw | undefined

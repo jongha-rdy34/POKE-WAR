@@ -107,6 +107,7 @@ export const releasePokemon: CommandHandler<Release> = {
             ...f,
             pokemon: f.pokemon.filter(p => p.id !== cmd.pokemonId),
             squads: f.squads.map(s => ({ ...s, pokemonIds: s.pokemonIds.filter(id => id !== cmd.pokemonId) })).filter(s => s.pokemonIds.length > 0),
+            training: f.training.filter(id => id !== cmd.pokemonId),
           }
         : f)),
       log: [...state.log, { turn: state.turn, type: 'pokemon-released', faction: cmd.faction, pokemonId: cmd.pokemonId }],

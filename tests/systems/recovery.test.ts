@@ -4,8 +4,10 @@ import { expForLevel } from '../../src/systems/roster/exp.ts'
 import { makePokemon } from '../../src/systems/roster/pokemon.ts'
 import { canBattle, monthlyRecovery, recoveryRate } from '../../src/systems/roster/recovery.ts'
 import { maxHp } from '../../src/systems/roster/stats.ts'
-import { idleTraining } from '../../src/systems/roster/training.ts'
-import { advanceMonth, newGame } from '../../src/systems/index.ts'
+import { slotTraining, trainingSlots } from '../../src/systems/roster/training.ts'
+import { validateDeploy } from '../../src/systems/battle/deploy.ts'
+import { power } from '../../src/ai/domains/power.ts'
+import { advanceMonth, issueCommand, newGame } from '../../src/systems/index.ts'
 import { miniPack } from '../helpers.ts'
 
 const pack = miniPack()
@@ -45,19 +47,57 @@ describe('recovery', () => {
   })
 })
 
-describe('idle training', () => {
-  it('gives nothing without a training ground', () => {
-    const s = setup([makePokemon('a', 'charmander', 10, pack)])
-    expect(mon(idleTraining(s, pack), 'a').exp).toBe(mon(s, 'a').exp)
+describe('training slots (playtest-2 T)', () => {
+  const T = pack.balance.roster.training
+  const train = (s: GameState, ids: string[]) => issueCommand(s, { type: 'set-training', faction: 'johto', pokemonIds: ids }, pack)
+  const reason = (s: GameState) => { const e = s.log.at(-1); return e?.type === 'command-rejected' ? e.reason : null }
+
+  it('slots = training-ground level × slotsPerLevel, at most maxSlots; none without the building', () => {
+    const f = (level: number) => johto(setup([], level ? { 'training-ground': level } : {}))
+    expect(trainingSlots(f(0), pack)).toBe(0)
+    expect(trainingSlots(f(1), pack)).toBe(Math.min(T.maxSlots, T.slotsPerLevel))
+    expect(trainingSlots(f(5), pack)).toBe(Math.min(T.maxSlots, 5 * T.slotsPerLevel))
+    expect(reason(train(setup([makePokemon('a', 'charmander', 10, pack)]), ['a']))).toMatch(/training ground/)
+    const many = Array.from({ length: T.slotsPerLevel + 1 }, (_, i) => makePokemon(`m${i}`, 'charmander', 10, pack))
+    expect(reason(train(setup(many, { 'training-ground': 1 }), many.map(p => p.id)))).toMatch(/at most/)
   })
 
-  it('gives effect × exp-to-next-level and can trigger evolution', () => {
+  it('only assigned pokemon gain effect × exp-to-next-level a month; the others nothing; it can trigger evolution', () => {
     const fraction = pack.balance.buildings['training-ground']!.effect[4]!
-    const s = setup([makePokemon('a', 'charmander', 10, pack)], { 'training-ground': 5 })
+    let s = setup([makePokemon('a', 'charmander', 10, pack), makePokemon('b', 'charmander', 10, pack)], { 'training-ground': 5 })
+    s = train(s, ['a'])
     const need = expForLevel('medium-slow', 11) - expForLevel('medium-slow', 10)
-    expect(mon(idleTraining(s, pack), 'a').exp - mon(s, 'a').exp).toBe(Math.round(fraction * need))
-    let t = setup([{ ...makePokemon('b', 'charmander', 15, pack), exp: expForLevel('medium-slow', 16) - 1 }], { 'training-ground': 1 })
-    t = idleTraining(t, pack)
-    expect(mon(t, 'b').species).toBe('charmeleon')
+    const after = slotTraining(s, pack)
+    expect(mon(after, 'a').exp - mon(s, 'a').exp).toBe(Math.round(fraction * need))
+    expect(mon(after, 'b').exp).toBe(mon(s, 'b').exp)
+    let t = train(setup([{ ...makePokemon('c', 'charmander', 15, pack), exp: expForLevel('medium-slow', 16) - 1 }], { 'training-ground': 1 }), ['c'])
+    t = slotTraining(t, pack)
+    expect(mon(t, 'c').species).toBe('charmeleon')
+  })
+
+  it('a trainee leaves its squad and cannot battle; joining a squad ends its training', () => {
+    let s = setup([makePokemon('a', 'charmander', 10, pack), makePokemon('b', 'charmander', 10, pack)], { 'training-ground': 1 })
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, squads: [{ id: 'q', nodeId: f.homeNodeId, pokemonIds: ['a', 'b'], movedTurn: null, challengedTurn: null, voyage: null }] } : f)) }
+    s = train(s, ['a'])
+    expect(johto(s).squads[0]!.pokemonIds).toEqual(['b'])
+    expect(validateDeploy(s, 'johto', [{ pokemonId: 'a', role: 'assault', cell: { x: 0, y: 0 } }], 'mock', pack)).toMatch(/in training/)
+    s = issueCommand(s, { type: 'set-squad', faction: 'johto', squadId: 'q', pokemonIds: ['a', 'b'] }, pack)
+    expect(johto(s).training).toEqual([])
+    expect(validateDeploy(s, 'johto', [{ pokemonId: 'a', role: 'assault', cell: { x: 0, y: 0 } }], 'mock', pack)).toBeNull()
+  })
+
+  it('a pokemon that fought this month cannot start training this month', () => {
+    const s = setup([{ ...makePokemon('a', 'charmander', 10, pack), lastBattleTurn: 0 }], { 'training-ground': 1 })
+    expect(reason(train(s, ['a']))).toMatch(/fought this month/)
+    expect(johto(train({ ...s, turn: 1 }, ['a'])).training).toEqual(['a'])
+  })
+
+  it('the AI fills its slots with the strongest pokemon outside its squads', () => {
+    const mons = [makePokemon('top', 'charizard', 50, pack), ...Array.from({ length: 4 }, (_, i) => makePokemon(`b${i}`, 'charmander', 10 + i, pack))]
+    let s = setup(mons, { 'training-ground': 1 })
+    s = { ...s, factions: s.factions.map(f => (f.id === 'johto' ? { ...f, controller: 'ai' as const, squads: [{ id: 'q', nodeId: f.homeNodeId, pokemonIds: ['top'], movedTurn: null, challengedTurn: null, voyage: null }] } : f)) }
+    const c = power(s, { faction: 'johto', content: pack } as Parameters<typeof power>[1]).find(x => x.key === 'training')!
+    const after = c.run(s)!
+    expect([...johto(after).training].sort()).toEqual(['b2', 'b3'])
   })
 })

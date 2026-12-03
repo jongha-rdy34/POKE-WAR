@@ -72,7 +72,8 @@ export const formSquad: CommandHandler<Form> = {
     const id = `sq-${f.id}-${f.nextSquadId}`
     const nodeId = musterNode(state, f)!
     const squad: Squad = { id, nodeId, pokemonIds: [...cmd.pokemonIds], movedTurn: null, challengedTurn: null, voyage: null }
-    const s = patchFaction(state, f.id, x => ({ ...x, squads: [...x.squads, squad], nextSquadId: x.nextSquadId + 1 }))
+    // A pokemon joining a squad leaves its training slot (playtest-2 T).
+    const s = patchFaction(state, f.id, x => ({ ...x, squads: [...x.squads, squad], nextSquadId: x.nextSquadId + 1, training: x.training.filter(id => !cmd.pokemonIds.includes(id)) }))
     return { ...s, log: [...s.log, { turn: s.turn, type: 'squad-formed', faction: f.id, squadId: id, nodeId }] }
   },
 }
@@ -87,7 +88,8 @@ export const setSquad: CommandHandler<SetSquad> = {
     return membersProblem(f, cmd.pokemonIds, content, sq.id)
   },
   apply(state, cmd) {
-    return patchSquad(state, cmd.faction, cmd.squadId, s => ({ ...s, pokemonIds: [...cmd.pokemonIds] }))
+    const s = patchSquad(state, cmd.faction, cmd.squadId, q => ({ ...q, pokemonIds: [...cmd.pokemonIds] }))
+    return patchFaction(s, cmd.faction, f => (f.training.some(id => cmd.pokemonIds.includes(id)) ? { ...f, training: f.training.filter(id => !cmd.pokemonIds.includes(id)) } : f))
   },
 }
 

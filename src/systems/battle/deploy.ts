@@ -21,6 +21,7 @@ export function validateDeploy(state: GameState, faction: FactionId, units: read
     if (seen.has(u.pokemonId)) return `pokemon "${u.pokemonId}" chosen twice`
     seen.add(u.pokemonId)
     if (!canBattle(mon, state.turn)) return `pokemon "${u.pokemonId}" cannot battle this month`
+    if (f.training.includes(u.pokemonId)) return `pokemon "${u.pokemonId}" is in training`
     if (!inDeployZone(u.cell, 'attacker', g)) return `cell ${u.cell.x},${u.cell.y} is outside the deploy zone`
   }
   for (let i = 0; i < units.length; i++) {

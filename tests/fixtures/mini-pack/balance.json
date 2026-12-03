@@ -130,13 +130,7 @@
      "pokedollar": 2800
     }
    ],
-   "effect": [
-    0.2,
-    0.3,
-    0.4,
-    0.5,
-    0.6
-   ]
+   "effect": [0.5, 0.7, 0.9, 1.1, 1.3]
   },
   "defense": {
    "unlockBadges": 2,
@@ -221,6 +215,7 @@
   }
  },
  "roster": {
+  "training": { "slotsPerLevel": 2, "maxSlots": 10 },
   "iv": 31,
   "ev": 0,
   "starterLevel": 5,

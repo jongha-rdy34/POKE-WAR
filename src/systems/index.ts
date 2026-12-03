@@ -20,15 +20,15 @@ import { evolvePokemon, useRareCandy } from './roster/evolution.ts'
 import { releasePokemon } from './roster/pokemon.ts'
 import { monthlyRecovery } from './roster/recovery.ts'
 import { specialEvolutions } from './roster/special-evolution.ts'
-import { idleTraining } from './roster/training.ts'
+import { setTraining, slotTraining } from './roster/training.ts'
 import { grantStarters } from './roster/starters.ts'
 
 export const SYSTEM_HOOKS: TurnHooks = {
   income: [(s, c) => collectIncome(s, c, buildingYield), payUpkeep],
   // Encounters for the month that starts after this one.
   events: [(s, c) => generateEncounters(s, c, s.turn + 1)],
-  // Voyages land (sea invasions), then idle training, special-condition evolutions, monthly recovery.
-  'movement-battle': [landVoyages, idleTraining, specialEvolutions, monthlyRecovery],
+  // Voyages land (sea invasions), then training slots (playtest-2 T), special-condition evolutions, monthly recovery.
+  'movement-battle': [landVoyages, slotTraining, specialEvolutions, monthlyRecovery],
   // Stability, then rebels (phase 5A); encounters on nodes that closed this month go (Codex #4-1).
   'stability-tension': [updateStability, checkRebels, checkUprisings, pruneEncounters],
   // Quests (phase 5C), then capitals, conquest and the final score (phase 4C).
@@ -42,6 +42,7 @@ export const COMMAND_HANDLERS: CommandHandlers = {
   'attempt-capture': attemptCapture,
   'skip-encounter': skipEncounter,
   'set-wanted': setWanted,
+  'set-training': setTraining,
   evolve: evolvePokemon,
   'use-rare-candy': useRareCandy,
   'mock-battle': mockBattle,

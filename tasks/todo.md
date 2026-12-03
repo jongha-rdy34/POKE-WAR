@@ -456,3 +456,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] C 수도 3턴 미탈환 → 패배 + 수도 보유 진영이 남은 거점 전부 흡수(`absorb`, `region-absorbed` 소식). 반란·봉기는 그대로 두고 상대만 새 주인으로, 아지트는 그대로. 새 지역 안정도는 점령지 시작값
 - [x] U 봉기 휴전: 시작 후 `truceMonths`(3)개월까지만, 봉기 지역과 맞닿은 지역 진영끼리만(`truceBetween`). 부대가 닿을 수 있는 거점에만 생성(`reachable`), AI는 옆에 자기 거점이 없는 봉기를 목표에서 뺌. 세력에 `since`(v14 마이그레이션은 id에서 추출). sim 72개월 10시드: 봉기 서 있는 달 중 침공 없는 달 53/99 → 27/124, 최악 판 18 → 6
 - [x] W 원티드: 열린 거점마다 그 거점 출현표의 종 최대 `wantedMax`(3)종, 조우 추첨 가중치 ×`wantedWeight`(3). `set-wanted` 명령, `faction.wanted`(v14), AI는 사용 안 함. 1500시드 분포 테스트
+- [x] T 훈련 슬롯: 훈련장 레벨 × 2(최대 10), 배정 포켓몬만 매달 다음 레벨 경험치의 effect(0.5~1.3, balance) 획득, 부대에서 빠지고 전투 불가(부대에 넣으면 훈련 해제), 그달 싸운 포켓몬은 배정 불가, 대기 훈련 제거. `set-training`, `faction.training`(v14). AI는 부대 밖 가장 강한 포켓몬을 배정. sim 36개월: 사천왕 통과 7/30 → 3/30, 침공 있는 판 8 → 2 (대기 훈련 제거 영향, 밸런스 결정 필요)

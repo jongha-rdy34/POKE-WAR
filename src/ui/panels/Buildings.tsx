@@ -28,7 +28,7 @@ export function buildingEffectText(id: string, level: number, content: ContentPa
     case 'pokemon-center': return `월 회복 ${pct(content.balance.recovery.monthlyRate + v)}`
     case 'berry-farm': return `열매 +${v}/월`
     case 'friendly-shop': return `몬스터볼 +${v}/월 · 포획률 +${Math.round(level * content.balance.capture.shopBonusPerLevel * 100)}%p`
-    case 'training-ground': return `쉬는 포켓몬 경험치 다음 레벨의 ${pct(v)}/월`
+    case 'training-ground': return `훈련 슬롯 포켓몬 경험치 다음 레벨의 ${pct(v)}/월`
     case 'defense': return `본거지 받는 피해 −${pct(v)}`
     case 'research-lab': return `연구 Lv${v}`
     case 'exchange': return `교환 진화 비용 ×${v}`

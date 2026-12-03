@@ -5,12 +5,14 @@
  *    guaranteed catch (a failed roll would lose both). Others are left to expire.
  *  - Rare candy: raise the lowest of the top six (the core team) — batched, one action.
  *  - Evolution: stone / trade evolutions that raise base stats, biggest gain first (one action).
+ *  - Training (playtest-2 T): the training slots hold the strongest pokemon outside the squads.
  *  - While reinforcing (a class cooling down after a losing streak, A7b, or no battle for
  *    stallMonths) every power action is more urgent.
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Faction, GameState } from '../../core/types.ts'
 import { rosterCap, rosterCount } from '../../systems/roster/pokemon.ts'
+import { trainingSlots } from '../../systems/roster/training.ts'
 import { reinforcing } from '../memory.ts'
 import type { Candidate, Generator } from '../plan.ts'
 import { bst, byId, factionOf, monValue, tryCommand } from '../util.ts'
@@ -71,6 +73,17 @@ export const power: Generator = (s, ctx) => {
         return x === st ? null : x
       },
     })
+  }
+  // Training slots (playtest-2 T): the strongest benched pokemon train (squads keep the fighters).
+  const slots = trainingSlots(f, content)
+  if (slots > 0) {
+    const inSquad = new Set(f.squads.flatMap(q => q.pokemonIds))
+    const picks = f.pokemon.filter(p => !inSquad.has(p.id) && p.level < 100 && (f.training.includes(p.id) || p.lastBattleTurn !== s.turn))
+      .sort((a, b) => monValue(b.species, b.level, content) - monValue(a.species, a.level, content) || byId(a.id, b.id))
+      .slice(0, slots).map(p => p.id).sort(byId)
+    if (picks.join() !== [...f.training].sort(byId).join()) {
+      out.push({ domain: 'power', key: 'training', utility: 0.35 + boost, run: st => tryCommand(st, { type: 'set-training', faction: f.id, pokemonIds: picks }, content) })
+    }
   }
   // Evolutions: one roster decision a month, best base-stat gains first (stones before money).
   const evolutions = [...f.pokemon].sort((a, b) => b.level - a.level || byId(a.id, b.id)).flatMap(p => content.species[p.species]!.evolution.to

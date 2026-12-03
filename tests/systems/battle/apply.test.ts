@@ -8,7 +8,7 @@ import { mockBattleWithLog } from '../../../src/systems/battle/mock.ts'
 import type { BattleLog } from '../../../src/systems/battle/types.ts'
 import { expForLevel } from '../../../src/systems/roster/exp.ts'
 import { makePokemon } from '../../../src/systems/roster/pokemon.ts'
-import { idleTraining } from '../../../src/systems/roster/training.ts'
+import { slotTraining } from '../../../src/systems/roster/training.ts'
 import { issueCommand, newGame } from '../../../src/systems/index.ts'
 
 const pack = parseContentPack(readContentDir('content'))
@@ -92,10 +92,11 @@ describe('battleExp (SPEC-delta-exp-gender §1: every deployed pokemon, by enemi
     const m = makePokemon('m', 'totodile', 30, pack)
     const base = battleExp(m, pack.species.totodile!, [30], 'war', 0, pack)
     expect(Math.abs(battleExp(m, pack.species.totodile!, [30], 'war', 0, fast, 0.5) - base / 2)).toBeLessThanOrEqual(1)
-    // Training ground: a 24-month game with rate 2 gives twice the idle exp.
+    // Training slots: a 24-month game with rate 2 gives twice the training exp.
     const t = (content: typeof pack) => {
-      const s = { ...withTeam(start(), [makePokemon('i', 'totodile', 20, pack)], { 'training-ground': 3 }), length: 24 as const }
-      return mon(idleTraining(s, content), 'i').exp - mon(s, 'i').exp
+      const s0 = { ...withTeam(start(), [makePokemon('i', 'totodile', 20, pack)], { 'training-ground': 3 }), length: 24 as const }
+      const s = { ...s0, factions: s0.factions.map(f => (f.id === 'johto' ? { ...f, training: ['i'] } : f)) }
+      return mon(slotTraining(s, content), 'i').exp - mon(s, 'i').exp
     }
     expect(Math.abs(t(fast) - 2 * t(pack))).toBeLessThanOrEqual(1)
   })
@@ -143,14 +144,9 @@ describe('applyBattleResult', () => {
     expect(l.tension).toEqual({ battles: 0, fainted: 0, value: 0 })
   })
 
-  it('pokemon that fought this month get no idle training exp', () => {
-    let s = withTeam(start(), [...team(20), makePokemon('idle', 'totodile', 20, pack)], { 'training-ground': 3 })
-    s = applyBattleResult(s, log({ level: 20, enemyLevel: 20, winner: 'attacker', hpEnd: 10 }), sides, pack)
-    const before = johto(s).pokemon.map(p => p.exp)
-    const after = johto(idleTraining(s, pack)).pokemon.map(p => p.exp)
-    expect(after[0]).toBe(before[0])
-    expect(after[1]).toBe(before[1]) // fought → no idle training
-    expect(after[2]).toBeGreaterThan(before[2]!)
+  it('idle pokemon no longer train on their own (playtest-2 T: training slots instead)', () => {
+    const s = withTeam(start(), [makePokemon('idle', 'totodile', 20, pack)], { 'training-ground': 3 })
+    expect(johto(slotTraining(s, pack)).pokemon[0]!.exp).toBe(johto(s).pokemon[0]!.exp)
   })
 })
 

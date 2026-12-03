@@ -18,6 +18,7 @@ export function tryCommand(s: GameState, cmd: Command, content: ContentPack): Ga
 
 /** Battle-ready pokemon, strongest first. */
 export function readyMons(s: GameState, f: Faction): PokemonInstance[] {
+  // Trainees count as ready: a squad taking one ends its training (playtest-2 T).
   return f.pokemon.filter(p => canBattle(p, s.turn)).sort((a, b) => b.level - a.level || byId(a.id, b.id))
 }
 
