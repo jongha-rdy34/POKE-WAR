@@ -1,229 +1,229 @@
 {
- "status": "proposed — URLs stay null until head approves the host and method (SPEC-delta-playtest2 IP, Ask first)",
+ "status": "approved by head 2026-12-03: hotlinks (no files in the repo). Unverified from the dev container (hosts blocked there) — check in a browser; a failed load falls back to the emblem / SVG map.",
  "notice": "비공식·비영리 팬게임. 이미지 저작권은 원 권리자(닌텐도·게임프리크·포켓몬컴퍼니)에게 있다. 불러오지 못하면 자체 엠블럼과 SVG 지도로 대체한다.",
- "proposedHosts": {
-  "trainers": "https://play.pokemonshowdown.com/sprites/trainers/<slug>.png",
-  "regionMaps": "archives.bulbagarden.net (지역 지도 PNG)"
- },
  "trainers": {
   "웅": {
    "slug": "brock",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/brock.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "이슬": {
    "slug": "misty",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/misty.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "마티스": {
    "slug": "ltsurge",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/ltsurge.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "민화": {
    "slug": "erika",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/erika.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "독수": {
    "slug": "koga",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/koga.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "초련": {
    "slug": "sabrina",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/sabrina.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "강연": {
    "slug": "blaine",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/blaine.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "비주기": {
    "slug": "giovanni",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/giovanni.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "칸나": {
    "slug": "lorelei",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/lorelei.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "시바": {
    "slug": "bruno",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/bruno.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "국화": {
    "slug": "agatha",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/agatha.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "목호": {
    "slug": "lance",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/lance.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "그린": {
    "slug": "blue",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/blue.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "레드": {
    "slug": "red",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/red.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "비상": {
    "slug": "falkner",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/falkner.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "호일": {
    "slug": "bugsy",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/bugsy.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "꼭두": {
    "slug": "whitney",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/whitney.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "유빈": {
    "slug": "morty",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/morty.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "사도": {
    "slug": "chuck",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/chuck.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "규리": {
    "slug": "jasmine",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/jasmine.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "류옹": {
    "slug": "pryce",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/pryce.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "이향": {
    "slug": "clair",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/clair.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "일목": {
    "slug": "will",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/will.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "카렌": {
    "slug": "karen",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/karen.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "심향": {
    "slug": "lyra",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/lyra.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "원규": {
    "slug": "roxanne",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/roxanne.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "철구": {
    "slug": "brawly",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/brawly.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "암페어": {
    "slug": "wattson",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/wattson.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "민지": {
    "slug": "flannery",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/flannery.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "종길": {
    "slug": "norman",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/norman.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "은송": {
    "slug": "winona",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/winona.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "풍·란": {
    "slug": "tateandliza",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/tateandliza.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "아단": {
    "slug": "juan",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/juan.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "혁진": {
    "slug": "sidney",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/sidney.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "회연": {
    "slug": "phoebe",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/phoebe.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "미혜": {
    "slug": "glacia",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/glacia.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "권수": {
    "slug": "drake",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/drake.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "성호": {
    "slug": "steven",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/steven.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "휘웅": {
    "slug": "wallace",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/wallace.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "마적": {
    "slug": "maxie",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/maxie.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   },
   "아강": {
    "slug": "archie",
-   "url": null,
-   "source": null
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/archie.png",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
   }
  },
  "regionMaps": {
   "kanto": {
-   "url": null,
-   "source": null
+   "url": "https://archives.bulbagarden.net/wiki/Special:FilePath/Kanto_HGSS_map.png",
+   "source": "https://archives.bulbagarden.net/wiki/File:Kanto_HGSS_map.png"
   },
   "johto": {
-   "url": null,
-   "source": null
+   "url": "https://archives.bulbagarden.net/wiki/Special:FilePath/Johto_HGSS_map.png",
+   "source": "https://archives.bulbagarden.net/wiki/File:Johto_HGSS_map.png"
   },
   "hoenn": {
-   "url": null,
-   "source": null
+   "url": "https://archives.bulbagarden.net/wiki/Special:FilePath/Hoenn_ORAS_map.png",
+   "source": "https://archives.bulbagarden.net/wiki/File:Hoenn_ORAS_map.png"
   }
+ },
+ "hosts": {
+  "trainers": "play.pokemonshowdown.com (Pokémon Showdown trainer sprites)",
+  "regionMaps": "archives.bulbagarden.net (Bulbagarden Archives, via Special:FilePath)"
  }
 }

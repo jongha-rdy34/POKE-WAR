@@ -4,12 +4,13 @@
  * squads on their nodes. Selecting a squad highlights where it can move (green) and attack (red).
  * Every node is a keyboard button (Tab / Enter / Space, M8).
  */
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import type { FactionId, GameState, NodeId } from '../../core/types.ts'
 import { openNodes } from '../../systems/roster/capture.ts'
 import { edgePath, convexHull, MAP_H, MAP_W, mapEdges, nodePositions, pointsAttr } from './geometry.ts'
 import { FACTION_COLOR, factionLabel } from './colors.ts'
+import { regionMapImage } from '../assets.ts'
 
 export interface MapHighlights {
   move: ReadonlySet<NodeId>
@@ -29,6 +30,7 @@ const FORCE_LABEL: Record<string, string> = { rebels: '반란군', uprising: '�
 
 export function WorldMap({ content, game, player, selected, highlights, onSelect }: Props) {
   const pos = useMemo(() => nodePositions(content), [content])
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set())
   const edges = useMemo(() => mapEdges(content), [content])
   const hulls = useMemo(() => content.regions.map(r => ({ id: r.id, name: r.name, hull: convexHull(r.nodes.map(n => pos.get(n.id)!)) })), [content, pos])
   const gymAt = useMemo(() => new Map(Object.values(content.leagues).flatMap(l => l.gyms.map(g => [g.nodeId, g] as const))), [content])
@@ -55,6 +57,20 @@ export function WorldMap({ content, game, player, selected, highlights, onSelect
           <polygon points={pointsAttr(h.hull)} fill="var(--map-land)" stroke="var(--map-land)" strokeWidth="90" strokeLinejoin="round" />
           <polygon points={pointsAttr(h.hull)} fill="none" stroke={FACTION_COLOR[h.id] ?? '#888'} strokeOpacity="0.35" strokeWidth="94" strokeLinejoin="round" className="region-rim" />
           <polygon points={pointsAttr(h.hull)} fill="var(--map-land)" stroke="var(--map-land)" strokeWidth="86" strokeLinejoin="round" />
+          {/* playtest-2 B3: the original region map as a translucent background inside the region (hotlink; a failed load leaves the SVG). */}
+          {regionMapImage(h.id) && !failed.has(h.id) && (() => {
+            const xs = h.hull.map(p => p.x)
+            const ys = h.hull.map(p => p.y)
+            const x = Math.min(...xs) - 40
+            const y = Math.min(...ys) - 40
+            return (
+              <>
+                <clipPath id={`clip-${h.id}`}><polygon points={pointsAttr(h.hull)} stroke="#000" strokeWidth="80" strokeLinejoin="round" /></clipPath>
+                <image className="region-bg" href={regionMapImage(h.id)!} x={x} y={y} width={Math.max(...xs) + 40 - x} height={Math.max(...ys) + 40 - y}
+                  preserveAspectRatio="xMidYMid slice" clipPath={`url(#clip-${h.id})`} opacity="0.35" onError={() => setFailed(f => new Set(f).add(h.id))} />
+              </>
+            )
+          })()}
           <text className="region-label" textAnchor="middle" x={h.hull.reduce((a, p) => a + p.x, 0) / h.hull.length} y={Math.max(26, Math.min(...h.hull.map(p => p.y)) - 52)}>{h.name}</text>
         </g>
       ))}
