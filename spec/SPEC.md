@@ -129,7 +129,7 @@ export function collectIncome(state: GameState, balance: Balance): GameState {
 ## Boundaries
 - **Always:** 커밋 전 `npm test && npm run typecheck`. 모든 무작위는 시드 RNG. 수치는 `balance.json`. 해당 단계의 agent-skills SKILL.md를 따른다. 작업 브랜치에 커밋한다.
 - **Ask first:** 새 의존성 추가, 콘텐츠 팩 스키마나 세이브 스키마 변경, 이 기획서에 없는 기능 추가, 승리·패배 규칙 변경.
-- **Never:** 수익화 요소(광고, 후원 링크), 공식 로고, 공식 에셋(스프라이트 제외 음악·모델) 동봉, `Math.random` 사용, 실패하는 테스트를 지우거나 건너뛰기, 시크릿 커밋.
+- **Never:** 수익화 요소(광고, 후원 링크), 공식 로고, 공식 음악·3D 모델 동봉(2026-12-03: 원작 지도·트레이너 이미지는 허용, `SPEC-delta-playtest2.md` IP절), `Math.random` 사용, 실패하는 테스트를 지우거나 건너뛰기, 시크릿 커밋.
 
 ## Success Criteria (MVP 완료 조건)
 1. 새 게임: 관동·성도·호연·신오 중 지역 선택, 그 지역의 트레이너 후보 중 1명 선택(주인공은 성별에 따라 스프라이트만 다름). AI 지역에는 후보 중 1명이 배정됨
