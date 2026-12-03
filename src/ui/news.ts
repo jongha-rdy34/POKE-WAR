@@ -14,7 +14,7 @@ export interface NewsItem {
 
 /** Events everyone hears about. */
 const PUBLIC = new Set<GameEvent['type']>([
-  'gym-cleared', 'elite-four-cleared', 'became-champion', 'invasion', 'node-captured', 'capital-lost', 'capital-recovered', 'faction-defeated', 'game-ended', 'squad-sailed',
+  'gym-cleared', 'elite-four-cleared', 'became-champion', 'invasion', 'node-captured', 'capital-lost', 'capital-recovered', 'faction-defeated', 'region-absorbed', 'game-ended', 'squad-sailed',
   'rebellion-started', 'rebellion-suppressed', 'uprising-started', 'uprising-ended', 'legend-claimed', 'quest-completed', 'hideouts-appeared', 'boss-defeated',
 ])
 
@@ -32,6 +32,7 @@ export function newsText(e: GameEvent, content: ContentPack): string | null {
     case 'capital-lost': return `${region(e.faction)}: 수도 ${node(e.nodeId)} 함락! ${e.deadline + 1}턴 말까지 되찾지 못하면 패배`
     case 'capital-recovered': return `${region(e.faction)}: 수도 ${node(e.nodeId)} 탈환`
     case 'faction-defeated': return `${region(e.faction)} 진영 패배`
+    case 'region-absorbed': return `${region(e.faction)} 진영이 ${region(e.from)} 진영의 거점 ${e.nodes.length}곳을 흡수`
     case 'rebellion-started': return `${region(e.faction)}: ${group(e.group)}이(가) ${node(e.nodeId)}${e.defected ? '에서 이탈해 반란군에 넘어갔다' : '를 점거했다 (반란)'}`
     case 'rebellion-suppressed': return `${region(e.faction)}이(가) ${node(e.nodeId)}의 ${group(e.group)}을(를) 진압했다`
     case 'uprising-started': return e.kind === 'great'

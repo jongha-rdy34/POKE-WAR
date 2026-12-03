@@ -293,6 +293,8 @@ export type GameEvent =
   | { turn: number; type: 'capital-lost'; faction: FactionId; nodeId: NodeId; deadline: number }
   | { turn: number; type: 'capital-recovered'; faction: FactionId; nodeId: NodeId }
   | { turn: number; type: 'faction-defeated'; faction: FactionId }
+  /** A fallen faction's remaining nodes pass to the holder of its capital (playtest-2 C). */
+  | { turn: number; type: 'region-absorbed'; faction: FactionId; from: FactionId; nodes: NodeId[] }
   | { turn: number; type: 'stability-changed'; faction: FactionId; region: RegionId; from: number; to: number }
   | { turn: number; type: 'rebellion-started'; faction: FactionId; region: RegionId; nodeId: NodeId; group: string; defected: boolean }
   | { turn: number; type: 'rebellion-suppressed'; faction: FactionId; nodeId: NodeId; group: string; against: FactionId | null }

@@ -260,6 +260,34 @@ describe('C3 victory and defeat', () => {
     expect(reason(s, { type: 'pass', faction: 'johto' })).toMatch(/defeated/)
   })
 
+  it('playtest-2 C: the capital holder absorbs every node of the fallen faction; forces there stay', () => {
+    let s = take(fresh(), 'goldenrod-city', 'kanto')
+    const johtoNodes = s.nodes.filter(n => n.owner === 'johto').map(n => n.id)
+    const rebelNode = johtoNodes.find(n => n !== 'goldenrod-city')!
+    const hideoutNode = johtoNodes.filter(n => n !== 'goldenrod-city' && n !== rebelNode)[0]!
+    s = { ...s, rebellions: [
+      { id: 'r1', kind: 'rebels', group: 'wild', nodeId: rebelNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null },
+      { id: 'h1', kind: 'hideout', group: 'wild', nodeId: hideoutNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null },
+    ] }
+    for (let i = 0; i <= C.capitalRecoveryTurns && !johto(s).defeated; i++) s = checkVictory({ ...s, turn: s.turn + 1 }, pack)
+    expect(johto(s).defeated).toBe(true)
+    for (const n of johtoNodes) expect(owner(s, n)).toBe('kanto')
+    expect(s.nodes.some(n => n.owner === 'johto')).toBe(false)
+    expect(s.rebellions.find(r => r.id === 'r1')).toMatchObject({ nodeId: rebelNode, against: 'kanto', units: [{ species: 'rattata', level: 10 }] })
+    expect(s.rebellions.find(r => r.id === 'h1')).toMatchObject({ nodeId: hideoutNode, against: 'johto' })
+    expect(kanto(s).stability.johto).toBeDefined()
+    expect(s.log.find(e => e.type === 'region-absorbed')).toMatchObject({ faction: 'kanto', from: 'johto' })
+  })
+
+  it('playtest-2 C: a stability entry for a region new to the absorber starts at the occupied value', () => {
+    let s = take(fresh(), 'goldenrod-city', 'kanto')
+    // Johto also holds a Hoenn node; Kanto has never held one.
+    s = take(s, 'mauville-city', 'johto')
+    for (let i = 0; i <= C.capitalRecoveryTurns && !johto(s).defeated; i++) s = checkVictory({ ...s, turn: s.turn + 1 }, pack)
+    expect(owner(s, 'mauville-city')).toBe('kanto')
+    expect(kanto(s).stability.hoenn).toBe(pack.balance.unrest.occupiedStart)
+  })
+
   it('conquest: holding every other capital wins at once', () => {
     const s = advanceMonth(take(take(fresh(), 'goldenrod-city', 'kanto'), 'mauville-city', 'kanto'), pack)
     expect(s.status).toBe('ended')

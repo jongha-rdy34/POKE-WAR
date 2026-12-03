@@ -1,14 +1,17 @@
 /**
  * conquest C3: end of the game (SPEC 승리).
  *  - Losing the capital starts a countdown; not retaken within `capitalRecoveryTurns` months →
- *    the faction is defeated (the player's defeat ends the game).
+ *    the faction is defeated (the player's defeat ends the game) and the capital's holder absorbs
+ *    every node it still owns (SPEC-delta-playtest2 C): rebels, uprisings and hideouts there stay,
+ *    only the owner changes (forces that rose against the fallen faction now face the new owner);
+ *    regions new to the absorber start at the occupied stability (syncStabilityRegions).
  *  - Conquest: one faction holds every other region's capital.
  *  - Deadline: at the last month the highest score wins.
  * Score = nodes × 10 + 도감 (species ever owned) + badges × 5 + average stability (SPEC, U9).
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { FactionId, GameResult, GameState } from '../../core/types.ts'
-import { averageStability } from '../unrest/stability.ts'
+import { averageStability, syncStabilityRegions } from '../unrest/stability.ts'
 import { ownerOf, patchFaction } from './squads.ts'
 
 export function scoreOf(state: GameState, faction: FactionId, content: ContentPack): number {
@@ -32,6 +35,20 @@ function end(state: GameState, result: GameResult, reason: 'conquest' | 'defeat'
   return { ...state, status: 'ended', result, log: [...state.log, { turn: state.turn, type: 'game-ended', reason, winner: result.winner }] }
 }
 
+/** All nodes of the fallen faction pass to `by` (playtest-2 C). */
+export function absorb(state: GameState, fallen: FactionId, by: FactionId, content: ContentPack): GameState {
+  const nodes = state.nodes.filter(n => n.owner === fallen).map(n => n.id)
+  if (!nodes.length) return state
+  const moved = new Set(nodes)
+  const s: GameState = {
+    ...state,
+    nodes: state.nodes.map(n => (moved.has(n.id) ? { ...n, owner: by } : n)),
+    rebellions: state.rebellions.map(r => (moved.has(r.nodeId) && r.against === fallen && r.kind !== 'hideout' ? { ...r, against: by } : r)),
+    log: [...state.log, { turn: state.turn, type: 'region-absorbed', faction: by, from: fallen, nodes }],
+  }
+  return syncStabilityRegions(s, content)
+}
+
 export function checkVictory(state: GameState, content: ContentPack): GameState {
   let s = state
   const limit = content.balance.conquest.capitalRecoveryTurns
@@ -49,6 +66,8 @@ export function checkVictory(state: GameState, content: ContentPack): GameState 
     } else if (!held && f.capitalLostTurn !== null && s.turn >= f.capitalLostTurn + limit) {
       s = patchFaction(s, f.id, x => ({ ...x, defeated: true, squads: [] }))
       s = { ...s, log: [...s.log, { turn: s.turn, type: 'faction-defeated', faction: f.id }] }
+      const by = ownerOf(s, capital)
+      if (by && by !== f.id) s = absorb(s, f.id, by, content)
       if (f.controller === 'player') return end(s, { reason: 'defeat', winner: null, scores: scores(s, content) }, 'defeat')
     }
   }

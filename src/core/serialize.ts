@@ -86,6 +86,7 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('capital-lost'), faction: Id, nodeId: Id, deadline: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('capital-recovered'), faction: Id, nodeId: Id }),
   z.object({ turn: z.number().int(), type: z.literal('faction-defeated'), faction: Id }),
+  z.object({ turn: z.number().int(), type: z.literal('region-absorbed'), faction: Id, from: Id, nodes: z.array(Id) }),
   z.object({ turn: z.number().int(), type: z.literal('stability-changed'), faction: Id, region: Id, from: z.number(), to: z.number() }),
   z.object({ turn: z.number().int(), type: z.literal('rebellion-started'), faction: Id, region: Id, nodeId: Id, group: Id, defected: z.boolean() }),
   z.object({ turn: z.number().int(), type: z.literal('rebellion-suppressed'), faction: Id, nodeId: Id, group: Id, against: Id.nullable() }),
