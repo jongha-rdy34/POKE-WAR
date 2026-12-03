@@ -35,6 +35,11 @@ export function WorldMap({ content, game, player, selected, highlights, onSelect
   const me = player ? game.factions.find(f => f.id === player) : undefined
   const open = useMemo(() => (player ? openNodes(game, player, content) : new Set<string>()), [game, player, content])
   const ownerOf = (id: NodeId) => game.nodes.find(n => n.id === id)?.owner ?? null
+  /** Species of the squad's highest-level pokemon. */
+  const leadOf = (faction: FactionId, ids: readonly string[]) => {
+    const mons = game.factions.find(f => f.id === faction)?.pokemon.filter(p => ids.includes(p.id)) ?? []
+    return mons.reduce<(typeof mons)[number] | null>((a, p) => (!a || p.level > a.level ? p : a), null)?.species ?? null
+  }
 
   return (
     <svg className="world-map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="group" aria-label="세계 지도: 거점을 선택하면 정보와 행동이 나옵니다">
@@ -87,13 +92,18 @@ export function WorldMap({ content, game, player, selected, highlights, onSelect
             {n.port && <text className="badge port" x="-24" y="-8">⚓</text>}
             {closed && <text className="badge lock" x="-22" y="16">🔒</text>}
             {force && <text className={`badge force force-${force.kind}`} x="14" y="20">{force.kind === 'hideout' ? '⚑' : '🔥'}</text>}
-            {squads.length > 0 && (
-              <g className="squad-chips" transform="translate(-14,24)">
-                {squads.slice(0, 4).map((s, i) => (
-                  <rect key={s.q.id} x={i * 8} y="0" width="7" height="9" rx="1.5" fill={FACTION_COLOR[s.f]} className={s.f === player ? 'mine' : ''} />
-                ))}
-              </g>
-            )}
+            {/* playtest-2 B1: each squad as its highest-level pokemon, big, ringed in its faction's colour. */}
+            {squads.slice(0, 3).map((s, i) => {
+              const lead = leadOf(s.f, s.q.pokemonIds)
+              const x = (i - (Math.min(3, squads.length) - 1) / 2) * 30
+              return (
+                <g key={s.q.id} className={`squad-token${s.f === player ? ' mine' : ''}`} transform={`translate(${x},34)`}>
+                  <circle r="17" fill="#fff" stroke={FACTION_COLOR[s.f]} strokeWidth={s.f === player ? 4 : 3} />
+                  {lead && <image href={content.species[lead]?.sprites.front} x="-29" y="-31" width="58" height="58" style={{ imageRendering: 'pixelated' }} />}
+                </g>
+              )
+            })}
+            {squads.length > 3 && <text className="badge" x="50" y="40">+{squads.length - 3}</text>}
             <text className="node-name" y="-22">{n.name}</text>
           </g>
         )

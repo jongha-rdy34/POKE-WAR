@@ -130,8 +130,8 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .node .badge.gym circle { fill: #fff; stroke: #1d2330; stroke-width: 1.5; }
 .node .badge.gym text { font-size: 9px; font-weight: 800; fill: #1d2330; }
 .node .badge.gym.beaten circle { fill: #f7d02c; }
-.node .squad-chips rect { stroke: #1d2330; stroke-width: 1; }
-.node .squad-chips rect.mine { stroke: #fff; stroke-width: 2; }
+.squad-token { pointer-events: none; }
+.squad-token circle { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .node:hover .node-dot, .node:focus-visible .node-dot { stroke: #f7d02c; stroke-width: 4; }
 .node:focus-visible .node-name { stroke: #f7d02c; }
 .node.selected .node-dot { stroke: #111; stroke-width: 5; }
@@ -148,6 +148,10 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .map-legend .lg.water { border-top: 3px dashed #2b7bbd; } .map-legend .lg.sea { border-top: 3px dotted #1f5f99; }
 .map-legend .lg-gym { border: 1.5px solid #1d2330; border-radius: 50%; padding: 0 4px; font-size: 0.65rem; }
 .squad-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 4px 2px; }
+/* playtest-2 B2: the squad bar sits on the map's top right. */
+.map-frame .squad-bar { position: absolute; top: 12px; right: 12px; margin: 0; max-width: 46%; justify-content: flex-end; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.map-frame .squad-bar .hint { flex-basis: 100%; text-align: right; margin: 0; }
+@media (max-width: 700px) { .map-frame .squad-bar { position: static; max-width: none; } }
 .squad-pill { border-radius: 999px; padding: 3px 12px; font-size: 0.85rem; border: 2px solid var(--line); background: var(--card); }
 .squad-pill.active { border-color: #1d2330; background: #1d2330; color: #fff; }
 .squad-pill.enemy { cursor: default; border-style: dashed; }
@@ -248,6 +252,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .army-chips { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .army-chip { display: flex; flex-direction: column; align-items: center; cursor: grab; font-size: 0.7rem; }
 .army-chip.fainted, .fainted { opacity: 0.55; }
+.army-tools select { margin-left: 4px; }
 .army-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
 .mon-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px; }
 .mon-cards .mon-card { align-items: flex-start; border: 1px solid #eef0f3; border-radius: 8px; padding: 4px 6px; cursor: grab; flex-wrap: nowrap; }
