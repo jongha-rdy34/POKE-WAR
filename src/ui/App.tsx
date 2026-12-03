@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { loadBundledContent } from './content.ts'
 import { DISCLAIMER } from './disclaimer.ts'
 import { DebugBattle } from './screens/DebugBattle.tsx'
@@ -10,6 +10,8 @@ import { Scouting } from './panels/Scouting.tsx'
 import { battleTexts } from './battle-texts.ts'
 import { purposeKind, useUiStore } from './store.ts'
 import { MEMORY_ONLY, useSaves } from './saves.ts'
+import { highlights } from './highlights.ts'
+import { EventModal } from './modals/EventModal.tsx'
 
 const BattleView = lazy(() => import('../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
 const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then(m => ({ default: m.EffectGallery })))
@@ -30,6 +32,10 @@ export function App() {
     saved.current = key
     void saves.autosave(game)
   }, [game, saves])
+  // playtest-2 E: big events since the last one acknowledged (a loaded game starts with none).
+  const [seen, setSeen] = useState(0)
+  const player = game?.factions.find(f => f.controller === 'player')
+  const pending = game && player && ui.screen === 'map' ? highlights(game.log, seen, player.id, content) : []
   const params = new URLSearchParams(window.location.search)
   const debug = params.get('debug')
   // Mock battles are a dev tool (review N13): only with ?dev=1.
@@ -45,16 +51,19 @@ export function App() {
           {saves.message} <button type="button" className="small" onClick={saves.dismiss}>닫기</button>
         </p>
       )}
-      {debug === 'battle' ? (
+      {debug === 'modal' ? (
+        // Dev preview of the big-event modal (playtest-2 E).
+        <EventModal content={content} event={{ index: 0, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' }} left={1} onClose={() => {}} />
+      ) : debug === 'battle' ? (
         <DebugBattle content={content} />
       ) : debug === 'effects' ? (
         <Suspense fallback={<p>불러오는 중…</p>}><EffectGallery /></Suspense>
       ) : ui.screen === 'new-game' ? (
         <NewGame content={content} saves={saves.saves}
-          onStart={options => { saves.claimSlot(); dispatch({ type: 'start', options }) }}
-          onContinue={async slot => { const g = await saves.continueSlot(slot); if (g) dispatch({ type: 'load', game: g }) }}
+          onStart={options => { saves.claimSlot(); setSeen(0); dispatch({ type: 'start', options }) }}
+          onContinue={async slot => { const g = await saves.continueSlot(slot); if (g) { setSeen(g.log.length); dispatch({ type: 'load', game: g }) } }}
           onDelete={slot => void saves.removeSlot(slot)}
-          onImport={async file => { const g = await saves.importFile(file); if (g) dispatch({ type: 'load', game: g }) }} />
+          onImport={async file => { const g = await saves.importFile(file); if (g) { setSeen(g.log.length); dispatch({ type: 'load', game: g }) } }} />
       ) : ui.screen === 'pre-battle' ? (
         <PreBattle content={content} game={ui.game} kind={purposeKind(ui.purpose)} {...battleTexts(ui.purpose, ui.game, content)}
           {...(ui.error ? { error: ui.error } : {})}
@@ -85,6 +94,7 @@ export function App() {
           onChallenge={purpose => dispatch({ type: 'open-pre-battle', purpose })}
         />
       )}
+      {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
     </main>
   )
 }

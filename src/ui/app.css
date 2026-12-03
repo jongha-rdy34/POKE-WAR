@@ -283,3 +283,11 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .enc-art { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .enc-types { display: flex; gap: 2px; }
 .enc-types .type-chip { font-size: 0.65rem; padding: 0 4px; }
+/* Big event modal (playtest-2 E) */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,18,22,.55); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.event-modal { background: var(--card); border-radius: 16px; padding: 20px 24px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.35); border-top: 8px solid #6d7685; animation: pop .25s ease-out; }
+.event-modal.tone-good { border-top-color: #e0a100; } .event-modal.tone-bad { border-top-color: #c0392b; } .event-modal.tone-world { border-top-color: #3b82c4; }
+.event-modal h2 { margin: 6px 0; }
+.event-art { display: flex; justify-content: center; }
+@keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .event-modal { animation: none; } }
