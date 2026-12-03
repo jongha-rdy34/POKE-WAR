@@ -274,3 +274,12 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .enc-table li small { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
 .enc-table li.wanted { background: #fff6d6; border-radius: 6px; }
 .wanted-toggle { display: inline-flex; align-items: center; color: #b58a00; font-size: 0.8rem; }
+/* Capture screen (playtest-2 D): regions, then node blocks flowing side by side */
+.enc-region { margin-top: 8px; }
+.enc-region-title { margin: 6px 0 2px; padding-bottom: 2px; border-bottom: 2px solid var(--line); font-size: 1rem; }
+.enc-flow { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: flex-start; }
+.enc-flow .enc-node { flex: 1 1 260px; max-width: 520px; }
+.enc-flow .card-grid.compact { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.enc-art { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.enc-types { display: flex; gap: 2px; }
+.enc-types .type-chip { font-size: 0.65rem; padding: 0 4px; }
