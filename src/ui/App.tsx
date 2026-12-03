@@ -7,7 +7,7 @@ import { MapView } from './screens/MapView.tsx'
 import { PreBattle } from './screens/PreBattle.tsx'
 import { NewGame } from './screens/NewGame.tsx'
 import { Scouting } from './panels/Scouting.tsx'
-import { battleTexts } from './battle-texts.ts'
+import { battleTexts, opponentOf } from './battle-texts.ts'
 import { purposeKind, useUiStore } from './store.ts'
 import { MEMORY_ONLY, useSaves } from './saves.ts'
 import { highlights } from './highlights.ts'
@@ -65,7 +65,7 @@ export function App() {
           onDelete={slot => void saves.removeSlot(slot)}
           onImport={async file => { const g = await saves.importFile(file); if (g) { setSeen(g.log.length); dispatch({ type: 'load', game: g }) } }} />
       ) : ui.screen === 'pre-battle' ? (
-        <PreBattle content={content} game={ui.game} kind={purposeKind(ui.purpose)} {...battleTexts(ui.purpose, ui.game, content)}
+        <PreBattle content={content} game={ui.game} kind={purposeKind(ui.purpose)} {...battleTexts(ui.purpose, ui.game, content)} opponent={opponentOf(ui.purpose, ui.game, content)}
           {...(ui.error ? { error: ui.error } : {})}
           {...('squadId' in ui.purpose ? {
             // Invasions, gyms and bosses fight with the members of the chosen squad (R4).

@@ -1,0 +1,229 @@
+{
+ "status": "proposed — URLs stay null until head approves the host and method (SPEC-delta-playtest2 IP, Ask first)",
+ "notice": "비공식·비영리 팬게임. 이미지 저작권은 원 권리자(닌텐도·게임프리크·포켓몬컴퍼니)에게 있다. 불러오지 못하면 자체 엠블럼과 SVG 지도로 대체한다.",
+ "proposedHosts": {
+  "trainers": "https://play.pokemonshowdown.com/sprites/trainers/<slug>.png",
+  "regionMaps": "archives.bulbagarden.net (지역 지도 PNG)"
+ },
+ "trainers": {
+  "웅": {
+   "slug": "brock",
+   "url": null,
+   "source": null
+  },
+  "이슬": {
+   "slug": "misty",
+   "url": null,
+   "source": null
+  },
+  "마티스": {
+   "slug": "ltsurge",
+   "url": null,
+   "source": null
+  },
+  "민화": {
+   "slug": "erika",
+   "url": null,
+   "source": null
+  },
+  "독수": {
+   "slug": "koga",
+   "url": null,
+   "source": null
+  },
+  "초련": {
+   "slug": "sabrina",
+   "url": null,
+   "source": null
+  },
+  "강연": {
+   "slug": "blaine",
+   "url": null,
+   "source": null
+  },
+  "비주기": {
+   "slug": "giovanni",
+   "url": null,
+   "source": null
+  },
+  "칸나": {
+   "slug": "lorelei",
+   "url": null,
+   "source": null
+  },
+  "시바": {
+   "slug": "bruno",
+   "url": null,
+   "source": null
+  },
+  "국화": {
+   "slug": "agatha",
+   "url": null,
+   "source": null
+  },
+  "목호": {
+   "slug": "lance",
+   "url": null,
+   "source": null
+  },
+  "그린": {
+   "slug": "blue",
+   "url": null,
+   "source": null
+  },
+  "레드": {
+   "slug": "red",
+   "url": null,
+   "source": null
+  },
+  "비상": {
+   "slug": "falkner",
+   "url": null,
+   "source": null
+  },
+  "호일": {
+   "slug": "bugsy",
+   "url": null,
+   "source": null
+  },
+  "꼭두": {
+   "slug": "whitney",
+   "url": null,
+   "source": null
+  },
+  "유빈": {
+   "slug": "morty",
+   "url": null,
+   "source": null
+  },
+  "사도": {
+   "slug": "chuck",
+   "url": null,
+   "source": null
+  },
+  "규리": {
+   "slug": "jasmine",
+   "url": null,
+   "source": null
+  },
+  "류옹": {
+   "slug": "pryce",
+   "url": null,
+   "source": null
+  },
+  "이향": {
+   "slug": "clair",
+   "url": null,
+   "source": null
+  },
+  "일목": {
+   "slug": "will",
+   "url": null,
+   "source": null
+  },
+  "카렌": {
+   "slug": "karen",
+   "url": null,
+   "source": null
+  },
+  "심향": {
+   "slug": "lyra",
+   "url": null,
+   "source": null
+  },
+  "원규": {
+   "slug": "roxanne",
+   "url": null,
+   "source": null
+  },
+  "철구": {
+   "slug": "brawly",
+   "url": null,
+   "source": null
+  },
+  "암페어": {
+   "slug": "wattson",
+   "url": null,
+   "source": null
+  },
+  "민지": {
+   "slug": "flannery",
+   "url": null,
+   "source": null
+  },
+  "종길": {
+   "slug": "norman",
+   "url": null,
+   "source": null
+  },
+  "은송": {
+   "slug": "winona",
+   "url": null,
+   "source": null
+  },
+  "풍·란": {
+   "slug": "tateandliza",
+   "url": null,
+   "source": null
+  },
+  "아단": {
+   "slug": "juan",
+   "url": null,
+   "source": null
+  },
+  "혁진": {
+   "slug": "sidney",
+   "url": null,
+   "source": null
+  },
+  "회연": {
+   "slug": "phoebe",
+   "url": null,
+   "source": null
+  },
+  "미혜": {
+   "slug": "glacia",
+   "url": null,
+   "source": null
+  },
+  "권수": {
+   "slug": "drake",
+   "url": null,
+   "source": null
+  },
+  "성호": {
+   "slug": "steven",
+   "url": null,
+   "source": null
+  },
+  "휘웅": {
+   "slug": "wallace",
+   "url": null,
+   "source": null
+  },
+  "마적": {
+   "slug": "maxie",
+   "url": null,
+   "source": null
+  },
+  "아강": {
+   "slug": "archie",
+   "url": null,
+   "source": null
+  }
+ },
+ "regionMaps": {
+  "kanto": {
+   "url": null,
+   "source": null
+  },
+  "johto": {
+   "url": null,
+   "source": null
+  },
+  "hoenn": {
+   "url": null,
+   "source": null
+  }
+ }
+}

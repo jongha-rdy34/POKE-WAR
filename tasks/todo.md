@@ -463,3 +463,6 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] C 거점 카드: 출현 포켓몬·확률(원티드 반영, `encounterOdds`), 닫힌 거점은 레벨 올리기 불가(규칙+사유), 열린 내 거점에서 원티드 ★ 최대 3종 선택
 - [x] D 포획 화면: 지역별 구분 → 거점 블록 가로 흐름(창 크기에 따라 줄바꿈), 스프라이트 아래 타입 마크
 - [x] E 큰 사건 연출 모달(`highlights` + `EventModal`): 전설 획득, 챔피언·사천왕, 배지, 퀘스트 완료, 봉기 발생·진압, 수도 함락·탈환, 지역 흡수. 하나씩 확인, 불러온 게임은 이전 사건을 띄우지 않음. 미리보기 `?debug=modal`
+- [x] F 전투 준비: 상대 패널(트레이너 그림 자리·상대 스프라이트·레벨), 첫 진형은 상대 상성·레벨 기준 추천(`pickTeam`+`ordersFor`), 출전 선택 스프라이트 격자(누르면 편성, 정렬, HP 막대·타입 마크), 진형 옆 실시간 멤버 목록에서 역할·빼기. 사천왕 문구 단일 전투로
+- [x] 트레이너·관장 이미지 연결 구조: `content/assets-sources.json`(이름 → showdown slug 제안, URL은 head 승인 전 null) + `TrainerPortrait` 대체 엠블럼. 지역 지도 배경도 같은 파일(`regionMapImage`), 승인 후 URL 채움
+- [ ] Checkpoint 8 → 스크린샷과 함께 보고하고 멈춤 (`docs/screenshots/phase8/`)

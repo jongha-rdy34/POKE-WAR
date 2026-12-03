@@ -151,7 +151,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 /* playtest-2 B2: the squad bar sits on the map's top right. */
 .map-frame .squad-bar { position: absolute; top: 12px; right: 12px; margin: 0; max-width: 46%; justify-content: flex-end; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
 .map-frame .squad-bar .hint { flex-basis: 100%; text-align: right; margin: 0; }
-@media (max-width: 700px) { .map-frame .squad-bar { position: static; max-width: none; } }
+@media (max-width: 700px) { .map-frame .squad-bar { position: static; max-width: none; } .map-frame .map-overlay { position: static; margin: 6px 4px; } }
 .squad-pill { border-radius: 999px; padding: 3px 12px; font-size: 0.85rem; border: 2px solid var(--line); background: var(--card); }
 .squad-pill.active { border-color: #1d2330; background: #1d2330; color: #fff; }
 .squad-pill.enemy { cursor: default; border-style: dashed; }
@@ -291,3 +291,19 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .event-art { display: flex; justify-content: center; }
 @keyframes pop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .event-modal { animation: none; } }
+/* Pre-battle (playtest-2 F) */
+.opponent { display: flex; gap: 12px; align-items: center; background: #1d2330; color: #fff; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+.opponent .sprite-row small { color: #d5d9e0; }
+.trainer-portrait { image-rendering: pixelated; flex: none; }
+.trainer-portrait.emblem { display: inline-grid; place-items: center; border-radius: 50%; background: #c0392b; color: #fff; font-weight: 800; width: 80px; height: 80px; font-size: 32px; }
+.sort select { margin-left: 4px; }
+.pick-grid { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.pick { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px; border-radius: 8px; }
+.pick.on { border: 2px solid #c0392b; background: #fff4f2; }
+.pick-name { font-size: 0.8rem; font-weight: 600; }
+.pick-types { display: flex; gap: 2px; }
+.hp-bar { display: block; width: 80%; height: 4px; background: #e3e6eb; border-radius: 2px; overflow: hidden; }
+.hp-bar i { display: block; height: 100%; background: #3fa34d; }
+.formation-wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-top: 6px; }
+.member-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; min-width: 240px; }
+.member-list li { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }

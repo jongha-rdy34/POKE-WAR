@@ -1,9 +1,20 @@
+/**
+ * Pre-battle screen (SPEC-battle §전투 전, docs/design/08-playtest-2.md F): the opponent (trainer
+ * picture and team), a sprite grid to pick fighters (sortable), the formation with the live member
+ * list beside it (roles set there), the tactic. The first formation is recommended against the
+ * opponent's types and levels (pickTeam / ordersFor, the AI's own team choice).
+ */
 import { useMemo, useState, type DragEvent, type ReactNode } from 'react'
+import { ordersFor, pickTeam } from '../../ai/team.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { BattleKind, BattleRole, BattleTactic, DeployOrder, GameState, GridCell } from '../../core/types.ts'
 import { defaultRole as roleFor, recommendFormation } from '../../systems/battle/deploy.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
 import { Reason } from '../components/Reason.tsx'
+import { TrainerPortrait } from '../components/TrainerPortrait.tsx'
+import { TypeMark } from '../components/TypeMark.tsx'
+import type { Opponent } from '../battle-texts.ts'
+import { Sprite } from '../map/Sprite.tsx'
 import { reasonKo } from '../reasons.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 
@@ -30,6 +41,8 @@ interface Props {
   candidates?: readonly string[]
   /** Extra panel next to the formation (scouting report). */
   aside?: ReactNode
+  /** The other side as far as it is known (F4); null for mock battles. */
+  opponent?: Opponent | null
   onStart: (units: DeployOrder[], tactic: BattleTactic) => void
   onCancel: () => void
 }
@@ -42,18 +55,32 @@ function deployCells(columns: number, rows: number): GridCell[] {
 }
 const key = (c: GridCell) => `${c.x},${c.y}`
 
-export function PreBattle({ content, game, kind, title, description, error, candidates, aside, onStart, onCancel }: Props) {
+const SORTS = { level: '레벨순', dex: '도감번호순', name: '이름순' } as const
+type SortKey = keyof typeof SORTS
+
+export function PreBattle({ content, game, kind, title, description, error, candidates, aside, opponent = null, onStart, onCancel }: Props) {
   const grid = content.balance.battle.grids[kind]!
   const player = game.factions.find(f => f.controller === 'player')!
   const ready = player.pokemon.filter(p => canBattle(p, game.turn) && (!candidates || candidates.includes(p.id)))
   const defaultRole = (species: string): BattleRole => roleFor(species, content)
   const cells = useMemo(() => deployCells(grid.deployColumns, grid.height), [grid.deployColumns, grid.height])
 
-  // Initial placement by the A4 formation rule (front sturdy melee, back ranged dealers).
-  const [orders, setOrders] = useState<DeployOrder[]>(() =>
-    recommendFormation(ready.slice(0, grid.maxUnits).map(p => ({ pokemonId: p.id, species: p.species })), 'attacker', kind, content))
+  // F1: the first formation picks the best team against the opponent's types and levels, then
+  // places it by the A4 formation rule (front sturdy melee, back ranged dealers).
+  const enemy = opponent?.members.map(m => m.species) ?? []
+  const best = () => ordersFor(pickTeam(ready, grid.maxUnits, enemy, content), kind, content)
+  const [orders, setOrders] = useState<DeployOrder[]>(best)
   const [tactic, setTactic] = useState<BattleTactic>('aggressive')
   const [moving, setMoving] = useState<string | null>(null)
+  const [sort, setSort] = useState<SortKey>('level')
+  const pool = [...ready].sort((a, b) => {
+    const sa = content.species[a.species]!
+    const sb = content.species[b.species]!
+    if (sort === 'dex') return sa.dex - sb.dex || b.level - a.level
+    if (sort === 'name') return sa.name.ko.localeCompare(sb.name.ko, 'ko') || b.level - a.level
+    return b.level - a.level || sa.dex - sb.dex
+  })
+  const setRole = (id: string, role: BattleRole) => setOrders(os => os.map(o => (o.pokemonId === id ? { ...o, role } : o)))
 
   const name = (id: string) => content.species[player.pokemon.find(p => p.id === id)!.species]!.name.ko
   const toggle = (id: string) => setOrders(os => {
@@ -101,25 +128,43 @@ export function PreBattle({ content, game, kind, title, description, error, cand
       <h2 id="pre-title">{title}</h2>
       <p>{description} 최대 {grid.maxUnits}마리, 같은 종 여러 마리 가능.</p>
 
+      {opponent && (
+        <section className="opponent" aria-label="상대">
+          {opponent.trainer ? <TrainerPortrait name={opponent.trainer} /> : <span className="trainer-portrait emblem" role="img" aria-label="야생 세력">?</span>}
+          <div>
+            <strong>{opponent.trainer ?? '야생·반란 세력'}</strong>
+            <ul className="sprite-row">
+              {opponent.members.map((m, i) => (
+                <li key={i}><Sprite species={m.species} content={content} size={48} side="enemy" /><small>Lv{m.level}</small></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       <fieldset className="choice">
-        <legend>출전 포켓몬 ({orders.length}/{grid.maxUnits})</legend>
+        <legend>출전 포켓몬 ({orders.length}/{grid.maxUnits}) · 그림을 눌러 넣고 빼기</legend>
+        <label className="sort">정렬
+          <select value={sort} onChange={e => setSort(e.target.value as SortKey)}>
+            {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
         {ready.length === 0 && <p>출전할 수 있는 포켓몬이 없습니다.</p>}
-        <ul className="roster">
-          {ready.map(p => {
+        <ul className="pick-grid">
+          {pool.map(p => {
             const sp = content.species[p.species]!
-            const order = orders.find(o => o.pokemonId === p.id)
+            const on = orders.some(o => o.pokemonId === p.id)
+            const hp = maxHp(sp, p.level, content.balance)
             return (
               <li key={p.id}>
-                <label>
-                  <input type="checkbox" checked={!!order} onChange={() => toggle(p.id)} />
-                  <span className="mon-name">{sp.name.ko}</span> <span>Lv{p.level}</span> <small>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</small>
-                </label>
-                {order && (
-                  <select aria-label={`${sp.name.ko} 역할`} value={order.role}
-                    onChange={e => setOrders(os => os.map(o => (o.pokemonId === p.id ? { ...o, role: e.target.value as BattleRole } : o)))}>
-                    {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-                  </select>
-                )}
+                <button type="button" className={`pick${on ? ' on' : ''}`} aria-pressed={on} aria-label={`${sp.name.ko} Lv${p.level} 출전`}
+                  disabled={!on && orders.length >= grid.maxUnits} onClick={() => toggle(p.id)}>
+                  <Sprite species={p.species} content={content} size={44} />
+                  <span className="pick-name">{sp.name.ko}</span>
+                  <small>Lv{p.level}</small>
+                  <span className="hp-bar" aria-hidden="true"><i style={{ width: `${Math.round((p.hp / hp) * 100)}%` }} /></span>
+                  <span className="pick-types">{sp.types.map(t => <TypeMark key={t} type={t} short />)}</span>
+                </button>
               </li>
             )
           })}
@@ -128,7 +173,9 @@ export function PreBattle({ content, game, kind, title, description, error, cand
 
       <fieldset className="choice">
         <legend>진형 (끌어다 놓거나, 칸을 눌러 고른 뒤 옮길 칸을 누르세요 · 오른쪽이 최전열)</legend>
+        <button type="button" className="small" onClick={() => setOrders(best())}>추천 배치{opponent ? ' (상대 상성·레벨)' : ''}</button>{' '}
         <button type="button" className="small" onClick={recommend}>역할대로 배치</button>
+        <div className="formation-wrap">
         {/* Plain buttons (review I6): a real ARIA grid would need roving focus and arrow keys. */}
         <div className="formation" style={{ gridTemplateColumns: `repeat(${grid.deployColumns}, 1fr)` }} role="group" aria-label="진형 칸">
           {Array.from({ length: grid.height }, (_, y) =>
@@ -145,6 +192,23 @@ export function PreBattle({ content, game, kind, title, description, error, cand
                 </button>
               )
             }))}
+        </div>
+          <ol className="member-list" aria-label="편성 멤버">
+            {orders.map(o => {
+              const p = player.pokemon.find(x => x.id === o.pokemonId)!
+              const sp = content.species[p.species]!
+              return (
+                <li key={o.pokemonId}>
+                  <Sprite species={p.species} content={content} size={28} />
+                  <span>{sp.name.ko} Lv{p.level}</span>
+                  <select aria-label={`${sp.name.ko} 역할`} value={o.role} onChange={e => setRole(o.pokemonId, e.target.value as BattleRole)}>
+                    {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                  </select>
+                  <button type="button" className="small" aria-label={`${sp.name.ko} 빼기`} onClick={() => toggle(o.pokemonId)}>✕</button>
+                </li>
+              )
+            })}
+          </ol>
         </div>
         <p className="hint" aria-live="polite">{moving ? `${name(moving)}을(를) 옮길 칸을 누르세요.` : ''}</p>
       </fieldset>
