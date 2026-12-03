@@ -127,6 +127,8 @@ export const upgradeNode: CommandHandler<UpgradeNode> = {
     const node = state.nodes.find(n => n.id === cmd.nodeId)
     if (!node) return `unknown node "${cmd.nodeId}"`
     if (node.owner !== cmd.faction) return 'node is not yours'
+    // docs/design/08-playtest-2.md C2: a node not yet opened (gym still standing) cannot be raised.
+    if (!openNodes(state, cmd.faction, content).has(cmd.nodeId)) return 'the node is closed'
     const cost = content.balance.capture.nodeLevelCosts[node.level - 1]
     if (!cost) return `already at max level ${content.balance.capture.nodeLevelCosts.length + 1}`
     const f = state.factions.find(x => x.id === cmd.faction)!
@@ -182,6 +184,15 @@ export const attemptCapture: CommandHandler<Attempt> = {
 }
 
 type SetWanted = Extract<Command, { type: 'set-wanted' }>
+
+/** Encounter odds at `nodeId` for `faction` with its wanted species weighed in (playtest-2 C1, W). */
+export function encounterOdds(state: GameState, faction: string, nodeId: string, content: ContentPack): { species: string; minLevel: number; maxLevel: number; chance: number; wanted: boolean }[] {
+  const wanted = state.factions.find(f => f.id === faction)?.wanted[nodeId] ?? []
+  const table = content.encounters[nodeId] ?? []
+  const weights = table.map(e => (wanted.includes(e.species) ? e.weight * content.balance.capture.wantedWeight : e.weight))
+  const total = weights.reduce((a, w) => a + w, 0) || 1
+  return table.map((e, i) => ({ species: e.species, minLevel: e.minLevel, maxLevel: e.maxLevel, chance: weights[i]! / total, wanted: wanted.includes(e.species) }))
+}
 
 /** Why `species` cannot be the wanted list of `nodeId` (playtest-2 W), or null. */
 export function wantedProblem(state: GameState, faction: string, nodeId: string, species: readonly string[], content: ContentPack): string | null {

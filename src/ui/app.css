@@ -267,3 +267,10 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .mon-evo > small { color: var(--muted); }
 .roster li.mon-card button.small:first-of-type { margin-left: 0; }
 .mon-evo > .release { margin-left: auto; }
+/* Node card encounter table (playtest-2 C) */
+.enc-table summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; margin: 4px 0; }
+.enc-table ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 8px; max-height: 220px; overflow: auto; }
+.enc-table li { display: flex; align-items: center; gap: 4px; font-size: 0.85rem; }
+.enc-table li small { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.enc-table li.wanted { background: #fff6d6; border-radius: 6px; }
+.wanted-toggle { display: inline-flex; align-items: center; color: #b58a00; font-size: 0.8rem; }

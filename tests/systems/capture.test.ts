@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ContentPack } from '../../src/content/load.ts'
 import { deserialize, serialize } from '../../src/core/serialize.ts'
 import type { GameState } from '../../src/core/types.ts'
-import { captureChance, generateEncounters, monthlyEncounterSlots, openNodes, pruneEncounters, wildForm, wildLevel } from '../../src/systems/roster/capture.ts'
+import { captureChance, encounterOdds, generateEncounters, monthlyEncounterSlots, openNodes, pruneEncounters, wildForm, wildLevel } from '../../src/systems/roster/capture.ts'
 import { readContentDir } from '../../scripts/lib/read-content.ts'
 import { parseContentPack } from '../../src/content/load.ts'
 import { advanceMonth, commandBlocker, issueCommand, newGame } from '../../src/systems/index.ts'
@@ -304,5 +304,29 @@ describe('playtest-2 W: wanted pokemon', () => {
     const expected = (w * W) / (total - w + w * W)
     expect(Math.abs(boosted - expected)).toBeLessThan(0.04)
     expect(boosted).toBeGreaterThan(base * 2)
+  })
+})
+
+describe('playtest-2 UI C: node card data', () => {
+  const full = parseContentPack(readContentDir('content'))
+  const s0 = newGame({ seed: 1, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, full)
+  const open = openNodes(s0, 'kanto', full)
+
+  it('a closed node of ours cannot be raised', () => {
+    const closed = s0.nodes.find(n => n.owner === 'kanto' && !open.has(n.id))!
+    const rich = { ...s0, factions: s0.factions.map(f => (f.id === 'kanto' ? { ...f, resources: { ...f.resources, pokedollar: 99999 } } : f)) }
+    expect(commandBlocker(rich, { type: 'upgrade-node', faction: 'kanto', nodeId: closed.id }, full)).toMatch(/closed/)
+    expect(commandBlocker(rich, { type: 'upgrade-node', faction: 'kanto', nodeId: [...open][0]! }, full)).toBeNull()
+  })
+
+  it('encounter odds sum to 1 and weigh wanted species', () => {
+    const node = [...open].sort().find(n => (full.encounters[n]?.length ?? 0) >= 3)!
+    const odds = encounterOdds(s0, 'kanto', node, full)
+    expect(odds.reduce((a, o) => a + o.chance, 0)).toBeCloseTo(1, 6)
+    const sp = odds[odds.length - 1]!.species
+    const s = issueCommand(s0, { type: 'set-wanted', faction: 'kanto', nodeId: node, species: [sp] }, full)
+    const after = encounterOdds(s, 'kanto', node, full).find(o => o.species === sp)!
+    expect(after.wanted).toBe(true)
+    expect(after.chance).toBeGreaterThan(odds.find(o => o.species === sp)!.chance * 2)
   })
 })

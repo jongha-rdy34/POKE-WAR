@@ -10,7 +10,7 @@ import { commandBlocker } from '../../systems/index.ts'
 import { adjacentNodes } from '../../systems/league/army.ts'
 import { validateGym } from '../../systems/league/challenge.ts'
 import { gymTeam } from '../../systems/league/teams.ts'
-import { openNodes } from '../../systems/roster/capture.ts'
+import { encounterOdds, openNodes } from '../../systems/roster/capture.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
 import { availableBosses } from '../../systems/trainers/quests.ts'
 import { Reason } from '../components/Reason.tsx'
@@ -84,6 +84,39 @@ export function NodePanel({ content, game, me, node, squad, onCommand, onChallen
           <Reason id={`why-up-${node}`} reason={upgradeBlock} />
         </p>
       )}
+
+      {(content.encounters[node]?.length ?? 0) > 0 && (() => {
+        // playtest-2 C1/C3: who appears here and how often; wanted species (max 3) on my open nodes.
+        const bySpecies = new Map<string, { chance: number; min: number; max: number; wanted: boolean }>()
+        for (const o of encounterOdds(game, me.id, node, content)) {
+          const x = bySpecies.get(o.species)
+          bySpecies.set(o.species, x ? { chance: x.chance + o.chance, min: Math.min(x.min, o.minLevel), max: Math.max(x.max, o.maxLevel), wanted: x.wanted || o.wanted } : { chance: o.chance, min: o.minLevel, max: o.maxLevel, wanted: o.wanted })
+        }
+        const rows = [...bySpecies.entries()].sort((a, b) => b[1].chance - a[1].chance)
+        const wanted = me.wanted[node] ?? []
+        const W = content.balance.capture.wantedMax
+        const toggle = (sp: string) => onCommand({ type: 'set-wanted', faction: me.id, nodeId: node, species: wanted.includes(sp) ? wanted.filter(x => x !== sp) : [...wanted, sp] })
+        return (
+          <details className="enc-table" open={owner === me.id}>
+            <summary>출현 포켓몬 {rows.length}종{open ? ` · 원티드 ${wanted.length}/${W} (확률 ×${content.balance.capture.wantedWeight})` : ''}</summary>
+            <ul>
+              {rows.map(([sp, r]) => (
+                <li key={sp} className={r.wanted ? 'wanted' : ''}>
+                  <Sprite species={sp} content={content} size={28} />
+                  <span>{content.species[sp]?.name.ko ?? sp}</span>
+                  <small>{(r.chance * 100).toFixed(r.chance < 0.01 ? 1 : 0)}%</small>
+                  {open && (
+                    <label className="wanted-toggle">
+                      <input type="checkbox" checked={r.wanted} disabled={!r.wanted && wanted.length >= W}
+                        aria-label={`${content.species[sp]?.name.ko ?? sp} 원티드`} onChange={() => toggle(sp)} />★
+                    </label>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
+      })()}
 
       {gym && (() => {
         const team = gymTeam(gym, me.badges, me.trainerId, content.balance)
