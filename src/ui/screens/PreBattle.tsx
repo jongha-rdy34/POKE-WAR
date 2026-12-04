@@ -18,10 +18,11 @@ import { Sprite } from '../map/Sprite.tsx'
 import { reasonKo } from '../reasons.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 
-const ROLES: { value: BattleRole; label: string }[] = [
-  { value: 'assault', label: '돌격' },
-  { value: 'hold', label: '유지' },
-  { value: 'rear', label: '후방' },
+/** Role buttons (playtest-3 9C): icon, name and what the role does. */
+const ROLES: { value: BattleRole; label: string; icon: string; hint: string }[] = [
+  { value: 'assault', label: '돌격', icon: '⚔️', hint: '앞으로 나가 가까운 적을 친다' },
+  { value: 'hold', label: '유지', icon: '🛡️', hint: '자리를 지키며 다가온 적을 친다' },
+  { value: 'rear', label: '후방', icon: '🏹', hint: '뒤에서 사거리로 친다' },
 ]
 const TACTICS: { value: BattleTactic; label: string; hint: string }[] = [
   { value: 'aggressive', label: '공격적', hint: '주는 피해 +10%, 받는 피해 +5%' },
@@ -198,13 +199,20 @@ export function PreBattle({ content, game, kind, title, description, error, cand
               const p = player.pokemon.find(x => x.id === o.pokemonId)!
               const sp = content.species[p.species]!
               return (
-                <li key={o.pokemonId}>
-                  <Sprite species={p.species} content={content} size={28} />
-                  <span>{sp.name.ko} Lv{p.level}</span>
-                  <select aria-label={`${sp.name.ko} 역할`} value={o.role} onChange={e => setRole(o.pokemonId, e.target.value as BattleRole)}>
-                    {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-                  </select>
-                  <button type="button" className="small" aria-label={`${sp.name.ko} 빼기`} onClick={() => toggle(o.pokemonId)}>✕</button>
+                <li key={o.pokemonId} className="member-card">
+                  <Sprite species={p.species} content={content} size={48} />
+                  <div className="member-body">
+                    <span className="member-name">{sp.name.ko} <small>Lv{p.level}</small></span>
+                    <div className="role-buttons" role="group" aria-label={`${sp.name.ko} 역할`}>
+                      {ROLES.map(r => (
+                        <button key={r.value} type="button" className={`role-btn${o.role === r.value ? ' on' : ''}`} aria-pressed={o.role === r.value}
+                          title={r.hint} onClick={() => setRole(o.pokemonId, r.value)}>
+                          <span aria-hidden="true">{r.icon}</span> {r.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button type="button" className="small member-remove" aria-label={`${sp.name.ko} 빼기`} onClick={() => toggle(o.pokemonId)}>✕</button>
                 </li>
               )
             })}

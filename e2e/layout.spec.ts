@@ -64,3 +64,19 @@ test('event modal keeps focus inside and makes the page inert (Codex #5-3)', asy
   await expect(ok).toBeFocused()
   await expect(page.locator('main.app')).toHaveAttribute('inert', '')
 })
+
+test('bulk release selects by clicking a card; roles are big buttons (playtest-3 9C)', async ({ page }) => {
+  await newGame(page)
+  await page.getByRole('tab', { name: '포켓몬·부대' }).click()
+  await page.getByRole('button', { name: '방출할 포켓몬 선택' }).click()
+  await page.locator('.mon-cards > li .mon-name').first().click()
+  await expect(page.getByRole('button', { name: '선택한 1마리 방출' })).toBeEnabled()
+  await page.locator('.mon-cards > li .mon-name').first().click()
+  await expect(page.getByRole('button', { name: '선택한 0마리 방출' })).toBeDisabled()
+
+  await page.getByRole('button', { name: '모의 전투' }).click()
+  const roles = page.getByRole('group', { name: / 역할$/ }).first()
+  await roles.getByRole('button', { name: /후방/ }).click()
+  await expect(roles.getByRole('button', { name: /후방/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(roles.getByRole('button', { name: /돌격/ })).toHaveAttribute('aria-pressed', 'false')
+})

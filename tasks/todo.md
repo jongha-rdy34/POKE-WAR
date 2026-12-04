@@ -487,3 +487,5 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ### 9C UI·이미지
 - [x] D6 이미지 동봉 `public/assets/`: 트레이너 45개(Showdown, 디렉터리 목록으로 파일명 검증, 7개는 `-gen3` 판으로 교체, 휘웅=brendan·심향=ethan 매핑 정정, 주인공 남녀 추가), 공식 타입 아이콘 18개(PokeAPI sprites, 소드·실드). 지역 지도는 Bulbagarden이 자동 다운로드에 403 → 동봉 안 함(SVG 유지, head에 보고)
 - [x] 첫 페이지 트레이너 카드에 남녀 그림, 타입 마크를 공식 아이콘으로(실패 시 칩)
+- [x] 일괄 방출: 선택 모드에서 카드 아무 곳이나 눌러 선택/해제(선택 강조), 큰 체크박스(e2e)
+- [x] 전투 준비 역할: 멤버 큰 카드 + ⚔️돌격·🛡️유지·🏹후방 아이콘 버튼(aria-pressed, 설명 툴팁, e2e)

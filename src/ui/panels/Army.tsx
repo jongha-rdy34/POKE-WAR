@@ -92,6 +92,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
     return b.level - a.level || content.species[a.species]!.dex - content.species[b.species]!.dex
   }), [faction.pokemon, sort, content])
 
+  const toggleCheck = (id: string) => setChecked(xs => (xs.includes(id) ? xs.filter(x => x !== id) : [...xs, id]))
   const run = (cmds: Command[]) => {
     const why = dryRun(game, cmds, content)
     setError(why ? reasonKo(why) : null)
@@ -191,10 +192,12 @@ export function Army({ content, game, faction, onCommand }: Props) {
           const info = speciesInfo(sp, content, faction.league.champion)
           const candy = (faction.resources[content.balance.roster.rareCandyResource] ?? 0) > 0
           return (
-            <li key={p.id} className={`mon-card${place === 'training' ? ' training' : ''}`} {...dragProps(p.id)}>
+            <li key={p.id} className={`mon-card${place === 'training' ? ' training' : ''}${selecting ? ' selectable' : ''}${checked.includes(p.id) ? ' checked' : ''}`} {...(selecting ? {} : dragProps(p.id))}
+              // playtest-3 9C: while choosing pokemon to release, a click anywhere on the card toggles it (controls keep their own clicks).
+              onClick={selecting ? e => { if (!(e.target as HTMLElement).closest('button, select, input, label')) toggleCheck(p.id) } : undefined}>
               {selecting && (
                 <input type="checkbox" aria-label={`${sp.name.ko} 방출 선택`} checked={checked.includes(p.id)}
-                  onChange={() => setChecked(xs => (xs.includes(p.id) ? xs.filter(x => x !== p.id) : [...xs, p.id]))} />
+                  onChange={() => toggleCheck(p.id)} />
               )}
               <Sprite species={p.species} content={content} size={48} />
               <div className="mon-body">

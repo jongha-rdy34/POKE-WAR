@@ -316,3 +316,16 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .battle-factors ol { margin: 2px 0; padding-left: 20px; }
 .type-icon { vertical-align: middle; border-radius: 3px; }
 .trainer-art { display: inline-flex; gap: 4px; }
+.mon-card.selectable { cursor: pointer; }
+.mon-card.selectable:hover { border-color: var(--line); }
+.mon-card.checked { outline: 3px solid #c0392b; background: var(--hot-bg); }
+.mon-card.selectable input[type=checkbox] { width: 20px; height: 20px; }
+/* Role cards (playtest-3 9C) */
+.member-list { list-style: none; padding: 0; min-width: 300px; gap: 6px; }
+.member-card { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; background: var(--card); }
+.member-body { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.member-name { font-weight: 600; }
+.role-buttons { display: flex; gap: 4px; }
+.role-btn { padding: 6px 10px; font-size: 0.9rem; border-radius: 8px; min-width: 72px; }
+.role-btn.on { background: #1d2330; color: #fff; border-color: #1d2330; }
+.member-remove { align-self: flex-start; }
