@@ -195,7 +195,8 @@ export function advanceQuest(state: GameState, faction: FactionId, content: Cont
 
 /** Month end (quests-victory phase, before victory checks). */
 export function advanceQuests(state: GameState, content: ContentPack): GameState {
-  return state.factions.reduce((s, f) => advanceQuest(s, f.id, content), state)
+  // A defeated faction's quest stops (Codex #5-1: no new hideouts for a fallen faction).
+  return state.factions.reduce((s, f) => (f.defeated ? s : advanceQuest(s, f.id, content)), state)
 }
 
 export function validateBoss(state: GameState, cmd: ChallengeBoss, content: ContentPack): string | null {

@@ -11,6 +11,7 @@ import { checkVictory, scoreOf } from '../../../src/systems/conquest/victory.ts'
 import { makePokemon, recordDex } from '../../../src/systems/roster/pokemon.ts'
 import { advanceMonth, commandBlocker, issueCommand, newGame } from '../../../src/systems/index.ts'
 import { loadGame } from '../../../src/systems/save.ts'
+import { adjacentNodes } from '../../../src/systems/league/army.ts'
 
 const pack = parseContentPack(readContentDir('content'))
 const C = pack.balance.conquest
@@ -265,16 +266,23 @@ describe('C3 victory and defeat', () => {
     const johtoNodes = s.nodes.filter(n => n.owner === 'johto').map(n => n.id)
     const rebelNode = johtoNodes.find(n => n !== 'goldenrod-city')!
     const hideoutNode = johtoNodes.filter(n => n !== 'goldenrod-city' && n !== rebelNode)[0]!
-    s = { ...s, rebellions: [
-      { id: 'r1', kind: 'rebels', group: 'wild', nodeId: rebelNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null, since: 0 },
-      { id: 'h1', kind: 'hideout', group: 'wild', nodeId: hideoutNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null, since: 0 },
+    // Rebels hold their node (no owner); a hideout keeps its owner (Codex #5-1 repro).
+    s = { ...s, nodes: s.nodes.map(n => (n.id === rebelNode ? { ...n, owner: null } : n)), rebellions: [
+      { id: 'r1', kind: 'rebels', group: 'team-rocket', nodeId: rebelNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null, since: 0 },
+      { id: 'h1', kind: 'hideout', group: 'team-rocket', nodeId: hideoutNode, against: 'johto', units: [{ species: 'rattata', level: 10 }], legend: null, since: 0 },
     ] }
     for (let i = 0; i <= C.capitalRecoveryTurns && !johto(s).defeated; i++) s = checkVictory({ ...s, turn: s.turn + 1 }, pack)
     expect(johto(s).defeated).toBe(true)
-    for (const n of johtoNodes) expect(owner(s, n)).toBe('kanto')
+    for (const n of johtoNodes.filter(n => n !== rebelNode)) expect(owner(s, n)).toBe('kanto')
+    expect(owner(s, rebelNode)).toBeNull()
     expect(s.nodes.some(n => n.owner === 'johto')).toBe(false)
     expect(s.rebellions.find(r => r.id === 'r1')).toMatchObject({ nodeId: rebelNode, against: 'kanto', units: [{ species: 'rattata', level: 10 }] })
-    expect(s.rebellions.find(r => r.id === 'h1')).toMatchObject({ nodeId: hideoutNode, against: 'johto' })
+    expect(s.rebellions.find(r => r.id === 'h1')).toMatchObject({ nodeId: hideoutNode, against: 'kanto' })
+    // The new owner can storm the inherited hideout (no "already ours").
+    const near = adjacentNodes(hideoutNode, pack).find(n => owner(s, n) === 'kanto' && !s.rebellions.some(r => r.nodeId === n))!
+    const t = withSquadAt({ ...s, factions: s.factions.map(f => (f.id === 'kanto' ? recordDex({ ...f, pokemon: [...f.pokemon, ...army(90)] }, ['machamp']) : f)) }, near)
+    expect(reason(t, { type: 'invade', faction: 'kanto', squadId: kanto(t).squads.at(-1)!.id, target: hideoutNode, tactic: 'aggressive', units: orders(t, ids()) })).toBeNull()
+    expect(() => loadGame(serialize(s), pack)).not.toThrow()
     expect(kanto(s).stability.johto).toBeDefined()
     expect(s.log.find(e => e.type === 'region-absorbed')).toMatchObject({ faction: 'kanto', from: 'johto' })
   })

@@ -38,13 +38,18 @@ function end(state: GameState, result: GameResult, reason: 'conquest' | 'defeat'
 /** All nodes of the fallen faction pass to `by` (playtest-2 C). */
 export function absorb(state: GameState, fallen: FactionId, by: FactionId, content: ContentPack): GameState {
   const nodes = state.nodes.filter(n => n.owner === fallen).map(n => n.id)
-  if (!nodes.length) return state
   const moved = new Set(nodes)
   const s: GameState = {
     ...state,
     nodes: state.nodes.map(n => (moved.has(n.id) ? { ...n, owner: by } : n)),
-    rebellions: state.rebellions.map(r => (moved.has(r.nodeId) && r.against === fallen && r.kind !== 'hideout' ? { ...r, against: by } : r)),
-    log: [...state.log, { turn: state.turn, type: 'region-absorbed', faction: by, from: fallen, nodes }],
+    // Codex #5-1: every force that rose against the fallen faction now faces the new owner — rebels
+    // on ownerless nodes and the fallen faction's quest hideouts too (the new owner storms them).
+    rebellions: state.rebellions.map(r => (r.against === fallen ? { ...r, against: by } : r)),
+    // Its quest is over: active hideout records lose their force (kept valid as pending).
+    factions: state.factions.map(f => (f.id === fallen && f.quest
+      ? { ...f, quest: { ...f.quest, hideouts: f.quest.hideouts.map(h => (h.state === 'active' ? { ...h, node: null, state: 'pending' as const } : h)) } }
+      : f)),
+    log: nodes.length ? [...state.log, { turn: state.turn, type: 'region-absorbed', faction: by, from: fallen, nodes }] : state.log,
   }
   return syncStabilityRegions(s, content)
 }

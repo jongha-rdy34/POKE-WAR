@@ -467,3 +467,7 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] 트레이너·관장 이미지 연결 구조: `content/assets-sources.json`(이름 → showdown slug 제안, URL은 head 승인 전 null) + `TrainerPortrait` 대체 엠블럼. 지역 지도 배경도 같은 파일(`regionMapImage`), 승인 후 URL 채움
 - [x] Checkpoint 8 → 스크린샷과 함께 보고하고 멈춤 (`docs/screenshots/phase8/`, 보고함)
 - [x] 이미지 연결(head 승인): 트레이너·관장·사천왕·챔피언·보스 = Showdown 트레이너 스프라이트 핫링크(41명), 지역 지도 = Bulbagarden Archives `Special:FilePath` 핫링크를 지역 안 반투명 배경으로. 실패 시 엠블럼/SVG. 컨테이너에서 두 호스트 차단 → 사용자 브라우저 확인 필요
+
+## Phase 9 — `tasks/plan-phase9.md` (규칙 `spec/SPEC-delta-playtest3.md`)
+### 9R Codex 리뷰 #5
+- [x] 수도 흡수: 몰락 진영을 향한 모든 세력(주인 없는 반란 거점·아지트 포함)이 새 소유자를 향함, 몰락 진영의 활성 아지트 기록은 대기로, 패배 진영 퀘스트 중지. 새 소유자가 물려받은 아지트 진압 가능
