@@ -1,13 +1,14 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readContentDir } from '../../scripts/lib/read-content.ts'
 import { parseContentPack } from '../../src/content/load.ts'
 import sources from '../../content/assets-sources.json'
-import { regionMapImage, trainerImage } from '../../src/ui/assets.ts'
 
 const pack = parseContentPack(readContentDir('content'))
+const png = (file: string) => readFileSync(`public/${file}`).subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
 
-describe('original images (SPEC-delta-playtest2 IP)', () => {
-  it('every gym leader, elite four member, champion and special boss has an approved-host picture', () => {
+describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
+  it('every gym leader, elite four member, champion and special boss has a bundled PNG with its source', () => {
     const names = new Set<string>()
     for (const l of Object.values(pack.leagues)) {
       for (const g of l.gyms) { names.add(g.leader); for (const x of Object.values(g.leaderByTrainer ?? {})) names.add(x.leader) }
@@ -15,11 +16,32 @@ describe('original images (SPEC-delta-playtest2 IP)', () => {
       for (const c of Object.values(l.champions)) names.add(c.name)
     }
     for (const b of pack.bosses) names.add(b.name)
-    for (const n of names) expect(trainerImage(n), n).toMatch(/^https:\/\/play\.pokemonshowdown\.com\/sprites\/trainers\/[a-z]+\.png$/)
+    const t = sources.trainers as Record<string, { file: string; source: string }>
+    for (const n of names) {
+      expect(t[n], n).toBeDefined()
+      expect(existsSync(`public/${t[n]!.file}`), t[n]!.file).toBe(true)
+      expect(png(t[n]!.file), t[n]!.file).toBe(true)
+      expect(t[n]!.source).toMatch(/^https:\/\/play\.pokemonshowdown\.com\/sprites\/trainers\/[a-z0-9-]+\.png$/)
+    }
   })
 
-  it('region maps come from Bulbagarden Archives with a source page', () => {
-    for (const r of pack.regions) expect(regionMapImage(r.id), r.id).toMatch(/^https:\/\/archives\.bulbagarden\.net\//)
-    for (const v of Object.values(sources.regionMaps)) expect(v.source).toMatch(/^https:\/\/archives\.bulbagarden\.net\/wiki\/File:/)
+  it('the player trainers (both genders) have pictures; no bundled file is left unused', () => {
+    const t = sources.trainers as Record<string, { file: string }>
+    for (const tr of pack.trainers) for (const n of tr.names ? [tr.names.male, tr.names.female] : [tr.name]) expect(t[n], n).toBeDefined()
+    const used = new Set([...Object.values(t).map(v => v.file), ...Object.values(sources.types).map(v => v.file)])
+    for (const dir of ['trainers', 'types']) for (const f of readdirSync(`public/assets/${dir}`)) expect(used.has(`assets/${dir}/${f}`), f).toBe(true)
+  })
+
+  it('all 18 type icons are bundled PNGs', () => {
+    const types = sources.types as Record<string, { file: string }>
+    expect(Object.keys(types)).toHaveLength(18)
+    for (const v of Object.values(types)) expect(png(v.file), v.file).toBe(true)
+  })
+
+  it('region maps are not bundled (host refuses automated download) and keep their source page', () => {
+    for (const v of Object.values(sources.regionMaps)) {
+      expect(v.file).toBeNull()
+      expect(v.source).toMatch(/^https:\/\/archives\.bulbagarden\.net\/wiki\/File:/)
+    }
   })
 })

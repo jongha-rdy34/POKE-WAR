@@ -15,7 +15,7 @@ import { canBattle } from '../../systems/roster/recovery.ts'
 import { availableBosses } from '../../systems/trainers/quests.ts'
 import { Reason } from '../components/Reason.tsx'
 import { TrainerPortrait } from '../components/TrainerPortrait.tsx'
-import { TYPE_KO } from '../labels.ts'
+import { TypeMark } from '../components/TypeMark.tsx'
 import { Scouting } from '../panels/Scouting.tsx'
 import type { BattlePurpose } from '../store.ts'
 import { FACTION_COLOR, factionLabel } from './colors.ts'
@@ -126,7 +126,7 @@ export function NodePanel({ content, game, me, node, squad, onCommand, onChallen
           <article className="gym-card" aria-label={`${name(gym.nodeId)} 체육관`}>
             <header>
               <TrainerPortrait name={team.leader} size={40} />
-              <span className={`type-chip type-${team.type}`}>{TYPE_KO[team.type]}</span>
+              <TypeMark type={team.type} />
               <strong>관장 {team.leader}</strong>
               {beaten ? <span className="tag capital">배지 획득</span> : <small>배지 {gym.unlockBadges}개 이후 · 지금 단계 Lv{team.members[0]?.level}~{team.members.at(-1)?.level}</small>}
             </header>

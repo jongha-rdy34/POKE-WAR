@@ -4,6 +4,8 @@ import type { NewGameOptions } from '../../core/create-game.ts'
 import type { Difficulty, GameLength, Gender } from '../../core/types.ts'
 import type { SaveSummary, SlotId } from '../../persistence/saves.ts'
 import { RegionMini } from '../map/RegionMini.tsx'
+import { trainerImage } from '../assets.ts'
+import { TrainerPortrait } from '../components/TrainerPortrait.tsx'
 import { Sprite } from '../map/Sprite.tsx'
 
 interface Props {
@@ -84,7 +86,14 @@ function CardChoice<T extends string>(props: {
   )
 }
 
-/** Self-drawn trainer emblem (no official artwork): the trainer's initial on a role-coloured badge. */
+/** Trainer card art (SPEC-delta-playtest3 D6): both bundled pictures (male / female), else the emblem. */
+function TrainerArt({ names, villain }: { names: string[]; villain: boolean }) {
+  const pics = names.filter(n => trainerImage(n))
+  if (pics.length) return <span className="trainer-art">{pics.map(n => <TrainerPortrait key={n} name={n} size={72} />)}</span>
+  return <Emblem name={names[0]!} villain={villain} />
+}
+
+/** Self-drawn trainer emblem (no picture): the trainer's initial on a role-coloured badge. */
 function Emblem({ name, villain }: { name: string; villain: boolean }) {
   return (
     <svg className="emblem" viewBox="0 0 64 64" aria-hidden="true">
@@ -149,7 +158,7 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
           name={`${id}-trainer`}
           value={trainerId}
           onChange={v => { setTrainerId(v); setStarter(null) }}
-          options={trainers.map(t => ({ value: t.id, label: t.names ? `${t.names.male} | ${t.names.female}` : t.name, hint: `${t.ability.name}: ${t.ability.description}`, art: <Emblem name={t.names?.male ?? t.name} villain={t.role === 'villain'} /> }))}
+          options={trainers.map(t => ({ value: t.id, label: t.names ? `${t.names.male} | ${t.names.female}` : t.name, hint: `${t.ability.name}: ${t.ability.description}`, art: <TrainerArt names={t.names ? [t.names.male, t.names.female] : [t.name]} villain={t.role === 'villain'} /> }))}
         />
       )}
       {trainer?.names && (

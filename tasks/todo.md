@@ -484,3 +484,6 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ### 9B 전투 재미 검증
 - [x] X1 진형·작전 A/B 벤치(`--formation-bench`, 공통 난수): 추천 진형 = 무작위와 차이 없음, 전원 후방 +17.7pt·역할 반전 +12pt, 체력 보존 −25pt. 리포트 `docs/reports/2026-12-04-x1-formation-bench.md`
 - [x] X2 전투 결과 해설: 결과 화면 "결정적 요인" 3줄(`battleFactors`: 최다 피해·격파, 피해 흡수, 상성 우위 비율, 상대 에이스, 레벨 차, 후퇴, 시간 종료 중 영향 큰 순)
+### 9C UI·이미지
+- [x] D6 이미지 동봉 `public/assets/`: 트레이너 45개(Showdown, 디렉터리 목록으로 파일명 검증, 7개는 `-gen3` 판으로 교체, 휘웅=brendan·심향=ethan 매핑 정정, 주인공 남녀 추가), 공식 타입 아이콘 18개(PokeAPI sprites, 소드·실드). 지역 지도는 Bulbagarden이 자동 다운로드에 403 → 동봉 안 함(SVG 유지, head에 보고)
+- [x] 첫 페이지 트레이너 카드에 남녀 그림, 타입 마크를 공식 아이콘으로(실패 시 칩)

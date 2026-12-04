@@ -1,229 +1,327 @@
 {
- "status": "approved by head 2026-12-03: hotlinks (no files in the repo). Unverified from the dev container (hosts blocked there) — check in a browser; a failed load falls back to the emblem / SVG map.",
+ "status": "bundled (SPEC-delta-playtest3 D6, 2026-12-04): files in public/assets/, downloaded from the hosts below and checked (PNG, size). Region maps: archives.bulbagarden.net answers 403 to automated clients, so none are bundled (the self-drawn SVG map stays).",
  "notice": "비공식·비영리 팬게임. 이미지 저작권은 원 권리자(닌텐도·게임프리크·포켓몬컴퍼니)에게 있다. 불러오지 못하면 자체 엠블럼과 SVG 지도로 대체한다.",
  "trainers": {
   "웅": {
    "slug": "brock",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/brock.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/brock.png",
+   "file": "assets/trainers/brock.png"
   },
   "이슬": {
    "slug": "misty",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/misty.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/misty.png",
+   "file": "assets/trainers/misty.png"
   },
   "마티스": {
    "slug": "ltsurge",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/ltsurge.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/ltsurge.png",
+   "file": "assets/trainers/ltsurge.png"
   },
   "민화": {
    "slug": "erika",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/erika.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/erika.png",
+   "file": "assets/trainers/erika.png"
   },
   "독수": {
    "slug": "koga",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/koga.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/koga.png",
+   "file": "assets/trainers/koga.png"
   },
   "초련": {
    "slug": "sabrina",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/sabrina.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/sabrina.png",
+   "file": "assets/trainers/sabrina.png"
   },
   "강연": {
    "slug": "blaine",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/blaine.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/blaine.png",
+   "file": "assets/trainers/blaine.png"
   },
   "비주기": {
    "slug": "giovanni",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/giovanni.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/giovanni.png",
+   "file": "assets/trainers/giovanni.png"
   },
   "칸나": {
-   "slug": "lorelei",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/lorelei.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "lorelei-gen3",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/lorelei-gen3.png",
+   "file": "assets/trainers/lorelei-gen3.png"
   },
   "시바": {
    "slug": "bruno",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/bruno.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/bruno.png",
+   "file": "assets/trainers/bruno.png"
   },
   "국화": {
-   "slug": "agatha",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/agatha.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "agatha-gen3",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/agatha-gen3.png",
+   "file": "assets/trainers/agatha-gen3.png"
   },
   "목호": {
    "slug": "lance",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/lance.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/lance.png",
+   "file": "assets/trainers/lance.png"
   },
   "그린": {
    "slug": "blue",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/blue.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/blue.png",
+   "file": "assets/trainers/blue.png"
   },
   "레드": {
    "slug": "red",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/red.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/red.png",
+   "file": "assets/trainers/red.png"
   },
   "비상": {
    "slug": "falkner",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/falkner.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/falkner.png",
+   "file": "assets/trainers/falkner.png"
   },
   "호일": {
    "slug": "bugsy",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/bugsy.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/bugsy.png",
+   "file": "assets/trainers/bugsy.png"
   },
   "꼭두": {
    "slug": "whitney",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/whitney.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/whitney.png",
+   "file": "assets/trainers/whitney.png"
   },
   "유빈": {
    "slug": "morty",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/morty.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/morty.png",
+   "file": "assets/trainers/morty.png"
   },
   "사도": {
    "slug": "chuck",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/chuck.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/chuck.png",
+   "file": "assets/trainers/chuck.png"
   },
   "규리": {
    "slug": "jasmine",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/jasmine.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/jasmine.png",
+   "file": "assets/trainers/jasmine.png"
   },
   "류옹": {
    "slug": "pryce",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/pryce.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/pryce.png",
+   "file": "assets/trainers/pryce.png"
   },
   "이향": {
    "slug": "clair",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/clair.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/clair.png",
+   "file": "assets/trainers/clair.png"
   },
   "일목": {
    "slug": "will",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/will.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/will.png",
+   "file": "assets/trainers/will.png"
   },
   "카렌": {
    "slug": "karen",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/karen.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/karen.png",
+   "file": "assets/trainers/karen.png"
   },
   "심향": {
-   "slug": "lyra",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/lyra.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "ethan",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/ethan.png",
+   "file": "assets/trainers/ethan.png"
   },
   "원규": {
    "slug": "roxanne",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/roxanne.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/roxanne.png",
+   "file": "assets/trainers/roxanne.png"
   },
   "철구": {
    "slug": "brawly",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/brawly.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/brawly.png",
+   "file": "assets/trainers/brawly.png"
   },
   "암페어": {
    "slug": "wattson",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/wattson.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/wattson.png",
+   "file": "assets/trainers/wattson.png"
   },
   "민지": {
    "slug": "flannery",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/flannery.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/flannery.png",
+   "file": "assets/trainers/flannery.png"
   },
   "종길": {
    "slug": "norman",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/norman.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/norman.png",
+   "file": "assets/trainers/norman.png"
   },
   "은송": {
    "slug": "winona",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/winona.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/winona.png",
+   "file": "assets/trainers/winona.png"
   },
   "풍·란": {
-   "slug": "tateandliza",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/tateandliza.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "tateandliza-gen3",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/tateandliza-gen3.png",
+   "file": "assets/trainers/tateandliza-gen3.png"
   },
   "아단": {
    "slug": "juan",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/juan.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/juan.png",
+   "file": "assets/trainers/juan.png"
   },
   "혁진": {
    "slug": "sidney",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/sidney.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/sidney.png",
+   "file": "assets/trainers/sidney.png"
   },
   "회연": {
-   "slug": "phoebe",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/phoebe.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "phoebe-gen3",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/phoebe-gen3.png",
+   "file": "assets/trainers/phoebe-gen3.png"
   },
   "미혜": {
    "slug": "glacia",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/glacia.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/glacia.png",
+   "file": "assets/trainers/glacia.png"
   },
   "권수": {
-   "slug": "drake",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/drake.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "drake-gen3",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/drake-gen3.png",
+   "file": "assets/trainers/drake-gen3.png"
   },
   "성호": {
    "slug": "steven",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/steven.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/steven.png",
+   "file": "assets/trainers/steven.png"
   },
   "휘웅": {
-   "slug": "wallace",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/wallace.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "brendan",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/brendan.png",
+   "file": "assets/trainers/brendan.png"
   },
   "마적": {
-   "slug": "maxie",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/maxie.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "maxie-gen3",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/maxie-gen3.png",
+   "file": "assets/trainers/maxie-gen3.png"
   },
   "아강": {
-   "slug": "archie",
-   "url": "https://play.pokemonshowdown.com/sprites/trainers/archie.png",
-   "source": "https://play.pokemonshowdown.com/sprites/trainers/"
+   "slug": "archie-gen3",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/archie-gen3.png",
+   "file": "assets/trainers/archie-gen3.png"
+  },
+  "리프": {
+   "slug": "leaf-gen3",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/leaf-gen3.png",
+   "file": "assets/trainers/leaf-gen3.png"
+  },
+  "봄이": {
+   "slug": "may",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/may.png",
+   "file": "assets/trainers/may.png"
+  },
+  "금선": {
+   "slug": "lyra",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/lyra.png",
+   "file": "assets/trainers/lyra.png"
+  },
+  "실버": {
+   "slug": "silver",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/silver.png",
+   "file": "assets/trainers/silver.png"
   }
  },
  "regionMaps": {
   "kanto": {
-   "url": "https://archives.bulbagarden.net/wiki/Special:FilePath/Kanto_HGSS_map.png",
-   "source": "https://archives.bulbagarden.net/wiki/File:Kanto_HGSS_map.png"
+   "file": null,
+   "source": "https://archives.bulbagarden.net/wiki/File:HGSS_Kanto.png",
+   "note": "403 to automated download; not bundled"
   },
   "johto": {
-   "url": "https://archives.bulbagarden.net/wiki/Special:FilePath/Johto_HGSS_map.png",
-   "source": "https://archives.bulbagarden.net/wiki/File:Johto_HGSS_map.png"
+   "file": null,
+   "source": "https://archives.bulbagarden.net/wiki/File:JohtoMap.png",
+   "note": "403 to automated download; not bundled"
   },
   "hoenn": {
-   "url": "https://archives.bulbagarden.net/wiki/Special:FilePath/Hoenn_ORAS_map.png",
-   "source": "https://archives.bulbagarden.net/wiki/File:Hoenn_ORAS_map.png"
+   "file": null,
+   "source": "https://archives.bulbagarden.net/wiki/File:Hoenn_ORAS.png",
+   "note": "403 to automated download; not bundled"
   }
  },
  "hosts": {
-  "trainers": "play.pokemonshowdown.com (Pokémon Showdown trainer sprites)",
-  "regionMaps": "archives.bulbagarden.net (Bulbagarden Archives, via Special:FilePath)"
+  "trainers": "play.pokemonshowdown.com/sprites/trainers/ (Pokémon Showdown)",
+  "types": "github.com/PokeAPI/sprites sprites/types/generation-viii/sword-shield",
+  "regionMaps": "archives.bulbagarden.net — 403 to automated clients, not bundled"
+ },
+ "types": {
+  "normal": {
+   "file": "assets/types/normal.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/1.png"
+  },
+  "fighting": {
+   "file": "assets/types/fighting.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/2.png"
+  },
+  "flying": {
+   "file": "assets/types/flying.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/3.png"
+  },
+  "poison": {
+   "file": "assets/types/poison.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/4.png"
+  },
+  "ground": {
+   "file": "assets/types/ground.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/5.png"
+  },
+  "rock": {
+   "file": "assets/types/rock.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/6.png"
+  },
+  "bug": {
+   "file": "assets/types/bug.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/7.png"
+  },
+  "ghost": {
+   "file": "assets/types/ghost.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/8.png"
+  },
+  "steel": {
+   "file": "assets/types/steel.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/9.png"
+  },
+  "fire": {
+   "file": "assets/types/fire.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/10.png"
+  },
+  "water": {
+   "file": "assets/types/water.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/11.png"
+  },
+  "grass": {
+   "file": "assets/types/grass.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/12.png"
+  },
+  "electric": {
+   "file": "assets/types/electric.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/13.png"
+  },
+  "psychic": {
+   "file": "assets/types/psychic.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/14.png"
+  },
+  "ice": {
+   "file": "assets/types/ice.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/15.png"
+  },
+  "dragon": {
+   "file": "assets/types/dragon.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/16.png"
+  },
+  "dark": {
+   "file": "assets/types/dark.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/17.png"
+  },
+  "fairy": {
+   "file": "assets/types/fairy.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/18.png"
+  }
  }
 }
