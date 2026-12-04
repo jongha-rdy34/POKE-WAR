@@ -248,7 +248,8 @@
  "hosts": {
   "trainers": "play.pokemonshowdown.com/sprites/trainers/ (Pokémon Showdown)",
   "types": "github.com/PokeAPI/sprites sprites/types/generation-viii/sword-shield",
-  "regionMaps": "archives.bulbagarden.net — uploaded by the user (the host refuses automated downloads)"
+  "regionMaps": "archives.bulbagarden.net — uploaded by the user (the host refuses automated downloads)",
+  "legends": "play.pokemonshowdown.com/sprites/ani/ (Pokémon Showdown animated sprites; title region cards, playtest-5 T2)"
  },
  "types": {
   "normal": {
@@ -322,6 +323,38 @@
   "fairy": {
    "file": "assets/types/fairy.png",
    "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/18.png"
+  }
+ },
+ "legends": {
+  "mewtwo": {
+   "region": "kanto",
+   "file": "assets/legends/mewtwo.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/mewtwo.gif"
+  },
+  "ho-oh": {
+   "region": "johto",
+   "file": "assets/legends/hooh.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/hooh.gif"
+  },
+  "lugia": {
+   "region": "johto",
+   "file": "assets/legends/lugia.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/lugia.gif"
+  },
+  "groudon": {
+   "region": "hoenn",
+   "file": "assets/legends/groudon.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/groudon.gif"
+  },
+  "kyogre": {
+   "region": "hoenn",
+   "file": "assets/legends/kyogre.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/kyogre.gif"
+  },
+  "rayquaza": {
+   "region": "hoenn",
+   "file": "assets/legends/rayquaza.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/rayquaza.gif"
   }
  }
 }

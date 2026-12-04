@@ -13,8 +13,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'off',
-    // The first-run tutorial (playtest-4 U4) is marked as seen; e2e/tutorial.spec.ts starts clean.
-    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'poke-war:tutorial-seen', value: '1' }] }] },
+    // The first-run tutorial (playtest-4 U4) is marked as seen and the title (playtest-5 T1) is off;
+    // e2e/tutorial.spec.ts and e2e/title.spec.ts start clean.
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'poke-war:tutorial-seen', value: '1' }, { name: 'poke-war:title', value: 'off' }] }] },
     ...devices['Desktop Chrome'],
     launchOptions: {
       ...(existsSync(PREINSTALLED) ? { executablePath: PREINSTALLED } : {}),

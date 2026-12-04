@@ -8,7 +8,7 @@ const THEMES: { value: ThemeChoice; label: string }[] = [
   { value: 'dark', label: '다크' },
 ]
 
-export function SettingsMenu({ theme, onTheme, onTutorial }: { theme: ThemeChoice; onTheme: (t: ThemeChoice) => void; onTutorial?: () => void }) {
+export function SettingsMenu({ theme, onTheme, onTutorial, title, onTitle }: { theme: ThemeChoice; onTheme: (t: ThemeChoice) => void; onTutorial?: () => void; title?: boolean; onTitle?: (on: boolean) => void }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -30,6 +30,7 @@ export function SettingsMenu({ theme, onTheme, onTutorial }: { theme: ThemeChoic
               <label key={t.value}><input type="radio" name="theme" checked={theme === t.value} onChange={() => onTheme(t.value)} /> {t.label}</label>
             ))}
           </fieldset>
+          {onTitle && <label className="settings-check"><input type="checkbox" checked={!!title} onChange={e => onTitle(e.target.checked)} /> 시작할 때 타이틀 화면</label>}
           {onTutorial && <button type="button" onClick={() => { setOpen(false); onTutorial() }}>처음 설명 다시 보기</button>}
         </div>
       )}

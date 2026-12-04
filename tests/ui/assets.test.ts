@@ -28,8 +28,8 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
   it('the player trainers (both genders) have pictures; no bundled file is left unused', () => {
     const t = sources.trainers as Record<string, { file: string }>
     for (const tr of pack.trainers) for (const n of tr.names ? [tr.names.male, tr.names.female] : [tr.name]) expect(t[n], n).toBeDefined()
-    const used = new Set([...Object.values(t).map(v => v.file), ...Object.values(sources.types).map(v => v.file), ...(Object.values(sources.regionMaps) as { file: string }[]).map(v => v.file)])
-    for (const dir of ['trainers', 'types', 'maps']) for (const f of readdirSync(`public/assets/${dir}`)) expect(used.has(`assets/${dir}/${f}`), f).toBe(true)
+    const used = new Set([...Object.values(t).map(v => v.file), ...Object.values(sources.types).map(v => v.file), ...(Object.values(sources.regionMaps) as { file: string }[]).map(v => v.file), ...Object.values(sources.legends).map(v => v.file)])
+    for (const dir of ['trainers', 'types', 'maps', 'legends']) for (const f of readdirSync(`public/assets/${dir}`)) expect(used.has(`assets/${dir}/${f}`), f).toBe(true)
   })
 
   it('all 18 type icons are bundled PNGs', () => {
@@ -42,6 +42,19 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
     for (const v of Object.values(sources.regionMaps) as { file: string; source: string }[]) {
       expect(png(v.file), v.file).toBe(true)
       expect(v.source).toMatch(/^https:\/\/archives\.bulbagarden\.net\/wiki\/File:/)
+    }
+  })
+
+  it('each region card has its animated super legends as bundled GIFs (playtest-5 T2)', () => {
+    const legends = sources.legends as Record<string, { region: string; file: string; source: string }>
+    const byRegion = (r: string) => Object.entries(legends).filter(([, v]) => v.region === r).map(([k]) => k).sort()
+    expect(byRegion('kanto')).toEqual(['mewtwo'])
+    expect(byRegion('johto')).toEqual(['ho-oh', 'lugia'])
+    expect(byRegion('hoenn')).toEqual(['groudon', 'kyogre', 'rayquaza'])
+    for (const [sp, v] of Object.entries(legends)) {
+      expect(pack.species[sp], sp).toBeDefined()
+      expect(readFileSync(`public/${v.file}`).subarray(0, 6).toString('latin1'), v.file).toBe('GIF89a')
+      expect(v.source).toMatch(/^https:\/\/play\.pokemonshowdown\.com\/sprites\/ani\/[a-z]+\.gif$/)
     }
   })
 })

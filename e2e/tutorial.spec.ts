@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test.use({ storageState: { cookies: [], origins: [] } })
+test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'poke-war:title', value: 'off' }] }] } })
 
 test('first game shows the walkthrough once; settings bring it back and switch the theme (playtest-4 U1, U4)', async ({ page }) => {
   await page.goto('/')

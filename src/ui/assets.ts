@@ -10,6 +10,7 @@ type Entry = { file?: string | null }
 const trainers = sources.trainers as Record<string, Entry>
 const maps = sources.regionMaps as Record<string, Entry>
 const types = sources.types as Record<string, Entry>
+const legends = sources.legends as Record<string, Entry & { region: string }>
 const url = (e: Entry | undefined) => (e?.file ? `${import.meta.env.BASE_URL}${e.file}` : null)
 
 /** Image URL for a trainer, leader, elite four member or champion by display name, or null. */
@@ -18,3 +19,6 @@ export const trainerImage = (name: string): string | null => url(trainers[name])
 export const regionMapImage = (region: string): string | null => url(maps[region])
 /** Official type icon (PokeAPI sprites, Sword/Shield style), or null. */
 export const typeIcon = (type: PokemonType): string | null => url(types[type])
+/** Animated super-legend sprites of a region for the title region cards (playtest-5 T2). */
+export const regionLegends = (region: string): { species: string; url: string }[] =>
+  Object.entries(legends).filter(([, e]) => e.region === region && e.file).map(([species, e]) => ({ species, url: url(e)! }))

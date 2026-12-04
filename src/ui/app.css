@@ -243,7 +243,6 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .card-choice { border: none; padding: 0; margin: 0 0 16px; }
 .card-choice legend { font-weight: 700; margin-bottom: 6px; }
 .card-choice-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.regions-pick .card-choice-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .choice-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; }
 .choice-card input { position: absolute; top: 10px; left: 10px; }
 .choice-card:hover { border-color: #9aa3b2; }
@@ -377,3 +376,51 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .damage-ranks h4 { margin: 0; font-size: 0.85rem; }
 .damage-ranks ol { margin: 2px 0; padding-left: 20px; }
 .damage-ranks small { color: var(--muted); }
+
+/* playtest-5 T1: title screen */
+.title-screen { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border: 0; border-radius: 0; cursor: pointer; color: #fff; font: inherit;
+  background: radial-gradient(circle at 50% 40%, #3a4a7a 0%, #1a1f36 55%, #0b0d18 100%); overflow: hidden; }
+.title-screen:focus-visible { outline: 4px solid #f7d02c; outline-offset: -8px; }
+.title-ball { width: 96px; height: 96px; border-radius: 50%; border: 6px solid #111; background: linear-gradient(#e3350d 0 46%, #111 46% 54%, #fff 54%); position: relative; animation: title-spin 1.2s cubic-bezier(.3,1.6,.5,1) both; }
+.title-ball::after { content: ''; position: absolute; inset: 34%; border-radius: 50%; background: #fff; border: 6px solid #111; }
+.title-logo { font-size: clamp(2.6rem, 9vw, 6rem); font-weight: 900; letter-spacing: 0.06em; color: #ffcb05; -webkit-text-stroke: 3px #2a75bb; text-shadow: 0 6px 0 #1d3f73, 0 0 24px rgb(255 203 5 / 45%); }
+.title-logo span { display: inline-block; animation: title-drop 0.6s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(0.5s + var(--i) * 0.07s); }
+.title-sub { font-size: 1.1rem; opacity: 0; animation: title-fade 0.8s ease 1.4s forwards; }
+.title-press { font-size: 0.95rem; opacity: 0; animation: title-fade 0.8s ease 1.9s forwards, title-blink 1.6s ease-in-out 2.7s infinite; }
+@keyframes title-spin { from { transform: translateY(-60vh) rotate(-540deg); } to { transform: none; } }
+@keyframes title-drop { from { transform: translateY(-80px) scale(1.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes title-fade { to { opacity: 0.9; } }
+@keyframes title-blink { 50% { opacity: 0.35; } }
+
+/* playtest-5 T2: big region cards with the map and its super legends */
+.regions-pick .card-choice-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.regions-pick .choice-card { padding: 0 0 12px; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.regions-pick .choice-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgb(0 0 0 / 18%); }
+.regions-pick .choice-card input { z-index: 2; }
+.regions-pick .choice-label { font-size: 1.5rem; }
+.region-hero { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 100%; height: 260px; background: #20304a center / cover no-repeat; }
+.region-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(0 0 0 / 35%)); }
+.legend-sprite { position: relative; max-height: 150px; max-width: 46%; image-rendering: pixelated; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 45%)); animation: legend-float 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -1.1s); margin-bottom: 18px; }
+@keyframes legend-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+/* playtest-5 T3: trainer cards deal in */
+.trainers-pick .choice-card { animation: card-in 0.45s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i) * 0.08s); }
+.trainers-pick .choice-card small { font-size: 0.85rem; }
+@keyframes card-in { from { opacity: 0; transform: translateY(24px) rotate(-3deg) scale(0.92); } to { opacity: 1; transform: none; } }
+
+/* playtest-5 T4: chosen trainer on the left, starter and difficulty on the right */
+.setup { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 18px; align-items: start; }
+.picked-trainer { position: sticky; top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: slide-left 0.45s cubic-bezier(.2,1,.3,1) both; }
+.picked-trainer .card-choice { width: 100%; margin: 0; }
+.only-picked .card-choice-grid { grid-template-columns: 1fr; }
+.only-picked .choice-card:not(.picked) { display: none; }
+.only-picked .choice-card.picked { animation: none; padding: 16px; }
+.only-picked .trainer-art { transform: scale(1.6); margin: 26px 0 30px; }
+.setup-options { animation: card-in 0.45s ease 0.15s both; }
+@keyframes slide-left { from { transform: translateX(40vw); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 720px) { .setup { grid-template-columns: 1fr; } .picked-trainer { position: static; } }
+.settings-check { display: flex; gap: 6px; align-items: center; margin: 6px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .title-ball, .title-logo span, .title-sub, .title-press, .legend-sprite, .trainers-pick .choice-card, .picked-trainer, .setup-options { animation: none; opacity: 1; }
+}

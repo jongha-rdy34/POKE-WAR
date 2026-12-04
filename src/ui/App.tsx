@@ -15,6 +15,7 @@ import { useSettings } from './settings.ts'
 import { SettingsMenu } from './components/SettingsMenu.tsx'
 import { EventModal } from './modals/EventModal.tsx'
 import { Tutorial } from './modals/Tutorial.tsx'
+import { Title } from './screens/Title.tsx'
 
 const BattleView = lazy(() => import('../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
 const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then(m => ({ default: m.EffectGallery })))
@@ -25,6 +26,8 @@ export function App() {
   const saves = useSaves(content)
   const settings = useSettings()
   const [tutorial, setTutorial] = useState(false)
+  // playtest-5 T1: the title once per launch, before region selection.
+  const [titleOpen, setTitleOpen] = useState(() => settings.title)
   // A new screen starts at the top (the start button sits low on the new-game page).
   useEffect(() => { window.scrollTo(0, 0) }, [ui.screen])
   const game = ui.screen === 'new-game' ? null : ui.game
@@ -48,12 +51,13 @@ export function App() {
   const debug = params.get('debug')
   // Mock battles are a dev tool (review N13): only with ?dev=1.
   const dev = params.get('dev') === '1'
+  const showTitle = titleOpen && ui.screen === 'new-game' && !debug
 
   return (
-    <main className="app" inert={!!pending[0] || preview > 0 || showTutorial}>
+    <main className="app" inert={!!pending[0] || preview > 0 || showTutorial || showTitle}>
       <header className="app-head">
         <h1>POKE-WAR</h1>
-        <SettingsMenu theme={settings.theme} onTheme={settings.setTheme} {...(ui.screen === 'map' ? { onTutorial: () => setTutorial(true) } : {})} />
+        <SettingsMenu theme={settings.theme} onTheme={settings.setTheme} title={settings.title} onTitle={settings.setTitle} {...(ui.screen === 'map' ? { onTutorial: () => setTutorial(true) } : {})} />
       </header>
       <p className="disclaimer" role="note">{DISCLAIMER}</p>
       {saves.memoryOnly && <p className="save-warning" role="status">{MEMORY_ONLY}</p>}
@@ -106,6 +110,7 @@ export function App() {
         />
       )}
       {preview > 0 && <EventModal content={content} event={{ index: 2 - preview, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' }} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
+      {showTitle && <Title onDone={() => setTitleOpen(false)} />}
       {showTutorial && <Tutorial onClose={() => { setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
     </main>

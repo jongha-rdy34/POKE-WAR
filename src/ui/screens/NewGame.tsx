@@ -1,10 +1,9 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import type { NewGameOptions } from '../../core/create-game.ts'
 import type { Difficulty, GameLength, Gender } from '../../core/types.ts'
 import type { SaveSummary, SlotId } from '../../persistence/saves.ts'
-import { RegionMini } from '../map/RegionMini.tsx'
-import { trainerImage } from '../assets.ts'
+import { regionLegends, regionMapImage, trainerImage } from '../assets.ts'
 import { TrainerPortrait } from '../components/TrainerPortrait.tsx'
 import { Sprite } from '../map/Sprite.tsx'
 
@@ -43,6 +42,8 @@ function Continue({ content, saves, onContinue, onDelete, onImport }: Required<P
   )
 }
 
+const trainerLabel = (t: { name: string; names?: { male: string; female: string } | undefined }) => (t.names ? `${t.names.male} | ${t.names.female}` : t.name)
+
 /** Seed source at the UI boundary only; the core stays deterministic from here on. */
 function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]!
@@ -64,7 +65,7 @@ const LENGTHS: { value: GameLength; label: string }[] = [
 function CardChoice<T extends string>(props: {
   legend: string
   name: string
-  options: { value: T; label: string; hint?: string; art?: ReactNode }[]
+  options: { value: T; label: string; hint?: string; art?: ReactNode; style?: CSSProperties }[]
   value: T | null
   onChange: (v: T) => void
   className?: string
@@ -73,8 +74,8 @@ function CardChoice<T extends string>(props: {
     <fieldset className={`card-choice ${props.className ?? ''}`}>
       <legend>{props.legend}</legend>
       <div className="card-choice-grid">
-        {props.options.map(o => (
-          <label key={o.value} className={`choice-card${props.value === o.value ? ' picked' : ''}`}>
+        {props.options.map((o, i) => (
+          <label key={o.value} className={`choice-card${props.value === o.value ? ' picked' : ''}`} style={{ '--i': i, ...o.style } as CSSProperties}>
             <input type="radio" name={props.name} checked={props.value === o.value} onChange={() => props.onChange(o.value)} />
             {o.art}
             <span className="choice-label">{o.label}</span>
@@ -83,6 +84,16 @@ function CardChoice<T extends string>(props: {
         ))}
       </div>
     </fieldset>
+  )
+}
+
+/** playtest-5 T2: the region's map as the card background with its super legends moving on it. */
+function RegionHero({ region }: { region: string }) {
+  const map = regionMapImage(region)
+  return (
+    <span className="region-hero" style={map ? { backgroundImage: `url(${map})` } : undefined} aria-hidden="true">
+      {regionLegends(region).map((l, i) => <img key={l.species} className="legend-sprite" src={l.url} alt="" style={{ '--i': i } as CSSProperties} />)}
+    </span>
   )
 }
 
@@ -150,17 +161,26 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
         className="regions-pick"
         value={region}
         onChange={v => { setRegion(v); setTrainerId(null); setStarter(null) }}
-        options={content.regions.map(r => ({ value: r.id, label: r.name, hint: `${r.trait.name} — ${r.trait.description}`, art: <RegionMini content={content} region={r.id} /> }))}
+        options={content.regions.map(r => ({ value: r.id, label: r.name, hint: `${r.trait.name} — ${r.trait.description}`, art: <RegionHero region={r.id} /> }))}
       />
       {region && (
-        <CardChoice
-          legend="2. 트레이너"
-          name={`${id}-trainer`}
-          value={trainerId}
-          onChange={v => { setTrainerId(v); setStarter(null) }}
-          options={trainers.map(t => ({ value: t.id, label: t.names ? `${t.names.male} | ${t.names.female}` : t.name, hint: `${t.ability.name}: ${t.ability.description}`, art: <TrainerArt names={t.names ? [t.names.male, t.names.female] : [t.name]} villain={t.role === 'villain'} /> }))}
-        />
-      )}
+        // playtest-5 T3: the region's trainers deal in as cards, each with its ability.
+        // T4: once one is chosen, only its card stays, on the left; starter and difficulty go on the right.
+        <div className={trainer ? 'setup' : undefined}>
+          <div className={trainer ? 'picked-trainer' : undefined}>
+            <CardChoice
+              key={region}
+              legend="2. 트레이너"
+              name={`${id}-trainer`}
+              className={`trainers-pick${trainer ? ' only-picked' : ''}`}
+              value={trainerId}
+              onChange={v => { setTrainerId(v); setStarter(null) }}
+              options={trainers.map(t => ({ value: t.id, label: trainerLabel(t), hint: `${t.ability.name}: ${t.ability.description}`, art: <TrainerArt names={t.names ? [t.names.male, t.names.female] : [t.name]} villain={t.role === 'villain'} /> }))}
+            />
+            {trainer && <button type="button" className="small" onClick={() => { setTrainerId(null); setStarter(null) }}>트레이너 다시 고르기</button>}
+          </div>
+          {trainer && (
+          <div className="setup-options">
       {trainer?.names && (
         <Choice
           legend="3. 주인공 (스프라이트만 다름)"
@@ -198,6 +218,10 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
             게임 시작
           </button>
         </>
+      )}
+          </div>
+          )}
+        </div>
       )}
     </section>
   )
