@@ -1,7 +1,7 @@
 import type { ContentPack } from '../../content/load.ts'
 import type { GameState } from '../../core/types.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
-import { battleFactors } from '../battle-factors.ts'
+import { battleFactors, damageRanks } from '../battle-factors.ts'
 import type { LastBattle } from '../store.ts'
 
 interface Props {
@@ -42,6 +42,15 @@ export function BattleResult({ content, game, battle, onBack }: Props) {
         <section className="battle-factors" aria-label="결정적 요인">
           <h3>결정적 요인</h3>
           <ol>{battleFactors(last, 'attacker', content).map((t, i) => <li key={i}>{t}</li>)}</ol>
+          {(() => {
+            const r = damageRanks(last, 'attacker', content)
+            return (
+              <div className="damage-ranks">
+                <section aria-label="가한 피해 순위"><h4>가한 피해</h4><ol>{r.dealt.map((x, i) => <li key={i}>{x.name} <small>{x.hp} HP</small></li>)}</ol></section>
+                <section aria-label="받은 피해 순위"><h4>받은 피해</h4><ol>{r.taken.map((x, i) => <li key={i}>{x.name} <small>{x.hp} HP</small></li>)}</ol></section>
+              </div>
+            )
+          })()}
         </section>
       )}
       <table className="buildings" data-testid="battle-result">

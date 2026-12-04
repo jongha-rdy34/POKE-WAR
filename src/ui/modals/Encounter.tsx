@@ -10,7 +10,7 @@ import { captureChance } from '../../systems/roster/capture.ts'
 import { commandBlocker } from '../../systems/index.ts'
 import { Gender } from '../components/Gender.tsx'
 import { Reason } from '../components/Reason.tsx'
-import { TypeMark } from '../components/TypeMark.tsx'
+import { TypeMarks } from '../components/TypeMark.tsx'
 import { speciesInfo } from '../labels.ts'
 import { Sprite } from '../map/Sprite.tsx'
 
@@ -54,7 +54,7 @@ export function Encounters({ content, game, faction, onCommand }: Props) {
                       <li key={e.id} className={`card enc-card${e.guaranteed ? ' guaranteed' : ''}`}>
                         <div className="enc-art">
                           <Sprite species={e.species} content={content} size={52} />
-                          <span className="enc-types">{sp.types.map(t => <TypeMark key={t} type={t} />)}</span>
+                          <TypeMarks types={sp.types} size={20} />
                         </div>
                         <div className="enc-body">
                           <p><span className="mon-name">{sp.name.ko}</span><Gender gender={e.gender} /> <b>Lv{e.level}</b> <small>{pct}%{e.guaranteed ? ' 확정' : ''}</small></p>

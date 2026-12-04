@@ -322,7 +322,6 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .pick.on { border: 2px solid #c0392b; background: var(--hot-bg); }
 .pick-name { font-size: 0.8rem; font-weight: 600; }
 .pick-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
-.pick-types .type-icon { height: 12px; width: auto; }
 .hp-bar { display: block; width: 80%; height: 4px; background: var(--soft-line); border-radius: 2px; overflow: hidden; }
 .hp-bar i { display: block; height: 100%; background: #3fa34d; }
 .formation-wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-top: 6px; }
@@ -332,7 +331,9 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .battle-factors { background: var(--soft); border-radius: 8px; padding: 6px 12px; margin: 6px 0 10px; }
 .battle-factors h3 { margin: 2px 0; font-size: 0.95rem; }
 .battle-factors ol { margin: 2px 0; padding-left: 20px; }
-.type-icon { vertical-align: middle; border-radius: 3px; }
+.type-icon { display: inline-block; overflow: hidden; vertical-align: middle; border-radius: 4px; flex: none; }
+.type-icon img { display: block; max-width: none; }
+.type-marks { display: inline-flex; flex-direction: column; gap: 2px; vertical-align: middle; }
 .trainer-art { display: inline-flex; gap: 4px; }
 .mon-card.selectable { cursor: pointer; }
 .mon-card.selectable:hover { border-color: var(--line); }
@@ -366,3 +367,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .tutorial .tutorial-icon { font-size: 2.6rem; }
 .tutorial #tutorial-text { text-align: left; line-height: 1.55; }
 .tutorial-actions { display: flex; gap: 8px; justify-content: center; }
+.damage-ranks { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 6px; }
+.damage-ranks h4 { margin: 0; font-size: 0.85rem; }
+.damage-ranks ol { margin: 2px 0; padding-left: 20px; }
+.damage-ranks small { color: var(--muted); }

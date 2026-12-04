@@ -75,3 +75,12 @@ export function battleFactors(log: BattleLog, me: Side, content: ContentPack): s
   if (log.result.reason === 'time-limit') out.push({ score: 0.3, text: '시간 종료: 남은 체력 비율로 판정' })
   return out.sort((a, b) => b.score - a.score).slice(0, 3).map(f => f.text)
 }
+
+/** playtest-4 U5: our top three for real damage dealt and taken (species, HP). */
+export function damageRanks(log: BattleLog, me: Side, content: ContentPack): { dealt: { name: string; hp: number }[]; taken: { name: string; hp: number }[] } {
+  const { dealt, taken } = realDamage(log)
+  const top = (m: Map<number, number>) => [...m.entries()].filter(([u, v]) => log.units[u]!.side === me && v > 0)
+    .sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3)
+    .map(([u, hp]) => ({ name: content.species[log.units[u]!.species]?.name.ko ?? log.units[u]!.species, hp }))
+  return { dealt: top(dealt), taken: top(taken) }
+}

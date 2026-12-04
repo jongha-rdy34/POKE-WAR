@@ -31,3 +31,18 @@ describe('reasonKo', () => {
     expect(reasonKo('something unexpected')).not.toMatch(/[a-z]/i)
   })
 })
+
+describe('playtest-4 U3: evolution conditions as this game runs them', async () => {
+  const { readContentDir } = await import('../../scripts/lib/read-content.ts')
+  const { parseContentPack } = await import('../../src/content/load.ts')
+  const { evolutionText } = await import('../../src/ui/labels.ts')
+  const pack = parseContentPack(readContentDir('content'))
+  const link = (from: string, to: string) => pack.species[from]!.evolution.to.find(l => l.species === to)!
+  it('level, stone and trade costs, friendship months + level, day / night months', () => {
+    expect(evolutionText(link('charmander', 'charmeleon'), pack)).toBe('Lv16 → 리자드')
+    expect(evolutionText(link('vulpix', 'ninetales'), pack)).toBe(`불꽃의돌 자리에 진화의 돌 1개 또는 ${pack.balance.evolution.stoneAlternativePokedollar}₽ → 나인테일`)
+    expect(evolutionText(link('kadabra', 'alakazam'), pack)).toBe(`교류 시설 + ${pack.balance.evolution.tradePokedollar}₽ → 후딘`)
+    expect(evolutionText(link('eevee', 'espeon'), pack)).toBe(`보유 ${pack.balance.evolution.friendshipBaseMonths}개월 + Lv${pack.balance.evolution.friendshipMinLevel} · 홀수 달 → 에브이`)
+    expect(evolutionText(link('eevee', 'umbreon'), pack, 3)).toMatch(/^보유 3개월 \+ Lv15 · 짝수 달 → /)
+  })
+})

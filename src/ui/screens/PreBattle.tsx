@@ -13,7 +13,7 @@ import { counterRoles, planFormation } from '../../systems/battle/formation.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
 import { Reason } from '../components/Reason.tsx'
 import { TrainerPortrait } from '../components/TrainerPortrait.tsx'
-import { TypeMark } from '../components/TypeMark.tsx'
+import { TypeMarks } from '../components/TypeMark.tsx'
 import type { Opponent } from '../battle-texts.ts'
 import { Sprite } from '../map/Sprite.tsx'
 import { reasonKo } from '../reasons.ts'
@@ -169,7 +169,7 @@ export function PreBattle({ content, game, kind, title, description, error, cand
                   <span className="pick-name">{sp.name.ko}</span>
                   <small>Lv{p.level}</small>
                   <span className="hp-bar" aria-hidden="true"><i style={{ width: `${Math.round((p.hp / hp) * 100)}%` }} /></span>
-                  <span className="pick-types">{sp.types.map(t => <TypeMark key={t} type={t} short />)}</span>
+                  <TypeMarks types={sp.types} size={16} />
                 </button>
               </li>
             )

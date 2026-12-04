@@ -213,7 +213,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
         {sorted.map(p => {
           const sp = content.species[p.species]!
           const place = placeOf(faction, p.id)
-          const info = speciesInfo(sp, content, faction.league.champion)
+          const info = speciesInfo(sp, content, faction.league.champion, faction.buildings['research-lab'] ?? 0)
           const candy = (faction.resources[content.balance.roster.rareCandyResource] ?? 0) > 0
           return (
             <li key={p.id} className={`mon-card${place === 'training' ? ' training' : ''}${selecting ? ' selectable' : ''}${checked.includes(p.id) ? ' checked' : ''}`} {...(selecting ? {} : dragProps(p.id))}
@@ -239,7 +239,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
                 <ul className="mon-moves">
                   {movesForSpecies(sp, content, faction.league.champion).map(id => {
                     const m = content.moves[id]
-                    return m ? <li key={id}><TypeMark type={m.type} short /> {m.name.ko} <small>{m.power ?? '-'}</small></li> : null
+                    return m ? <li key={id}><TypeMark type={m.type} size={16} /> {m.name.ko} <small>{m.power ?? '-'}</small></li> : null
                   })}
                 </ul>
                 <div className="mon-evo"><small>{info.evolution}</small>
