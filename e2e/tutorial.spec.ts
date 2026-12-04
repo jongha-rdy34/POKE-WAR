@@ -13,6 +13,16 @@ test('first game shows the walkthrough once; settings bring it back and switch t
   await expect(dialog.getByRole('button', { name: '다음' })).toBeFocused()
   await dialog.getByRole('button', { name: '다음' }).click()
   await expect(dialog.getByRole('heading', { name: '자원' })).toBeVisible()
+  // playtest-5 I1: the resource bar is spotlit and the page does not scroll meanwhile.
+  await expect.poll(async () => {
+    const spot = (await page.locator('.spotlight').boundingBox())!
+    const bar = (await page.locator('.resource-bar').boundingBox())!
+    return Math.abs(spot.y + 6 - bar.y) < 2 && Math.abs(spot.height - 12 - bar.height) < 2
+  }).toBe(true)
+  await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
+  for (let i = 0; i < 2; i++) await dialog.getByRole('button', { name: '다음' }).click()
+  await expect(dialog.getByRole('heading', { name: '훈련' })).toBeVisible()
+  await expect(dialog).toContainText('상위 6마리 포켓몬의 평균 레벨까지')
   await dialog.getByRole('button', { name: '건너뛰기' }).click()
   await expect(dialog).toHaveCount(0)
   // Seen: not again after a reload (continue the autosave).

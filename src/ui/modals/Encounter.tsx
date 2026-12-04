@@ -54,7 +54,7 @@ export function Encounters({ content, game, faction, onCommand }: Props) {
                       <li key={e.id} className={`card enc-card${e.guaranteed ? ' guaranteed' : ''}`}>
                         <div className="enc-art">
                           <Sprite species={e.species} content={content} size={52} />
-                          <TypeMarks types={sp.types} size={20} />
+                          <TypeMarks types={sp.types} size={20} row />
                         </div>
                         <div className="enc-body">
                           <p><span className="mon-name">{sp.name.ko}</span><Gender gender={e.gender} /> <b>Lv{e.level}</b> <small>{pct}%{e.guaranteed ? ' 확정' : ''}</small></p>

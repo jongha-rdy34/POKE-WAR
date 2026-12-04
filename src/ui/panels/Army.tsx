@@ -180,7 +180,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
         <section className={`army-zone training${over === 'training' ? ' over' : ''}`} aria-label="훈련 슬롯" {...dropProps('training')}>
           <header>
             <strong>🏋️ 훈련</strong>
-            <small>{slots ? `${faction.training.length}/${slots}칸 · 매달 다음 레벨의 ${Math.round((content.balance.buildings['training-ground']?.effect[(faction.buildings['training-ground'] ?? 1) - 1] ?? 0) * 100)}% · 그동안 전투 불가` : '훈련장을 지으면 열립니다'}</small>
+            <small>{slots ? `${faction.training.length}/${slots}칸 · 상위 ${content.balance.roster.training.teamSize}마리 포켓몬의 평균 레벨까지 따라붙습니다 · 그 위로는 매달 다음 레벨의 ${Math.round((content.balance.buildings['training-ground']?.effect[(faction.buildings['training-ground'] ?? 1) - 1] ?? 0) * 100)}% · 그동안 전투 불가` : '훈련장을 지으면 열립니다'}</small>
           </header>
           <ul className="army-chips">{faction.training.map(chip)}</ul>
         </section>

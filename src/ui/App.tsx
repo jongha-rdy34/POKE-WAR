@@ -111,7 +111,7 @@ export function App() {
       )}
       {preview > 0 && <EventModal content={content} event={{ index: 2 - preview, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' }} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
       {showTitle && <Title onDone={() => setTitleOpen(false)} />}
-      {showTutorial && <Tutorial onClose={() => { setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
+      {showTutorial && <Tutorial content={content} onClose={() => { setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
     </main>
   )

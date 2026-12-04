@@ -339,6 +339,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .type-icon { display: inline-block; overflow: hidden; vertical-align: middle; border-radius: 4px; flex: none; }
 .type-icon img { display: block; max-width: none; }
 .type-marks { display: inline-flex; flex-direction: column; gap: 2px; vertical-align: middle; }
+.type-marks.row { flex-direction: row; justify-content: center; }
 .trainer-art { display: inline-flex; gap: 4px; }
 .mon-card.selectable { cursor: pointer; }
 .mon-card.selectable:hover { border-color: var(--line); }
@@ -424,3 +425,9 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 @media (prefers-reduced-motion: reduce) {
   .title-ball, .title-logo span, .title-sub, .title-press, .legend-sprite, .trainers-pick .choice-card, .picked-trainer, .setup-options { animation: none; opacity: 1; }
 }
+
+/* playtest-5 I1: tutorial spotlight */
+.modal-backdrop.spotlit { background: transparent; display: block; }
+.spotlight { position: fixed; box-sizing: border-box; border: 3px solid #f7d02c; border-radius: 12px; box-shadow: 0 0 0 9999px rgb(10 12 20 / 62%), 0 0 18px rgb(247 208 44 / 60%); pointer-events: none; transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
+.spotlit .tutorial { max-width: 420px; transition: left .3s ease, top .3s ease; }
+@media (prefers-reduced-motion: reduce) { .spotlight, .spotlit .tutorial { transition: none; } }

@@ -21,7 +21,7 @@ export function TypeMark({ type, size = 18 }: { type: PokemonType; size?: number
   return <span className={`type-chip type-${type}`} title={TYPE_KO[type]}>{TYPE_KO[type].slice(0, 1)}</span>
 }
 
-/** A species' types: one icon per row (two types → two rows, U2). */
-export function TypeMarks({ types, size = 18 }: { types: readonly PokemonType[]; size?: number }) {
-  return <span className="type-marks">{types.map(t => <TypeMark key={t} type={t} size={size} />)}</span>
+/** A species' types: one icon per row (two types → two rows, U2), or side by side with `row` (encounters, playtest-5 I3). */
+export function TypeMarks({ types, size = 18, row = false }: { types: readonly PokemonType[]; size?: number; row?: boolean }) {
+  return <span className={`type-marks${row ? ' row' : ''}`}>{types.map(t => <TypeMark key={t} type={t} size={size} />)}</span>
 }
