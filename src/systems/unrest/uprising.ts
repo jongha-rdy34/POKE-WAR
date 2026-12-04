@@ -5,7 +5,8 @@
  *  - Great uprising (tension ≥ 75, no great one active): an ownerless legend (content/legends.json,
  *    not yet in the registry) leads wild armies on `great.nodes` central nodes (ends of the links
  *    between regions, capitals excluded). Whoever beats the legend's force claims the legend.
- *  - Putting down the last uprising force lowers tension by `suppressRelief`.
+ *  - Putting down the last uprising force lowers tension by `suppressRelief`; then no new uprising
+ *    starts for `cooldownMonths` (playtest-6 D7: waves no longer follow each other at once).
  *  - Truce (SPEC-delta-playtest2 U): for `truceMonths` after an uprising force appears, the
  *    factions whose home regions touch its region (that region and those linked to it) may not
  *    invade each other; other fronts go on. Rebels and uprisings may always be attacked.
@@ -149,9 +150,20 @@ function startGreat(state: GameState, content: ContentPack): GameState {
   return { ...s, log: [...s.log, { turn: s.turn, type: 'uprising-started', kind: 'great', nodes: sites, legend, tension: s.tension.value }] }
 }
 
+/** playtest-6 D7: true for `cooldownMonths` after the last uprising force was put down. */
+export function coolingDown(state: GameState, content: ContentPack): boolean {
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const e = state.log[i]!
+    if (e.type === 'uprising-ended') return state.turn - e.turn < content.balance.uprising.cooldownMonths
+    if (e.type === 'uprising-started') return false
+  }
+  return false
+}
+
 /** Month end (stability-tension phase): start uprisings when tension crosses the thresholds. */
 export function checkUprisings(state: GameState, content: ContentPack): GameState {
   const U = content.balance.uprising
+  if (coolingDown(state, content)) return state
   const t = state.tension.value
   if (t >= U.greatThreshold && !state.rebellions.some(r => r.kind === 'great-uprising')) return startGreat(state, content)
   if (t >= U.minorThreshold && !uprisingActive(state)) return startMinor(state, content)

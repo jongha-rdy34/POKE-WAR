@@ -450,7 +450,8 @@
     "minorThreshold": 40,
     "greatThreshold": 75,
     "suppressRelief": 40,
-    "truceMonths": 3,
+    "truceMonths": 2,
+    "cooldownMonths": 4,
     "minor": { "size": 6, "levelRatio": 0.9 },
     "great": { "nodes": 3, "size": 8, "levelRatio": 1.0, "legendLevelBonus": 5 }
   },

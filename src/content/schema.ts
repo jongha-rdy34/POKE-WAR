@@ -451,6 +451,8 @@ export const Balance = z.object({
     suppressRelief: NonNeg,
     /** Months after an uprising force appears during which it imposes a truce (SPEC-delta-playtest2 U). */
     truceMonths: z.number().int().min(0),
+    /** playtest-6 D7: no new uprising for this many months after the last one is put down. */
+    cooldownMonths: z.number().int().min(0),
     minor: z.object({ size: z.number().int().positive(), levelRatio: z.number().positive() }),
     great: z.object({ nodes: z.number().int().positive(), size: z.number().int().positive(), levelRatio: z.number().positive(), legendLevelBonus: z.number().int() }),
   }),

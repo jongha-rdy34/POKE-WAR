@@ -49,6 +49,8 @@ export interface GameMetrics {
   /** Months with an uprising force standing, and those of them without any invasion (playtest-2 U stall). */
   uprisingMonths: number
   uprisingStallMonths: number
+  /** playtest-6 D7: uprising waves, months from "all put down" to the next wave, months under a truce. */
+  cycle: { starts: number; gaps: number[]; truceMonths: number }
   /** D2: nodes a faction lost to another faction, retake attempts and retakes within 3 months; capitals lost / recovered / fallen. */
   defense: { lost: number; tried: number; retaken: number; capitalsLost: number; capitalsRecovered: number; capitalsFallen: number; capitalMonths: number[] }
   aiMsMax: number
@@ -79,6 +81,20 @@ export function defenseStats(state: GameState): GameMetrics['defense'] {
     }
   })
   return out
+}
+
+/** playtest-6 D7: waves started, the gap from each uprising-ended to the next start, and months under a truce. */
+export function uprisingCycle(state: GameState, truce: number): { starts: number; gaps: number[]; truceMonths: number } {
+  const starts = state.log.filter(e => e.type === 'uprising-started').map(e => e.turn)
+  const gaps: number[] = []
+  for (const e of state.log) {
+    if (e.type !== 'uprising-ended') continue
+    const next = starts.find(t => t > e.turn)
+    if (next !== undefined) gaps.push(next - e.turn)
+  }
+  const truceSet = new Set<number>()
+  for (const t of starts) for (let m = t + 1; m <= t + truce && m < state.turn; m++) truceSet.add(m)
+  return { starts: starts.length, gaps, truceMonths: truceSet.size }
 }
 
 /** Months an uprising force stood (raised at an earlier month end, not yet put down) and how many had no invasion. */
@@ -159,10 +175,10 @@ export function gameMetrics(seed: number, state: GameState, trace: readonly Trac
     uprisingsEnded: state.log.filter(e => e.type === 'rebellion-suppressed' && e.group === 'wild').length,
     uprisingMonths: uprisingStall(state).months,
     uprisingStallMonths: uprisingStall(state).stall,
+    cycle: uprisingCycle(state, content.balance.uprising.truceMonths),
     defense: defenseStats(state),
     aiMsMax: aiMsMax,
   }
-  void content
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -208,6 +224,8 @@ export function printReport(games: GameMetrics[]): { failures: string[] } {
   const months = Object.entries(D.capitalMonths.reduce<Record<number, number>>((a, m) => ({ ...a, [m]: (a[m] ?? 0) + 1 }), {})).map(([m, n]) => `${m}개월 ${n}`).join(', ')
   console.log(`defence (playtest-3 D2): nodes lost to factions ${D.lost} · retake tried within 3 months ${D.tried} (${D.lost ? Math.round((D.tried / D.lost) * 100) : 0}%) · retaken ${D.retaken} (${D.lost ? Math.round((D.retaken / D.lost) * 100) : 0}%) · capitals lost ${D.capitalsLost}, recovered ${D.capitalsRecovered}, fallen ${D.capitalsFallen} · months from loss to recovery / fall: ${months || '-'}`)
   console.log(`uprising stall (playtest-2 U): months with a force standing ${games.reduce((a, g) => a + g.uprisingMonths, 0)} · of them without any invasion ${games.reduce((a, g) => a + g.uprisingStallMonths, 0)} · worst game ${Math.max(0, ...games.map(g => g.uprisingStallMonths))}`)
+  const gaps = games.flatMap(g => g.cycle.gaps).sort((a, b) => a - b)
+  console.log(`uprising cycle (playtest-6 D7): waves ${games.reduce((a, g) => a + g.cycle.starts, 0)} (${games.map(g => g.cycle.starts).join(',')}) · months from all put down to the next wave: ${gaps.length ? `min ${gaps[0]} median ${gaps[Math.floor(gaps.length / 2)]} max ${gaps.at(-1)} (n=${gaps.length})` : '-'} · truce months ${games.reduce((a, g) => a + g.cycle.truceMonths, 0)} (avg ${avg(games.map(g => g.cycle.truceMonths)).toFixed(1)}/game)`)
   const winners: Record<string, number> = {}
   for (const g of games) winners[g.winner ?? 'none'] = (winners[g.winner ?? 'none'] ?? 0) + 1
   console.log(`winners: ${Object.entries(winners).map(([k, v]) => `${k} ${v}`).join(' · ')} · AI turn max ${Math.max(...games.map(g => g.aiMsMax)).toFixed(0)}ms`)

@@ -544,6 +544,6 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] #8-5 Nit 지역 카드: GIF가 없거나 못 불러오면 정지 스프라이트(e2e: GIF 요청 차단)
 - [x] #6·#7 남은 확인: 실제 Chromium E2E로 실행(모달 포커스 `layout.spec`, 두 번째 포인터 `drag-saves.spec`). 4개 새 E2E는 수정 전 코드에서 실패 확인
 ### 12D 디자인·플레이 피드백
-- [ ] D1 첫 시선 · [ ] D2 플레이 방식 한 줄 · [ ] D3 시작 요약·상세 옵션·대가 표시 · [ ] D4 첫 목표 · [ ] D5 정렬 목록 타입 1행 · [ ] D6 역할 설명 줄 단위 · [ ] D7 봉기 쿨다운 4개월·휴전 상한 2개월 + sim
+- [ ] D1 첫 시선 · [ ] D2 플레이 방식 한 줄 · [ ] D3 시작 요약·상세 옵션·대가 표시 · [ ] D4 첫 목표 · [ ] D5 정렬 목록 타입 1행 · [ ] D6 역할 설명 줄 단위 · [x] D7 봉기 쿨다운 4개월(`uprising.cooldownMonths`)·휴전 2개월 + sim 재측정(`docs/reports/2026-12-05-d7-uprising-cycle.md`)
 ### L 전설 기술·연출
 - [ ] L1 컷인 프로토타입 · [ ] L2 로그 연동 · [ ] L3 원시 기능 1차 · [ ] L4 원시 기능 2차 + 전설 A/B 벤치 · [ ] L5 데이터·이펙트 · [ ] L6 AI·해설·성능

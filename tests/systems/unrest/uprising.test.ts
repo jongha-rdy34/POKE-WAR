@@ -8,7 +8,7 @@ import { recommendFormation } from '../../../src/systems/battle/deploy.ts'
 import type { BattleLog } from '../../../src/systems/battle/types.ts'
 import { adjacentNodes } from '../../../src/systems/league/army.ts'
 import { makePokemon, recordDex } from '../../../src/systems/roster/pokemon.ts'
-import { centralNodes, checkUprisings, reachable, touchingRegions, truceBetween, uprisingActive } from '../../../src/systems/unrest/uprising.ts'
+import { centralNodes, checkUprisings, coolingDown, reachable, touchingRegions, truceBetween, uprisingActive } from '../../../src/systems/unrest/uprising.ts'
 import { targetValue } from '../../../src/ai/domains/military.ts'
 import { commandBlocker, issueCommand, newGame } from '../../../src/systems/index.ts'
 import { loadGame } from '../../../src/systems/save.ts'
@@ -105,6 +105,19 @@ describe('playtest-2 U: uprisings do not stall the game', () => {
     const over = { ...s, turn: s.turn + U.truceMonths }
     expect(uprisingActive(over)).toBe(true)
     expect(commandBlocker(over, invade(over, 'new-bark-town'), pack)).toBeNull()
+  })
+
+  it('after the last force is put down, no new uprising for cooldownMonths (playtest-6 D7)', () => {
+    const ended = { ...tension(game(), U.greatThreshold), log: [...game().log, { turn: 10, type: 'uprising-ended' as const, faction: 'kanto', tension: 80 }] }
+    for (let m = 10; m < 10 + U.cooldownMonths; m++) {
+      const s = { ...ended, turn: m }
+      expect(coolingDown(s, pack)).toBe(true)
+      expect(checkUprisings(s, pack).rebellions).toEqual([])
+    }
+    const after = { ...ended, turn: 10 + U.cooldownMonths }
+    expect(coolingDown(after, pack)).toBe(false)
+    expect(checkUprisings(after, pack).rebellions.length).toBeGreaterThan(0)
+    expect(U.truceMonths).toBe(2)
   })
 
   it('the truce covers only factions whose regions touch the uprising region', () => {
