@@ -1,7 +1,7 @@
 # 10. 전설·초전설 전용 기술 연출 — 디자인 및 구현 기획안
 
 - 작성: head, 2026-12-05
-- 상태: **기획안. 사용자 승인 전에는 코드 수정·구현을 하지 않는다**
+- 상태: **승인 (2026-12-05, 권장안대로).** 연출 등급 A-1 표, `A×B` = 전방 길이 × 폭, 컷인 이미지는 공식 일러스트 동봉(1안), 단계 L1~L6 전체, **신오보다 먼저** 구현한다 → `tasks/plan-phase12.md`
 - 적용 스킬: `spec-driven-development`(기획), `api-and-interface-design`(데이터·로그 계약), `performance-optimization`(비용 평가), `doubt-driven-development`(리스크)
 - 분석 기준 코드: `claude/engineering-agent` @ `49dfa5b`
   - 엔진: `src/systems/battle/{simulate,types,targeting,grid,damage}.ts`
