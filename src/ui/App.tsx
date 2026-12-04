@@ -42,7 +42,7 @@ export function App() {
   const dev = params.get('dev') === '1'
 
   return (
-    <main className="app">
+    <main className="app" inert={!!pending[0] || debug === 'modal'}>
       <h1>POKE-WAR</h1>
       <p className="disclaimer" role="note">{DISCLAIMER}</p>
       {saves.memoryOnly && <p className="save-warning" role="status">{MEMORY_ONLY}</p>}

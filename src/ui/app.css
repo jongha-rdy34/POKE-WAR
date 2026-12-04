@@ -2,6 +2,8 @@
   font-family: system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: #1d2330; background: #eef1f5;
   --card: #fff; --line: #d5d9e0; --muted: #5a6272; --accent: #c0392b;
   --map-sea: #b9d8ec; --map-wave: #8fbcd9; --map-land: #f1ead2; --map-neutral: #b8bcc6;
+  /* Soft surfaces of the 8B panels (Codex #5-4: themed so text keeps ≥ 4.5:1 in dark mode). */
+  --soft: #f8f9fb; --soft-line: #eef0f3; --train-bg: #f3f8ef; --wanted-bg: #fff6d6; --hot-bg: #fff4f2; --wanted-mark: #8a6500;
 }
 body { margin: 0; }
 .app { max-width: 1880px; margin: 0 auto; padding: 12px 16px; }
@@ -199,13 +201,13 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .building-card.locked { opacity: 0.7; }
 .enc-node h4 { margin: 10px 0 6px; }
 .enc-card { display: flex; gap: 8px; align-items: center; padding: 6px 8px; }
-.enc-card.guaranteed { border-color: #e0a100; background: #fffdf2; }
+.enc-card.guaranteed { border-color: #e0a100; background: var(--wanted-bg); }
 .enc-body { min-width: 0; }
 .enc-body p { margin: 0; }
 .enc-body .mon-info { font-size: 0.72rem; }
 .enc-actions { display: flex; gap: 4px; margin-top: 4px !important; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color: #e6e9ef; background: #14171c; --card: #1e232b; --line: #343b47; --muted: #a3acbb; --map-sea: #1e3a52; --map-wave: #2c5373; --map-land: #3a3627; --map-neutral: #6b7180; }
+  :root:not([data-theme="light"]) { color: #e6e9ef; background: #14171c; --card: #1e232b; --line: #343b47; --muted: #a3acbb; --map-sea: #1e3a52; --map-wave: #2c5373; --map-land: #3a3627; --map-neutral: #6b7180; --soft: #1a1f26; --soft-line: #2c323c; --train-bg: #1d3323; --wanted-bg: #3b3214; --hot-bg: #3f2421; --wanted-mark: #ffd36b; }
   :root:not([data-theme="light"]) button { background: #2a303a; color: #e6e9ef; border-color: #4a5262; }
   :root:not([data-theme="light"]) .node-name { fill: #f3f4f6; stroke: #1e232b; }
   :root:not([data-theme="light"]) .region-label { fill: #d8cfb3; }
@@ -243,20 +245,20 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 /* Pokemon and squads (playtest-2 A) */
 .hint { color: var(--muted); font-size: 0.85rem; margin: 2px 0 6px; }
 .army-zones { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-bottom: 8px; }
-.army-zone { border: 2px dashed var(--line); border-radius: 8px; padding: 6px 8px; min-height: 72px; background: #f8f9fb; }
-.army-zone.over { border-color: #c0392b; background: #fff4f2; }
+.army-zone { border: 2px dashed var(--line); border-radius: 8px; padding: 6px 8px; min-height: 72px; background: var(--soft); }
+.army-zone.over { border-color: #c0392b; background: var(--hot-bg); }
 .army-zone header { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .army-zone header small { color: var(--muted); }
 .army-zone header button:first-of-type { margin-left: auto; }
-.army-zone.training { background: #f3f8ef; }
+.army-zone.training { background: var(--train-bg); }
 .army-chips { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .army-chip { display: flex; flex-direction: column; align-items: center; cursor: grab; font-size: 0.7rem; }
 .army-chip.fainted, .fainted { opacity: 0.55; }
 .army-tools select { margin-left: 4px; }
 .army-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
 .mon-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px; }
-.mon-cards .mon-card { align-items: flex-start; border: 1px solid #eef0f3; border-radius: 8px; padding: 4px 6px; cursor: grab; flex-wrap: nowrap; }
-.mon-card.training { background: #f3f8ef; }
+.mon-cards .mon-card { align-items: flex-start; border: 1px solid var(--soft-line); border-radius: 8px; padding: 4px 6px; cursor: grab; flex-wrap: nowrap; }
+.mon-card.training { background: var(--train-bg); }
 .mon-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .mon-head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .mon-place { margin-left: auto; font-size: 0.8rem; color: var(--muted); }
@@ -272,8 +274,8 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .enc-table ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 8px; max-height: 220px; overflow: auto; }
 .enc-table li { display: flex; align-items: center; gap: 4px; font-size: 0.85rem; }
 .enc-table li small { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
-.enc-table li.wanted { background: #fff6d6; border-radius: 6px; }
-.wanted-toggle { display: inline-flex; align-items: center; color: #b58a00; font-size: 0.8rem; }
+.enc-table li.wanted { background: var(--wanted-bg); border-radius: 6px; }
+.wanted-toggle { display: inline-flex; align-items: center; color: var(--wanted-mark); font-size: 0.8rem; }
 /* Capture screen (playtest-2 D): regions, then node blocks flowing side by side */
 .enc-region { margin-top: 8px; }
 .enc-region-title { margin: 6px 0 2px; padding-bottom: 2px; border-bottom: 2px solid var(--line); font-size: 1rem; }
@@ -300,10 +302,10 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .sort select { margin-left: 4px; }
 .pick-grid { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .pick { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px; border-radius: 8px; }
-.pick.on { border: 2px solid #c0392b; background: #fff4f2; }
+.pick.on { border: 2px solid #c0392b; background: var(--hot-bg); }
 .pick-name { font-size: 0.8rem; font-weight: 600; }
 .pick-types { display: flex; gap: 2px; }
-.hp-bar { display: block; width: 80%; height: 4px; background: #e3e6eb; border-radius: 2px; overflow: hidden; }
+.hp-bar { display: block; width: 80%; height: 4px; background: var(--soft-line); border-radius: 2px; overflow: hidden; }
 .hp-bar i { display: block; height: 100%; background: #3fa34d; }
 .formation-wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-top: 6px; }
 .member-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; min-width: 240px; }

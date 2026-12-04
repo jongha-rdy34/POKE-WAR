@@ -53,3 +53,14 @@ test('release asks for confirmation; formation cells report selection (review I5
   await filled.click()
   await expect(page.getByRole('button', { name: /옮길 포켓몬/ })).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('event modal keeps focus inside and makes the page inert (Codex #5-3)', async ({ page }) => {
+  await page.goto('/?debug=modal')
+  const ok = page.getByRole('dialog').getByRole('button', { name: /확인/ })
+  await expect(ok).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(ok).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(ok).toBeFocused()
+  await expect(page.locator('main.app')).toHaveAttribute('inert', '')
+})
