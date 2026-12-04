@@ -430,6 +430,7 @@
    "pokeballs": 5
   },
   "failPenaltyPokedollar": 0.2,
+  "benchExpShare": 0.5,
   "armyMovesPerMonth": 1
  },
  "conquest": {

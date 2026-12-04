@@ -15,7 +15,7 @@ import { simulateBattle } from '../battle/simulate.ts'
 import type { BattleLog, BattleSetup, Tactic } from '../battle/types.ts'
 import { abilityValue, factionModifiers } from '../trainers/abilities.ts'
 import { claimChampionLegend } from '../trainers/quests.ts'
-import { markChallenge, squadChallengeProblem } from '../conquest/squads.ts'
+import { markChallenge, shareBenchExp, squadChallengeProblem } from '../conquest/squads.ts'
 import { gymTeam, resolveTeam, spreadLevels } from './teams.ts'
 
 type ChallengeGym = Extract<Command, { type: 'challenge-gym' }>
@@ -89,7 +89,9 @@ export function challengeGymWithLogs(state: GameState, cmd: ChallengeGym, conten
 
   const setup = battleSetup(s, cmd.faction, cmd.tactic, cmd.units, team.members, 'defensive', `gym-${gym.id}`, content)
   const out = simulateBattle(setup, s.rng, content)
+  const before = s
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)
+  s = shareBenchExp(before, s, cmd.faction, cmd.squadId, cmd.units.map(u => u.pokemonId), content)
   return { state: out.log.result.winner === 'attacker' ? win(s, false) : fail(s, cmd.faction, `gym:${gym.id}`, content, 'gym'), logs: [out.log] }
 }
 

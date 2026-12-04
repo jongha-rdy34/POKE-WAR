@@ -86,6 +86,26 @@ export function assignRows(members: readonly { pokemonId: string; species: strin
 }
 
 /**
+ * Roles matched to the opponent (SPEC-delta-playtest4 X4): against a mostly melee team the rear
+ * line holds instead (rear takes more damage and melee reaches it); against a mostly ranged team
+ * the holding line goes in as assault (assault takes less damage while it closes in). Members the
+ * player pinned keep their role.
+ */
+export function counterRoles(team: readonly { pokemonId: string; species: string }[], opponents: readonly string[], content: ContentPack, base: Partial<Record<string, BattleRole>> = {}): Partial<Record<string, BattleRole>> {
+  if (!opponents.length) return base
+  const melee = opponents.filter(sp => !speciesProfile(sp, content).ranged).length / opponents.length
+  const auto = assignRows(team, content)
+  const out: Partial<Record<string, BattleRole>> = { ...base }
+  for (const m of team) {
+    if (base[m.pokemonId]) continue
+    const role = rowRole(auto[m.pokemonId]!, m.species, content)
+    if (melee >= 0.6 && role === 'rear') out[m.pokemonId] = 'hold'
+    else if (melee <= 0.4 && role === 'hold') out[m.pokemonId] = 'assault'
+  }
+  return out
+}
+
+/**
  * Deploy orders for a team. `roles` (player choices) pin a member's row via its role; others
  * follow the A4 rule. Members beyond the grid's maxUnits are dropped.
  */

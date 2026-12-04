@@ -141,13 +141,24 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     const enemies = enemiesOf(u)
     if (enemies.length === 0) return
 
-    // 1. Preserve tactic: retreat below the HP threshold, withdraw at the back edge.
+    // 1. Preserve tactic: below the HP threshold fall back to the back edge and withdraw there,
+    //    still striking an enemy in reach on the way (SPEC-delta-playtest4 X4: retreating is not idling).
     if (side.tactic === 'preserve' && u.hp < u.maxHp * B.preserveHpThreshold) {
       if (u.cell.x === backEdge(u.side, grid)) {
         u.onField = false
         u.withdrawn = true
         events.push({ tick, type: 'withdraw', unit: u.idx })
         return
+      }
+      const inReach = enemies.filter(e => u.moves.some((m, i) => u.moveReady[i]! <= tick && !m.dash && distance(u.cell, e.cell) <= m.range))
+      const shot = pickTarget(chooser(u), inReach.map(view), false)
+      if (shot) {
+        const t = units[shot.idx]!
+        const move = pickMove(chooser(u), u.moves.filter((_, i) => u.moveReady[i]! <= tick), view(t))
+        if (move) {
+          attack(u, tick, move, t)
+          return
+        }
       }
       if (u.nextStep <= tick) {
         const edge = backEdge(u.side, grid)

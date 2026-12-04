@@ -4,6 +4,7 @@
  * land and in-region water routes; between regions they sail from port to port and arrive after
  * `seaTravelTurns` months (Hoenn trait: one month less).
  */
+import { gainExp } from '../roster/evolution.ts'
 import { withTraining } from '../roster/training.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { CommandHandler } from '../../core/commands.ts'
@@ -181,4 +182,19 @@ export function markChallenge(state: GameState, faction: string, squadId: string
     squads: f.squads.map(q => (q.id === squadId ? { ...q, challengedTurn: state.turn } : q)),
     league: { ...f.league, tries: { ...f.league.tries, [key]: state.turn } },
   }))
+}
+
+/**
+ * SPEC-delta-playtest4 E1: after a gym or special boss battle, the squad members who did not fight
+ * get `benchExpShare` of the average exp the fighters gained (all multipliers already in it).
+ */
+export function shareBenchExp(before: GameState, after: GameState, faction: FactionId, squadId: string, fought: readonly string[], content: ContentPack): GameState {
+  const share = content.balance.league.benchExpShare
+  const f0 = before.factions.find(f => f.id === faction)!
+  const f1 = after.factions.find(f => f.id === faction)!
+  const gains = fought.map(id => (f1.pokemon.find(p => p.id === id)?.exp ?? 0) - (f0.pokemon.find(p => p.id === id)?.exp ?? 0)).filter(g => g > 0)
+  if (!gains.length || share <= 0) return after
+  const amount = Math.floor((gains.reduce((a, b) => a + b, 0) / fought.length) * share)
+  const bench = (f0.squads.find(q => q.id === squadId)?.pokemonIds ?? []).filter(id => !fought.includes(id))
+  return bench.reduce((s, id) => gainExp(s, faction, id, amount, content, true, true), after)
 }

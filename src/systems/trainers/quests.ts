@@ -24,7 +24,7 @@ import type { BattleLog, BattleSetup } from '../battle/types.ts'
 import { topLevel } from '../conquest/invade.ts'
 import { addResources } from '../economy/income.ts'
 import { buildingLevel } from '../economy/buildings.ts'
-import { markChallenge, squadChallengeProblem } from '../conquest/squads.ts'
+import { markChallenge, squadChallengeProblem, shareBenchExp } from '../conquest/squads.ts'
 import { resolveTeam, spreadLevels } from '../league/teams.ts'
 import { addPokemon } from '../roster/pokemon.ts'
 import { abilityValue, factionModifiers } from './abilities.ts'
@@ -231,7 +231,9 @@ export function challengeBossWithLogs(state: GameState, cmd: ChallengeBoss, cont
     defender: { faction: null, commander: null, tactic: 'type-advantage', modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(team.members.map((m, k) => ({ ...m, level: levels[k]! })), 'defender', 'league', `boss-${boss.id}`, content) },
   }
   const out = simulateBattle(setup, s.rng, content)
+  const before = s
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)
+  s = shareBenchExp(before, s, cmd.faction, cmd.squadId, cmd.units.map(u => u.pokemonId), content)
   if (out.log.result.winner !== 'attacker') {
     return { state: { ...s, log: [...s.log, { turn: s.turn, type: 'league-challenge-failed', faction: cmd.faction, stage: `boss:${boss.id}`, penalty: 0 }] }, logs: [out.log] }
   }

@@ -34,8 +34,10 @@ describe('AI-2 strength estimate (A3)', () => {
 
   it('a formerly immune pair still has a small chance (R5: 0× → 0.25×); an empty side loses', () => {
     const p = estimateBattle(setup([['rattata', 30]], [['misdreavus', 30]]), pack).p
+    // Normal and ghost hit each other at 0.25× both ways, so the roles decide who is ahead
+    // (X4 role effects); the point is that neither side is certain any more.
     expect(p).toBeGreaterThan(0)
-    expect(p).toBeLessThan(0.5)
+    expect(p).toBeLessThan(1)
     expect(estimateBattle({ ...setup([['rattata', 30]], [['misdreavus', 30]]), attacker: { ...setup([], []).attacker, units: [] } }, pack).p).toBe(0)
   })
 

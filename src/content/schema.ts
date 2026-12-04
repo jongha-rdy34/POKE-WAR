@@ -408,6 +408,8 @@ export const Balance = z.object({
     gymReward: z.record(Slug, NonNeg),
     /** Fraction of pokedollars lost on a failed challenge. */
     failPenaltyPokedollar: z.number().min(0).max(1),
+    /** SPEC-delta-playtest4 E1: share of the fighters' average exp that squad members left out of a gym / special boss battle get. */
+    benchExpShare: z.number().min(0).max(1),
     /** Tiles the trainer's main party (본대) moves per month inside own territory. */
     armyMovesPerMonth: z.number().int().positive(),
   }),

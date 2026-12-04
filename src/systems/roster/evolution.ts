@@ -59,15 +59,16 @@ export function levelEvolution(mon: PokemonInstance, content: ContentPack): stri
   return allowed[Math.min(allowed.length - 1, Math.floor(mon.variant * allowed.length))]!.species
 }
 
-/** Adds exp (with the faction's region exp bonus unless `raw`, and the AI difficulty multiplier), levels up and applies level evolutions. */
-export function gainExp(state: GameState, factionId: FactionId, pokemonId: string, amount: number, content: ContentPack, raw = false): GameState {
+/** Adds exp (with the faction's region exp bonus unless `raw`, and the AI difficulty multiplier; neither when `final`), levels up and applies level evolutions. */
+export function gainExp(state: GameState, factionId: FactionId, pokemonId: string, amount: number, content: ContentPack, raw = false, final = false): GameState {
   const faction = state.factions.find(f => f.id === factionId)!
   let mon = faction.pokemon.find(p => p.id === pokemonId)
   if (!mon || amount <= 0) return state
   const bonus = raw ? 0 : (content.balance.regions[factionId]?.expBonus ?? 0)
   // SPEC-delta-playtest3 D1: AI pokemon gain exp × the difficulty's multiplier (battles, training, rare candy).
-  const ai = faction.controller === 'ai' ? content.balance.difficulty.aiExp[state.difficulty] : 1
-  const exp = mon.exp + Math.floor(amount * (1 + bonus) * ai)
+  const ai = faction.controller === 'ai' && !final ? content.balance.difficulty.aiExp[state.difficulty] : 1
+  // `final`: the amount already includes every multiplier (E1 bench share of what the fighters got).
+  const exp = mon.exp + Math.floor(final ? amount : amount * (1 + bonus) * ai)
   const events: GameEvent[] = []
   const level = levelForExp(content.species[mon.species]!.growthRate, exp)
   if (level > mon.level) {

@@ -333,16 +333,16 @@
     "areaMultiplier": 0.75,
     "roles": {
       "assault": {
-        "dealt": 1.1,
-        "taken": 1.1
+        "dealt": 1.0,
+        "taken": 0.85
       },
       "hold": {
-        "dealt": 1.0,
-        "taken": 1.0
+        "dealt": 1.05,
+        "taken": 0.93
       },
       "rear": {
-        "dealt": 0.95,
-        "taken": 0.85
+        "dealt": 1.15,
+        "taken": 1.15
       }
     },
     "holdAdvance": 3,
@@ -365,7 +365,7 @@
         "taken": 1.0
       }
     },
-    "preserveHpThreshold": 0.3,
+    "preserveHpThreshold": 0.15,
     "exp": {
       "perKnockOut": 1.0,
       "levelDiff": { "floorAt": 10, "floor": 0.25 },
@@ -428,6 +428,7 @@
       "pokeballs": 5
     },
     "failPenaltyPokedollar": 0.2,
+    "benchExpShare": 0.5,
     "armyMovesPerMonth": 1
   },
   "conquest": {

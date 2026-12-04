@@ -9,6 +9,7 @@ import { ordersFor, pickTeam } from '../../ai/team.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { BattleKind, BattleRole, BattleTactic, DeployOrder, GameState, GridCell } from '../../core/types.ts'
 import { defaultRole as roleFor, recommendFormation } from '../../systems/battle/deploy.ts'
+import { counterRoles, planFormation } from '../../systems/battle/formation.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
 import { Reason } from '../components/Reason.tsx'
 import { TrainerPortrait } from '../components/TrainerPortrait.tsx'
@@ -69,7 +70,11 @@ export function PreBattle({ content, game, kind, title, description, error, cand
   // F1: the first formation picks the best team against the opponent's types and levels, then
   // places it by the A4 formation rule (front sturdy melee, back ranged dealers).
   const enemy = opponent?.members.map(m => m.species) ?? []
-  const best = () => ordersFor(pickTeam(ready, grid.maxUnits, enemy, content), kind, content)
+  // X4: roles matched to the opponent's reach (melee-heavy: rear holds; ranged-heavy: hold assaults).
+  const best = () => {
+    const team = pickTeam(ready, grid.maxUnits, enemy, content).map(p => ({ pokemonId: p.id, species: p.species }))
+    return enemy.length ? planFormation(team, 'attacker', kind, content, counterRoles(team, enemy, content)) : ordersFor(pickTeam(ready, grid.maxUnits, enemy, content), kind, content)
+  }
   const [orders, setOrders] = useState<DeployOrder[]>(best)
   const [tactic, setTactic] = useState<BattleTactic>('aggressive')
   const [moving, setMoving] = useState<string | null>(null)

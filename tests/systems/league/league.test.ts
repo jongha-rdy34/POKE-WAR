@@ -47,6 +47,19 @@ describe('L3 / R4: gym challenge by a squad on the gym node', () => {
     expect(kanto(won).squads[0]!.challengedTurn).toBe(won.turn)
   })
 
+  it('E1 (playtest-4): squad members left out of a gym battle get half the fighters\' average exp', () => {
+    const team = [...Array.from({ length: 6 }, (_, i) => makePokemon(`f${i}`, 'machamp', 30, pack)), makePokemon('b0', 'machamp', 30, pack), makePokemon('b1', 'machamp', 30, pack)]
+    const s = squadsAt(patchKanto(red(), { pokemon: team }), ['a', 'pewter-city'])
+    const cmd = { ...gym('pewter', 'a', s), units: order(team.slice(0, 6)) }
+    const after = issueCommand(s, cmd, pack)
+    const gain = (id: string) => kanto(after).pokemon.find(p => p.id === id)!.exp - kanto(s).pokemon.find(p => p.id === id)!.exp
+    const fighters = team.slice(0, 6).map(p => gain(p.id))
+    const avg = fighters.reduce((a, b) => a + b, 0) / 6
+    expect(avg).toBeGreaterThan(0)
+    expect(gain('b0')).toBe(Math.floor(avg * pack.balance.league.benchExpShare))
+    expect(gain('b1')).toBe(gain('b0'))
+  })
+
   it('two squads challenge two different gyms the same month; the same squad or the same gym only once a month', () => {
     const mons = [...strong(), ...Array.from({ length: 6 }, (_, i) => makePokemon(`t${i}`, 'mewtwo', 100, pack))]
     let s = squadsAt(patchKanto(red(), { pokemon: mons }), ['a', 'pewter-city'], ['b', 'cerulean-city'])

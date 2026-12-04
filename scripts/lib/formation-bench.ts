@@ -8,7 +8,7 @@
 import type { ContentPack } from '../../src/content/load.ts'
 import { createRng, int, pick, type RngState } from '../../src/core/rng.ts'
 import type { BattleKind, BattleRole, BattleTactic, DeployOrder } from '../../src/core/types.ts'
-import { planFormation } from '../../src/systems/battle/formation.ts'
+import { counterRoles, planFormation } from '../../src/systems/battle/formation.ts'
 import { speciesPool } from '../../src/systems/battle/sample.ts'
 import { simulateBattle } from '../../src/systems/battle/simulate.ts'
 import type { BattleSide, BattleUnitSetup, Side } from '../../src/systems/battle/types.ts'
@@ -17,6 +17,7 @@ import { computeStats } from '../../src/systems/roster/stats.ts'
 export interface Variant { id: string; label: string }
 export const VARIANTS: Variant[] = [
   { id: 'recommended', label: '추천 진형 · 공격적 (기준)' },
+  { id: 'counter', label: '상대 맞춤 추천 · 공격적' },
   { id: 'random', label: '무작위 칸·역할 · 공격적' },
   { id: 'reversed', label: '역할 반전(돌격↔후방) · 공격적' },
   { id: 'all-assault', label: '전원 돌격 · 공격적' },
@@ -66,6 +67,7 @@ export function formationBench(content: ContentPack, rng0: RngState, trials: num
     const seed = int(rng, 0, 2 ** 31 - 1); rng = seed.rng
     const plan: Record<string, { orders: DeployOrder[]; tactic: BattleTactic }> = {
       recommended: { orders: rec, tactic: 'aggressive' },
+      counter: { orders: planFormation(att, 'attacker', kind, content, counterRoles(att, def.map(d => d.species), content)), tactic: 'aggressive' },
       random: { orders: random, tactic: 'aggressive' },
       reversed: { orders: reversed, tactic: 'aggressive' },
       'all-assault': { orders: allRole('assault'), tactic: 'aggressive' },
