@@ -28,8 +28,8 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
   it('the player trainers (both genders) have pictures; no bundled file is left unused', () => {
     const t = sources.trainers as Record<string, { file: string }>
     for (const tr of pack.trainers) for (const n of tr.names ? [tr.names.male, tr.names.female] : [tr.name]) expect(t[n], n).toBeDefined()
-    const used = new Set([...Object.values(t).map(v => v.file), ...Object.values(sources.types).map(v => v.file)])
-    for (const dir of ['trainers', 'types']) for (const f of readdirSync(`public/assets/${dir}`)) expect(used.has(`assets/${dir}/${f}`), f).toBe(true)
+    const used = new Set([...Object.values(t).map(v => v.file), ...Object.values(sources.types).map(v => v.file), ...(Object.values(sources.regionMaps) as { file: string }[]).map(v => v.file)])
+    for (const dir of ['trainers', 'types', 'maps']) for (const f of readdirSync(`public/assets/${dir}`)) expect(used.has(`assets/${dir}/${f}`), f).toBe(true)
   })
 
   it('all 18 type icons are bundled PNGs', () => {
@@ -38,9 +38,9 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
     for (const v of Object.values(types)) expect(png(v.file), v.file).toBe(true)
   })
 
-  it('region maps are not bundled (host refuses automated download) and keep their source page', () => {
-    for (const v of Object.values(sources.regionMaps)) {
-      expect(v.file).toBeNull()
+  it('the three region maps are bundled PNGs with their source page (playtest-4 U6)', () => {
+    for (const v of Object.values(sources.regionMaps) as { file: string; source: string }[]) {
+      expect(png(v.file), v.file).toBe(true)
       expect(v.source).toMatch(/^https:\/\/archives\.bulbagarden\.net\/wiki\/File:/)
     }
   })

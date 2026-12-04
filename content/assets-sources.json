@@ -1,5 +1,5 @@
 {
- "status": "bundled (SPEC-delta-playtest3 D6, 2026-12-04): files in public/assets/, downloaded from the hosts below and checked (PNG, size). Region maps: archives.bulbagarden.net answers 403 to automated clients, so none are bundled (the self-drawn SVG map stays).",
+ "status": "bundled (SPEC-delta-playtest3 D6, 2026-12-04): files in public/assets/, downloaded from the hosts below and checked (PNG, size). Region maps: uploaded by the user into public/assets/maps/ (2026-12-04).",
  "notice": "비공식·비영리 팬게임. 이미지 저작권은 원 권리자(닌텐도·게임프리크·포켓몬컴퍼니)에게 있다. 불러오지 못하면 자체 엠블럼과 SVG 지도로 대체한다.",
  "trainers": {
   "웅": {
@@ -230,25 +230,25 @@
  },
  "regionMaps": {
   "kanto": {
-   "file": null,
+   "file": "assets/maps/HGSS_Kanto.png",
    "source": "https://archives.bulbagarden.net/wiki/File:HGSS_Kanto.png",
-   "note": "403 to automated download; not bundled"
+   "note": "added to the repository by the user (2026-12-04)"
   },
   "johto": {
-   "file": null,
+   "file": "assets/maps/JohtoMap.png",
    "source": "https://archives.bulbagarden.net/wiki/File:JohtoMap.png",
-   "note": "403 to automated download; not bundled"
+   "note": "added to the repository by the user (2026-12-04)"
   },
   "hoenn": {
-   "file": null,
+   "file": "assets/maps/Hoenn_ORAS.png",
    "source": "https://archives.bulbagarden.net/wiki/File:Hoenn_ORAS.png",
-   "note": "403 to automated download; not bundled"
+   "note": "added to the repository by the user (2026-12-04)"
   }
  },
  "hosts": {
   "trainers": "play.pokemonshowdown.com/sprites/trainers/ (Pokémon Showdown)",
   "types": "github.com/PokeAPI/sprites sprites/types/generation-viii/sword-shield",
-  "regionMaps": "archives.bulbagarden.net — 403 to automated clients, not bundled"
+  "regionMaps": "archives.bulbagarden.net — uploaded by the user (the host refuses automated downloads)"
  },
  "types": {
   "normal": {

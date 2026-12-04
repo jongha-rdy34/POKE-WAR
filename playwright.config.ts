@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'off',
+    // The first-run tutorial (playtest-4 U4) is marked as seen; e2e/tutorial.spec.ts starts clean.
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'poke-war:tutorial-seen', value: '1' }] }] },
     ...devices['Desktop Chrome'],
     launchOptions: {
       ...(existsSync(PREINSTALLED) ? { executablePath: PREINSTALLED } : {}),

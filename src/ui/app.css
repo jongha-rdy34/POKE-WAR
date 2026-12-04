@@ -110,7 +110,8 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .turn-bar .date { font-size: 1.15rem; }
 .turn-bar .spacer { flex: 1; }
 .resource-bar { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.resource-bar li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: baseline; }
+.resource-bar li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; display: grid; grid-template-columns: auto auto auto; column-gap: 6px; align-items: baseline; }
+.resource-bar li .res-help { grid-column: 3; grid-row: 1; }
 .resource-bar .icon { grid-row: span 2; font-size: 1.2rem; }
 .resource-bar small.use { grid-column: 2; color: var(--muted); font-size: 0.72rem; }
 .resource-bar .pos { color: var(--pos); } .resource-bar .neg { color: #b3261e; }
@@ -223,6 +224,20 @@ button.danger { border-color: #c0392b; color: #c0392b; }
   :root:not([data-theme="light"]) .tab-list [role=tab] { background: #262c36; }
   :root:not([data-theme="light"]) .sprite { background: #2a303a; }
 }
+/* playtest-4 U1: the same dark theme when chosen in the settings (kept identical to the block above; see tests/ui/contrast.test.ts). */
+:root[data-theme="dark"] { color: #e6e9ef; background: #14171c; --card: #1e232b; --line: #343b47; --muted: #a3acbb; --map-sea: #1e3a52; --map-wave: #2c5373; --map-land: #3a3627; --map-neutral: #6b7180; --soft: #1a1f26; --soft-line: #2c323c; --train-bg: #1d3323; --wanted-bg: #3b3214; --hot-bg: #3f2421; --wanted-mark: #ffd36b; --pos: #7fd98b; }
+:root[data-theme="dark"] button { background: #2a303a; color: #e6e9ef; border-color: #4a5262; }
+:root[data-theme="dark"] .node-name { fill: #f3f4f6; stroke: #1e232b; }
+:root[data-theme="dark"] .region-label { fill: #d8cfb3; }
+:root[data-theme="dark"] .overlay-card { background: rgb(30 35 43 / 90%); }
+/* Codex review #4-5: warning text needs its own dark-mode colour (≥ 4.5:1 on the overlay). */
+:root[data-theme="dark"] .overlay-card .stab.low, :root[data-theme="dark"] .resource-bar .neg { color: #ff9b8f; }
+:root[data-theme="dark"] .save-warning { background: #3d3214; color: #ffe08a; border-color: #6b5520; }
+:root[data-theme="dark"] .resource-bar li.warn { background: #3d3214; }
+:root[data-theme="dark"] .resource-bar .alert, :root[data-theme="dark"] .blocker { color: #ffcf6e; }
+:root[data-theme="dark"] .gym-card { background: #232933; }
+:root[data-theme="dark"] .tab-list [role=tab] { background: #262c36; }
+:root[data-theme="dark"] .sprite { background: #2a303a; }
 
 /* Phase 7C M7: new-game cards */
 .card-choice { border: none; padding: 0; margin: 0 0 16px; }
@@ -335,3 +350,19 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 /* B1: drop refusals stay visible */
 .army-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40; max-width: min(92vw, 640px); background: #3d3214; color: #ffe08a; border: 1px solid #6b5520; border-radius: 10px; padding: 8px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
 .army-toast small { color: #ffe08a; }
+/* playtest-4 U1: settings at the top right */
+.app-head { display: flex; align-items: center; gap: 12px; }
+.app-head h1 { margin: 0 0 4px; font-size: 1.4rem; }
+.settings { position: relative; margin-left: auto; }
+.settings-panel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 200px; box-shadow: 0 6px 20px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 8px; }
+.settings-panel fieldset { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.settings-panel legend { font-weight: 600; margin-bottom: 4px; }
+/* playtest-4 U4: resource "?" */
+.res-help { position: relative; display: inline-block; }
+.res-help summary { list-style: none; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); text-align: center; line-height: 18px; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.res-help summary::-webkit-details-marker { display: none; }
+.res-help p { position: absolute; z-index: 25; top: 24px; left: -8px; width: 240px; margin: 0; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 0.8rem; font-weight: normal; }
+.tutorial .tutorial-step { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.tutorial .tutorial-icon { font-size: 2.6rem; }
+.tutorial #tutorial-text { text-align: left; line-height: 1.55; }
+.tutorial-actions { display: flex; gap: 8px; justify-content: center; }

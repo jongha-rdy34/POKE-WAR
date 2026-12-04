@@ -38,3 +38,9 @@ describe('8B surfaces keep text readable in both themes (Codex #5-4)', () => {
 it('no hard-coded grey text left (Codex #6-7)', () => {
   expect(css).not.toMatch(/color: #5a6272/)
 })
+
+it('the settings dark theme matches the system dark theme rule for rule (playtest-4 U1)', () => {
+  const media = /@media \(prefers-color-scheme: dark\) \{\n([\s\S]*?)\n\}\n/.exec(css)![1]!.split('\n').map(l => l.trim().replaceAll(':root:not([data-theme="light"])', 'ROOT')).filter(Boolean)
+  const explicit = css.split('\n').filter(l => l.startsWith(':root[data-theme="dark"]')).map(l => l.trim().replaceAll(':root[data-theme="dark"]', 'ROOT'))
+  expect(explicit).toEqual(media.filter(l => l.startsWith('ROOT')))
+})

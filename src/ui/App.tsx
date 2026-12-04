@@ -11,7 +11,10 @@ import { battleTexts, opponentOf } from './battle-texts.ts'
 import { purposeKind, useUiStore } from './store.ts'
 import { MEMORY_ONLY, useSaves } from './saves.ts'
 import { highlights } from './highlights.ts'
+import { useSettings } from './settings.ts'
+import { SettingsMenu } from './components/SettingsMenu.tsx'
 import { EventModal } from './modals/EventModal.tsx'
+import { Tutorial } from './modals/Tutorial.tsx'
 
 const BattleView = lazy(() => import('../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
 const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then(m => ({ default: m.EffectGallery })))
@@ -20,6 +23,8 @@ export function App() {
   const content = useMemo(() => loadBundledContent(), [])
   const [ui, dispatch] = useUiStore(content)
   const saves = useSaves(content)
+  const settings = useSettings()
+  const [tutorial, setTutorial] = useState(false)
   // A new screen starts at the top (the start button sits low on the new-game page).
   useEffect(() => { window.scrollTo(0, 0) }, [ui.screen])
   const game = ui.screen === 'new-game' ? null : ui.game
@@ -36,15 +41,20 @@ export function App() {
   const [seen, setSeen] = useState(0)
   const [preview, setPreview] = useState(0)
   const player = game?.factions.find(f => f.controller === 'player')
-  const pending = game && player && ui.screen === 'map' ? highlights(game.log, seen, player.id, content) : []
+  // playtest-4 U4: the walkthrough on the map the first time (or when asked from Settings); events wait for it.
+  const showTutorial = ui.screen === 'map' && (tutorial || !settings.tutorialSeen)
+  const pending = game && player && ui.screen === 'map' && !showTutorial ? highlights(game.log, seen, player.id, content) : []
   const params = new URLSearchParams(window.location.search)
   const debug = params.get('debug')
   // Mock battles are a dev tool (review N13): only with ?dev=1.
   const dev = params.get('dev') === '1'
 
   return (
-    <main className="app" inert={!!pending[0] || preview > 0}>
-      <h1>POKE-WAR</h1>
+    <main className="app" inert={!!pending[0] || preview > 0 || showTutorial}>
+      <header className="app-head">
+        <h1>POKE-WAR</h1>
+        <SettingsMenu theme={settings.theme} onTheme={settings.setTheme} onTutorial={() => setTutorial(true)} />
+      </header>
       <p className="disclaimer" role="note">{DISCLAIMER}</p>
       {saves.memoryOnly && <p className="save-warning" role="status">{MEMORY_ONLY}</p>}
       {saves.message && (
@@ -96,6 +106,7 @@ export function App() {
         />
       )}
       {preview > 0 && <EventModal content={content} event={{ index: 2 - preview, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' }} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
+      {showTutorial && <Tutorial onClose={() => { setTutorial(false); settings.setTutorialSeen(true) }} />}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
     </main>
   )

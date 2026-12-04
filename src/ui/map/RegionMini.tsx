@@ -2,6 +2,7 @@
 import type { ContentPack } from '../../content/load.ts'
 import { convexHull, edgePath, mapEdges, nodePositions, pointsAttr } from './geometry.ts'
 import { FACTION_COLOR } from './colors.ts'
+import { regionMapImage } from '../assets.ts'
 
 export function RegionMini({ content, region }: { content: ContentPack; region: string }) {
   const r = content.regions.find(x => x.id === region)!
@@ -19,6 +20,8 @@ export function RegionMini({ content, region }: { content: ContentPack; region: 
     <svg className="region-mini" viewBox={`${minX} ${minY} ${w} ${h}`} aria-hidden="true">
       <rect x={minX} y={minY} width={w} height={h} fill="var(--map-sea)" />
       <polygon points={pointsAttr(convexHull(pts))} fill="var(--map-land)" stroke="var(--map-land)" strokeWidth="70" strokeLinejoin="round" />
+      {/* playtest-4 U6: the original region map, faint, under the routes (bundled; none → the drawn land only). */}
+      {regionMapImage(region) && <image href={regionMapImage(region)!} x={minX} y={minY} width={w} height={h} preserveAspectRatio="xMidYMid slice" opacity="0.45" />}
       {edges.map(e => <path key={`${e.from}-${e.to}`} d={edgePath(pos.get(e.from)!, pos.get(e.to)!, e.kind)} className={`route route-${e.kind}`} />)}
       {r.nodes.map(n => {
         const p = pos.get(n.id)!
