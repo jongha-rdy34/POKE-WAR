@@ -5,7 +5,7 @@
  * each move with its type mark and power / evolution), sorted by level, dex number or name.
  * "추천 편성" fills a squad with recommendSquad; bulk release asks once for every checked pokemon.
  */
-import { useMemo, useState, type DragEvent } from 'react'
+import { useMemo, useState } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import { movesForSpecies } from '../../content/moves.ts'
 import type { Command, Faction, GameState, PokemonInstance } from '../../core/types.ts'
@@ -22,6 +22,7 @@ import { TypeMark } from '../components/TypeMark.tsx'
 import { speciesInfo } from '../labels.ts'
 import { reasonKo } from '../reasons.ts'
 import { Sprite } from '../map/Sprite.tsx'
+import { usePointerDrag } from './pointer-drag.ts'
 
 interface Props {
   content: ContentPack
@@ -95,7 +96,6 @@ export function Army({ content, game, faction, onCommand }: Props) {
   const [checked, setChecked] = useState<string[]>([])
   const [confirmBulk, setConfirmBulk] = useState(false)
   const [releasing, setReleasing] = useState<string | null>(null)
-  const [over, setOver] = useState<Place | null>(null)
   const max = content.balance.conquest.maxSquadSize
   const slots = trainingSlots(faction, content)
   const cap = squadCap(faction, content)
@@ -118,19 +118,20 @@ export function Army({ content, game, faction, onCommand }: Props) {
   const moveTo = (id: string, dest: Place) => run(moveCommands(faction, id, dest))
   const recommend = (squadId: string) => run([{ type: 'set-squad', faction: faction.id, squadId, pokemonIds: recommendSquad(faction, squadId, content) }])
 
-  const dropProps = (dest: Place) => ({
-    onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(dest) },
-    onDragLeave: () => setOver(o => (o === dest ? null : o)),
-    onDrop: (e: DragEvent) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData('text/plain'); if (id) moveTo(id, dest) },
+  // B1: pointer-event drag (mouse, pen and touch alike); a drop on a member of another place swaps.
+  const { drag, start } = usePointerDrag((id, t) => {
+    if (t.pid && t.pid !== id) run(swapCommands(faction, id, t.pid, max))
+    else if (!t.pid || t.pid !== id) moveTo(id, t.place as Place)
   })
-  const dragProps = (id: string) => ({ draggable: true, onDragStart: (e: DragEvent) => { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move' } })
+  const over = drag?.over ?? null
+  const dropProps = (dest: Place) => ({ 'data-drop': dest })
+  const dragProps = (id: string) => ({ onPointerDown: start(id), 'data-dragging': drag?.id === id ? '' : undefined })
 
   const chip = (id: string) => {
     const p = mon(id)
     if (!p) return null
     return (
-      <li key={id} className={`army-chip${canBattle(p, game.turn) ? '' : ' fainted'}`} {...dragProps(id)} title={`${name(p)} Lv${p.level}`}
-        onDrop={e => { e.preventDefault(); e.stopPropagation(); setOver(null); const from = e.dataTransfer.getData('text/plain'); if (from && from !== id) run(swapCommands(faction, from, id, max)) }}>
+      <li key={id} className={`army-chip${canBattle(p, game.turn) ? '' : ' fainted'}`} {...dragProps(id)} data-pid={id} title={`${name(p)} Lv${p.level}`}>
         <Sprite species={p.species} content={content} size={36} />
         <small>Lv{p.level}</small>
       </li>
@@ -146,7 +147,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
   const placeLabel = (pl: Place) => places.find(x => x.id === pl)?.label ?? pl
 
   return (
-    <section className="panel army" aria-labelledby="army-title">
+    <section className={`panel army${drag ? ' dragging' : ''}`} aria-labelledby="army-title" onDragStart={e => e.preventDefault()}>
       <h3 id="army-title">
         포켓몬·부대 <small>보유 {rosterCount(faction, content)} / {rosterCap(faction, content.balance)}{faction.pokemon.length > rosterCount(faction, content) ? ` (+전설 ${faction.pokemon.length - rosterCount(faction, content)})` : ''} · 부대 {faction.squads.length}/{cap} · 부대마다 최대 {max}마리</small>
       </h3>
@@ -278,6 +279,14 @@ export function Army({ content, game, faction, onCommand }: Props) {
           )
         })}
       </ul>
+      {drag && (() => {
+        const p = mon(drag.id)
+        return p ? (
+          <div className="drag-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>
+            <Sprite species={p.species} content={content} size={40} />
+          </div>
+        ) : null
+      })()}
     </section>
   )
 }

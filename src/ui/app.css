@@ -270,6 +270,12 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .army-zone.training { background: var(--train-bg); }
 .army-chips { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .army-chip { display: flex; flex-direction: column; align-items: center; cursor: grab; font-size: 0.7rem; }
+.army-chip { touch-action: none; user-select: none; -webkit-user-select: none; }
+.army-chip img, .mon-card .sprite img { -webkit-user-drag: none; }
+.mon-card:not(.selectable) { cursor: grab; }
+.army.dragging, .army.dragging * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+[data-dragging] { opacity: 0.4; }
+.drag-ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -60%); filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35)); }
 .army-chip.fainted, .fainted { opacity: 0.55; }
 .army-tools select { margin-left: 4px; }
 .army-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }

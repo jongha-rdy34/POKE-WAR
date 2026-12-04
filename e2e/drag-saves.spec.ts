@@ -1,0 +1,66 @@
+import { expect, test, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+
+// B1: the user's own saves (docs/bugs). Dragging must work on a loaded game, with a finger as well
+// as a mouse, and reach the bench of a long roster by scrolling while dragging.
+async function load(page: Page, file: string) {
+  await page.goto('/')
+  const json = await readFile(`e2e/fixtures/${file}`)
+  await page.locator('input[type=file]').setInputFiles({ name: file, mimeType: 'application/json', buffer: json })
+  await page.getByRole('tab', { name: '포켓몬·부대' }).click()
+  await page.waitForLoadState('networkidle')
+  return {
+    bench: page.getByRole('region', { name: '대기' }),
+    squad: page.locator('.army-zones').getByRole('region', { name: '1부대' }),
+  }
+}
+const center = async (l: import('@playwright/test').Locator) => {
+  await l.scrollIntoViewIfNeeded()
+  const b = (await l.boundingBox())!
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+}
+
+test('B1 hoenn save: bench to squad and back with the mouse', async ({ page }) => {
+  const { bench, squad } = await load(page, 'drag-bug-hoenn-y1m1.json')
+  await bench.locator('.army-chip').first().dragTo(squad)
+  await expect(squad.locator('.army-chip')).toHaveCount(2)
+  await squad.locator('.army-chip').first().dragTo(bench)
+  await expect(squad.locator('.army-chip')).toHaveCount(1)
+  await expect(page.locator('.army-toast')).toHaveCount(0)
+})
+
+test('B1 hoenn save: dragging with a finger (touch pointer events)', async ({ page }) => {
+  const { bench, squad } = await load(page, 'drag-bug-hoenn-y1m1.json')
+  const cdp = await page.context().newCDPSession(page)
+  const from = await center(bench.locator('.army-chip').first())
+  const to = await center(squad)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', p: { x: number; y: number }) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: p.x, y: p.y }] })
+  await touch('touchStart', from)
+  for (let i = 1; i <= 8; i++) await touch('touchMove', { x: from.x + ((to.x - from.x) * i) / 8, y: from.y + ((to.y - from.y) * i) / 8 })
+  await touch('touchEnd', to)
+  await expect(squad.locator('.army-chip')).toHaveCount(2)
+})
+
+test('B1 johto save: a full squad member dragged to the far bench, scrolling on the way', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 600 })
+  const { bench, squad } = await load(page, 'drag-bug-johto-y2m10.json')
+  const before = await bench.locator('.army-chip').count()
+  const from = await center(squad.locator('.army-chip').first())
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x, 590, { steps: 5 })
+  // Hold near the bottom edge until the bench comes into view, then drop on it.
+  await expect(async () => {
+    await page.mouse.move(from.x + 1, 590)
+    expect((await bench.boundingBox())!.y).toBeLessThan(500)
+  }).toPass({ timeout: 10_000 })
+  const to = await center(bench.locator('header'))
+  await page.mouse.move(to.x, to.y, { steps: 3 })
+  await page.mouse.up()
+  await expect(bench.locator('.army-chip')).toHaveCount(before + 1)
+  // Dropping a bench pokemon onto a member of a full squad swaps the two.
+  await bench.locator('.army-chip').first().dragTo(squad.locator('.army-chip').first())
+  await expect(squad.locator('.army-chip')).toHaveCount(10)
+  await expect(page.locator('.army-toast')).toHaveCount(0)
+})

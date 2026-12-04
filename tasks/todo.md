@@ -495,7 +495,7 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ## Phase 10 — `tasks/plan-phase10.md` (규칙 `spec/SPEC-delta-playtest4.md`)
 ### 10B 버그
 - [x] B1 드래그 편성: 새 게임에서는 실제 드래그 정상(e2e) → 세이브 상태 의존으로 판단, 사용자 세이브 요청함. 대응: 불러올 때 부대·훈련 장부 자동 복구(`repairRoster`, 고친 내용 안내), 가득 찬 부대는 부대원 위에 놓으면 맞바꿈(`swapCommands`), 거절 사유를 화면 고정 알림으로. 회귀: 단위·세이브·e2e(드래그 3종, 알림 가시성)
-- [ ] B1 원인 확정(사용자 세이브 받으면)
+- [x] B1 원인: 사용자 세이브 2개를 불러와도 Chromium(마우스)에서는 드래그 정상(현재·Checkpoint 9 빌드, dev·preview, 4개 화면 폭) → 세이브 상태가 아님. HTML5 드래그는 터치·일부 브라우저/웹뷰에서 발생하지 않음(터치 재현: 기존 코드 실패, e2e로 확인). 수정: 포인터 이벤트 드래그(`pointer-drag.ts`, 마우스·펜·터치 동일, 가장자리 자동 스크롤, 끌기 그림자, Esc 취소). 회귀: `e2e/drag-saves.spec.ts`(두 세이브 fixture: 마우스, 터치, 긴 목록 스크롤+맞바꿈)
 ### 10R Codex 리뷰 #6
 - [x] 모달: 첫 렌더에서 복귀 대상 저장(모달 포커스 전), 마지막 사건 확인·Esc 뒤 원래 위치로, `?debug=modal` 여닫기 e2e
 - [x] 대봉기: 후보를 넣을 때 앞서 고른 거점까지 최종 점거 집합 기준으로 다시 검사(재현 테스트, 수정 전 실패 확인)
