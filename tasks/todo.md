@@ -532,3 +532,5 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] B1 고른 역할: 강조색 채움·이중 테두리·✓(두 테마, 대비 테스트) · [x] B2 역할 효과 설명(balance에서 생성) · [x] B3 "가한 피해량/받은 피해량" + 아군 합계 대비 비율 막대(실제 HP) · [x] B4 진형 칸 포인터 드래그(마우스·터치 e2e, 누르기 선택은 유지)
 ### 11D 규칙
 - [x] R1 초전설 퀘스트 보상 Lv70 (`quests.questRewardLevel`; 레드 챔피언 보상은 `rewardLevel` 50 유지)
+### Checkpoint 11
+- [x] 스크린샷 `docs/screenshots/phase11/` 01~13 → head 보고 후 멈춤
