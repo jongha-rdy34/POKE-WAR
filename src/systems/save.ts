@@ -59,6 +59,7 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
     const ownIds = new Set(f.pokemon.map(p => p.id))
     if (f.training.length > trainingSlots(f, content)) bad(`${at}: ${f.training.length} pokemon in training exceed ${trainingSlots(f, content)} slots`)
     if (new Set(f.training).size !== f.training.length) bad(`${at}: a pokemon is in training twice`)
+    if (Object.keys(f.trainingSince).length !== f.training.length || f.training.some(id => f.trainingSince[id] === undefined || f.trainingSince[id]! > state.turn)) bad(`${at}: training start turns do not match the pokemon in training`)
     for (const id of f.training) {
       if (!ownIds.has(id)) bad(`${at}: unknown pokemon "${id}" in training`)
       if (f.squads.some(q => q.pokemonIds.includes(id))) bad(`${at}: pokemon "${id}" is both in training and in a squad`)
@@ -397,6 +398,19 @@ function migrateV13(raw: Raw, content: ContentPack): Raw {
   return { ...raw, schemaVersion: 14, factions, rebellions, log }
 }
 
+/**
+ * v14 → v15 (SPEC-delta-playtest3 D1, D3): games get difficulty "normal"; pokemon already in
+ * training count as assigned this turn (their catch-up starts now).
+ */
+function migrateV14(raw: Raw): Raw {
+  const turn = Number(raw.turn) || 0
+  const factions = (Array.isArray(raw.factions) ? raw.factions : []).map((f: Raw) => ({
+    ...f,
+    trainingSince: Object.fromEntries((Array.isArray(f.training) ? f.training : []).map((id: unknown) => [String(id), turn])),
+  }))
+  return { ...raw, schemaVersion: 15, difficulty: 'normal', factions }
+}
+
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack): GameState {
   let text = json
@@ -412,6 +426,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
       if (raw.schemaVersion === 11) raw = migrateV11(raw, content)
       if (raw.schemaVersion === 12) raw = migrateV12(raw, content)
       if (raw.schemaVersion === 13) raw = migrateV13(raw, content)
+      if (raw.schemaVersion === 14) raw = migrateV14(raw)
       text = JSON.stringify(raw)
     }
   } catch {

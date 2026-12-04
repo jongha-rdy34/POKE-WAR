@@ -328,9 +328,18 @@ export const Balance = z.object({
     /** PokeAPI targets that make a move an area move. */
     areaTargets: z.array(Slug),
   }),
+  /** SPEC-delta-playtest3 D1: exp multiplier for AI pokemon (battles, training, rare candy) by difficulty. */
+  difficulty: z.object({ aiExp: z.object({ easy: z.number().positive(), normal: z.number().positive(), hard: z.number().positive() }) }),
   roster: z.object({
     /** SPEC-delta-playtest2 T: training slots = training-ground level × slotsPerLevel, at most maxSlots. */
-    training: z.object({ slotsPerLevel: z.number().int().min(0), maxSlots: z.number().int().min(0) }),
+    training: z.object({
+      slotsPerLevel: z.number().int().min(0),
+      maxSlots: z.number().int().min(0),
+      /** SPEC-delta-playtest3 D3: turns a trainee takes to reach the main team's average, per training-ground level. */
+      catchUpTurns: z.array(z.number().int().positive()).min(1),
+      /** Pokemon in the main team whose average is the catch-up target. */
+      teamSize: z.number().int().positive(),
+    }),
     /** Recommended squad (playtest-2 UI A): levels a candidate loses per picked member sharing one of its types. */
     recommendTypePenalty: NonNeg,
     /** Fixed individual value / effort value for every pokemon (SPEC: IV·EV 고정). */

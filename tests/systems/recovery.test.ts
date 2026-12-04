@@ -4,7 +4,7 @@ import { expForLevel } from '../../src/systems/roster/exp.ts'
 import { makePokemon } from '../../src/systems/roster/pokemon.ts'
 import { canBattle, monthlyRecovery, recoveryRate } from '../../src/systems/roster/recovery.ts'
 import { maxHp } from '../../src/systems/roster/stats.ts'
-import { slotTraining, trainingSlots } from '../../src/systems/roster/training.ts'
+import { slotTraining, teamAverage, trainingSlots } from '../../src/systems/roster/training.ts'
 import { validateDeploy } from '../../src/systems/battle/deploy.ts'
 import { power } from '../../src/ai/domains/power.ts'
 import { advanceMonth, issueCommand, newGame } from '../../src/systems/index.ts'
@@ -73,6 +73,27 @@ describe('training slots (playtest-2 T)', () => {
     let t = train(setup([{ ...makePokemon('c', 'charmander', 15, pack), exp: expForLevel('medium-slow', 16) - 1 }], { 'training-ground': 1 }), ['c'])
     t = slotTraining(t, pack)
     expect(mon(t, 'c').species).toBe('charmeleon')
+  })
+
+  it('D3 catch-up: a low trainee reaches the main team average in catchUpTurns[ground level] turns', () => {
+    for (const ground of [1, 3, 5]) {
+      const team = Array.from({ length: 6 }, (_, i) => makePokemon(`t${i}`, 'charizard', 40, pack))
+      let s = train(setup([...team, makePokemon('low', 'charmander', 10, pack)], { 'training-ground': ground }), ['low'])
+      const turns = T.catchUpTurns[ground - 1]!
+      for (let i = 0; i < turns - 1; i++) s = { ...slotTraining(s, pack), turn: s.turn + 1 }
+      expect(mon(s, 'low').level, `ground ${ground}: not yet after ${turns - 1}`).toBeLessThan(40)
+      s = slotTraining(s, pack)
+      expect(mon(s, 'low').level, `ground ${ground}: arrived after ${turns}`).toBeGreaterThanOrEqual(40)
+    }
+  })
+
+  it('D3: the target ignores the trainee itself; at the average it only grows slowly', () => {
+    const team = Array.from({ length: 6 }, (_, i) => makePokemon(`t${i}`, 'charizard', 30, pack))
+    const s = train(setup([...team, makePokemon('top', 'charizard', 50, pack)], { 'training-ground': 5 }), ['top'])
+    const need = expForLevel('medium-slow', 51) - expForLevel('medium-slow', 50)
+    const gained = mon(slotTraining(s, pack), 'top').exp - mon(s, 'top').exp
+    expect(gained).toBe(Math.round(pack.balance.buildings['training-ground']!.effect[4]! * need))
+    expect(teamAverage(johto(s), pack, 'top')).toBe(30)
   })
 
   it('a trainee leaves its squad and cannot battle; joining a squad ends its training', () => {

@@ -241,7 +241,7 @@ describe('Codex review #2 regressions', () => {
     raw.schemaVersion = 11
     for (const f of raw.factions) if (f.quest) { delete f.quest.hideouts; f.quest.hideoutsSpawned = f.id === 'kanto' }
     const loaded = loadGame(JSON.stringify(raw), pack)
-    expect(loaded.schemaVersion).toBe(14)
+    expect(loaded.schemaVersion).toBe(15)
     expect(me(loaded).quest!.hideouts.map(h => h.state).sort()).toEqual(['active', 'cleared'])
   })
 })

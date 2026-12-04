@@ -1,9 +1,9 @@
 import type { ContentPack } from '../content/load.ts'
 import { createRng, pick, type RngState } from './rng.ts'
-import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId } from './types.ts'
+import type { Faction, GameLength, GameState, Gender, MapNode, RegionId, Resources, TrainerId, Difficulty } from './types.ts'
 
 /** Bumped once per phase while in development (4 = phase 4: node levels, league, conquest). */
-export const SCHEMA_VERSION = 14
+export const SCHEMA_VERSION = 15
 
 export interface NewGameOptions {
   seed: number
@@ -11,6 +11,8 @@ export interface NewGameOptions {
   playerTrainer: TrainerId
   gender: Gender
   length: GameLength
+  /** AI difficulty (D1); normal when omitted. */
+  difficulty?: Difficulty
   /** Starter picked from the trainer's `starters.choice` (required when it is non-empty). Applied by systems/newGame. */
   starterChoice?: string
 }
@@ -26,7 +28,7 @@ export class GameSetupError extends Error {
 const GENDERS: readonly Gender[] = ['male', 'female']
 
 /** Fresh league / squad state. The default squad is formed at `startNode` once the starter joins (systems/index.ts newGame). */
-function armyAt(_startNode: string): Pick<Faction, 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'wanted' | 'training' | 'capitalLostTurn' | 'defeated' | 'dex' | 'quest'> {
+function armyAt(_startNode: string): Pick<Faction, 'starterSpecies' | 'league' | 'squads' | 'nextSquadId' | 'wanted' | 'training' | 'trainingSince' | 'capitalLostTurn' | 'defeated' | 'dex' | 'quest'> {
   return {
     starterSpecies: null,
     league: { gymsBeaten: [], tries: {}, eliteFourBeaten: [], eliteFourCleared: false, champion: false },
@@ -34,6 +36,7 @@ function armyAt(_startNode: string): Pick<Faction, 'starterSpecies' | 'league' |
     nextSquadId: 1,
     wanted: {},
     training: [],
+    trainingSince: {},
     capitalLostTurn: null,
     defeated: false,
     dex: [],
@@ -80,6 +83,7 @@ export function createGame(opts: NewGameOptions, content: ContentPack): GameStat
     rng,
     turn: 0,
     length: opts.length,
+    difficulty: opts.difficulty ?? 'normal',
     status: 'playing',
     factions,
     nodes,

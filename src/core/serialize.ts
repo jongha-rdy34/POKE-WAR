@@ -109,6 +109,7 @@ export const GameStateSchema = z.object({
   rng: z.tuple([Uint32, Uint32, Uint32, Uint32]),
   turn: TurnNo,
   length: z.union([z.literal(24), z.literal(36), z.literal('unlimited')]),
+  difficulty: z.enum(['easy', 'normal', 'hard']),
   status: z.enum(['playing', 'ended']),
   factions: z.array(z.object({
     id: Id,
@@ -150,6 +151,7 @@ export const GameStateSchema = z.object({
     nextSquadId: z.number().int().positive().max(MAX_VALUE),
     wanted: z.record(Id, z.array(Id).max(10)),
     training: z.array(z.string()).max(100),
+    trainingSince: z.record(z.string(), TurnNo),
     capitalLostTurn: TurnNo.nullable(),
     defeated: z.boolean(),
     dex: z.array(Id).max(10_000),

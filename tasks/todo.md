@@ -474,3 +474,6 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] 봉기 도달 가능성: 실제 부대 위치에서 자기 거점(세력 없는 곳)만 밟아 인접 거점에 닿는지 BFS, 대봉기는 함께 점거될 거점을 막은 상태로 검사. 해안시티 고립 재현 테스트
 - [x] 이벤트 모달: body 포털 + 앱 `inert`, Tab/Shift+Tab 순환, 어디서든 Esc, 다음 사건마다 확인 버튼 포커스, 마지막 사건 닫으면 원래 위치로 포커스 복귀(e2e)
 - [x] 다크 대비: 8B 표면을 테마 토큰(--soft/--train-bg/--wanted-bg/--hot-bg/--wanted-mark)으로, 두 테마 모두 본문·보조 글자 4.5:1 이상(CSS 대비 테스트)
+### 9A 규칙·AI
+- [x] D3 훈련 따라잡기: 주력(자신 제외 상위 6) 평균 아래면 (평균까지 남은 경험치) ÷ (catchUpTurns[훈련장 Lv] − 배정 후 경과 턴) → Lv1 10턴·Lv3 5턴·Lv5 3턴 도달, 평균 이상은 effect(0.2~0.4) 느린 성장. `trainingSince`
+- [x] D1 난이도 장치: `game.difficulty`(새 게임 선택, 기본 노말), AI 포켓몬 경험치 × `difficulty.aiExp`(전투·훈련·이상한사탕 모두 gainExp 경유). 세이브 v15(`migrateV14`)

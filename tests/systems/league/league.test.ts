@@ -206,7 +206,7 @@ describe('playtest-2 L save migration (v13 → v14)', () => {
     }
     raw.log.push({ turn: 0, type: 'command-rejected', reason: 'x', command: { type: 'challenge-league', faction: 'kanto', tactic: 'aggressive', units: [] } })
     const loaded = loadGame(JSON.stringify(raw), pack)
-    expect(loaded.schemaVersion).toBe(14)
+    expect(loaded.schemaVersion).toBe(15)
     const league = (id: string) => loaded.factions.find(f => f.id === id)!.league
     expect(league('kanto').eliteFourBeaten).toEqual([0, 1])
     expect(league('johto')).toMatchObject({ eliteFourBeaten: [0, 1, 2, 3], eliteFourCleared: true })
@@ -232,7 +232,7 @@ describe('R4 save migration (v12 → v13)', () => {
     raw.log.push({ turn: 0, type: 'command-accepted', command: { type: 'move-army', faction: 'kanto', to: 'viridian-city' } })
     raw.log.push({ turn: 0, type: 'command-accepted', command: { type: 'challenge-gym', faction: 'kanto', gymId: 'pewter', tactic: 'aggressive', units: [] } })
     const loaded = loadGame(JSON.stringify(raw), pack)
-    expect(loaded.schemaVersion).toBe(14)
+    expect(loaded.schemaVersion).toBe(15)
     expect(kanto(loaded).squads).toEqual([{ id: 'sq-kanto-1', nodeId: 'viridian-city', pokemonIds: team.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }])
     expect(kanto(loaded).league.tries).toEqual({})
     expect(loaded.log.some(e => e.type === 'command-accepted' && (e.command as { type: string }).type === 'move-army')).toBe(false)

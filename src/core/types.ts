@@ -19,6 +19,8 @@ export type Resources = Record<ResourceId, number>
 
 export type Gender = 'male' | 'female'
 export type GameLength = 24 | 36 | 'unlimited'
+/** AI difficulty (SPEC-delta-playtest3 D1): scales the exp AI pokemon gain. */
+export type Difficulty = 'easy' | 'normal' | 'hard'
 export type Controller = 'player' | 'ai'
 
 export interface Faction {
@@ -43,6 +45,8 @@ export interface Faction {
   nextSquadId: number
   /** Pokemon in training slots (SPEC-delta-playtest2 T): grow every month, never in a squad, cannot battle. */
   training: string[]
+  /** Turn each pokemon in `training` was assigned (catch-up pace, SPEC-delta-playtest3 D3). Same keys as `training`. */
+  trainingSince: Record<string, number>
   /** Wanted species per node (up to balance.capture.wantedMax, from that node's table): drawn ×wantedWeight (SPEC-delta-playtest2 W). */
   wanted: Record<NodeId, string[]>
   /** Turn the capital was lost, or null; not regained within the limit → defeat (SPEC 승리). */
@@ -219,6 +223,7 @@ export interface GameState {
   /** Months elapsed since the start (0 = first month, before any advanceTurn). */
   turn: number
   length: GameLength
+  difficulty: Difficulty
   status: GameStatus
   factions: Faction[]
   nodes: MapNode[]

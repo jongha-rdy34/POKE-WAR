@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import type { NewGameOptions } from '../../core/create-game.ts'
-import type { GameLength, Gender } from '../../core/types.ts'
+import type { Difficulty, GameLength, Gender } from '../../core/types.ts'
 import type { SaveSummary, SlotId } from '../../persistence/saves.ts'
 import { RegionMini } from '../map/RegionMini.tsx'
 import { Sprite } from '../map/Sprite.tsx'
@@ -45,6 +45,12 @@ function Continue({ content, saves, onContinue, onDelete, onImport }: Required<P
 function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]!
 }
+
+const DIFFICULTIES: { value: Difficulty; label: string }[] = [
+  { value: 'easy', label: '이지 (AI 성장 느림)' },
+  { value: 'normal', label: '노말' },
+  { value: 'hard', label: '하드 (AI 성장 빠름)' },
+]
 
 const LENGTHS: { value: GameLength; label: string }[] = [
   { value: 24, label: '짧은 판 (24개월)' },
@@ -117,6 +123,7 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
   const [trainerId, setTrainerId] = useState<string | null>(null)
   const [gender, setGender] = useState<Gender>('male')
   const [length, setLength] = useState<GameLength>(36)
+  const [difficulty, setDifficulty] = useState<Difficulty>('normal')
   const [starter, setStarter] = useState<string | null>(null)
   const [seed, setSeed] = useState(randomSeed)
 
@@ -170,13 +177,14 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
             <p className="fixed-starters">시작 포켓몬: {trainer.starters.fixed.map(sp => <span key={sp}><Sprite species={sp} content={content} size={56} /> {speciesName(sp)}</span>)}</p>
           )}
           <Choice legend="판 길이" name={`${id}-length`} value={length} onChange={setLength} options={LENGTHS} />
+          <Choice legend="난이도" name={`${id}-difficulty`} value={difficulty} onChange={setDifficulty} options={DIFFICULTIES} />
           <label className="seed">
             시드 <input type="number" value={seed} onChange={e => setSeed(Number(e.target.value) >>> 0)} />
           </label>
           <button
             type="button"
             className="primary"
-            onClick={() => onStart({ seed, playerRegion: region!, playerTrainer: trainer.id, gender: trainer.names ? gender : 'male', length, ...(starter ? { starterChoice: starter } : {}) })}
+            onClick={() => onStart({ seed, playerRegion: region!, playerTrainer: trainer.id, gender: trainer.names ? gender : 'male', length, difficulty, ...(starter ? { starterChoice: starter } : {}) })}
           >
             게임 시작
           </button>
