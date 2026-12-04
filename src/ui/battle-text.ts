@@ -27,6 +27,12 @@ export function tacticHint(t: BattleTactic, content: ContentPack): string {
 export const ROLE_ICON: Record<BattleRole, string> = { assault: '⚔️', hold: '🛡️', rear: '🏹' }
 export const ROLE_NAME: Record<BattleRole, string> = { assault: '돌격', hold: '유지', rear: '후방' }
 
+/** playtest-6 D6: one line per role, "돌격 : 받는 피해 −15%" (the icon apart, for screen readers to skip). */
+export function roleEffectLines(content: ContentPack): { role: BattleRole; icon: string; text: string }[] {
+  const roles = content.balance.battle.roles as Record<BattleRole, Mult>
+  return (['assault', 'hold', 'rear'] as const).map(r => ({ role: r, icon: ROLE_ICON[r], text: `${ROLE_NAME[r]} : ${multText(roles[r]) || '변화 없음'}` }))
+}
+
 /** "⚔️ 돌격 받는 −15% · 🛡️ 유지 주는 +5%·받는 −7% · 🏹 후방 주는 +15%·받는 +15%" */
 export function roleEffects(content: ContentPack): string {
   const roles = content.balance.battle.roles as Record<BattleRole, Mult>

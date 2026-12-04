@@ -25,6 +25,11 @@ test('first game shows the walkthrough once; settings bring it back and switch t
   await expect(dialog).toContainText('상위 6마리 포켓몬의 평균 레벨까지')
   await dialog.getByRole('button', { name: '건너뛰기' }).click()
   await expect(dialog).toHaveCount(0)
+  // playtest-6 D4: one goal to do right now.
+  const goal = page.getByRole('status', { name: '첫 목표' })
+  await expect(goal).toContainText('한 마리 잡아 보세요')
+  await goal.getByRole('button', { name: '나중에' }).click()
+  await expect(goal).toHaveCount(0)
   // Seen: not again after a reload (continue the autosave).
   await page.reload()
   await page.getByRole('button', { name: '이어하기' }).first().click()

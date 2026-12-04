@@ -54,7 +54,7 @@ export function highlights(log: readonly GameEvent[], from: number, player: Fact
         if (mine) h('퀘스트 완료', e.substitute ? `보상 ${sp(e.reward)}은(는) 이미 주인이 있어 이상한사탕으로 받았다.` : `보상으로 ${sp(e.reward)}을(를) 얻었다!`, 'good', e.substitute ? null : e.reward)
         break
       case 'uprising-started':
-        h(e.kind === 'great' ? '대봉기 발생' : '봉기 발생', `${e.nodes.map(node).join(', ')}에서 봉기가 일어났다${e.legend ? ` — ${sp(e.legend)}이(가) 이끈다` : ''}. 당분간 맞닿은 지역끼리 휴전한다.`, 'world', e.legend)
+        h(e.kind === 'great' ? '대봉기 발생' : '봉기 발생', `${e.nodes.map(node).join(', ')}에서 봉기가 일어났다${e.legend ? ` — ${sp(e.legend)}이(가) 이끈다` : ''}. ${content.balance.uprising.truceMonths}개월 동안 맞닿은 지역끼리 휴전한다.`, 'world', e.legend)
         break
       case 'uprising-ended':
         h('봉기 진압', `${region(e.faction)}이(가) 마지막 봉기를 진압했다. 세계 긴장도 ${e.tension}.`, 'world')

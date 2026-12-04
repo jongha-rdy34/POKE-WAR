@@ -17,13 +17,13 @@ interface Props {
   onImport?: (file: File) => void
 }
 
-function Continue({ content, saves, onContinue, onDelete, onImport }: Required<Pick<Props, 'saves' | 'onContinue' | 'onDelete' | 'onImport'>> & { content: ContentPack }) {
+function Continue({ content, saves, onContinue, onDelete }: Required<Pick<Props, 'saves' | 'onContinue' | 'onDelete'>> & { content: ContentPack }) {
   const trainer = (id: string) => content.trainers.find(t => t.id === id)
   const region = (id: string) => content.regions.find(r => r.id === id)?.name ?? id
   return (
     <section className="panel continue" aria-labelledby="continue-title">
       <h3 id="continue-title">이어하기</h3>
-      {saves.length === 0 ? <p>저장된 게임이 없습니다.</p> : (
+      {(
         <ul className="save-slots">
           {saves.map(sv => (
             <li key={sv.slot}>
@@ -35,37 +35,48 @@ function Continue({ content, saves, onContinue, onDelete, onImport }: Required<P
           ))}
         </ul>
       )}
-      <label className="import">
-        세이브 파일 불러오기 <input type="file" accept="application/json,.json" onChange={e => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = '' }} />
-      </label>
     </section>
   )
 }
 
 const trainerLabel = (t: { name: string; names?: { male: string; female: string } | undefined }) => (t.names ? `${t.names.male} | ${t.names.female}` : t.name)
 
+/** playtest-6 D2: how each region plays, in one line above its effect. */
+const PLAY_STYLE: Record<string, string> = { kanto: '주력을 빠르게 육성', johto: '포획해 부대 넓히기', hoenn: '해로로 기동하고 항구 방어' }
+
+/** playtest-6 D3: an ability's drawback (the part after "대신") is marked apart from its gain. */
+export function abilityParts(description: string): { gain: string; cost: string | null } {
+  const i = description.indexOf('대신')
+  return i < 0 ? { gain: description, cost: null } : { gain: description.slice(0, i).trim(), cost: description.slice(i).trim() }
+}
+
+function AbilityText({ name, description }: { name: string; description: string }) {
+  const { gain, cost } = abilityParts(description)
+  return <>{name}: {gain}{cost && <> <span className="ability-cost"><span aria-hidden="true">⚠️ </span><span className="sr-only">대가: </span>{cost}</span></>}</>
+}
+
 /** Seed source at the UI boundary only; the core stays deterministic from here on. */
 function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]!
 }
 
-const DIFFICULTIES: { value: Difficulty; label: string }[] = [
-  { value: 'easy', label: '이지 (AI 성장 느림)' },
-  { value: 'normal', label: '노말' },
-  { value: 'hard', label: '하드 (AI 성장 빠름)' },
+const DIFFICULTIES: { value: Difficulty; label: string; short: string }[] = [
+  { value: 'easy', label: '이지 (AI 성장 느림)', short: '이지' },
+  { value: 'normal', label: '노말', short: '노말' },
+  { value: 'hard', label: '하드 (AI 성장 빠름)', short: '하드' },
 ]
 
-const LENGTHS: { value: GameLength; label: string }[] = [
-  { value: 24, label: '짧은 판 (24개월)' },
-  { value: 36, label: '표준 (36개월)' },
-  { value: 'unlimited', label: '긴 판 (무제한)' },
+const LENGTHS: { value: GameLength; label: string; short: string }[] = [
+  { value: 24, label: '짧은 판 (24개월)', short: '짧은 판 24개월' },
+  { value: 36, label: '표준 (36개월)', short: '표준 36개월' },
+  { value: 'unlimited', label: '긴 판 (무제한)', short: '긴 판 무제한' },
 ]
 
 /** Big selectable cards (radio inputs underneath for keyboard and screen readers; plan-phase7 M7). */
 function CardChoice<T extends string>(props: {
   legend: string
   name: string
-  options: { value: T; label: string; hint?: string; art?: ReactNode; style?: CSSProperties }[]
+  options: { value: T; label: string; hint?: ReactNode; lead?: string; art?: ReactNode; style?: CSSProperties }[]
   value: T | null
   onChange: (v: T) => void
   className?: string
@@ -79,6 +90,7 @@ function CardChoice<T extends string>(props: {
             <input type="radio" name={props.name} checked={props.value === o.value} onChange={() => props.onChange(o.value)} />
             {o.art}
             <span className="choice-label">{o.label}</span>
+            {o.lead && <span className="choice-lead">{o.lead}</span>}
             {o.hint && <small>{o.hint}</small>}
           </label>
         ))}
@@ -166,15 +178,24 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
 
   return (
     <section aria-labelledby={`${id}-title`}>
-      {saves && onContinue && onDelete && onImport && <Continue content={content} saves={saves} onContinue={onContinue} onDelete={onDelete} onImport={onImport} />}
-      <h2 id={`${id}-title`}>새 게임</h2>
+      {/* playtest-6 D1: region cards get the first look; saved games only when there are some, loading a file is a secondary button. */}
+      <div className="new-game-head">
+        <h2 id={`${id}-title`}>지역 선택</h2>
+        {onImport && (
+          <label className="file-button">
+            📂 세이브 파일 불러오기
+            <input type="file" accept="application/json,.json" className="sr-only" onChange={e => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = '' }} />
+          </label>
+        )}
+      </div>
+      {saves && saves.length > 0 && onContinue && onDelete && <Continue content={content} saves={saves} onContinue={onContinue} onDelete={onDelete} />}
       <CardChoice
         legend="1. 지역"
         name={`${id}-region`}
         className="regions-pick"
         value={region}
         onChange={v => { setRegion(v); setTrainerId(null); setStarter(null) }}
-        options={content.regions.map(r => ({ value: r.id, label: r.name, hint: `${r.trait.name} — ${r.trait.description}`, art: <RegionHero content={content} region={r.id} /> }))}
+        options={content.regions.map(r => ({ value: r.id, label: r.name, ...(PLAY_STYLE[r.id] ? { lead: PLAY_STYLE[r.id] } : {}), hint: `${r.trait.name} — ${r.trait.description}`, art: <RegionHero content={content} region={r.id} /> }))}
       />
       {region && (
         // playtest-5 T3: the region's trainers deal in as cards, each with its ability.
@@ -188,7 +209,7 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
               className={`trainers-pick${trainer ? ' only-picked' : ''}`}
               value={trainerId}
               onChange={v => { setTrainerId(v); setStarter(null) }}
-              options={trainers.map(t => ({ value: t.id, label: trainerLabel(t), hint: `${t.ability.name}: ${t.ability.description}`, art: <TrainerArt names={t.names ? [t.names.male, t.names.female] : [t.name]} villain={t.role === 'villain'} /> }))}
+              options={trainers.map(t => ({ value: t.id, label: trainerLabel(t), hint: <AbilityText name={t.ability.name} description={t.ability.description} />, art: <TrainerArt names={t.names ? [t.names.male, t.names.female] : [t.name]} villain={t.role === 'villain'} /> }))}
             />
             {trainer && <button type="button" className="small" onClick={() => { setTrainerId(null); setStarter(null) }}>트레이너 다시 고르기</button>}
           </div>
@@ -218,18 +239,27 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
           {trainer.starters.choice.length === 0 && (
             <p className="fixed-starters">시작 포켓몬: {trainer.starters.fixed.map(sp => <span key={sp}><Sprite species={sp} content={content} size={56} /> {speciesName(sp)}</span>)}</p>
           )}
-          <Choice legend="판 길이" name={`${id}-length`} value={length} onChange={setLength} options={LENGTHS} />
-          <Choice legend="난이도" name={`${id}-difficulty`} value={difficulty} onChange={setDifficulty} options={DIFFICULTIES} />
-          <label className="seed">
-            시드 <input type="number" value={seed} onChange={e => setSeed(Number(e.target.value) >>> 0)} />
-          </label>
-          <button
-            type="button"
-            className="primary"
-            onClick={() => onStart({ seed, playerRegion: region!, playerTrainer: trainer.id, gender: trainer.names ? gender : 'male', length, difficulty, ...(starter ? { starterChoice: starter } : {}) })}
-          >
-            게임 시작
-          </button>
+          {/* playtest-6 D3: start right under the starter, with the settings summed up; change them next to it. */}
+          <div className="start-row">
+            <button
+              type="button"
+              className="primary big"
+              onClick={() => onStart({ seed, playerRegion: region!, playerTrainer: trainer.id, gender: trainer.names ? gender : 'male', length, difficulty, ...(starter ? { starterChoice: starter } : {}) })}
+            >
+              게임 시작
+            </button>
+            <span className="start-summary">{LENGTHS.find(l => l.value === length)!.short} · {DIFFICULTIES.find(d => d.value === difficulty)!.short}</span>
+          </div>
+          <div className="start-options">
+            <Choice legend="판 길이" name={`${id}-length`} value={length} onChange={setLength} options={LENGTHS} />
+            <Choice legend="난이도" name={`${id}-difficulty`} value={difficulty} onChange={setDifficulty} options={DIFFICULTIES} />
+          </div>
+          <details className="more-options">
+            <summary>상세 옵션</summary>
+            <label className="seed">
+              시드 <input type="number" value={seed} onChange={e => setSeed(Number(e.target.value) >>> 0)} />
+            </label>
+          </details>
         </>
       )}
           </div>

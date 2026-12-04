@@ -17,7 +17,7 @@ import { TypeMarks } from '../components/TypeMark.tsx'
 import type { Opponent } from '../battle-texts.ts'
 import { Sprite } from '../map/Sprite.tsx'
 import { reasonKo } from '../reasons.ts'
-import { roleEffects, tacticHint } from '../battle-text.ts'
+import { roleEffectLines, tacticHint } from '../battle-text.ts'
 import { usePointerDrag } from '../panels/pointer-drag.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 
@@ -178,7 +178,7 @@ export function PreBattle({ content, game, kind, title, description, error, cand
                   <span className="pick-name">{sp.name.ko}</span>
                   <small>Lv{p.level}</small>
                   <span className="hp-bar" aria-hidden="true"><i style={{ width: `${Math.round((p.hp / hp) * 100)}%` }} /></span>
-                  <TypeMarks types={sp.types} size={16} />
+                  <TypeMarks types={sp.types} size={16} row />
                 </button>
               </li>
             )
@@ -191,7 +191,8 @@ export function PreBattle({ content, game, kind, title, description, error, cand
         <button type="button" className="small" onClick={() => { setMoving(null); setOrders(best()) }}>추천 배치{opponent ? ' (상대 상성·레벨)' : ''}</button>{' '}
         <button type="button" className="small" onClick={() => { setMoving(null); recommend() }}>역할대로 배치</button>
         {/* playtest-5 B2: what each role does, from balance. */}
-        <p className="role-effects hint">{roleEffects(content)}</p>
+        {/* playtest-6 D6: one role per line, "[icon] 돌격 : 받는 피해 −15%". */}
+        <ul className="role-effects hint">{roleEffectLines(content).map(l => <li key={l.role}><span aria-hidden="true">{l.icon}</span> {l.text}</li>)}</ul>
         <div className="formation-wrap">
         {/* Plain buttons (review I6): a real ARIA grid would need roving focus and arrow keys. */}
         <div className="formation" style={{ gridTemplateColumns: `repeat(${grid.deployColumns}, 1fr)` }} role="group" aria-label="진형 칸">

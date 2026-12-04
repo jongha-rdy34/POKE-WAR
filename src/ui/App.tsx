@@ -16,6 +16,7 @@ import { SettingsMenu } from './components/SettingsMenu.tsx'
 import { EventModal } from './modals/EventModal.tsx'
 import { Tutorial } from './modals/Tutorial.tsx'
 import { Title } from './screens/Title.tsx'
+import { FirstGoal, goalStart, type GoalStart } from './components/FirstGoal.tsx'
 
 const BattleView = lazy(() => import('../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
 const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then(m => ({ default: m.EffectGallery })))
@@ -38,6 +39,8 @@ export function App() {
   const saves = useSaves(content)
   const settings = useSettings()
   const [tutorial, setTutorial] = useState(false)
+  // playtest-6 D4: the first goal after the first-run walkthrough.
+  const [goal, setGoal] = useState<GoalStart | null>(null)
   // playtest-5 T1: the title once per launch, before region selection.
   const [titleOpen, setTitleOpen] = useState(() => settings.title)
   // A new screen starts at the top (the start button sits low on the new-game page).
@@ -122,8 +125,9 @@ export function App() {
         />
       )}
       {preview > 0 && <EventModal content={content} event={PREVIEW[debug === 'ending' ? 'ending' : 'modal'][2 - preview]!} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
+      {goal && player && ui.screen === 'map' && <FirstGoal start={goal} faction={player} onClose={() => setGoal(null)} />}
       {showTitle && <Title onDone={() => setTitleOpen(false)} />}
-      {showTutorial && <Tutorial content={content} onClose={() => { setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
+      {showTutorial && <Tutorial content={content} onClose={() => { if (!settings.tutorialSeen && player) setGoal(goalStart(player)); setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
     </main>
   )
