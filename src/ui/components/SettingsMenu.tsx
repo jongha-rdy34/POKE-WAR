@@ -8,7 +8,7 @@ const THEMES: { value: ThemeChoice; label: string }[] = [
   { value: 'dark', label: '다크' },
 ]
 
-export function SettingsMenu({ theme, onTheme, onTutorial, title, onTitle }: { theme: ThemeChoice; onTheme: (t: ThemeChoice) => void; onTutorial?: () => void; title?: boolean; onTitle?: (on: boolean) => void }) {
+export function SettingsMenu({ theme, onTheme, onTutorial, title, onTitle, fx }: { theme: ThemeChoice; onTheme: (t: ThemeChoice) => void; onTutorial?: () => void; title?: boolean; onTitle?: (on: boolean) => void; fx?: { cutInShort: boolean; setCutInShort: (on: boolean) => void; reduceFx: boolean; setReduceFx: (on: boolean) => void } }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -31,6 +31,13 @@ export function SettingsMenu({ theme, onTheme, onTutorial, title, onTitle }: { t
             ))}
           </fieldset>
           {onTitle && <label className="settings-check"><input type="checkbox" checked={!!title} onChange={e => onTitle(e.target.checked)} /> 시작할 때 타이틀 화면</label>}
+          {fx && (
+            <fieldset>
+              <legend>전투 연출</legend>
+              <label className="settings-check"><input type="checkbox" checked={fx.cutInShort} onChange={e => fx.setCutInShort(e.target.checked)} /> 같은 기술의 컷인은 두 번째부터 짧게</label>
+              <label className="settings-check"><input type="checkbox" checked={fx.reduceFx} onChange={e => fx.setReduceFx(e.target.checked)} /> 강한 연출 줄이기</label>
+            </fieldset>
+          )}
           {onTutorial && <button type="button" onClick={() => { setOpen(false); onTutorial() }}>처음 설명 다시 보기</button>}
         </div>
       )}

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
-const KEY = { theme: 'poke-war:theme', tutorial: 'poke-war:tutorial-seen', title: 'poke-war:title' } as const
+const KEY = { theme: 'poke-war:theme', tutorial: 'poke-war:tutorial-seen', title: 'poke-war:title', cutInShort: 'poke-war:cutin-short', reduceFx: 'poke-war:reduce-fx' } as const
 
 function read(key: string): string | null {
   try { return window.localStorage.getItem(key) } catch { return null }
@@ -35,5 +35,10 @@ export function useSettings() {
   const setTheme = useCallback((t: ThemeChoice) => { setThemeState(t); write(KEY.theme, t === 'system' ? null : t) }, [])
   const setTutorialSeen = useCallback((seen: boolean) => { setTutorialSeenState(seen); write(KEY.tutorial, seen ? '1' : null) }, [])
   const setTitle = useCallback((on: boolean) => { setTitleState(on); write(KEY.title, on ? null : 'off') }, [])
-  return { theme, setTheme, tutorialSeen, setTutorialSeen, title, setTitle }
+  // phase 12 L2: repeated cut-ins of the same move run short (default on); fewer strong effects (default off).
+  const [cutInShort, setCutInShortState] = useState(() => read(KEY.cutInShort) !== 'off')
+  const setCutInShort = useCallback((on: boolean) => { setCutInShortState(on); write(KEY.cutInShort, on ? null : 'off') }, [])
+  const [reduceFx, setReduceFxState] = useState(() => read(KEY.reduceFx) === '1')
+  const setReduceFx = useCallback((on: boolean) => { setReduceFxState(on); write(KEY.reduceFx, on ? '1' : null) }, [])
+  return { theme, setTheme, tutorialSeen, setTutorialSeen, title, setTitle, cutInShort, setCutInShort, reduceFx, setReduceFx }
 }

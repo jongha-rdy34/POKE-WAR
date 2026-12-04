@@ -67,4 +67,12 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
       expect(v.source).toMatch(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/\d+\.png$/)
     }
   })
+
+  it('presentation tiers name real species: 14 legends and 9 super legends (design 10 A-1)', async () => {
+    const pres = (await import('../../content/presentation.json')).default as { tiers: Record<string, string>; moves: Record<string, unknown> }
+    for (const sp of Object.keys(pres.tiers)) expect(pack.species[sp], sp).toBeDefined()
+    expect(Object.values(pres.tiers).filter(t => t === 'legend')).toHaveLength(14)
+    expect(Object.entries(pres.tiers).filter(([, t]) => t === 'box').map(([k]) => k).sort()).toEqual(Object.keys(sources.art).sort())
+  })
 })
+

@@ -6,7 +6,10 @@ import { simulateBattle } from '../../systems/battle/simulate.ts'
 
 const BattleView = lazy(() => import('../../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
 
-/** Debug screen (?debug=battle): replays a random 10:10 war battle. */
+/**
+ * Debug screen (?debug=battle): replays a random 10:10 war battle. With `&cutin=1` (phase 12 L2)
+ * the first attacker is treated as a super legend whose moves all show a cut-in.
+ */
 export function DebugBattle({ content }: { content: ContentPack }) {
   const [seed, setSeed] = useState(1)
   const [finished, setFinished] = useState(false)
@@ -15,6 +18,11 @@ export function DebugBattle({ content }: { content: ContentPack }) {
     const r = randomSetup(createRng(seed), content, 'war', pool, pool)
     return simulateBattle(r.setup, r.rng, content).log
   }, [content, seed])
+  const cutin = new URLSearchParams(window.location.search).get('cutin') === '1'
+  const presentation = useMemo(() => {
+    const hero = log.units[0]!
+    return cutin ? { tiers: { [hero.species]: 'box' as const }, moves: Object.fromEntries(hero.moves.map(m => [m, { cutIn: true }])) } : undefined
+  }, [log, cutin])
   return (
     <section aria-label="전투 디버그">
       <p>
@@ -22,7 +30,7 @@ export function DebugBattle({ content }: { content: ContentPack }) {
         <button type="button" onClick={() => { setSeed(s => s + 1); setFinished(false) }}>다른 전투</button>
       </p>
       <Suspense fallback={<p>전투 화면을 불러오는 중…</p>}>
-        <BattleView key={seed} log={log} content={content} onFinished={() => setFinished(true)} />
+        <BattleView key={seed} log={log} content={content} onFinished={() => setFinished(true)} {...(presentation ? { presentation } : {})} />
       </Suspense>
       {finished && <p role="status" data-testid="battle-finished">재생 끝 · 최종 HP가 로그와 같습니다.</p>}
     </section>

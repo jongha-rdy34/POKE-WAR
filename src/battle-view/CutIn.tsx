@@ -23,6 +23,8 @@ export interface CutInProps {
   paused?: boolean
   /** The setting "강한 연출 줄이기" (same as reduced motion): a 0.4 s fade. */
   reduced?: boolean
+  /** Length in real seconds, overriding the speed default (short repeats, 0.4 s). */
+  seconds?: number
   /** Official artwork, else the battle sprite. */
   image: string | null
   sprite: string
@@ -36,11 +38,11 @@ const shade = (n: number, k: number) => hex(((((n >> 16) & 255) * k) << 16) | ((
 /** Banner length per speed in seconds (4× shows only the toast). */
 export const CUT_IN_SECONDS: Record<CutInSpeed, number> = { 1: 1.0, 2: 0.5, 4: 0.3 }
 
-export function CutIn({ name, moveName, type, side, speed, paused = false, reduced = false, image, sprite, onDone }: CutInProps) {
+export function CutIn({ name, moveName, type, side, speed, paused = false, reduced = false, seconds, image, sprite, onDone }: CutInProps) {
   const [broken, setBroken] = useState(false)
   const c = TYPE_COLORS[type]
   const style = {
-    '--dur': `${CUT_IN_SECONDS[speed]}s`,
+    '--dur': `${seconds ?? CUT_IN_SECONDS[speed]}s`,
     '--c1': shade(c, 0.45),
     '--c2': hex(c),
     '--c3': shade(c, 0.75),

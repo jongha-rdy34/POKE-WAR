@@ -50,6 +50,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .enc-result { font-weight: 600; }
 .battle-view { background: #0f1216; border-radius: 8px; padding: 8px; margin-bottom: 12px; }
 .battle-canvas { max-width: 100%; margin: 0 auto; }
+.battle-stage { position: relative; }
 .battle-canvas canvas { display: block; width: 100%; height: auto; border-radius: 6px; }
 .battle-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; color: #e7eaf0; }
 .battle-controls button[aria-pressed="true"] { background: #c0392b; color: #fff; border-color: #c0392b; }

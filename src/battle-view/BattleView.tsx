@@ -4,6 +4,9 @@ import type { ContentPack } from '../content/load.ts'
 import type { BattleLog } from '../systems/battle/types.ts'
 import { BattleScene } from './BattleScene.ts'
 import { createPlayback } from './playback.ts'
+import { CutIn, type CutInSpeed } from './CutIn.tsx'
+import { advance, buildHolds, currentHold, PRESENTATION, START, type Hold, type Presentation } from './timeline.ts'
+import { artImage } from '../ui/assets.ts'
 
 const SPEEDS = [1, 2, 4] as const
 /** Logical render width; the canvas is scaled by CSS to fit the window (review I1). */
@@ -24,15 +27,24 @@ interface Props {
   log: BattleLog
   content: ContentPack
   onFinished: () => void
+  /** phase 12 L2: repeated cut-ins of a move run short; strong effects reduced. */
+  cutInShort?: boolean
+  reduceFx?: boolean
+  /** Tests and previews pass their own; the shipped one otherwise. */
+  presentation?: Presentation
 }
 
+const prefersReduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 /** Replays a BattleLog with PixiJS. Controls: 1x/2x/4x, pause, skip; FPS debug toggle. */
-export function BattleView({ log, content, onFinished }: Props) {
+export function BattleView({ log, content, onFinished, cutInShort = true, reduceFx = false, presentation = PRESENTATION }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const speed = useRef<number>(1)
   const paused = useRef(false)
   const done = useRef(onFinished)
   const [ui, setUi] = useState({ speed: 1, paused: false, showFps: false, fps: 0, second: 0, ended: false })
+  // The cut-in on screen (hold index), or a 4× toast; set only when it changes.
+  const [cut, setCut] = useState<{ hold: Hold; key: number; toast: boolean } | null>(null)
 
   useEffect(() => {
     done.current = onFinished
@@ -44,7 +56,10 @@ export function BattleView({ log, content, onFinished }: Props) {
     let cancelled = false
     let app: Application | null = null
     const playback = createPlayback(log)
-    let tick = 0
+    const reduced = reduceFx || prefersReduced()
+    const holds = buildHolds(log, presentation, { shortRepeats: cutInShort, reduced })
+    let clock = START
+    let shown = -1
     let finished = false
     let lastUi = 0
     const aspect = log.grid.width / log.grid.height
@@ -78,7 +93,16 @@ export function BattleView({ log, content, onFinished }: Props) {
       const scene = new BattleScene(a, log, content)
       scene.render(playback.at(0))
       a.ticker.add(t => {
-        if (!paused.current && !finished) tick += (t.deltaMS / 1000) * log.ticksPerSecond * speed.current
+        if (!paused.current && !finished) {
+          const before = clock
+          clock = advance(clock, t.deltaMS / 1000, speed.current, holds, log.ticksPerSecond)
+          // A hold entered (cut-in), or passed at 4× (toast); React state only on change.
+          const h = currentHold(clock, holds)
+          if (h && shown !== clock.hold) { shown = clock.hold; setCut({ hold: h, key: clock.hold, toast: false }) }
+          else if (!h && shown >= 0 && before.holdLeft > 0) { shown = -1; setCut(null) }
+          else if (!h && clock.hold > before.hold && speed.current >= 4) { const passed = holds[clock.hold - 1]!; setCut({ hold: passed, key: clock.hold - 1, toast: true }) }
+        }
+        const tick = clock.tick
         scene.render(playback.at(tick))
         const now = performance.now()
         if (now - lastUi > 250) {
@@ -100,11 +124,34 @@ export function BattleView({ log, content, onFinished }: Props) {
       // Children too (N10); textures stay in the shared Assets cache.
       if (app) destroy(app)
     }
-  }, [log, content])
+  }, [log, content, cutInShort, reduceFx, presentation])
 
   return (
     <section className="battle-view" aria-label="전투 재생">
-      <div ref={host} className="battle-canvas" data-testid="battle-canvas" />
+      <div className="battle-stage">
+        <div ref={host} className="battle-canvas" data-testid="battle-canvas" />
+        {cut && (() => {
+          const u = log.units[cut.hold.unit]!
+          const m = content.moves[cut.hold.move]
+          const sp = content.species[u.species]
+          return (
+            <CutIn
+              key={cut.key}
+              name={sp?.name.ko ?? u.species}
+              moveName={m?.name.ko ?? cut.hold.move}
+              type={m?.type ?? sp?.types[0] ?? 'normal'}
+              side={u.side}
+              speed={(cut.toast ? 4 : Math.min(2, ui.speed)) as CutInSpeed}
+              seconds={cut.toast ? 0.3 : cut.hold.seconds / ui.speed}
+              paused={ui.paused}
+              reduced={reduceFx}
+              image={presentation.moves[cut.hold.move]?.image ?? artImage(u.species)}
+              sprite={sp?.sprites.front ?? ''}
+              onDone={() => { if (cut.toast) setCut(null) }}
+            />
+          )
+        })()}
+      </div>
       <div className="battle-controls" role="toolbar" aria-label="재생 컨트롤">
         {SPEEDS.map(v => (
           <button key={v} type="button" aria-pressed={ui.speed === v} onClick={() => { speed.current = v; setUi(s => ({ ...s, speed: v })) }}>

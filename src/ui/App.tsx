@@ -73,7 +73,7 @@ export function App() {
     <main className="app" inert={!!pending[0] || preview > 0 || showTutorial || showTitle}>
       <header className="app-head">
         <h1>POKE-WAR</h1>
-        <SettingsMenu theme={settings.theme} onTheme={settings.setTheme} title={settings.title} onTitle={settings.setTitle} {...(ui.screen === 'map' ? { onTutorial: () => setTutorial(true) } : {})} />
+        <SettingsMenu theme={settings.theme} onTheme={settings.setTheme} title={settings.title} onTitle={settings.setTitle} fx={settings} {...(ui.screen === 'map' ? { onTutorial: () => setTutorial(true) } : {})} />
       </header>
       <p className="disclaimer" role="note">{DISCLAIMER}</p>
       {saves.memoryOnly && <p className="save-warning" role="status">{MEMORY_ONLY}</p>}
@@ -110,7 +110,7 @@ export function App() {
       ) : ui.screen === 'battle' ? (
         <Suspense fallback={<p>전투 화면을 불러오는 중…</p>}>
           {ui.battle.logs.length > 1 && <p className="battle-step" role="status">연전 {ui.index + 1} / {ui.battle.logs.length}</p>}
-          <BattleView key={ui.index} log={ui.battle.logs[ui.index]!} content={content} onFinished={() => dispatch({ type: 'battle-finished' })} />
+          <BattleView key={ui.index} log={ui.battle.logs[ui.index]!} content={content} cutInShort={settings.cutInShort} reduceFx={settings.reduceFx} onFinished={() => dispatch({ type: 'battle-finished' })} />
         </Suspense>
       ) : ui.screen === 'battle-result' ? (
         <BattleResult content={content} game={ui.game} battle={ui.battle} onBack={() => dispatch({ type: 'back-to-map' })} />
