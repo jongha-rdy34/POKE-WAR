@@ -483,3 +483,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] D1 배율 역산(AI끼리 sim, 10시드): 17턴 AI 주력 평균 ×1 29.8(53%) → 이지 1.7 40.5(72%), 노말 2.25 50.2(90%), 하드 2.8 58.1(104%) — 플레이어 기준 Lv56
 ### 9B 전투 재미 검증
 - [x] X1 진형·작전 A/B 벤치(`--formation-bench`, 공통 난수): 추천 진형 = 무작위와 차이 없음, 전원 후방 +17.7pt·역할 반전 +12pt, 체력 보존 −25pt. 리포트 `docs/reports/2026-12-04-x1-formation-bench.md`
+- [x] X2 전투 결과 해설: 결과 화면 "결정적 요인" 3줄(`battleFactors`: 최다 피해·격파, 피해 흡수, 상성 우위 비율, 상대 에이스, 레벨 차, 후퇴, 시간 종료 중 영향 큰 순)

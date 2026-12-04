@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { createRng } from '../../src/core/rng.ts'
+import { randomSetup, speciesPool } from '../../src/systems/battle/sample.ts'
+import { simulateBattle } from '../../src/systems/battle/simulate.ts'
+import type { BattleLog } from '../../src/systems/battle/types.ts'
+import { battleFactors } from '../../src/ui/battle-factors.ts'
+import { miniPack } from '../helpers.ts'
+
+const pack = miniPack()
+
+describe('X2 battle factors (playtest-3 D5)', () => {
+  it('real battles give at most three Korean lines, deterministic', () => {
+    let rng = createRng(5)
+    for (let i = 0; i < 10; i++) {
+      const r = randomSetup(rng, pack, 'league', speciesPool(pack, 'any'), speciesPool(pack, 'any'))
+      const out = simulateBattle(r.setup, r.rng, pack)
+      rng = out.rng
+      const lines = battleFactors(out.log, 'attacker', pack)
+      expect(lines.length).toBeGreaterThan(0)
+      expect(lines.length).toBeLessThanOrEqual(3)
+      expect(battleFactors(out.log, 'attacker', pack)).toEqual(lines)
+    }
+  })
+
+  it('names the striker, the wall and, when it matters, the type advantage', () => {
+    const u = (unit: number, side: 'attacker' | 'defender', species: string, level = 30) => ({ unit, side, pokemonId: `p${unit}`, species, level, maxHp: 100, hpStart: 100, hpEnd: 50, start: { x: 0, y: 0 }, fainted: false, withdrawn: false, moves: [] })
+    const log: BattleLog = {
+      kind: 'league', grid: { width: 8, height: 6 }, ticksPerSecond: 10,
+      units: [u(0, 'attacker', 'charizard'), u(1, 'attacker', 'rattata'), u(2, 'defender', 'chikorita'), u(3, 'defender', 'pidgey')],
+      events: [
+        { tick: 1, type: 'damage', unit: 0, target: 2, amount: 90, hpAfter: 10, effectiveness: 2 },
+        { tick: 2, type: 'faint', unit: 2, by: 0 },
+        { tick: 3, type: 'damage', unit: 1, target: 3, amount: 10, hpAfter: 90, effectiveness: 1 },
+        { tick: 4, type: 'damage', unit: 3, target: 1, amount: 40, hpAfter: 60, effectiveness: 1 },
+      ],
+      result: { winner: 'attacker', reason: 'wipeout', ticks: 50 },
+    }
+    const lines = battleFactors(log, 'attacker', pack)
+    expect(lines[0]).toBe('리자몽이(가) 1마리 격파, 아군 피해의 90%를 냈다')
+    expect(lines[1]).toBe('꼬렛이(가) 받은 피해의 100%를 막아 냈다 (끝까지 버팀)')
+    // Without the enemy hits, the type advantage makes the top three.
+    const alone = battleFactors({ ...log, events: log.events.slice(0, 3) }, 'attacker', pack)
+    expect(alone).toContain('상성 우위 공격이 아군 피해의 90%')
+  })
+})

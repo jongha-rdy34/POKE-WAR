@@ -1,6 +1,7 @@
 import type { ContentPack } from '../../content/load.ts'
 import type { GameState } from '../../core/types.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
+import { battleFactors } from '../battle-factors.ts'
 import type { LastBattle } from '../store.ts'
 
 interface Props {
@@ -36,6 +37,12 @@ export function BattleResult({ content, game, battle, onBack }: Props) {
             </li>
           ))}
         </ul>
+      )}
+      {last && (
+        <section className="battle-factors" aria-label="결정적 요인">
+          <h3>결정적 요인</h3>
+          <ol>{battleFactors(last, 'attacker', content).map((t, i) => <li key={i}>{t}</li>)}</ol>
+        </section>
       )}
       <table className="buildings" data-testid="battle-result">
         <thead><tr><th scope="col">포켓몬</th><th scope="col">레벨</th><th scope="col">HP</th><th scope="col">경험치</th></tr></thead>
