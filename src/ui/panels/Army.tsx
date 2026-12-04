@@ -60,6 +60,23 @@ export function moveCommands(f: Faction, id: string, dest: Place): Command[] {
   return out
 }
 
+/**
+ * playtest-4 B1: dropping pokemon `a` onto pokemon `b` of a full squad swaps them (a full squad
+ * otherwise refuses every newcomer). `b` makes room first, then takes `a`'s place, then `a` joins.
+ */
+export function swapCommands(f: Faction, a: string, b: string, max: number): Command[] {
+  const from = placeOf(f, a)
+  const to = placeOf(f, b)
+  const target = f.squads.find(q => q.id === to)
+  if (from === to || !target || target.pokemonIds.length < max) return moveCommands(f, a, to)
+  const out: Command[] = [{ type: 'set-squad', faction: f.id, squadId: to, pokemonIds: target.pokemonIds.filter(x => x !== b) }]
+  const src = f.squads.find(q => q.id === from)
+  if (src) out.push({ type: 'set-squad', faction: f.id, squadId: from, pokemonIds: src.pokemonIds.map(x => (x === a ? b : x)) })
+  else if (from === 'training') out.push({ type: 'set-training', faction: f.id, pokemonIds: f.training.map(x => (x === a ? b : x)) })
+  out.push({ type: 'set-squad', faction: f.id, squadId: to, pokemonIds: [...target.pokemonIds.filter(x => x !== b), a] })
+  return out
+}
+
 /** Runs `cmds` on a copy: the first rejection reason, or null when all would be accepted. */
 function dryRun(game: GameState, cmds: Command[], content: ContentPack): string | null {
   let s = game
@@ -112,7 +129,8 @@ export function Army({ content, game, faction, onCommand }: Props) {
     const p = mon(id)
     if (!p) return null
     return (
-      <li key={id} className={`army-chip${canBattle(p, game.turn) ? '' : ' fainted'}`} {...dragProps(id)} title={`${name(p)} Lv${p.level}`}>
+      <li key={id} className={`army-chip${canBattle(p, game.turn) ? '' : ' fainted'}`} {...dragProps(id)} title={`${name(p)} Lv${p.level}`}
+        onDrop={e => { e.preventDefault(); e.stopPropagation(); setOver(null); const from = e.dataTransfer.getData('text/plain'); if (from && from !== id) run(swapCommands(faction, from, id, max)) }}>
         <Sprite species={p.species} content={content} size={36} />
         <small>Lv{p.level}</small>
       </li>
@@ -133,7 +151,13 @@ export function Army({ content, game, faction, onCommand }: Props) {
         포켓몬·부대 <small>보유 {rosterCount(faction, content)} / {rosterCap(faction, content.balance)}{faction.pokemon.length > rosterCount(faction, content) ? ` (+전설 ${faction.pokemon.length - rosterCount(faction, content)})` : ''} · 부대 {faction.squads.length}/{cap} · 부대마다 최대 {max}마리</small>
       </h3>
       <p className="hint">포켓몬 그림을 부대·훈련·대기 칸으로 끌어 놓거나, 카드의 “배치” 목록에서 고르세요.</p>
-      {error && <p className="blocker" role="alert">{error}</p>}
+      {/* B1: the reason stays in view wherever the drop happened. */}
+      {error && (
+        <p className="army-toast" role="alert">
+          {error} <small>가득 찬 부대에는 부대원 위에 놓으면 맞바꿉니다.</small>{' '}
+          <button type="button" className="small" onClick={() => setError(null)}>닫기</button>
+        </p>
+      )}
 
       <div className="army-zones">
         {faction.squads.map((q, i) => (

@@ -154,7 +154,8 @@ export function slotForNewGame(saves: readonly SaveSummary[]): SlotId {
   return [...saves].sort((a, b) => a.savedAt.localeCompare(b.savedAt) || a.slot - b.slot)[0]!.slot
 }
 
-export type LoadResult = { ok: true; state: GameState } | { ok: false; message: string }
+/** `repaired`: what the load fixed in the save (playtest-4 B1), empty when nothing. */
+export type LoadResult = { ok: true; state: GameState; repaired: string[] } | { ok: false; message: string }
 
 /** Upper bounds for a save before parsing (Codex review #4-4): a real save is far below both. */
 export const SAVE_LIMITS = { maxBytes: 8 * 1024 * 1024, maxDepth: 32 }
@@ -184,7 +185,9 @@ export function readSave(json: string, content: ContentPack): LoadResult {
   const problem = saveTextProblem(json)
   if (problem) return { ok: false, message: problem }
   try {
-    return { ok: true, state: loadGame(json, content) }
+    const repaired: string[] = []
+    const state = loadGame(json, content, repaired)
+    return { ok: true, state, repaired }
   } catch (e) {
     if (!(e instanceof SaveError)) throw e
     const m = e.message

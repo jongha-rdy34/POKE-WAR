@@ -17,7 +17,7 @@ describe('persistence: slots (S1)', () => {
     expect(await store.list()).toEqual([summarize(2, s, pack, new Date('2026-12-02T00:00:00Z'))])
     expect((await store.list())[0]).toMatchObject({ slot: 2, region: 'kanto', trainerId: 'red', turn: 3, year: 1, month: 4, ended: false })
     const back = readSave((await store.get(2))!.json, pack)
-    expect(back).toEqual({ ok: true, state: s })
+    expect(back).toEqual({ ok: true, state: s, repaired: [] })
     await store.remove(2)
     expect(await store.list()).toEqual([])
   })
@@ -117,5 +117,37 @@ describe('Codex review #4: IndexedDB writes, fallback, import limits', () => {
     expect(saveTextProblem('{"a":"[[[[[[[[[[\\"]]]]"}', { maxBytes: 100, maxDepth: 2 })).toBeNull()
     expect(readSave('['.repeat(100) + ']'.repeat(100), pack)).toMatchObject({ ok: false, message: expect.stringMatching(/너무 깊습니다/) })
     expect(saveTextProblem(serialize(game()))).toBeNull()
+  })
+})
+
+describe('B1: broken squad / training bookkeeping is repaired on load (playtest-4)', () => {
+  it('drops unknown and duplicated members, empty squads, bad training entries; reports each fix', async () => {
+    const { readContentDir } = await import('../../scripts/lib/read-content.ts')
+    const { parseContentPack } = await import('../../src/content/load.ts')
+    const { newGame } = await import('../../src/systems/index.ts')
+    const { serialize } = await import('../../src/core/serialize.ts')
+    const full = parseContentPack(readContentDir('content'))
+    const s = newGame({ seed: 2, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, full)
+    const raw = JSON.parse(serialize(s))
+    const k = raw.factions.find((f: { id: string }) => f.id === 'kanto')
+    const [a, b] = k.pokemon.map((p: { id: string }) => p.id)
+    k.squads = [
+      { id: 'q1', nodeId: k.homeNodeId, pokemonIds: [a, 'ghost', a], movedTurn: null, challengedTurn: null, voyage: null },
+      { id: 'q2', nodeId: k.homeNodeId, pokemonIds: [a], movedTurn: null, challengedTurn: null, voyage: null },
+    ]
+    k.buildings['training-ground'] = 1
+    k.training = [a, b, b, 'ghost']
+    k.trainingSince = { zzz: 3 }
+    const r = readSave(JSON.stringify(raw), full)
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    const f = r.state.factions.find(x => x.id === 'kanto')!
+    expect(f.squads.map(q => [q.id, q.pokemonIds])).toEqual([['q1', [a]]])
+    expect(f.training).toEqual([b])
+    expect(f.trainingSince).toEqual({ [b]: r.state.turn })
+    expect(r.repaired.length).toBeGreaterThanOrEqual(3)
+    // A healthy save loads without notes.
+    const clean = readSave(serialize(s), full)
+    expect(clean.ok && clean.repaired).toEqual([])
   })
 })

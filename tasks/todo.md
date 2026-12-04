@@ -491,3 +491,8 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] 전투 준비 역할: 멤버 큰 카드 + ⚔️돌격·🛡️유지·🏹후방 아이콘 버튼(aria-pressed, 설명 툴팁, e2e)
 - [x] 다크 모드 점검 중 발견: `.panel`·자원·지역·닫힌 거점·보스 카드·부대 바가 흰 배경 고정 → 테마 토큰으로(밝은 글자가 흰 바탕에 묻히던 문제)
 - [x] Checkpoint 9 → 스크린샷 `docs/screenshots/phase9/` 보고하고 멈춤
+
+## Phase 10 — `tasks/plan-phase10.md` (규칙 `spec/SPEC-delta-playtest4.md`)
+### 10B 버그
+- [x] B1 드래그 편성: 새 게임에서는 실제 드래그 정상(e2e) → 세이브 상태 의존으로 판단, 사용자 세이브 요청함. 대응: 불러올 때 부대·훈련 장부 자동 복구(`repairRoster`, 고친 내용 안내), 가득 찬 부대는 부대원 위에 놓으면 맞바꿈(`swapCommands`), 거절 사유를 화면 고정 알림으로. 회귀: 단위·세이브·e2e(드래그 3종, 알림 가시성)
+- [ ] B1 원인 확정(사용자 세이브 받으면)

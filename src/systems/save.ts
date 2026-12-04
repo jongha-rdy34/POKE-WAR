@@ -411,8 +411,46 @@ function migrateV14(raw: Raw): Raw {
   return { ...raw, schemaVersion: 15, difficulty: 'normal', factions }
 }
 
-/** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
-export function loadGame(json: string, content: ContentPack): GameState {
+/**
+ * playtest-4 B1: repairs squad / training bookkeeping a save may have lost track of, instead of
+ * refusing the save or leaving the roster stuck: squad members that are not owned or listed twice
+ * (first squad keeps them), empty squads, training entries that are unknown, duplicated, in a squad
+ * or beyond the slots, and training start turns that do not match. Each fix is described in `out`.
+ */
+export function repairRoster(raw: Raw, content: ContentPack, out: string[] = []): Raw {
+  const turn = Number(raw.turn) || 0
+  const T = content.balance.roster.training
+  const factions = (Array.isArray(raw.factions) ? raw.factions : []).map((f: Raw) => {
+    if (!Array.isArray(f.pokemon) || !Array.isArray(f.squads)) return f
+    const owned = new Set(f.pokemon.map((p: Raw) => String(p.id)))
+    const seen = new Set<string>()
+    const squads = f.squads.map((q: Raw) => {
+      const ids = (Array.isArray(q.pokemonIds) ? q.pokemonIds : []).map(String)
+      const keep = ids.filter((id: string) => owned.has(id) && !seen.has(id) && (seen.add(id), true))
+      if (keep.length !== ids.length) out.push(`${f.id}: 부대 ${q.id}의 잘못된 부대원 ${ids.length - keep.length}마리를 뺐습니다`)
+      return { ...q, pokemonIds: keep }
+    }).filter((q: Raw) => {
+      if ((q.pokemonIds as string[]).length > 0) return true
+      out.push(`${f.id}: 빈 부대 ${q.id}를 해산했습니다`)
+      return false
+    })
+    const slots = Math.min(T.maxSlots, (Number((f.buildings as Raw | undefined)?.['training-ground']) || 0) * T.slotsPerLevel)
+    const t0 = (Array.isArray(f.training) ? f.training : []).map(String)
+    const training = [...new Set(t0)].filter(id => owned.has(id) && !seen.has(id)).slice(0, slots)
+    if (training.length !== t0.length) out.push(`${f.id}: 훈련 배정 ${t0.length - training.length}건을 정리했습니다`)
+    const since0 = (f.trainingSince && typeof f.trainingSince === 'object' ? f.trainingSince : {}) as Raw
+    const trainingSince = Object.fromEntries(training.map(id => {
+      const v = Number(since0[id])
+      return [id, Number.isInteger(v) && v >= 0 && v <= turn ? v : turn]
+    }))
+    if (Object.keys(since0).length !== training.length || training.some(id => since0[id] !== trainingSince[id])) out.push(`${f.id}: 훈련 시작 턴을 맞췄습니다`)
+    return { ...f, squads, training, trainingSince }
+  })
+  return { ...raw, factions }
+}
+
+/** Parses, migrates older saves/** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
+export function loadGame(json: string, content: ContentPack, repairs: string[] = []): GameState {
   let text = json
   try {
     let raw = JSON.parse(json) as Raw | null
@@ -427,6 +465,7 @@ export function loadGame(json: string, content: ContentPack): GameState {
       if (raw.schemaVersion === 12) raw = migrateV12(raw, content)
       if (raw.schemaVersion === 13) raw = migrateV13(raw, content)
       if (raw.schemaVersion === 14) raw = migrateV14(raw)
+      raw = repairRoster(raw, content, repairs)
       text = JSON.stringify(raw)
     }
   } catch {

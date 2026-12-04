@@ -78,7 +78,7 @@ export function useSaves(content: ContentPack) {
       return null
     }
     setSlot(s)
-    setMessage(null)
+    setMessage(r.repaired.length ? `세이브를 고쳐서 불러왔습니다: ${r.repaired.join(' · ')}` : null)
     return r.state
   }, [store, content])
 
@@ -114,7 +114,7 @@ export function useSaves(content: ContentPack) {
     }
     const s = slotForNewGame(saves)
     setSlot(s)
-    setMessage(null)
+    setMessage(r.repaired.length ? `세이브를 고쳐서 불러왔습니다: ${r.repaired.join(' · ')}` : null)
     await autosave(r.state, s)
     return r.state
   }, [content, saves, autosave])

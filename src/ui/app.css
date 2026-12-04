@@ -330,3 +330,6 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .role-btn { padding: 6px 10px; font-size: 0.9rem; border-radius: 8px; min-width: 72px; }
 .role-btn.on { background: #1d2330; color: #fff; border-color: #1d2330; }
 .member-remove { align-self: flex-start; }
+/* B1: drop refusals stay visible */
+.army-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40; max-width: min(92vw, 640px); background: #3d3214; color: #ffe08a; border: 1px solid #6b5520; border-radius: 10px; padding: 8px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.army-toast small { color: #ffe08a; }

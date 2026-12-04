@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { Faction } from '../../src/core/types.ts'
 import { makePokemon } from '../../src/systems/roster/pokemon.ts'
 import { newGame } from '../../src/systems/index.ts'
-import { moveCommands, placeOf } from '../../src/ui/panels/Army.tsx'
+import { moveCommands, placeOf, swapCommands } from '../../src/ui/panels/Army.tsx'
+import { issueCommand } from '../../src/systems/index.ts'
+import type { GameState } from '../../src/core/types.ts'
 import { miniPack } from '../helpers.ts'
 
 const pack = miniPack()
@@ -38,5 +40,33 @@ describe('Army drag targets (playtest-2 A)', () => {
       { type: 'set-squad', faction: 'kanto', squadId: 'q1', pokemonIds: ['a', 'b', 'd'] },
     ])
     expect(moveCommands(f, 'a', 'q1')).toEqual([])
+  })
+})
+
+describe('B1: a full squad takes a newcomer by swapping (playtest-4)', () => {
+  const max = pack.balance.conquest.maxSquadSize
+  const g0 = newGame({ seed: 1, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
+  const mons = Array.from({ length: max + 3 }, (_, i) => makePokemon(`m${i}`, 'charmander', 10, pack))
+  const full = mons.slice(0, max).map(p => p.id)
+  const game: GameState = { ...g0, factions: g0.factions.map(x => (x.id === 'kanto' ? { ...x, pokemon: mons, squads: [sq('q1', full), sq('q2', [`m${max}`])], training: [], trainingSince: {} } : x)) }
+  const kanto = (s: GameState) => s.factions.find(x => x.id === 'kanto')!
+  const apply = (s: GameState, cmds: ReturnType<typeof swapCommands>) => cmds.reduce((st, c) => { const n = issueCommand(st, c, pack); const last = n.log.at(-1); if (last?.type === 'command-rejected') throw new Error(last.reason); return n }, s)
+
+  it('bench pokemon onto a member of a full squad: they swap', () => {
+    const benchId = `m${max + 1}`
+    const after = apply(game, swapCommands(kanto(game), benchId, 'm0', max))
+    expect(kanto(after).squads.find(q => q.id === 'q1')!.pokemonIds).toContain(benchId)
+    expect(kanto(after).squads.find(q => q.id === 'q1')!.pokemonIds).not.toContain('m0')
+    expect(kanto(after).squads.find(q => q.id === 'q1')!.pokemonIds).toHaveLength(max)
+  })
+
+  it('member of another squad onto a full squad: the two squads trade (a one-member squad is kept)', () => {
+    const after = apply(game, swapCommands(kanto(game), `m${max}`, 'm0', max))
+    expect(kanto(after).squads.find(q => q.id === 'q2')!.pokemonIds).toEqual(['m0'])
+    expect(kanto(after).squads.find(q => q.id === 'q1')!.pokemonIds).toContain(`m${max}`)
+  })
+
+  it('a squad with room simply takes the pokemon', () => {
+    expect(swapCommands(kanto(game), `m${max + 1}`, `m${max}`, max)).toEqual(moveCommands(kanto(game), `m${max + 1}`, 'q2'))
   })
 })
