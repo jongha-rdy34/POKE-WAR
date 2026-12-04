@@ -496,3 +496,47 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .first-goal p { margin: 0; font-size: 0.92rem; }
 .first-goal.done { border-color: var(--pos); }
 @media (prefers-reduced-motion: reduce) { .first-goal { animation: none; } }
+
+/* phase 12 L1: super-legend cut-in (design 10 A-2/A-3). --dur is 1s at 1×, 0.5s at 2×. */
+.cutin { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; animation: cutin-life var(--dur) linear both; }
+.cutin-dim { position: absolute; inset: 0; background: #000; animation: cutin-dim var(--dur) linear both; }
+.cutin-band { position: absolute; left: -10%; right: -10%; top: 36%; height: 28%; transform: rotate(-8deg); display: flex; align-items: center; padding: 0 14% 0 calc(10% + min(28vw, 340px));
+  background: linear-gradient(100deg, var(--c1), var(--c2) 60%, var(--c3)); border-block: 4px solid var(--c3); box-shadow: 0 0 30px rgb(0 0 0 / 50%); animation: cutin-band var(--dur) cubic-bezier(.2,.9,.3,1) both; }
+.side-defender .cutin-band { justify-content: flex-end; padding: 0 calc(10% + min(28vw, 340px)) 0 14%; transform: rotate(8deg); animation-name: cutin-band-r; }
+.cutin-lines { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 40px, rgb(255 255 255 / 18%) 40px 44px); animation: cutin-lines var(--dur) linear both; }
+.cutin-art { position: absolute; left: 10%; bottom: -12%; height: 230%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 50%)); animation: cutin-art var(--dur) cubic-bezier(.2,.9,.3,1) both; }
+.side-defender .cutin-art { left: auto; right: 10%; transform: scaleX(-1); animation-name: cutin-art-r; }
+.cutin-text { position: relative; display: flex; flex-direction: column; color: #fff; text-shadow: 0 3px 0 rgb(0 0 0 / 45%); }
+.side-defender .cutin-text { align-items: flex-end; }
+.cutin-move { font-size: clamp(1.4rem, 5vw, 3.2rem); font-weight: 900; letter-spacing: 0.02em; animation: cutin-move var(--dur) ease-out both; }
+.cutin-name { font-size: clamp(0.9rem, 2vw, 1.3rem); font-weight: 700; opacity: 0.9; }
+.cutin-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: cutin-flash var(--dur) linear both; }
+.cutin.paused, .cutin.paused *, .cutin-toast.paused { animation-play-state: paused; }
+@keyframes cutin-life { from { opacity: 1; } to { opacity: 1; } }
+@keyframes cutin-dim { 0% { opacity: 0; } 18% { opacity: 0.4; } 78% { opacity: 0.4; } 100% { opacity: 0; } }
+@keyframes cutin-band { 0% { translate: -110% 0; } 18% { translate: 0 0; } 78% { translate: 0 0; } 100% { translate: 110% 0; } }
+@keyframes cutin-band-r { 0% { translate: 110% 0; } 18% { translate: 0 0; } 78% { translate: 0 0; } 100% { translate: -110% 0; } }
+@keyframes cutin-art { 0%, 5% { translate: -60% 0; } 23% { translate: 0 0; } 100% { translate: 0 0; } }
+@keyframes cutin-art-r { 0%, 5% { translate: 60% 0; } 23% { translate: 0 0; } 100% { translate: 0 0; } }
+@keyframes cutin-lines { from { background-position: 0 0; } to { background-position: 400px 0; } }
+@keyframes cutin-move { 0%, 18% { scale: 1.15; } 40% { scale: 1; } 100% { scale: 1; } }
+@keyframes cutin-flash { 0%, 17% { opacity: 0; } 18% { opacity: 0.6; } 24% { opacity: 0; } 100% { opacity: 0; } }
+.cutin-toast { position: absolute; top: 12%; left: 50%; translate: -50% 0; z-index: 30; padding: 6px 16px; border-radius: 999px; color: #fff; font-weight: 900; font-size: 1.2rem; white-space: nowrap;
+  background: linear-gradient(90deg, var(--c1), var(--c2)); border: 2px solid var(--c3); animation: cutin-toast var(--dur) ease-out both; pointer-events: none; }
+.cutin-toast small { font-weight: 700; opacity: 0.85; }
+@keyframes cutin-toast { 0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cutin { --dur: 0.4s !important; animation-name: cutin-fade; }
+  .cutin-band, .cutin-band-r, .side-defender .cutin-band { animation: none; translate: 0 0; }
+  .cutin-art, .side-defender .cutin-art, .cutin-lines, .cutin-move { animation: none; }
+  .cutin-flash { display: none; }
+  .cutin-dim { animation: none; opacity: 0.4; }
+}
+.cutin.reduced { --dur: 0.4s !important; animation-name: cutin-fade; }
+.cutin.reduced .cutin-band, .cutin.reduced .cutin-art, .cutin.reduced .cutin-lines, .cutin.reduced .cutin-move { animation: none; translate: 0 0; }
+.cutin.reduced .cutin-flash { display: none; }
+.cutin.reduced .cutin-dim { animation: none; opacity: 0.4; }
+@keyframes cutin-fade { 0% { opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.cutin-stage { position: relative; height: 420px; border-radius: 12px; overflow: hidden; background: repeating-linear-gradient(45deg, #22324a 0 24px, #1d2b40 24px 48px); margin: 8px 0; }
+.cutin-table td { padding: 2px 4px; }
+.cutin-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

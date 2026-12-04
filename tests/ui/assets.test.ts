@@ -28,8 +28,8 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
   it('the player trainers (both genders) have pictures; no bundled file is left unused', () => {
     const t = sources.trainers as Record<string, { file: string }>
     for (const tr of pack.trainers) for (const n of tr.names ? [tr.names.male, tr.names.female] : [tr.name]) expect(t[n], n).toBeDefined()
-    const used = new Set([...Object.values(t).map(v => v.file), ...Object.values(sources.types).map(v => v.file), ...(Object.values(sources.regionMaps) as { file: string }[]).map(v => v.file), ...Object.values(sources.legends).map(v => v.file)])
-    for (const dir of ['trainers', 'types', 'maps', 'legends']) for (const f of readdirSync(`public/assets/${dir}`)) expect(used.has(`assets/${dir}/${f}`), f).toBe(true)
+    const used = new Set([...Object.values(t).map(v => v.file), ...Object.values(sources.types).map(v => v.file), ...(Object.values(sources.regionMaps) as { file: string }[]).map(v => v.file), ...Object.values(sources.legends).map(v => v.file), ...Object.values(sources.art).map(v => v.file)])
+    for (const dir of ['trainers', 'types', 'maps', 'legends', 'art']) for (const f of readdirSync(`public/assets/${dir}`)) expect(used.has(`assets/${dir}/${f}`), f).toBe(true)
   })
 
   it('all 18 type icons are bundled PNGs', () => {
@@ -55,6 +55,16 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
       expect(pack.species[sp], sp).toBeDefined()
       expect(readFileSync(`public/${v.file}`).subarray(0, 6).toString('latin1'), v.file).toBe('GIF89a')
       expect(v.source).toMatch(/^https:\/\/play\.pokemonshowdown\.com\/sprites\/ani\/[a-z]+\.gif$/)
+    }
+  })
+
+  it('the nine super legends have bundled official artwork for cut-ins (phase 12 L1)', () => {
+    const art = sources.art as Record<string, { file: string; source: string }>
+    expect(Object.keys(art).sort()).toEqual(['dialga', 'giratina', 'groudon', 'ho-oh', 'kyogre', 'lugia', 'mewtwo', 'palkia', 'rayquaza'])
+    for (const [sp, v] of Object.entries(art)) {
+      expect(pack.species[sp], sp).toBeDefined()
+      expect(png(v.file), v.file).toBe(true)
+      expect(v.source).toMatch(/^https:\/\/raw\.githubusercontent\.com\/PokeAPI\/sprites\/master\/sprites\/pokemon\/other\/official-artwork\/\d+\.png$/)
     }
   })
 })

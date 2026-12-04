@@ -249,7 +249,8 @@
   "trainers": "play.pokemonshowdown.com/sprites/trainers/ (Pokémon Showdown)",
   "types": "github.com/PokeAPI/sprites sprites/types/generation-viii/sword-shield",
   "regionMaps": "archives.bulbagarden.net — uploaded by the user (the host refuses automated downloads)",
-  "legends": "play.pokemonshowdown.com/sprites/ani/ (Pokémon Showdown animated sprites; title region cards, playtest-5 T2)"
+  "legends": "play.pokemonshowdown.com/sprites/ani/ (Pokémon Showdown animated sprites; title region cards, playtest-5 T2)",
+  "art": "github.com/PokeAPI/sprites sprites/pokemon/other/official-artwork (super legend cut-ins, phase 12 L1)"
  },
  "types": {
   "normal": {
@@ -355,6 +356,44 @@
    "region": "hoenn",
    "file": "assets/legends/rayquaza.gif",
    "source": "https://play.pokemonshowdown.com/sprites/ani/rayquaza.gif"
+  }
+ },
+ "art": {
+  "mewtwo": {
+   "file": "assets/art/mewtwo.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
+  },
+  "lugia": {
+   "file": "assets/art/lugia.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/249.png"
+  },
+  "ho-oh": {
+   "file": "assets/art/ho-oh.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/250.png"
+  },
+  "groudon": {
+   "file": "assets/art/groudon.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/383.png"
+  },
+  "kyogre": {
+   "file": "assets/art/kyogre.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/382.png"
+  },
+  "rayquaza": {
+   "file": "assets/art/rayquaza.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/384.png"
+  },
+  "dialga": {
+   "file": "assets/art/dialga.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/483.png"
+  },
+  "palkia": {
+   "file": "assets/art/palkia.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/484.png"
+  },
+  "giratina": {
+   "file": "assets/art/giratina.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png"
   }
  }
 }

@@ -19,6 +19,7 @@ import { Title } from './screens/Title.tsx'
 import { FirstGoal, goalStart, type GoalStart } from './components/FirstGoal.tsx'
 
 const BattleView = lazy(() => import('../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
+const CutInGallery = lazy(() => import('../battle-view/CutInGallery.tsx').then(m => ({ default: m.CutInGallery })))
 const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then(m => ({ default: m.EffectGallery })))
 
 /** Dev previews of the big-event modal: ?debug=modal (legend, capital countdown) and ?debug=ending (victory, defeat). */
@@ -86,6 +87,8 @@ export function App() {
         <p><button type="button" onClick={() => setPreview(2)}>모달 열기</button></p>
       ) : debug === 'battle' ? (
         <DebugBattle content={content} />
+      ) : debug === 'cutin' ? (
+        <Suspense fallback={<p>불러오는 중…</p>}><CutInGallery content={content} /></Suspense>
       ) : debug === 'effects' ? (
         <Suspense fallback={<p>불러오는 중…</p>}><EffectGallery /></Suspense>
       ) : ui.screen === 'new-game' ? (
