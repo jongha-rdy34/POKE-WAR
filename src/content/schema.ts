@@ -464,6 +464,8 @@ export const Balance = z.object({
     substituteRareCandy: z.number().int().min(0),
     /** Level of a quest-reward legend. */
     rewardLevel: z.number().int().min(1).max(100),
+    /** playtest-5 R1: super legends from quests (Mewtwo, Ho-Oh, Lugia, Groudon, Kyogre, Rayquaza). */
+    questRewardLevel: z.number().int().min(1).max(100),
   }),
   /** Region trait tuning, keyed by region id. Interpreted by the owning systems. */
   regions: z.record(Slug, z.record(z.string(), z.number())),

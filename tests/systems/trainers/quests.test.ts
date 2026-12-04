@@ -93,6 +93,7 @@ describe('the seven quest paths', () => {
     s = beatBosses(s)
     expect(completed(s)).toMatchObject({ reward: 'mewtwo', substitute: false })
     expect(s.legends.mewtwo).toBe('kanto')
+    expect(me(s).pokemon.find(p => p.species === 'mewtwo')!.level).toBe(pack.balance.quests.questRewardLevel) // playtest-5 R1: Lv70
     expect(loadGame(serialize(s), pack)).toEqual(s)
   })
 

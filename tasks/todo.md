@@ -531,4 +531,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ### 11C 전투 화면
 - [ ] B1 다크 역할 선택 구분 · [x] B2 역할 효과 설명(balance에서 생성) · [ ] B3 가한/받은 피해량 비율 막대 · [ ] B4 진형 칸 포인터 드래그
 ### 11D 규칙
-- [ ] R1 초전설 퀘스트 보상 Lv70
+- [x] R1 초전설 퀘스트 보상 Lv70 (`quests.questRewardLevel`; 레드 챔피언 보상은 `rewardLevel` 50 유지)

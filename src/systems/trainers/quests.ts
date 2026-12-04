@@ -156,7 +156,7 @@ function evaluate(state: GameState, f: Faction, step: QuestStep, content: Conten
 }
 
 function reward(state: GameState, f: Faction, quest: Quest, content: ContentPack): GameState {
-  const r = grantLegend(state, f.id, quest.reward, content.balance.quests.rewardLevel, `quest:${quest.id}`, content)
+  const r = grantLegend(state, f.id, quest.reward, content.balance.quests.questRewardLevel, `quest:${quest.id}`, content)
   let s = r.state
   if (r.granted) {
     const gain = abilityValue(f, 'legendTensionGain', content)

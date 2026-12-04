@@ -458,7 +458,8 @@
     "bossLevels": [62, 70],
     "hideout": { "size": 6, "levelRatio": 1.0 },
     "substituteRareCandy": 5,
-    "rewardLevel": 50
+    "rewardLevel": 50,
+    "questRewardLevel": 70
   },
   "regions": {
     "kanto": {
