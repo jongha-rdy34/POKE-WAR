@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Faction } from '../../src/core/types.ts'
 import { makePokemon } from '../../src/systems/roster/pokemon.ts'
 import { newGame } from '../../src/systems/index.ts'
-import { moveCommands, placeOf, swapCommands } from '../../src/ui/panels/Army.tsx'
+import { bulkMoveCommands, byLevel, moveCommands, placeOf, swapCommands } from '../../src/ui/panels/Army.tsx'
 import { issueCommand } from '../../src/systems/index.ts'
 import type { GameState } from '../../src/core/types.ts'
 import { miniPack } from '../helpers.ts'
@@ -68,5 +68,27 @@ describe('B1: a full squad takes a newcomer by swapping (playtest-4)', () => {
 
   it('a squad with room simply takes the pokemon', () => {
     expect(swapCommands(kanto(game), `m${max + 1}`, `m${max}`, max)).toEqual(moveCommands(kanto(game), `m${max + 1}`, 'q2'))
+  })
+})
+
+describe('bulk move and level order (playtest-5 I4)', () => {
+  it('everyone leaves first (an emptied squad disbands), then the destination takes them in order', () => {
+    expect(bulkMoveCommands(f, ['c', 'a', 'd'], 'q1')).toEqual([
+      { type: 'set-training', faction: 'kanto', pokemonIds: [] },
+      { type: 'disband-squad', faction: 'kanto', squadId: 'q2' },
+      { type: 'set-squad', faction: 'kanto', squadId: 'q1', pokemonIds: ['a', 'b', 'c', 'd'] },
+    ])
+    expect(bulkMoveCommands(f, ['a', 'c'], 'new')).toEqual([
+      { type: 'set-squad', faction: 'kanto', squadId: 'q1', pokemonIds: ['b'] },
+      { type: 'disband-squad', faction: 'kanto', squadId: 'q2' },
+      { type: 'form-squad', faction: 'kanto', pokemonIds: ['a', 'c'] },
+    ])
+    expect(bulkMoveCommands(f, ['a', 'b'], 'training').at(-1)).toEqual({ type: 'set-training', faction: 'kanto', pokemonIds: ['d', 'a', 'b'] })
+    expect(bulkMoveCommands(f, ['a'], 'q1')).toEqual([])
+  })
+
+  it('level order puts the highest first, ties keep their order', () => {
+    const g: Faction = { ...f, pokemon: [makePokemon('a', 'charmander', 5, pack), makePokemon('b', 'charmander', 20, pack), makePokemon('c', 'charmander', 5, pack)] }
+    expect(byLevel(g, ['a', 'b', 'c'])).toEqual(['b', 'a', 'c'])
   })
 })

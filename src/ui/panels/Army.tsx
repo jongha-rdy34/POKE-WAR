@@ -78,6 +78,33 @@ export function swapCommands(f: Faction, a: string, b: string, max: number): Com
   return out
 }
 
+/**
+ * playtest-5 I4: moves several pokemon at once. Every place loses the chosen ones first (an emptied
+ * squad is disbanded), then the destination takes them in order.
+ */
+export function bulkMoveCommands(f: Faction, ids: readonly string[], dest: Place): Command[] {
+  const moving = ids.filter(id => placeOf(f, id) !== dest)
+  if (!moving.length) return []
+  const out: Command[] = []
+  const gone = (xs: readonly string[]) => xs.filter(x => !moving.includes(x))
+  if (dest !== 'training' && f.training.some(x => moving.includes(x))) out.push({ type: 'set-training', faction: f.id, pokemonIds: gone(f.training) })
+  for (const q of f.squads) {
+    if (q.id === dest || !q.pokemonIds.some(x => moving.includes(x))) continue
+    const rest = gone(q.pokemonIds)
+    out.push(rest.length ? { type: 'set-squad', faction: f.id, squadId: q.id, pokemonIds: rest } : { type: 'disband-squad', faction: f.id, squadId: q.id })
+  }
+  if (dest === 'training') out.push({ type: 'set-training', faction: f.id, pokemonIds: [...f.training, ...moving] })
+  else if (dest === 'new') out.push({ type: 'form-squad', faction: f.id, pokemonIds: [...moving] })
+  else if (dest !== 'bench') out.push({ type: 'set-squad', faction: f.id, squadId: dest, pokemonIds: [...f.squads.find(q => q.id === dest)!.pokemonIds, ...moving] })
+  return out
+}
+
+/** playtest-5 I4: a squad's (or the training slots') members, highest level first. */
+export function byLevel(f: Faction, ids: readonly string[]): string[] {
+  const lv = (id: string) => f.pokemon.find(p => p.id === id)?.level ?? 0
+  return [...ids].sort((a, b) => lv(b) - lv(a))
+}
+
 /** Runs `cmds` on a copy: the first rejection reason, or null when all would be accepted. */
 function dryRun(game: GameState, cmds: Command[], content: ContentPack): string | null {
   let s = game
@@ -96,6 +123,10 @@ export function Army({ content, game, faction, onCommand }: Props) {
   const [checked, setChecked] = useState<string[]>([])
   const [confirmBulk, setConfirmBulk] = useState(false)
   const [releasing, setReleasing] = useState<string | null>(null)
+  // playtest-5 I4: pick several pokemon on the zones, then move them together.
+  const [picking, setPicking] = useState(false)
+  const [picked, setPicked] = useState<string[]>([])
+  const [bulkDest, setBulkDest] = useState<Place>('bench')
   const max = content.balance.conquest.maxSquadSize
   const slots = trainingSlots(faction, content)
   const cap = squadCap(faction, content)
@@ -130,6 +161,17 @@ export function Army({ content, game, faction, onCommand }: Props) {
   const chip = (id: string) => {
     const p = mon(id)
     if (!p) return null
+    if (picking) {
+      const on = picked.includes(id)
+      return (
+        <li key={id} className={`army-chip pickable${on ? ' chosen' : ''}${canBattle(p, game.turn) ? '' : ' fainted'}`} data-pid={id}>
+          <button type="button" aria-pressed={on} aria-label={`${name(p)} Lv${p.level} 고르기`} onClick={() => setPicked(xs => (on ? xs.filter(x => x !== id) : [...xs, id]))}>
+            <Sprite species={p.species} content={content} size={36} />
+            <small>Lv{p.level}</small>
+          </button>
+        </li>
+      )
+    }
     return (
       <li key={id} className={`army-chip${canBattle(p, game.turn) ? '' : ' fainted'}`} {...dragProps(id)} data-pid={id} title={`${name(p)} Lv${p.level}`}>
         <Sprite species={p.species} content={content} size={36} />
@@ -137,7 +179,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
       </li>
     )
   }
-  const bench = faction.pokemon.filter(p => placeOf(faction, p.id) === 'bench')
+  const bench = faction.pokemon.filter(p => placeOf(faction, p.id) === 'bench').sort((a, b) => b.level - a.level)
   const places: { id: Place; label: string }[] = [
     { id: 'bench', label: '대기' },
     ...faction.squads.map((q, i) => ({ id: q.id, label: `${i + 1}부대` })),
@@ -160,6 +202,26 @@ export function Army({ content, game, faction, onCommand }: Props) {
         </p>
       )}
 
+      {/* playtest-5 I4: several at once. */}
+      <div className="bulk-move" role="group" aria-label="여러 마리 옮기기">
+        <button type="button" className="small" aria-pressed={picking} onClick={() => { setPicking(x => !x); setPicked([]) }}>{picking ? '고르기 끝내기' : '여러 마리 옮기기'}</button>
+        {picking && (
+          <>
+            <small>{picked.length ? `${picked.length}마리 골랐습니다.` : '옮길 포켓몬을 누르세요.'}</small>
+            <label>옮길 곳{' '}
+              <select value={bulkDest} onChange={e => setBulkDest(e.target.value)}>
+                {places.map(pl => <option key={pl.id} value={pl.id}>{pl.label}</option>)}
+              </select>
+            </label>
+            <button type="button" className="small primary" disabled={!picked.length} onClick={() => {
+              const why = dryRun(game, bulkMoveCommands(faction, picked, bulkDest), content)
+              run(bulkMoveCommands(faction, picked, bulkDest))
+              if (!why) { setPicked([]); setPicking(false) }
+            }}>{picked.length}마리 옮기기</button>
+          </>
+        )}
+      </div>
+
       <div className="army-zones">
         {faction.squads.map((q, i) => (
           <section key={q.id} className={`army-zone${over === q.id ? ' over' : ''}`} aria-label={`${i + 1}부대`} {...dropProps(q.id)}>
@@ -167,6 +229,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
               <strong>{i + 1}부대</strong>
               <small>{content.nodeIndex[q.nodeId]?.node.name}{q.voyage ? ' (항해 중)' : ''} · {q.pokemonIds.length}/{max} · 평균 Lv{Math.round(q.pokemonIds.reduce((a, id) => a + (mon(id)?.level ?? 0), 0) / Math.max(1, q.pokemonIds.length))}</small>
               <button type="button" className="small" disabled={!!q.voyage} onClick={() => recommend(q.id)}>추천 편성</button>
+              <button type="button" className="small" disabled={!!q.voyage} aria-label={`${i + 1}부대 레벨순 정렬`} onClick={() => run([{ type: 'set-squad', faction: faction.id, squadId: q.id, pokemonIds: byLevel(faction, q.pokemonIds) }])}>레벨순</button>
               <button type="button" className="small" disabled={!!q.voyage} onClick={() => run([{ type: 'disband-squad', faction: faction.id, squadId: q.id }])}>해산</button>
             </header>
             <ul className="army-chips">{q.pokemonIds.map(chip)}</ul>
