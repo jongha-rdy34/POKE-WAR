@@ -86,7 +86,8 @@ if (values['formation-bench']) {
     const rows = formationBench(content, createRng(seed), n, kind)
     if (values.json) { console.log(JSON.stringify({ kind, rows })); continue }
     console.log(`X1 formation / tactic A/B · ${kind} · ${n} trials (same species, Lv40, same defender and battle seed per trial)`)
-    console.table(Object.fromEntries(rows.map(r => [r.label, { 'win rate': pct(r.winRate), 'vs recommended': `${r.delta >= 0 ? '+' : ''}${(r.delta * 100).toFixed(1)}pt`, '±95%': `${(r.ci95 * 100).toFixed(1)}pt` }])))
+    const pt = (x: number) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}`
+    console.table(Object.fromEntries(rows.map(r => [r.label, { 'win rate': pct(r.winRate), 'vs recommended (paired)': `${pt(r.delta)}pt`, '95% interval': `[${pt(r.delta - r.ci95)}, ${pt(r.delta + r.ci95)}]` }])))
   }
   process.exit(0)
 }

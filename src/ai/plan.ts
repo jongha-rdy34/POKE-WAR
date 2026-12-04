@@ -87,9 +87,19 @@ export function planMonth(state: GameState, ctx: AiContext, generators: Record<D
     .sort((a, b) => b.utility - a.utility || byKey(a, b))
   const queues = Object.fromEntries(DOMAINS.map(d => [d, queues0[d].filter(c => c.utility >= A.minUtility && affordable(c)).sort((a, b) => b.utility - a.utility || byKey(a, b))])) as Record<Domain, Candidate[]>
 
-  /** Runs the best runnable candidate of domain `d`; false when none ran. */
+  /**
+   * Runs the best runnable candidate of domain `d`; false when none ran. Over the domain cap only
+   * urgent candidates may run (Codex #6-3: a refused urgent one must not let ordinary ones through).
+   */
   const act = (d: Domain, phase: TraceEntry['phase']): boolean => {
+    const overCap = taken[d] >= cap
     while (queues[d].length) {
+      if (overCap && !queues[d][0]!.urgent) {
+        // Skip ordinary candidates until an urgent one (they stay out this month).
+        const i = queues[d].findIndex(x => x.urgent)
+        if (i < 0) return false
+        queues[d].splice(0, i)
+      }
       const c = queues[d].shift()!
       done.add(c.key)
       if (!affordable(c)) continue
@@ -118,7 +128,7 @@ export function planMonth(state: GameState, ctx: AiContext, generators: Record<D
   for (const d of floorOrder) if (slots > 0 && act(d, 'floor')) slots--
   // Weighted: best score among domains below their cap.
   while (slots > 0) {
-    const open = DOMAINS.filter(d => queues[d].length && (taken[d] < cap || queues[d][0]!.urgent))
+    const open = DOMAINS.filter(d => queues[d].length && (taken[d] < cap || queues[d].some(c => c.urgent)))
     if (!open.length) break
     open.sort((a, b) => queues[b][0]!.utility * weights[b] - queues[a][0]!.utility * weights[a] || (a < b ? -1 : 1))
     let acted = false

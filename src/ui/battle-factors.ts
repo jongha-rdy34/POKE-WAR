@@ -8,24 +8,38 @@ import type { BattleLog, Side } from '../systems/battle/types.ts'
 
 interface Factor { score: number; text: string }
 
+/**
+ * Real HP each unit took away and lost (Codex #6-6): a hit counts only the HP it actually removed
+ * (the target's HP before it minus `hpAfter`), never the overkill. Also the part of each side's
+ * real damage that came from super-effective hits.
+ */
+export function realDamage(log: BattleLog) {
+  const hp = new Map(log.units.map(u => [u.unit, u.hpStart]))
+  const dealt = new Map<number, number>()
+  const taken = new Map<number, number>()
+  const strong = new Map<number, number>()
+  for (const e of log.events) {
+    if (e.type !== 'damage') continue
+    const real = Math.max(0, (hp.get(e.target) ?? 0) - e.hpAfter)
+    hp.set(e.target, e.hpAfter)
+    dealt.set(e.unit, (dealt.get(e.unit) ?? 0) + real)
+    taken.set(e.target, (taken.get(e.target) ?? 0) + real)
+    if (e.effectiveness > 1) strong.set(e.unit, (strong.get(e.unit) ?? 0) + real)
+  }
+  return { dealt, taken, strong }
+}
+
 export function battleFactors(log: BattleLog, me: Side, content: ContentPack): string[] {
   const name = (u: number) => content.species[log.units[u]!.species]?.name.ko ?? log.units[u]!.species
   const mine = (u: number) => log.units[u]!.side === me
-  const dealt = new Map<number, number>()
-  const taken = new Map<number, number>()
+  const { dealt, taken, strong } = realDamage(log)
   const kos = new Map<number, number>()
-  let myDamage = 0
-  let foeDamage = 0
-  let myStrong = 0
-  let foeStrong = 0
-  for (const e of log.events) {
-    if (e.type === 'damage') {
-      dealt.set(e.unit, (dealt.get(e.unit) ?? 0) + e.amount)
-      taken.set(e.target, (taken.get(e.target) ?? 0) + e.amount)
-      if (mine(e.unit)) { myDamage += e.amount; if (e.effectiveness > 1) myStrong += e.amount } else { foeDamage += e.amount; if (e.effectiveness > 1) foeStrong += e.amount }
-    }
-    if (e.type === 'faint') kos.set(e.by, (kos.get(e.by) ?? 0) + 1)
-  }
+  for (const e of log.events) if (e.type === 'faint') kos.set(e.by, (kos.get(e.by) ?? 0) + 1)
+  const sum = (m: Map<number, number>, side: boolean) => [...m.entries()].filter(([u]) => mine(u) === side).reduce((a, [, v]) => a + v, 0)
+  const myDamage = sum(dealt, true)
+  const foeDamage = sum(dealt, false)
+  const myStrong = sum(strong, true)
+  const foeStrong = sum(strong, false)
   const pct = (x: number) => Math.round(x * 100)
   const out: Factor[] = []
   const best = (side: boolean, m: Map<number, number>) => [...m.entries()].filter(([u]) => mine(u) === side).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]

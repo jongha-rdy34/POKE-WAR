@@ -236,5 +236,8 @@ describe('D2 AI defence (SPEC-delta-playtest3)', () => {
     const cap = Math.max(1, Math.floor(A.maxDomainShare * A.actionsPerMonth))
     expect(planMonth(start(), ctx(), gen(false)).trace.length).toBe(cap)
     expect(planMonth(start(), ctx(), gen(true)).trace.length).toBe(A.actionsPerMonth)
+    // Codex #6-3: a refused urgent candidate does not open the cap to ordinary ones.
+    const mixed = { ...gen(false), military: () => [{ ...mk('u', true), utility: 0.99, run: () => null }, ...Array.from({ length: 8 }, (_, i) => mk(`m${i}`, false))] }
+    expect(planMonth(start(), ctx(), mixed).trace.length).toBe(cap)
   })
 })

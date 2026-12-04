@@ -50,25 +50,34 @@ export interface GameMetrics {
   uprisingMonths: number
   uprisingStallMonths: number
   /** D2: nodes a faction lost to another faction, retake attempts and retakes within 3 months; capitals lost / recovered / fallen. */
-  defense: { lost: number; tried: number; retaken: number; capitalsLost: number; capitalsRecovered: number; capitalsFallen: number }
+  defense: { lost: number; tried: number; retaken: number; capitalsLost: number; capitalsRecovered: number; capitalsFallen: number; capitalMonths: number[] }
   aiMsMax: number
 }
 
 /** D2 defence metrics from the log. */
 export function defenseStats(state: GameState): GameMetrics['defense'] {
-  const out = { lost: 0, tried: 0, retaken: 0, capitalsLost: 0, capitalsRecovered: 0, capitalsFallen: 0 }
+  const out = { lost: 0, tried: 0, retaken: 0, capitalsLost: 0, capitalsRecovered: 0, capitalsFallen: 0, capitalMonths: [] as number[] }
   const log = state.log
-  for (const e of log) {
+  log.forEach((e, i) => {
+    // Codex #6-4: only what happens after the loss in the log (same-month battles are ordered there).
+    const after = (x: (typeof log)[number], j: number) => j > i && x.turn <= e.turn + 3
     if (e.type === 'node-captured' && e.from && e.from !== e.faction) {
       out.lost++
-      const back = (x: (typeof log)[number]) => x.turn >= e.turn && x.turn <= e.turn + 3
-      if (log.some(x => back(x) && x.type === 'invasion' && x.faction === e.from && x.nodeId === e.nodeId)) out.tried++
-      if (log.some(x => back(x) && x.type === 'node-captured' && x.faction === e.from && x.nodeId === e.nodeId)) out.retaken++
+      if (log.some((x, j) => after(x, j) && x.type === 'invasion' && x.faction === e.from && x.nodeId === e.nodeId)) out.tried++
+      if (log.some((x, j) => after(x, j) && x.type === 'node-captured' && x.faction === e.from && x.nodeId === e.nodeId)) out.retaken++
     }
-    if (e.type === 'capital-lost') out.capitalsLost++
-    if (e.type === 'capital-recovered') out.capitalsRecovered++
-    if (e.type === 'faction-defeated') out.capitalsFallen++
-  }
+    if (e.type === 'capital-lost') {
+      out.capitalsLost++
+      // The capital's fate: recovered, or the faction fell; months from the loss to that event.
+      const end = log.findIndex((x, j) => j > i && (x.type === 'capital-recovered' || x.type === 'faction-defeated') && x.faction === e.faction)
+      if (end >= 0) {
+        const x = log[end]!
+        if (x.type === 'capital-recovered') out.capitalsRecovered++
+        else out.capitalsFallen++
+        out.capitalMonths.push(x.turn - e.turn)
+      }
+    }
+  })
   return out
 }
 
@@ -195,8 +204,9 @@ export function printReport(games: GameMetrics[]): { failures: string[] } {
   console.log(`quests completed: ${all.filter(f => f.questDone).length} (${(all.filter(f => f.questDone).length / games.length).toFixed(2)} per game) · by trainer ${trainers.map(t => `${t} ${all.filter(f => f.trainer === t && f.questDone).length}/${all.filter(f => f.trainer === t).length}`).join(' ')}`)
   console.log(`garrison: ${all.reduce((a, f) => a + f.garrisoned, 0)}/${occupied} occupied nodes guarded at the end · rebels started ${all.reduce((a, f) => a + f.rebellions, 0)}, own rebels put down ${all.reduce((a, f) => a + f.suppressedOwnRebels, 0)}`)
   console.log(`uprising forces: ${games.reduce((a, g) => a + g.uprisings, 0)} nodes seized, ${games.reduce((a, g) => a + g.uprisingsEnded, 0)} put down`)
-  const D = games.reduce((a, g) => ({ lost: a.lost + g.defense.lost, tried: a.tried + g.defense.tried, retaken: a.retaken + g.defense.retaken, capitalsLost: a.capitalsLost + g.defense.capitalsLost, capitalsRecovered: a.capitalsRecovered + g.defense.capitalsRecovered, capitalsFallen: a.capitalsFallen + g.defense.capitalsFallen }), { lost: 0, tried: 0, retaken: 0, capitalsLost: 0, capitalsRecovered: 0, capitalsFallen: 0 })
-  console.log(`defence (playtest-3 D2): nodes lost to factions ${D.lost} · retake tried within 3 months ${D.tried} (${D.lost ? Math.round((D.tried / D.lost) * 100) : 0}%) · retaken ${D.retaken} (${D.lost ? Math.round((D.retaken / D.lost) * 100) : 0}%) · capitals lost ${D.capitalsLost}, recovered ${D.capitalsRecovered}, fallen ${D.capitalsFallen}`)
+  const D = games.reduce((a, g) => ({ lost: a.lost + g.defense.lost, tried: a.tried + g.defense.tried, retaken: a.retaken + g.defense.retaken, capitalsLost: a.capitalsLost + g.defense.capitalsLost, capitalsRecovered: a.capitalsRecovered + g.defense.capitalsRecovered, capitalsFallen: a.capitalsFallen + g.defense.capitalsFallen, capitalMonths: [...a.capitalMonths, ...g.defense.capitalMonths] }), { lost: 0, tried: 0, retaken: 0, capitalsLost: 0, capitalsRecovered: 0, capitalsFallen: 0, capitalMonths: [] as number[] })
+  const months = Object.entries(D.capitalMonths.reduce<Record<number, number>>((a, m) => ({ ...a, [m]: (a[m] ?? 0) + 1 }), {})).map(([m, n]) => `${m}개월 ${n}`).join(', ')
+  console.log(`defence (playtest-3 D2): nodes lost to factions ${D.lost} · retake tried within 3 months ${D.tried} (${D.lost ? Math.round((D.tried / D.lost) * 100) : 0}%) · retaken ${D.retaken} (${D.lost ? Math.round((D.retaken / D.lost) * 100) : 0}%) · capitals lost ${D.capitalsLost}, recovered ${D.capitalsRecovered}, fallen ${D.capitalsFallen} · months from loss to recovery / fall: ${months || '-'}`)
   console.log(`uprising stall (playtest-2 U): months with a force standing ${games.reduce((a, g) => a + g.uprisingMonths, 0)} · of them without any invasion ${games.reduce((a, g) => a + g.uprisingStallMonths, 0)} · worst game ${Math.max(0, ...games.map(g => g.uprisingStallMonths))}`)
   const winners: Record<string, number> = {}
   for (const g of games) winners[g.winner ?? 'none'] = (winners[g.winner ?? 'none'] ?? 0) + 1

@@ -1,4 +1,6 @@
+/* Codex #6-7: positive amounts get a themed green. */
 :root {
+  --pos: #2e7d32;
   font-family: system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: #1d2330; background: #eef1f5;
   --card: #fff; --line: #d5d9e0; --muted: #5a6272; --accent: #c0392b;
   --map-sea: #b9d8ec; --map-wave: #8fbcd9; --map-land: #f1ead2; --map-neutral: #b8bcc6;
@@ -8,13 +10,13 @@
 body { margin: 0; }
 .app { max-width: 1880px; margin: 0 auto; padding: 12px 16px; }
 .app > h1 { margin: 0 0 4px; font-size: 1.4rem; }
-.disclaimer { font-size: 0.85rem; color: #5a6272; border-left: 3px solid #c0392b; padding-left: 8px; }
+.disclaimer { font-size: 0.85rem; color: var(--muted); border-left: 3px solid #c0392b; padding-left: 8px; }
 button { font: inherit; padding: 6px 14px; border: 1px solid #9aa3b2; border-radius: 6px; background: #fff; cursor: pointer; }
 button.primary { background: #c0392b; border-color: #c0392b; color: #fff; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 .choice { border: 1px solid #d5d9e0; border-radius: 8px; margin: 0 0 12px; padding: 8px 12px; }
 .choice-item { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; }
-.choice-item small { color: #5a6272; }
+.choice-item small { color: var(--muted); }
 .seed { display: block; margin: 8px 0 12px; }
 .turn-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
 .ended { color: #c0392b; font-weight: 600; }
@@ -27,10 +29,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .tag { font-size: 0.75rem; border-radius: 4px; padding: 0 4px; }
 .tag.capital { background: #fde2e0; color: #a12a1f; }
 .tag.port { background: #dceefe; color: #1f5f99; }
-.owner, .links { font-size: 0.8rem; color: #5a6272; }
+.owner, .links { font-size: 0.8rem; color: var(--muted); }
 .links { flex-basis: 100%; }
 .panel { background: var(--card); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
-.panel h3 small { font-weight: normal; color: #5a6272; }
+.panel h3 small { font-weight: normal; color: var(--muted); }
 .buildings { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .buildings th, .buildings td { text-align: left; padding: 4px 6px; border-top: 1px solid #eef0f3; }
 .blocker { margin-left: 6px; color: #8a5a00; }
@@ -60,9 +62,9 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .tag.army { background: #fff3cd; color: #7a5600; }
 .battle-step { color: #e7eaf0; background: #0f1216; margin: 0; padding: 6px 8px; border-radius: 8px 8px 0 0; }
 .result-events { margin: 0 0 8px; padding-left: 18px; }
-.mon-info { flex-basis: 100%; color: #5a6272; font-size: 0.8rem; white-space: normal; }
+.mon-info { flex-basis: 100%; color: var(--muted); font-size: 0.8rem; white-space: normal; }
 
-.hint { min-height: 1.2em; margin: 4px 0 0; font-size: 0.85rem; color: #5a6272; }
+.hint { min-height: 1.2em; margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .gender { font-weight: 700; }
 .gender.male { color: #2a6fd6; }
@@ -90,7 +92,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .tension { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 .tension meter { width: 160px; }
 .quest-steps { margin: 4px 0; padding-left: 1.4em; }
-.quest-steps .done { color: #5a6272; }
+.quest-steps .done { color: var(--muted); }
 .quest-steps .current { font-weight: 700; }
 
 /* Phase 7B: saves */
@@ -111,7 +113,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .resource-bar li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: baseline; }
 .resource-bar .icon { grid-row: span 2; font-size: 1.2rem; }
 .resource-bar small.use { grid-column: 2; color: var(--muted); font-size: 0.72rem; }
-.resource-bar .pos { color: #2e7d32; } .resource-bar .neg { color: #b3261e; }
+.resource-bar .pos { color: var(--pos); } .resource-bar .neg { color: #b3261e; }
 .resource-bar li.warn { border-color: #e0a100; background: #fff8e1; }
 .resource-bar .alert { grid-column: 1 / -1; color: #8a5a00; font-weight: 600; font-size: 0.75rem; }
 .map-main { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); align-items: start; }
@@ -196,7 +198,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .building-card .pips i.on { background: #1d2330; }
 .building-card .effect { margin: 6px 0 0; font-size: 0.9rem; }
 .building-card .effect span { display: inline-block; min-width: 34px; font-size: 0.72rem; color: var(--muted); }
-.building-card .effect.next { color: #2e7d32; }
+.building-card .effect.next { color: var(--pos); }
 .building-card footer { margin-top: 8px; }
 .building-card.locked { opacity: 0.7; }
 .enc-node h4 { margin: 10px 0 6px; }
@@ -207,7 +209,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .enc-body .mon-info { font-size: 0.72rem; }
 .enc-actions { display: flex; gap: 4px; margin-top: 4px !important; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { color: #e6e9ef; background: #14171c; --card: #1e232b; --line: #343b47; --muted: #a3acbb; --map-sea: #1e3a52; --map-wave: #2c5373; --map-land: #3a3627; --map-neutral: #6b7180; --soft: #1a1f26; --soft-line: #2c323c; --train-bg: #1d3323; --wanted-bg: #3b3214; --hot-bg: #3f2421; --wanted-mark: #ffd36b; }
+  :root:not([data-theme="light"]) { color: #e6e9ef; background: #14171c; --card: #1e232b; --line: #343b47; --muted: #a3acbb; --map-sea: #1e3a52; --map-wave: #2c5373; --map-land: #3a3627; --map-neutral: #6b7180; --soft: #1a1f26; --soft-line: #2c323c; --train-bg: #1d3323; --wanted-bg: #3b3214; --hot-bg: #3f2421; --wanted-mark: #ffd36b; --pos: #7fd98b; }
   :root:not([data-theme="light"]) button { background: #2a303a; color: #e6e9ef; border-color: #4a5262; }
   :root:not([data-theme="light"]) .node-name { fill: #f3f4f6; stroke: #1e232b; }
   :root:not([data-theme="light"]) .region-label { fill: #d8cfb3; }

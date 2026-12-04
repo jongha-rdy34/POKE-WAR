@@ -4,7 +4,7 @@
  * inside the dialog, Esc closes from anywhere, the next event refocuses the confirm button and
  * closing the last one returns focus to where it was before the modal opened.
  */
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type { ContentPack } from '../../content/load.ts'
 import type { Highlight } from '../highlights.ts'
@@ -13,20 +13,23 @@ import { Sprite } from '../map/Sprite.tsx'
 export function EventModal({ content, event, left, onClose }: { content: ContentPack; event: Highlight; left: number; onClose: () => void }) {
   const dialog = useRef<HTMLDivElement>(null)
   const ok = useRef<HTMLButtonElement>(null)
+  // Codex #6-1: the control to return to is taken at the first render, before this modal moves focus.
+  const [returnTo] = useState<HTMLElement | null>(() => (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null))
   const close = useRef(onClose)
   useEffect(() => { close.current = onClose })
   // Focus the confirm button for every event.
   useEffect(() => { ok.current?.focus() }, [event])
   // Mount: remember the focused control and listen for Esc anywhere; unmount: give focus back.
   useEffect(() => {
-    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const before = returnTo
     const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); close.current() } }
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
-      if (before?.isConnected) before.focus()
+      // After the app leaves `inert` (same commit), give focus back.
+      if (before?.isConnected) queueMicrotask(() => before.focus())
     }
-  }, [])
+  }, [returnTo])
   const trap = (e: KeyboardEvent) => {
     if (e.key !== 'Tab' || !dialog.current) return
     const items = [...dialog.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(x => !x.hasAttribute('disabled'))

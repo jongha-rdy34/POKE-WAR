@@ -128,11 +128,13 @@ function startMinor(state: GameState, content: ContentPack): GameState {
 function startGreat(state: GameState, content: ContentPack): GameState {
   const G = content.balance.uprising.great
   const free = content.legends.uprisingCandidates.filter(sp => state.legends[sp] === undefined && !state.factions.some(f => f.pokemon.some(p => p.species === sp)))
-  // Sites in hash order; each must stay reachable with the sites before it seized as well.
+  // Sites in hash order; a candidate joins only if every site, earlier ones too, stays reachable
+  // with the whole set seized at once (Codex #6-2: a later site must not cut an earlier one off).
   const sites: NodeId[] = []
   for (const n of centralNodes(state, content).sort((a, b) => hash(state, 'site', a) - hash(state, 'site', b) || (a < b ? -1 : 1))) {
     if (sites.length >= G.nodes) break
-    if (reachable(state, n, content, new Set(sites))) sites.push(n)
+    const next = [...sites, n]
+    if (next.every(x => reachable(state, x, content, new Set(next.filter(y => y !== x))))) sites.push(n)
   }
   if (free.length === 0 || sites.length === 0) return state
   const legend = free[hash(state, 'legend') % free.length]!

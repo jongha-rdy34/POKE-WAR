@@ -34,6 +34,7 @@ export function App() {
   }, [game, saves])
   // playtest-2 E: big events since the last one acknowledged (a loaded game starts with none).
   const [seen, setSeen] = useState(0)
+  const [preview, setPreview] = useState(0)
   const player = game?.factions.find(f => f.controller === 'player')
   const pending = game && player && ui.screen === 'map' ? highlights(game.log, seen, player.id, content) : []
   const params = new URLSearchParams(window.location.search)
@@ -42,7 +43,7 @@ export function App() {
   const dev = params.get('dev') === '1'
 
   return (
-    <main className="app" inert={!!pending[0] || debug === 'modal'}>
+    <main className="app" inert={!!pending[0] || preview > 0}>
       <h1>POKE-WAR</h1>
       <p className="disclaimer" role="note">{DISCLAIMER}</p>
       {saves.memoryOnly && <p className="save-warning" role="status">{MEMORY_ONLY}</p>}
@@ -52,8 +53,8 @@ export function App() {
         </p>
       )}
       {debug === 'modal' ? (
-        // Dev preview of the big-event modal (playtest-2 E).
-        <EventModal content={content} event={{ index: 0, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' }} left={1} onClose={() => {}} />
+        // Dev preview of the big-event modal (playtest-2 E): two events, then focus returns to the opener.
+        <p><button type="button" onClick={() => setPreview(2)}>모달 열기</button></p>
       ) : debug === 'battle' ? (
         <DebugBattle content={content} />
       ) : debug === 'effects' ? (
@@ -94,6 +95,7 @@ export function App() {
           onChallenge={purpose => dispatch({ type: 'open-pre-battle', purpose })}
         />
       )}
+      {preview > 0 && <EventModal content={content} event={{ index: 2 - preview, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' }} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
     </main>
   )

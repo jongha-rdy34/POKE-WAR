@@ -24,6 +24,17 @@ describe('8B surfaces keep text readable in both themes (Codex #5-4)', () => {
         expect(ratio(muted, bg), `${muted} on ${bg}`).toBeGreaterThanOrEqual(4.5)
       }
       expect(ratio(token(block, 'wanted-mark'), token(block, 'wanted-bg'))).toBeGreaterThanOrEqual(4.5)
+      // Codex #6-7: notice / panel subtitles (muted) and positive income on the page and card backgrounds.
+      const page = theme === 'light' ? '#eef1f5' : '#14171c'
+      const card = theme === 'light' ? '#ffffff' : token(block, 'card')
+      for (const bg of [page, card]) {
+        expect(ratio(muted, bg), `muted on ${bg}`).toBeGreaterThanOrEqual(4.5)
+        expect(ratio(token(block, 'pos'), bg), `pos on ${bg}`).toBeGreaterThanOrEqual(4.5)
+      }
     })
   }
+})
+
+it('no hard-coded grey text left (Codex #6-7)', () => {
+  expect(css).not.toMatch(/color: #5a6272/)
 })

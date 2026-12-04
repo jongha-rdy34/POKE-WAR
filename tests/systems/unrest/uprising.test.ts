@@ -146,6 +146,24 @@ describe('playtest-2 U: uprisings do not stall the game', () => {
     expect(checkUprisings(tension(s, U.greatThreshold), pack).rebellions.map(r => r.nodeId)).not.toContain('lilycove-city')
   })
 
+  it('Codex #6-2: great uprising sites seized together never cut each other off', () => {
+    // Only Fortree and Lilycove are "central"; Hoenn's one squad stands at Mauville.
+    const narrow = { ...pack, connections: [{ from: 'fortree-city', to: 'ecruteak-city', kind: 'land' as const }, { from: 'lilycove-city', to: 'olivine-city', kind: 'sea' as const }] }
+    const s0 = game()
+    const s: GameState = {
+      ...s0,
+      nodes: s0.nodes.map(n => ({ ...n, owner: ['mauville-city', 'fortree-city', 'lilycove-city'].includes(n.id) ? 'hoenn' : null })),
+      factions: s0.factions.map(f => ({ ...f, squads: f.id === 'hoenn' ? [{ id: 'q', nodeId: 'mauville-city', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }] : [] })),
+    }
+    for (let seed = 1; seed <= 12; seed++) {
+      const out = checkUprisings(tension({ ...s, seed }, U.greatThreshold), narrow as typeof pack)
+      const sites = out.rebellions.filter(r => r.kind === 'great-uprising').map(r => r.nodeId)
+      for (const x of sites) expect(reachable(s, x, narrow as typeof pack, new Set(sites.filter(y => y !== x))), `seed ${seed}: ${sites.join(',')}`).toBe(true)
+      // Fortree is the only way to Lilycove: both together would strand Lilycove.
+      expect(sites.includes('fortree-city') && sites.includes('lilycove-city')).toBe(false)
+    }
+  })
+
   it('the AI drops an uprising none of its nodes is next to', () => {
     const s = checkUprisings(tension(game(), U.minorThreshold), pack)
     const johtoUp = s.rebellions.find(r => r.against === 'johto')!

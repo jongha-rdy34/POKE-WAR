@@ -54,8 +54,11 @@ test('release asks for confirmation; formation cells report selection (review I5
   await expect(page.getByRole('button', { name: /옮길 포켓몬/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('event modal keeps focus inside and makes the page inert (Codex #5-3)', async ({ page }) => {
+test('event modal keeps focus inside, makes the page inert, and gives focus back (Codex #5-3, #6-1)', async ({ page }) => {
   await page.goto('/?debug=modal')
+  const opener = page.getByRole('button', { name: '모달 열기' })
+  await opener.focus()
+  await page.keyboard.press('Enter')
   const ok = page.getByRole('dialog').getByRole('button', { name: /확인/ })
   await expect(ok).toBeFocused()
   await page.keyboard.press('Tab')
@@ -63,6 +66,14 @@ test('event modal keeps focus inside and makes the page inert (Codex #5-3)', asy
   await page.keyboard.press('Shift+Tab')
   await expect(ok).toBeFocused()
   await expect(page.locator('main.app')).toHaveAttribute('inert', '')
+  // First event confirmed: the next one keeps focus on its button.
+  await ok.click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: /확인/ })).toBeFocused()
+  // Last one closed with Esc: focus is back on the opener and the page is live again.
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(opener).toBeFocused()
+  await expect(page.locator('main.app')).not.toHaveAttribute('inert', '')
 })
 
 test('bulk release selects by clicking a card; roles are big buttons (playtest-3 9C)', async ({ page }) => {

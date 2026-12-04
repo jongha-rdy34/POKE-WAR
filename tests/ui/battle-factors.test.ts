@@ -3,7 +3,7 @@ import { createRng } from '../../src/core/rng.ts'
 import { randomSetup, speciesPool } from '../../src/systems/battle/sample.ts'
 import { simulateBattle } from '../../src/systems/battle/simulate.ts'
 import type { BattleLog } from '../../src/systems/battle/types.ts'
-import { battleFactors } from '../../src/ui/battle-factors.ts'
+import { battleFactors, realDamage } from '../../src/ui/battle-factors.ts'
 import { miniPack } from '../helpers.ts'
 
 const pack = miniPack()
@@ -41,5 +41,24 @@ describe('X2 battle factors (playtest-3 D5)', () => {
     // Without the enemy hits, the type advantage makes the top three.
     const alone = battleFactors({ ...log, events: log.events.slice(0, 3) }, 'attacker', pack)
     expect(alone).toContain('상성 우위 공격이 아군 피해의 90%')
+  })
+})
+
+describe('Codex #6-6: real HP removed, not overkill', () => {
+  it('a 90-damage hit on a 1-HP target counts as 1', () => {
+    const u = (unit: number, side: 'attacker' | 'defender', species: string, hpStart: number) => ({ unit, side, pokemonId: `p${unit}`, species, level: 30, maxHp: 100, hpStart, hpEnd: 0, start: { x: 0, y: 0 }, fainted: false, withdrawn: false, moves: [] })
+    const log: BattleLog = {
+      kind: 'league', grid: { width: 8, height: 6 }, ticksPerSecond: 10,
+      units: [u(0, 'attacker', 'pikachu', 100), u(1, 'attacker', 'charizard', 100), u(2, 'defender', 'rattata', 1), u(3, 'defender', 'pidgey', 80)],
+      events: [
+        { tick: 1, type: 'damage', unit: 0, target: 2, amount: 90, hpAfter: 0, effectiveness: 1 },
+        { tick: 2, type: 'damage', unit: 1, target: 3, amount: 50, hpAfter: 30, effectiveness: 1 },
+      ],
+      result: { winner: 'attacker', reason: 'wipeout', ticks: 20 },
+    }
+    const d = realDamage(log)
+    expect(d.dealt.get(0)).toBe(1)
+    expect(d.dealt.get(1)).toBe(50)
+    expect(battleFactors(log, 'attacker', pack)[0]).toBe('리자몽이(가) 아군 피해의 98%를 냈다')
   })
 })

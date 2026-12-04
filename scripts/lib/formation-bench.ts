@@ -26,6 +26,7 @@ export const VARIANTS: Variant[] = [
   { id: 'preserve', label: '추천 진형 · 체력 보존' },
 ]
 
+/** `ci95`: half-width of the 95% interval of the paired difference to the baseline (per-trial win − baseline win; Codex #6-5). */
 export interface FormationBenchRow { id: string; label: string; wins: number; battles: number; winRate: number; delta: number; ci95: number }
 
 function units(orders: DeployOrder[], species: Record<string, string>, level: number, content: ContentPack): BattleUnitSetup[] {
@@ -39,6 +40,7 @@ export function formationBench(content: ContentPack, rng0: RngState, trials: num
   const g = content.balance.battle.grids[kind]!
   const pool = speciesPool(content, 'any')
   const wins: Record<string, number> = Object.fromEntries(VARIANTS.map(v => [v.id, 0]))
+  const won: Record<string, number[]> = Object.fromEntries(VARIANTS.map(v => [v.id, []]))
   let rng = rng0
   for (let t = 0; t < trials; t++) {
     const species: Record<string, string> = {}
@@ -75,12 +77,16 @@ export function formationBench(content: ContentPack, rng0: RngState, trials: num
     for (const v of VARIANTS) {
       const p = plan[v.id]!
       const out = simulateBattle({ kind, attacker: side(p.tactic, units(p.orders, species, level, content)), defender }, createRng(seed.value), content)
-      if (out.log.result.winner === 'attacker') wins[v.id]!++
+      const w = out.log.result.winner === 'attacker' ? 1 : 0
+      wins[v.id]! += w
+      won[v.id]!.push(w)
     }
   }
-  const base = wins.recommended! / trials
+  const base = won.recommended!
   return VARIANTS.map(v => {
-    const p = wins[v.id]! / trials
-    return { id: v.id, label: v.label, wins: wins[v.id]!, battles: trials, winRate: p, delta: p - base, ci95: 1.96 * Math.sqrt((p * (1 - p)) / trials) }
+    const d = won[v.id]!.map((w, i) => w - base[i]!)
+    const mean = d.reduce((a, x) => a + x, 0) / trials
+    const sd = Math.sqrt(d.reduce((a, x) => a + (x - mean) ** 2, 0) / Math.max(1, trials - 1))
+    return { id: v.id, label: v.label, wins: wins[v.id]!, battles: trials, winRate: wins[v.id]! / trials, delta: mean, ci95: (1.96 * sd) / Math.sqrt(trials) }
   })
 }
