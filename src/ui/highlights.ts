@@ -61,8 +61,24 @@ export function highlights(log: readonly GameEvent[], from: number, player: Fact
         break
       case 'capital-lost':
         if (mine) h('수도 함락', `${node(e.nodeId)}을(를) 잃었다! ${e.deadline - e.turn}개월 안에 되찾지 못하면 패배한다.`, 'bad', null, { countdown: { left: e.deadline - e.turn, total } })
-        else if (ctx.ownerOf?.(e.nodeId) === player) h('상대 수도 점령', `${region(e.faction)}의 수도 ${node(e.nodeId)}을(를) 점령했다! ${e.deadline - e.turn}개월 동안 지키면 ${region(e.faction)}은(는) 무너진다.`, 'good', null, { countdown: { left: e.deadline - e.turn, total } })
+        // Codex #8-2: when the player took it later from someone else, that capture tells it instead.
+        else if (ctx.ownerOf?.(e.nodeId) === player && !log.slice(i + 1).some(x => x.type === 'node-captured' && x.faction === player && x.nodeId === e.nodeId)) h('상대 수도 점령', `${region(e.faction)}의 수도 ${node(e.nodeId)}을(를) 점령했다! ${e.deadline - e.turn}개월 동안 지키면 ${region(e.faction)}은(는) 무너진다.`, 'good', null, { countdown: { left: e.deadline - e.turn, total } })
         break
+      case 'node-captured': {
+        // Codex #8-2: an enemy capital already lost to a third faction, now taken by the player — the
+        // old deadline keeps running, so the countdown is shown again from this capture.
+        if (!mine) break
+        const owner = Object.entries(content.capitals).find(([, n]) => n === e.nodeId)?.[0]
+        if (!owner || owner === player) break
+        let lost: Extract<GameEvent, { type: 'capital-lost' }> | null = null
+        for (let k = i - 1; k >= 0; k--) {
+          const x = log[k]!
+          if (x.type === 'capital-recovered' && x.faction === owner) break
+          if (x.type === 'capital-lost' && x.faction === owner) { lost = x; break }
+        }
+        if (lost && lost.deadline > e.turn) h('상대 수도 점령', `${region(owner)}의 수도 ${node(e.nodeId)}을(를) 빼앗았다! ${lost.deadline - e.turn}개월 동안 지키면 ${region(owner)}은(는) 무너진다.`, 'good', null, { countdown: { left: lost.deadline - e.turn, total } })
+        break
+      }
       case 'game-ended': {
         const winner = e.winner ?? ctx.result?.winner ?? null
         const won = winner === player

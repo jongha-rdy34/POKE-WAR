@@ -27,7 +27,13 @@ export function EventModal({ content, event, left, onClose }: { content: Content
     return () => {
       document.removeEventListener('keydown', onKey)
       // After the app leaves `inert` (same commit), give focus back.
-      if (before?.isConnected) queueMicrotask(() => before.focus())
+      // Codex #8-3: a control that went away or was disabled meanwhile (the game ended) cannot take
+      // focus; the first live control of the top bar does instead.
+      queueMicrotask(() => {
+        const live = (el: HTMLElement | null | undefined) => !!el && el.isConnected && !el.matches(':disabled')
+        const target = live(before) ? before : document.querySelector<HTMLElement>('.turn-bar button:not(:disabled), main button:not(:disabled)')
+        target?.focus()
+      })
     }
   }, [returnTo])
   const trap = (e: KeyboardEvent) => {

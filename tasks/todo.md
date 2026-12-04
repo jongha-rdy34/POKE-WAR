@@ -534,3 +534,16 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] R1 초전설 퀘스트 보상 Lv70 (`quests.questRewardLevel`; 레드 챔피언 보상은 `rewardLevel` 50 유지)
 ### Checkpoint 11
 - [x] 스크린샷 `docs/screenshots/phase11/` 01~13 → head 보고 후 멈춤
+
+## Phase 12 — 전설·초전설 전용 기술과 연출 (`tasks/plan-phase12.md`, 설계 `docs/design/10-legend-moves-cutin-plan.md`)
+### 12R Codex 리뷰 #8
+- [x] #8-1 드래그가 진행 중이면 다른 포인터의 pointerdown 무시(e2e: 두 번째 손가락이 빼앗지 못함)
+- [x] #8-2 제3 진영이 먼저 함락한 상대 수도를 빼앗아도 남은 기한으로 카운트다운 팝업(중복 없음, 사이에 탈환되면 없음)
+- [x] #8-3 팝업을 닫을 때 원래 컨트롤이 사라졌거나 비활성이면 상단 바의 살아 있는 버튼으로 포커스(e2e)
+- [x] #8-4 이동 대상으로 고른 포켓몬을 출전 취소·추천 배치하면 선택 해제, 없는 이동 대상 안전 처리(e2e)
+- [x] #8-5 Nit 지역 카드: GIF가 없거나 못 불러오면 정지 스프라이트(e2e: GIF 요청 차단)
+- [x] #6·#7 남은 확인: 실제 Chromium E2E로 실행(모달 포커스 `layout.spec`, 두 번째 포인터 `drag-saves.spec`). 4개 새 E2E는 수정 전 코드에서 실패 확인
+### 12D 디자인·플레이 피드백
+- [ ] D1 첫 시선 · [ ] D2 플레이 방식 한 줄 · [ ] D3 시작 요약·상세 옵션·대가 표시 · [ ] D4 첫 목표 · [ ] D5 정렬 목록 타입 1행 · [ ] D6 역할 설명 줄 단위 · [ ] D7 봉기 쿨다운 4개월·휴전 상한 2개월 + sim
+### L 전설 기술·연출
+- [ ] L1 컷인 프로토타입 · [ ] L2 로그 연동 · [ ] L3 원시 기능 1차 · [ ] L4 원시 기능 2차 + 전설 A/B 벤치 · [ ] L5 데이터·이펙트 · [ ] L6 AI·해설·성능

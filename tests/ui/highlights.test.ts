@@ -45,4 +45,18 @@ describe('big event modals (playtest-2 E)', () => {
     expect(at({ turn: 36, type: 'game-ended', reason: 'length-reached' }, { reason: 'score', winner: 'kanto', scores: {} })).toEqual({ won: true, kind: '기한 점수 승리' })
     expect(at({ turn: 36, type: 'game-ended', reason: 'length-reached' }, { reason: 'score', winner: 'johto', scores: {} })!.kind).toMatch(/^기한 점수 패배/)
   })
+
+  it('taking an enemy capital already lost to a third faction shows the running countdown once (Codex #8-2)', () => {
+    const log: GameEvent[] = [
+      { turn: 5, type: 'capital-lost', faction: 'johto', nodeId: 'goldenrod-city', deadline: 8 },
+      { turn: 6, type: 'node-captured', faction: 'kanto', nodeId: 'goldenrod-city', from: 'hoenn' },
+    ]
+    const h = highlights(log, 0, 'kanto', pack, { ownerOf: () => 'kanto' })
+    expect(h).toHaveLength(1)
+    expect(h[0]).toMatchObject({ index: 1, title: '상대 수도 점령', countdown: { left: 2 } })
+    // Recovered in between: no stale countdown.
+    const back: GameEvent[] = [log[0]!, { turn: 6, type: 'capital-recovered', faction: 'johto', nodeId: 'goldenrod-city' }, { ...log[1]!, turn: 7 } as GameEvent]
+    expect(highlights(back, 1, 'kanto', pack, { ownerOf: () => 'kanto' })).toEqual([])
+  })
 })
+

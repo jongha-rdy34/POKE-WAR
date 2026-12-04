@@ -88,11 +88,24 @@ function CardChoice<T extends string>(props: {
 }
 
 /** playtest-5 T2: the region's map as the card background with its super legends moving on it. */
-function RegionHero({ region }: { region: string }) {
+/** The super legends on each region card (playtest-5 T2). */
+const REGION_LEGENDS: Record<string, string[]> = { kanto: ['mewtwo'], johto: ['ho-oh', 'lugia'], hoenn: ['groudon', 'kyogre', 'rayquaza'] }
+
+/** Codex #8-5: the animated GIF when bundled and loading, else the species' still sprite. */
+function LegendSprite({ species, gif, still, i }: { species: string; gif: string | null; still: string; i: number }) {
+  const [failed, setFailed] = useState(false)
+  const src = gif && !failed ? gif : still
+  return <img className={`legend-sprite${src === still ? ' still' : ''}`} data-species={species} src={src} alt="" style={{ '--i': i } as CSSProperties} onError={() => setFailed(true)} />
+}
+
+function RegionHero({ content, region }: { content: ContentPack; region: string }) {
   const map = regionMapImage(region)
+  const gifs = new Map(regionLegends(region).map(l => [l.species, l.url]))
   return (
     <span className="region-hero" style={map ? { backgroundImage: `url(${map})` } : undefined} aria-hidden="true">
-      {regionLegends(region).map((l, i) => <img key={l.species} className="legend-sprite" src={l.url} alt="" style={{ '--i': i } as CSSProperties} />)}
+      {(REGION_LEGENDS[region] ?? []).filter(sp => content.species[sp]).map((sp, i) => (
+        <LegendSprite key={sp} species={sp} gif={gifs.get(sp) ?? null} still={content.species[sp]!.sprites.front} i={i} />
+      ))}
     </span>
   )
 }
@@ -161,7 +174,7 @@ export function NewGame({ content, onStart, saves, onContinue, onDelete, onImpor
         className="regions-pick"
         value={region}
         onChange={v => { setRegion(v); setTrainerId(null); setStarter(null) }}
-        options={content.regions.map(r => ({ value: r.id, label: r.name, hint: `${r.trait.name} — ${r.trait.description}`, art: <RegionHero region={r.id} /> }))}
+        options={content.regions.map(r => ({ value: r.id, label: r.name, hint: `${r.trait.name} — ${r.trait.description}`, art: <RegionHero content={content} region={r.id} /> }))}
       />
       {region && (
         // playtest-5 T3: the region's trainers deal in as cards, each with its ability.

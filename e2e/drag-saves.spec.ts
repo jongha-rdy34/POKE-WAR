@@ -109,3 +109,24 @@ test('playtest-5 I4: pick several pokemon and move them together; sort a squad b
   const nums = levels.map(t => Number(t.replace('Lv', '')))
   expect(nums).toEqual([...nums].sort((a, b) => b - a))
 })
+
+test('Codex #8-1: a second finger cannot take over a drag in progress', async ({ page }) => {
+  const { bench, squad } = await load(page, 'drag-bug-hoenn-y1m1.json')
+  const from = await center(bench.locator('.army-chip').first())
+  const other = await center(squad.locator('.army-chip').first())
+  const to = await center(squad)
+  await page.evaluate(([f, o, t]) => {
+    const fire = (type: string, id: number, p: { x: number; y: number }, at: EventTarget) =>
+      at.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: p.x, clientY: p.y, button: 0, bubbles: true, isPrimary: id === 1 }))
+    fire('pointerdown', 1, f!, document.elementFromPoint(f!.x, f!.y)!)
+    fire('pointermove', 1, t!, window)
+    // Finger 2 presses another pokemon and lifts on the bench: ignored.
+    fire('pointerdown', 2, o!, document.elementFromPoint(o!.x, o!.y)!)
+    fire('pointermove', 2, f!, window)
+    fire('pointerup', 2, f!, window)
+    fire('pointerup', 1, t!, window)
+  }, [from, other, to])
+  // Finger 1's pokemon joined the squad; the squad's own member stayed.
+  await expect(squad.locator('.army-chip')).toHaveCount(2)
+  await expect(bench.locator('.army-chip')).toHaveCount(0)
+})

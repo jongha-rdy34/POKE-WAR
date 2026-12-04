@@ -44,3 +44,11 @@ test('a click also leaves the title; it can be turned off in Settings', async ({
   await expect(page.getByRole('radio', { name: /^관동/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /POKÉ WAR/ })).toHaveCount(0)
 })
+
+test('Codex #8-5: a region card falls back to still sprites when the animated GIFs do not load', async ({ page }) => {
+  await page.route('**/assets/legends/*.gif', r => r.abort())
+  await page.goto('/')
+  await page.getByRole('button', { name: /POKÉ WAR/ }).click()
+  const hoenn = page.locator('.regions-pick .choice-card').filter({ hasText: '호연' })
+  await expect(hoenn.locator('.legend-sprite.still')).toHaveCount(3)
+})

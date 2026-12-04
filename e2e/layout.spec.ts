@@ -132,3 +132,33 @@ test('formation cells can be dragged with a mouse and with a finger (playtest-5 
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await expect(grid.getByRole('button', { name: `${targetLabel}: ${who}` })).toBeVisible()
 })
+
+test('Codex #8-4: taking the selected pokemon off the team, then clicking a cell, does not crash', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  await newGame(page)
+  await page.getByRole('button', { name: '모의 전투' }).click()
+  const grid = page.getByRole('group', { name: '진형 칸' })
+  const filled = grid.getByRole('button', { name: /행: (?!빈 칸)/ })
+  await expect(filled).toHaveCount(2)
+  const who = (await filled.first().getAttribute('aria-label'))!.split(': ')[1]!
+  await filled.first().click()
+  await page.getByRole('button', { name: `${who} 빼기` }).click()
+  await grid.getByRole('button', { name: /행: (?!빈 칸)/ }).first().click()
+  await grid.getByRole('button', { name: /빈 칸$/ }).first().click()
+  expect(errors).toEqual([])
+})
+
+test('Codex #8-3: closing the ending popup moves focus to a live control when the opener is disabled', async ({ page }) => {
+  await page.goto('/?debug=ending')
+  const opener = page.getByRole('button', { name: '모달 열기' })
+  await opener.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  // The game ended meanwhile: the control focus came from is now disabled.
+  await opener.evaluate(b => b.setAttribute('disabled', ''))
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const focused = await page.evaluate(() => ({ tag: document.activeElement?.tagName, disabled: (document.activeElement as HTMLButtonElement | null)?.disabled }))
+  expect(focused).toEqual({ tag: 'BUTTON', disabled: false })
+})

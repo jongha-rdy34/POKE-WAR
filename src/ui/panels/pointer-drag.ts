@@ -45,7 +45,8 @@ export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void,
 
   const start = useCallback((id: string) => (e: ReactPointerEvent) => {
     if (e.button !== 0 || (ignore && (e.target as Element).closest(ignore))) return
-    cleanup.current?.()
+    // Codex #8-1: one drag at a time; another finger or pen cannot take over the one in progress.
+    if (cleanup.current) return
     // Codex #7-1: only the pointer that started the drag moves or ends it.
     const pointer = e.pointerId
     const x0 = e.clientX

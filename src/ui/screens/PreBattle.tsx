@@ -92,12 +92,17 @@ export function PreBattle({ content, game, kind, title, description, error, cand
   const setRole = (id: string, role: BattleRole) => setOrders(os => os.map(o => (o.pokemonId === id ? { ...o, role } : o)))
 
   const name = (id: string) => content.species[player.pokemon.find(p => p.id === id)!.species]!.name.ko
-  const toggle = (id: string) => setOrders(os => {
-    if (os.some(o => o.pokemonId === id)) return os.filter(o => o.pokemonId !== id)
-    if (os.length >= grid.maxUnits) return os
-    const free = cells.find(c => !os.some(o => key(o.cell) === key(c)))!
-    return [...os, { pokemonId: id, role: defaultRole(player.pokemon.find(p => p.id === id)!.species), cell: free }]
-  })
+  const toggle = (id: string) => {
+    // Codex #8-4: a pokemon taken off the team is no longer the one being moved.
+    if (moving === id) setMoving(null)
+    setOrders(os => {
+      if (os.some(o => o.pokemonId === id)) return os.filter(o => o.pokemonId !== id)
+      if (os.length >= grid.maxUnits) return os
+      const free = cells.find(c => !os.some(o => key(o.cell) === key(c)))!
+      return [...os, { pokemonId: id, role: defaultRole(player.pokemon.find(p => p.id === id)!.species), cell: free }]
+    })
+  }
+
   const placeAt = (id: string, c: GridCell) => {
     const mover = orders.find(o => o.pokemonId === id)
     if (!mover) return
@@ -123,7 +128,8 @@ export function PreBattle({ content, game, kind, title, description, error, cand
       if (here) setMoving(here.pokemonId)
       return
     }
-    const mover = orders.find(o => o.pokemonId === moving)!
+    const mover = orders.find(o => o.pokemonId === moving)
+    if (!mover) { setMoving(here ? here.pokemonId : null); return }
     setOrders(os => os.map(o => {
       if (o.pokemonId === moving) return { ...o, cell: c }
       if (here && o.pokemonId === here.pokemonId) return { ...o, cell: mover.cell } // swap
@@ -182,8 +188,8 @@ export function PreBattle({ content, game, kind, title, description, error, cand
 
       <fieldset className="choice">
         <legend>진형 (끌어다 놓거나, 칸을 눌러 고른 뒤 옮길 칸을 누르세요 · 오른쪽이 최전열)</legend>
-        <button type="button" className="small" onClick={() => setOrders(best())}>추천 배치{opponent ? ' (상대 상성·레벨)' : ''}</button>{' '}
-        <button type="button" className="small" onClick={recommend}>역할대로 배치</button>
+        <button type="button" className="small" onClick={() => { setMoving(null); setOrders(best()) }}>추천 배치{opponent ? ' (상대 상성·레벨)' : ''}</button>{' '}
+        <button type="button" className="small" onClick={() => { setMoving(null); recommend() }}>역할대로 배치</button>
         {/* playtest-5 B2: what each role does, from balance. */}
         <p className="role-effects hint">{roleEffects(content)}</p>
         <div className="formation-wrap">
