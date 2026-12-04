@@ -40,9 +40,18 @@ export function EventModal({ content, event, left, onClose }: { content: Content
   }
   return createPortal(
     <div className="modal-backdrop">
-      <div ref={dialog} className={`event-modal tone-${event.tone}`} role="dialog" aria-modal="true" aria-labelledby="event-title" aria-describedby="event-text" onKeyDown={trap}>
+      <div ref={dialog} className={`event-modal tone-${event.tone}${event.ending ? ` ending ${event.ending.won ? 'won' : 'lost'}` : ''}`} role="dialog" aria-modal="true" aria-labelledby="event-title" aria-describedby="event-text" onKeyDown={trap}>
         {event.species && <div className="event-art"><Sprite species={event.species} content={content} size={120} /></div>}
+        {event.ending && <div className="ending-burst" aria-hidden="true">{event.ending.won ? '🏆' : '🏳️'}</div>}
         <h2 id="event-title">{event.title}</h2>
+        {event.countdown && (
+          // playtest-5 I5: months left, as a number and as pips.
+          <div className="countdown" aria-label={`남은 기간 ${event.countdown.left}개월`}>
+            <span className="countdown-num" aria-hidden="true">{event.countdown.left}</span>
+            <span className="countdown-unit" aria-hidden="true">개월 남음</span>
+            <span className="countdown-pips" aria-hidden="true">{Array.from({ length: event.countdown.total }, (_, k) => <i key={k} className={k < event.countdown!.left ? 'on' : ''} />)}</span>
+          </div>
+        )}
         <p id="event-text">{event.text}</p>
         <button ref={ok} type="button" className="primary" onClick={onClose}>확인{left > 0 ? ` (${left}개 더)` : ''}</button>
       </div>

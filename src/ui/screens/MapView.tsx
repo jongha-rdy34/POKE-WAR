@@ -73,6 +73,11 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
     return { move, attack }
   }, [player, squad, game, content])
 
+  // playtest-5 I5: capital countdowns that concern the player (own capital lost, or an enemy capital held).
+  const limit = content.balance.conquest.capitalRecoveryTurns
+  const countdowns = player ? game.factions.filter(f => !f.defeated && f.capitalLostTurn !== null && (f.id === player.id || game.nodes.find(n => n.id === content.capitals[f.id])?.owner === player.id))
+    .map(f => ({ id: f.id, mine: f.id === player.id, left: f.capitalLostTurn! + limit - game.turn, name: content.regions.find(r => r.id === f.id)?.name ?? f.id })) : []
+
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = TABS.findIndex(t => t.id === tab)
     const next = e.key === 'ArrowRight' ? (i + 1) % TABS.length : e.key === 'ArrowLeft' ? (i - 1 + TABS.length) % TABS.length : -1
@@ -88,6 +93,11 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
         <strong className="date">{year}년 차 {month}월</strong>
         <span>턴 {game.turn}{game.length === 'unlimited' ? '' : ` / ${game.length}`}</span>
         {game.status === 'ended' && <span className="ended">게임 종료</span>}
+        {countdowns.map(c => (
+          <span key={c.id} className={`countdown-badge${c.mine ? ' mine' : ''}`} role="status">
+            {c.mine ? `⏳ 수도 탈환까지 ${c.left}개월` : `⏳ ${c.name} 수도 점령 유지 ${c.left}개월`}
+          </span>
+        ))}
         <span className="spacer" />
         {slot !== undefined && <span className="save-slot" aria-label="자동 저장 슬롯">자동 저장: 슬롯 {slot}</span>}
         <button type="button" onClick={onExport}>세이브 내보내기</button>

@@ -436,3 +436,26 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .bulk-move { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 8px; }
 .army-chip.pickable button { display: flex; flex-direction: column; align-items: center; padding: 2px; border: 2px solid transparent; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
 .army-chip.chosen button { border-color: var(--accent); background: var(--soft); }
+
+/* playtest-5 I5: capital countdown */
+.countdown { display: flex; flex-direction: column; align-items: center; margin: 4px 0 8px; }
+.countdown-num { font-size: 3.6rem; font-weight: 900; line-height: 1; color: var(--accent); animation: count-pulse 1.2s ease-in-out infinite; }
+.countdown-unit { font-weight: 700; }
+.countdown-pips { display: flex; gap: 6px; margin-top: 6px; }
+.countdown-pips i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
+.countdown-pips i.on { background: var(--accent); }
+.countdown-badge { padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; background: var(--soft); border: 2px solid var(--pos); }
+.countdown-badge.mine { border-color: var(--accent); color: var(--accent); }
+@keyframes count-pulse { 50% { transform: scale(1.12); } }
+
+/* playtest-5 I6: victory / defeat */
+.event-modal.ending { max-width: 480px; overflow: hidden; position: relative; }
+.event-modal.ending h2 { font-size: 2.4rem; margin: 4px 0; animation: ending-in 0.7s cubic-bezier(.2,1.5,.4,1) both; }
+.event-modal.ending.won { border-top-color: #f7d02c; background: radial-gradient(circle at 50% 0%, rgb(247 208 44 / 30%), var(--card) 60%); }
+.event-modal.ending.lost { border-top-color: #555c68; }
+.ending-burst { font-size: 4rem; animation: ending-burst 1s ease-out both; }
+.event-modal.ending.won .ending-burst { animation: ending-burst 1s ease-out both, ending-glow 2s ease-in-out 1s infinite; }
+@keyframes ending-in { from { transform: scale(2.2); opacity: 0; letter-spacing: 0.4em; } to { transform: none; opacity: 1; } }
+@keyframes ending-burst { from { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.3) rotate(8deg); } to { transform: none; } }
+@keyframes ending-glow { 50% { filter: drop-shadow(0 0 14px #f7d02c); } }
+@media (prefers-reduced-motion: reduce) { .countdown-num, .event-modal.ending h2, .ending-burst, .event-modal.ending.won .ending-burst { animation: none; } }

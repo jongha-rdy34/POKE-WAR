@@ -10,7 +10,7 @@ import { Scouting } from './panels/Scouting.tsx'
 import { battleTexts, opponentOf } from './battle-texts.ts'
 import { purposeKind, useUiStore } from './store.ts'
 import { MEMORY_ONLY, useSaves } from './saves.ts'
-import { highlights } from './highlights.ts'
+import { highlights, type Highlight } from './highlights.ts'
 import { useSettings } from './settings.ts'
 import { SettingsMenu } from './components/SettingsMenu.tsx'
 import { EventModal } from './modals/EventModal.tsx'
@@ -19,6 +19,18 @@ import { Title } from './screens/Title.tsx'
 
 const BattleView = lazy(() => import('../battle-view/BattleView.tsx').then(m => ({ default: m.BattleView })))
 const EffectGallery = lazy(() => import('../battle-view/EffectGallery.tsx').then(m => ({ default: m.EffectGallery })))
+
+/** Dev previews of the big-event modal: ?debug=modal (legend, capital countdown) and ?debug=ending (victory, defeat). */
+const PREVIEW: Record<'modal' | 'ending', Highlight[]> = {
+  modal: [
+    { index: 0, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' },
+    { index: 1, title: '상대 수도 점령', text: '성도의 수도 금빛시티을(를) 점령했다! 3개월 동안 지키면 성도은(는) 무너진다.', species: null, tone: 'good', countdown: { left: 3, total: 3 } },
+  ],
+  ending: [
+    { index: 0, title: '승리!', text: '정복 승리', species: null, tone: 'good', ending: { won: true, kind: '정복 승리' } },
+    { index: 1, title: '패배', text: '수도 상실 패배', species: null, tone: 'bad', ending: { won: false, kind: '수도 상실 패배' } },
+  ],
+}
 
 export function App() {
   const content = useMemo(() => loadBundledContent(), [])
@@ -46,7 +58,7 @@ export function App() {
   const player = game?.factions.find(f => f.controller === 'player')
   // playtest-4 U4: the walkthrough on the map the first time (or when asked from Settings); events wait for it.
   const showTutorial = ui.screen === 'map' && (tutorial || !settings.tutorialSeen)
-  const pending = game && player && ui.screen === 'map' && !showTutorial ? highlights(game.log, seen, player.id, content) : []
+  const pending = game && player && ui.screen === 'map' && !showTutorial ? highlights(game.log, seen, player.id, content, { ownerOf: id => game.nodes.find(n => n.id === id)?.owner ?? null, result: game.result }) : []
   const params = new URLSearchParams(window.location.search)
   const debug = params.get('debug')
   // Mock battles are a dev tool (review N13): only with ?dev=1.
@@ -66,7 +78,7 @@ export function App() {
           {saves.message} <button type="button" className="small" onClick={saves.dismiss}>닫기</button>
         </p>
       )}
-      {debug === 'modal' ? (
+      {debug === 'modal' || debug === 'ending' ? (
         // Dev preview of the big-event modal (playtest-2 E): two events, then focus returns to the opener.
         <p><button type="button" onClick={() => setPreview(2)}>모달 열기</button></p>
       ) : debug === 'battle' ? (
@@ -109,7 +121,7 @@ export function App() {
           onChallenge={purpose => dispatch({ type: 'open-pre-battle', purpose })}
         />
       )}
-      {preview > 0 && <EventModal content={content} event={{ index: 2 - preview, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' }} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
+      {preview > 0 && <EventModal content={content} event={PREVIEW[debug === 'ending' ? 'ending' : 'modal'][2 - preview]!} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
       {showTitle && <Title onDone={() => setTitleOpen(false)} />}
       {showTutorial && <Tutorial content={content} onClose={() => { setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
