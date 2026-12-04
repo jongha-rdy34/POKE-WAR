@@ -489,3 +489,5 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] 첫 페이지 트레이너 카드에 남녀 그림, 타입 마크를 공식 아이콘으로(실패 시 칩)
 - [x] 일괄 방출: 선택 모드에서 카드 아무 곳이나 눌러 선택/해제(선택 강조), 큰 체크박스(e2e)
 - [x] 전투 준비 역할: 멤버 큰 카드 + ⚔️돌격·🛡️유지·🏹후방 아이콘 버튼(aria-pressed, 설명 툴팁, e2e)
+- [x] 다크 모드 점검 중 발견: `.panel`·자원·지역·닫힌 거점·보스 카드·부대 바가 흰 배경 고정 → 테마 토큰으로(밝은 글자가 흰 바탕에 묻히던 문제)
+- [x] Checkpoint 9 → 스크린샷 `docs/screenshots/phase9/` 보고하고 멈춤

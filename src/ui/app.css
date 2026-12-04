@@ -18,9 +18,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .seed { display: block; margin: 8px 0 12px; }
 .turn-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
 .ended { color: #c0392b; font-weight: 600; }
-.resources { background: #fff; border-radius: 6px; padding: 8px; }
+.resources { background: var(--card); border-radius: 6px; padding: 8px; }
 .regions { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.region { background: #fff; border-radius: 8px; padding: 8px 12px; }
+.region { background: var(--card); border-radius: 8px; padding: 8px 12px; }
 .region ul { list-style: none; padding: 0; margin: 0; }
 .region li { padding: 4px 0; border-top: 1px solid #eef0f3; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .node-name { font-weight: 600; }
@@ -29,7 +29,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .tag.port { background: #dceefe; color: #1f5f99; }
 .owner, .links { font-size: 0.8rem; color: #5a6272; }
 .links { flex-basis: 100%; }
-.panel { background: #fff; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+.panel { background: var(--card); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
 .panel h3 small { font-weight: normal; color: #5a6272; }
 .buildings { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .buildings th, .buildings td { text-align: left; padding: 4px 6px; border-top: 1px solid #eef0f3; }
@@ -38,7 +38,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .roster li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 0.9rem; min-width: 0; }
 .roster li > span { white-space: nowrap; }
 .encounters .roster { grid-template-columns: 1fr; }
-.roster img { image-rendering: pixelated; background: #eef0f3; border-radius: 6px; }
+.roster img { image-rendering: pixelated; background: var(--soft-line); border-radius: 6px; }
 .mon-name { font-weight: 600; }
 button.small { padding: 2px 8px; font-size: 0.8rem; }
 .roster li button.small:first-of-type { margin-left: auto; }
@@ -151,7 +151,7 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .map-legend .lg-gym { border: 1.5px solid #1d2330; border-radius: 50%; padding: 0 4px; font-size: 0.65rem; }
 .squad-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 4px 2px; }
 /* playtest-2 B2: the squad bar sits on the map's top right. */
-.map-frame .squad-bar { position: absolute; top: 12px; right: 12px; margin: 0; max-width: 46%; justify-content: flex-end; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.map-frame .squad-bar { position: absolute; top: 12px; right: 12px; margin: 0; max-width: 46%; justify-content: flex-end; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
 .map-frame .squad-bar .hint { flex-basis: 100%; text-align: right; margin: 0; }
 @media (max-width: 700px) { .map-frame .squad-bar { position: static; max-width: none; } .map-frame .map-overlay { position: static; margin: 6px 4px; } }
 .squad-pill { border-radius: 999px; padding: 3px 12px; font-size: 0.85rem; border: 2px solid var(--line); background: var(--card); }
@@ -164,10 +164,10 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .node-card .stats div { display: flex; flex-direction: column; }
 .node-card .stats dt { font-size: 0.7rem; color: var(--muted); }
 .node-card .stats dd { margin: 0; font-weight: 700; }
-.closed-note { background: #f3f0ff; border-radius: 6px; padding: 4px 8px; font-size: 0.85rem; }
+.closed-note { background: var(--soft); border-radius: 6px; padding: 4px 8px; font-size: 0.85rem; }
 .gym-card { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; background: #fafbfc; }
 .gym-card header { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.boss-card { background: #fff5f5; }
+.boss-card { background: var(--hot-bg); }
 .sprite-row { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .sprite-row li { display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; }
 .type-chip { border-radius: 4px; padding: 1px 6px; font-size: 0.75rem; font-weight: 700; color: #fff; background: #6d7685; }
@@ -300,11 +300,12 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .gym-card header .trainer-portrait.emblem { font-size: 16px !important; }
 .trainer-portrait.emblem { display: inline-grid; place-items: center; border-radius: 50%; background: #c0392b; color: #fff; font-weight: 800; width: 80px; height: 80px; font-size: 32px; }
 .sort select { margin-left: 4px; }
-.pick-grid { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.pick-grid { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; }
 .pick { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px; border-radius: 8px; }
 .pick.on { border: 2px solid #c0392b; background: var(--hot-bg); }
 .pick-name { font-size: 0.8rem; font-weight: 600; }
-.pick-types { display: flex; gap: 2px; }
+.pick-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.pick-types .type-icon { height: 12px; width: auto; }
 .hp-bar { display: block; width: 80%; height: 4px; background: var(--soft-line); border-radius: 2px; overflow: hidden; }
 .hp-bar i { display: block; height: 100%; background: #3fa34d; }
 .formation-wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-top: 6px; }
