@@ -64,3 +64,31 @@ test('B1 johto save: a full squad member dragged to the far bench, scrolling on 
   await expect(squad.locator('.army-chip')).toHaveCount(10)
   await expect(page.locator('.army-toast')).toHaveCount(0)
 })
+
+test('Codex #7-1: lifting another finger does not drop the dragged pokemon', async ({ page }) => {
+  const { bench, squad } = await load(page, 'drag-bug-hoenn-y1m1.json')
+  const from = await center(bench.locator('.army-chip').first())
+  const to = await center(squad)
+  await page.evaluate(([f, t]) => {
+    const fire = (type: string, id: number, p: { x: number; y: number }, at: EventTarget) =>
+      at.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: p.x, clientY: p.y, button: 0, bubbles: true, isPrimary: id === 1 }))
+    fire('pointerdown', 1, f!, document.elementFromPoint(f!.x, f!.y)!)
+    fire('pointermove', 1, t!, window)
+    fire('pointerup', 2, t!, window)
+  }, [from, to])
+  await page.waitForTimeout(100)
+  await expect(squad.locator('.army-chip')).toHaveCount(1)
+  await page.evaluate(t => window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: t.x, clientY: t.y, bubbles: true })), to)
+  await expect(squad.locator('.army-chip')).toHaveCount(2)
+})
+
+test('Codex #7-2: the repair notice of an imported save stays after the autosave', async ({ page }) => {
+  const save = JSON.parse(await readFile('e2e/fixtures/drag-bug-hoenn-y1m1.json', 'utf8'))
+  save.factions.find((f: { id: string }) => f.id === 'hoenn').squads[0].pokemonIds.push('pk-missing')
+  await page.goto('/')
+  await page.locator('input[type=file]').setInputFiles({ name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save)) })
+  await expect(page.locator('.turn-bar')).toBeVisible()
+  await expect(page.locator('.save-warning')).toContainText('세이브를 고쳐서 불러왔습니다')
+  await page.waitForTimeout(500)
+  await expect(page.locator('.save-warning')).toContainText('세이브를 고쳐서 불러왔습니다')
+})

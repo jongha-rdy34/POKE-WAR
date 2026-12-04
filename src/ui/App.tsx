@@ -53,7 +53,7 @@ export function App() {
     <main className="app" inert={!!pending[0] || preview > 0 || showTutorial}>
       <header className="app-head">
         <h1>POKE-WAR</h1>
-        <SettingsMenu theme={settings.theme} onTheme={settings.setTheme} onTutorial={() => setTutorial(true)} />
+        <SettingsMenu theme={settings.theme} onTheme={settings.setTheme} {...(ui.screen === 'map' ? { onTutorial: () => setTutorial(true) } : {})} />
       </header>
       <p className="disclaimer" role="note">{DISCLAIMER}</p>
       {saves.memoryOnly && <p className="save-warning" role="status">{MEMORY_ONLY}</p>}
@@ -106,7 +106,7 @@ export function App() {
         />
       )}
       {preview > 0 && <EventModal content={content} event={{ index: 2 - preview, title: '전설의 포켓몬', text: '프리져가 동료가 되었다!', species: 'articuno', tone: 'good' }} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
-      {showTutorial && <Tutorial onClose={() => { setTutorial(false); settings.setTutorialSeen(true) }} />}
+      {showTutorial && <Tutorial onClose={() => { setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
     </main>
   )

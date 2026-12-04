@@ -42,6 +42,8 @@ export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void)
   const start = useCallback((id: string) => (e: ReactPointerEvent) => {
     if (e.button !== 0 || (e.target as Element).closest(INTERACTIVE)) return
     cleanup.current?.()
+    // Codex #7-1: only the pointer that started the drag moves or ends it.
+    const pointer = e.pointerId
     const x0 = e.clientX
     const y0 = e.clientY
     let active = false
@@ -53,6 +55,7 @@ export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void)
       timer = window.setTimeout(scrollLoop, 16)
     }
     const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointer) return
       last = { x: ev.clientX, y: ev.clientY }
       if (!active && Math.hypot(ev.clientX - x0, ev.clientY - y0) < START_DISTANCE) return
       if (!active) { active = true; scrollLoop() }
@@ -60,6 +63,7 @@ export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void)
       setDrag({ id, x: ev.clientX, y: ev.clientY, over: targetAt(ev.clientX, ev.clientY)?.place ?? null })
     }
     const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointer) return
       const target = active ? targetAt(ev.clientX, ev.clientY) : null
       const wasActive = active
       end()
@@ -70,7 +74,7 @@ export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void)
       }
       if (target) onDropRef.current(id, target)
     }
-    const cancel = () => end()
+    const cancel = (ev: PointerEvent) => { if (ev.pointerId === pointer) end() }
     const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape') end() }
     const end = () => {
       if (timer !== null) window.clearTimeout(timer)

@@ -8,7 +8,7 @@ const lum = (hex: string) => {
 }
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05) }
 
-const css = readFileSync('src/ui/app.css', 'utf8')
+const css = readFileSync('src/ui/app.css', 'utf8').replaceAll('\r\n', '\n') // Codex #7-5: CRLF checkouts
 const darkRoot = /prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/.exec(css)![1]!
 const lightRoot = /^:root \{([^}]*)\}/m.exec(css)![1]!
 const token = (block: string, name: string) => new RegExp(`--${name}: (#[0-9a-f]{6})`).exec(block)![1]!

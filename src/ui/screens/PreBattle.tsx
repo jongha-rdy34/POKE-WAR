@@ -17,6 +17,7 @@ import { TypeMarks } from '../components/TypeMark.tsx'
 import type { Opponent } from '../battle-texts.ts'
 import { Sprite } from '../map/Sprite.tsx'
 import { reasonKo } from '../reasons.ts'
+import { roleEffects, tacticHint } from '../battle-text.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 
 /** Role buttons (playtest-3 9C): icon, name and what the role does. */
@@ -25,11 +26,12 @@ const ROLES: { value: BattleRole; label: string; icon: string; hint: string }[] 
   { value: 'hold', label: '유지', icon: '🛡️', hint: '자리를 지키며 다가온 적을 친다' },
   { value: 'rear', label: '후방', icon: '🏹', hint: '뒤에서 사거리로 친다' },
 ]
-const TACTICS: { value: BattleTactic; label: string; hint: string }[] = [
-  { value: 'aggressive', label: '공격적', hint: '주는 피해 +10%, 받는 피해 +5%' },
-  { value: 'defensive', label: '방어적', hint: '주는 피해 −5%, 받는 피해 −10%' },
-  { value: 'type-advantage', label: '상성 우선', hint: '상성이 좋은 적을 먼저 노림' },
-  { value: 'preserve', label: '체력 보존', hint: 'HP 30% 미만이면 후퇴' },
+/** Hints come from balance (Codex #7-4). */
+const TACTICS: { value: BattleTactic; label: string }[] = [
+  { value: 'aggressive', label: '공격적' },
+  { value: 'defensive', label: '방어적' },
+  { value: 'type-advantage', label: '상성 우선' },
+  { value: 'preserve', label: '체력 보존' },
 ]
 
 interface Props {
@@ -181,6 +183,8 @@ export function PreBattle({ content, game, kind, title, description, error, cand
         <legend>진형 (끌어다 놓거나, 칸을 눌러 고른 뒤 옮길 칸을 누르세요 · 오른쪽이 최전열)</legend>
         <button type="button" className="small" onClick={() => setOrders(best())}>추천 배치{opponent ? ' (상대 상성·레벨)' : ''}</button>{' '}
         <button type="button" className="small" onClick={recommend}>역할대로 배치</button>
+        {/* playtest-5 B2: what each role does, from balance. */}
+        <p className="role-effects hint">{roleEffects(content)}</p>
         <div className="formation-wrap">
         {/* Plain buttons (review I6): a real ARIA grid would need roving focus and arrow keys. */}
         <div className="formation" style={{ gridTemplateColumns: `repeat(${grid.deployColumns}, 1fr)` }} role="group" aria-label="진형 칸">
@@ -233,7 +237,7 @@ export function PreBattle({ content, game, kind, title, description, error, cand
         {TACTICS.map(t => (
           <label key={t.value} className="choice-item">
             <input type="radio" name="tactic" checked={tactic === t.value} onChange={() => setTactic(t.value)} />
-            <span>{t.label}</span> <small>{t.hint}</small>
+            <span>{t.label}</span> <small>{tacticHint(t.value, content)}</small>
           </label>
         ))}
       </fieldset>

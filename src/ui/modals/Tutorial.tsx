@@ -19,20 +19,22 @@ export const TUTORIAL: { title: string; icon: string; text: string }[] = [
   { icon: '📅', title: '다음 달', text: '할 일을 마치면 오른쪽 위 “다음 달”을 누르세요. 월말에 수입·회복·훈련·AI 행동이 처리되고 자동 저장됩니다. 이 설명은 ⚙️ 설정에서 다시 볼 수 있습니다.' },
 ]
 
-export function Tutorial({ onClose }: { onClose: () => void }) {
+/** `fallbackFocus`: where focus goes when the opener is gone (the settings panel closes as it opens this; Codex #7-3). */
+export function Tutorial({ onClose, fallbackFocus }: { onClose: () => void; fallbackFocus?: () => HTMLElement | null }) {
   const [step, setStep] = useState(0)
   const [returnTo] = useState<HTMLElement | null>(() => (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null))
   const dialog = useRef<HTMLDivElement>(null)
   const next = useRef<HTMLButtonElement>(null)
   const close = useRef(onClose)
-  useEffect(() => { close.current = onClose })
+  const fallback = useRef(fallbackFocus)
+  useEffect(() => { close.current = onClose; fallback.current = fallbackFocus })
   useEffect(() => { next.current?.focus() }, [step])
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); close.current() } }
     document.addEventListener('keydown', onKey)
     return () => {
       document.removeEventListener('keydown', onKey)
-      if (returnTo?.isConnected) queueMicrotask(() => returnTo.focus())
+      queueMicrotask(() => (returnTo?.isConnected ? returnTo : fallback.current?.())?.focus())
     }
   }, [returnTo])
   const trap = (e: KeyboardEvent) => {

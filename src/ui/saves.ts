@@ -8,7 +8,9 @@ import { serialize } from '../core/serialize.ts'
 import type { GameState } from '../core/types.ts'
 import { exportFileName, indexedDbStore, memoryStore, OpenError, readSave, SAVE_LIMITS, saveToSlot, slotForNewGame, withFallback, type SaveStore, type SaveSummary, type SlotId } from '../persistence/saves.ts'
 
+const REPAIRED = '세이브를 고쳐서 불러왔습니다: '
 /** Shown when saves can only live in memory (Codex review #4-3). */
+
 export const MEMORY_ONLY = '브라우저 저장소를 쓸 수 없어 이 탭이 열려 있는 동안만 저장됩니다. 세이브를 파일로 내보내 두세요.'
 
 function makeStore(onFallback: () => void): SaveStore {
@@ -56,7 +58,9 @@ export function useSaves(content: ContentPack) {
   const autosave = useCallback(async (game: GameState, to: SlotId | null = slot) => {
     if (to === null) return
     const warning = await saveToSlot(store, to, game, content)
-    setMessage(warning)
+    // Codex #7-2: a successful save does not wipe a load notice (the repair list); only a failure replaces it.
+    if (warning) setMessage(warning)
+    else setMessage(m => (m?.startsWith(REPAIRED) ? m : null))
     if (!warning) void refresh()
   }, [store, slot, content, refresh])
 
@@ -78,7 +82,7 @@ export function useSaves(content: ContentPack) {
       return null
     }
     setSlot(s)
-    setMessage(r.repaired.length ? `세이브를 고쳐서 불러왔습니다: ${r.repaired.join(' · ')}` : null)
+    setMessage(r.repaired.length ? `${REPAIRED}${r.repaired.join(' · ')}` : null)
     return r.state
   }, [store, content])
 
@@ -114,7 +118,7 @@ export function useSaves(content: ContentPack) {
     }
     const s = slotForNewGame(saves)
     setSlot(s)
-    setMessage(r.repaired.length ? `세이브를 고쳐서 불러왔습니다: ${r.repaired.join(' · ')}` : null)
+    setMessage(r.repaired.length ? `${REPAIRED}${r.repaired.join(' · ')}` : null)
     await autosave(r.state, s)
     return r.state
   }, [content, saves, autosave])
