@@ -47,13 +47,32 @@ export function truceBetween(state: GameState, a: FactionId, b: FactionId, conte
   })
 }
 
-/** Some faction with squads holds a node next to `node` (land, water or sea route): its squads can reach it. */
-export function reachable(state: GameState, node: NodeId, content: ContentPack): boolean {
-  return [...adjacentNodes(node, content), ...seaNeighbours(node, content)].some(n => {
-    const owner = state.nodes.find(x => x.id === n)?.owner
-    const f = owner ? state.factions.find(x => x.id === owner) : undefined
-    return !!f && !f.defeated && f.squads.length > 0 && !state.rebellions.some(r => r.nodeId === n)
-  })
+const near = (n: NodeId, content: ContentPack) => [...adjacentNodes(n, content), ...seaNeighbours(n, content)]
+
+/**
+ * Some squad can actually attack `node` (Codex #5-2): from where it stands it walks through its
+ * faction's own nodes free of forces (never through `node` or the `seized` nodes taken at the same
+ * time) to a node next to `node` by land, water or sea route.
+ */
+export function reachable(state: GameState, node: NodeId, content: ContentPack, seized: ReadonlySet<NodeId> = new Set()): boolean {
+  const blocked = (n: NodeId) => n === node || seized.has(n) || state.rebellions.some(r => r.nodeId === n)
+  const owner = (n: NodeId) => state.nodes.find(x => x.id === n)?.owner ?? null
+  for (const f of state.factions) {
+    if (f.defeated) continue
+    const seen = new Set<NodeId>()
+    const queue = f.squads.filter(q => !q.voyage && !blocked(q.nodeId)).map(q => q.nodeId)
+    for (const n of queue) seen.add(n)
+    while (queue.length) {
+      const cur = queue.shift()!
+      if (near(cur, content).includes(node)) return true
+      for (const n of near(cur, content)) {
+        if (seen.has(n) || blocked(n) || owner(n) !== f.id) continue
+        seen.add(n)
+        queue.push(n)
+      }
+    }
+  }
+  return false
 }
 
 function hash(state: GameState, ...parts: string[]): number {
@@ -109,7 +128,12 @@ function startMinor(state: GameState, content: ContentPack): GameState {
 function startGreat(state: GameState, content: ContentPack): GameState {
   const G = content.balance.uprising.great
   const free = content.legends.uprisingCandidates.filter(sp => state.legends[sp] === undefined && !state.factions.some(f => f.pokemon.some(p => p.species === sp)))
-  const sites = centralNodes(state, content).filter(n => reachable(state, n, content)).sort((a, b) => hash(state, 'site', a) - hash(state, 'site', b) || (a < b ? -1 : 1)).slice(0, G.nodes)
+  // Sites in hash order; each must stay reachable with the sites before it seized as well.
+  const sites: NodeId[] = []
+  for (const n of centralNodes(state, content).sort((a, b) => hash(state, 'site', a) - hash(state, 'site', b) || (a < b ? -1 : 1))) {
+    if (sites.length >= G.nodes) break
+    if (reachable(state, n, content, new Set(sites))) sites.push(n)
+  }
   if (free.length === 0 || sites.length === 0) return state
   const legend = free[hash(state, 'legend') % free.length]!
   const strongest = Math.max(...state.factions.filter(f => !f.defeated).map(f => topLevel(state, f.id)))

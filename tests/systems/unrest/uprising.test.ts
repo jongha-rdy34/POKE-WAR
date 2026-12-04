@@ -129,6 +129,23 @@ describe('playtest-2 U: uprisings do not stall the game', () => {
     for (const r of s.rebellions) expect(reachable({ ...s, nodes: s.nodes.map(n => (n.id === r.nodeId ? { ...n, owner: r.against } : n)) }, r.nodeId, pack)).toBe(true)
   })
 
+  it('Codex #5-2: a node next to an isolated own node is not reachable when no squad can walk there', () => {
+    const s0 = game()
+    // Hoenn holds Littleroot (its only squad) and an isolated Fortree; nobody else has squads.
+    const s: GameState = {
+      ...s0,
+      nodes: s0.nodes.map(n => ({ ...n, owner: n.id === 'littleroot-town' || n.id === 'fortree-city' ? 'hoenn' : null })),
+      factions: s0.factions.map(f => ({ ...f, squads: f.id === 'hoenn' ? [{ id: 'q', nodeId: 'littleroot-town', pokemonIds: f.pokemon.map(p => p.id), movedTurn: null, challengedTurn: null, voyage: null }] : [] })),
+    }
+    expect(reachable(s, 'lilycove-city', pack)).toBe(false)
+    expect(reachable(s, 'petalburg-city', pack)).toBe(true)
+    // With the squad on Fortree, Lilycove is in reach; seizing Fortree at the same time cuts it off.
+    const t: GameState = { ...s, factions: s.factions.map(f => (f.id === 'hoenn' ? { ...f, squads: [{ ...f.squads[0]!, nodeId: 'fortree-city' }] } : f)) }
+    expect(reachable(t, 'lilycove-city', pack)).toBe(true)
+    expect(reachable(t, 'lilycove-city', pack, new Set(['fortree-city']))).toBe(false)
+    expect(checkUprisings(tension(s, U.greatThreshold), pack).rebellions.map(r => r.nodeId)).not.toContain('lilycove-city')
+  })
+
   it('the AI drops an uprising none of its nodes is next to', () => {
     const s = checkUprisings(tension(game(), U.minorThreshold), pack)
     const johtoUp = s.rebellions.find(r => r.against === 'johto')!

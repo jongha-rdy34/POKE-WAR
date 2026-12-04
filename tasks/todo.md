@@ -471,3 +471,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ## Phase 9 — `tasks/plan-phase9.md` (규칙 `spec/SPEC-delta-playtest3.md`)
 ### 9R Codex 리뷰 #5
 - [x] 수도 흡수: 몰락 진영을 향한 모든 세력(주인 없는 반란 거점·아지트 포함)이 새 소유자를 향함, 몰락 진영의 활성 아지트 기록은 대기로, 패배 진영 퀘스트 중지. 새 소유자가 물려받은 아지트 진압 가능
+- [x] 봉기 도달 가능성: 실제 부대 위치에서 자기 거점(세력 없는 곳)만 밟아 인접 거점에 닿는지 BFS, 대봉기는 함께 점거될 거점을 막은 상태로 검사. 해안시티 고립 재현 테스트
