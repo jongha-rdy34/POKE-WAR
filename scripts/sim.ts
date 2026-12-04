@@ -34,6 +34,7 @@ import { advanceMonth, newGame } from '../src/systems/index.ts'
 import { monthlyEncounterSlots } from '../src/systems/roster/capture.ts'
 import { rosterCap, rosterCount } from '../src/systems/roster/pokemon.ts'
 import { bench, physicalVsSpecial } from './lib/battle-bench.ts'
+import { formationBench } from './lib/formation-bench.ts'
 import { aiAccuracy } from './lib/ai-accuracy.ts'
 import { gameMetrics, printReport, type GameMetrics } from './lib/ai-report.ts'
 import { readContentDir } from './lib/read-content.ts'
@@ -49,6 +50,8 @@ const { values } = parseArgs({
     badges: { type: 'string', default: '0' },
     report: { type: 'string' },
     'battle-bench': { type: 'boolean', default: false },
+    /** X1 (playtest-3 D5): formation and tactic A/B bench. */
+    'formation-bench': { type: 'boolean', default: false },
     'ai-accuracy': { type: 'boolean', default: false },
     battles: { type: 'string', default: '200' },
     'mock-battles': { type: 'string', default: '0' },
@@ -75,6 +78,18 @@ const parsed = parseContentPack(readContentDir(values.content))
 const content = values['ai-exp'] === undefined ? parsed
   : { ...parsed, balance: { ...parsed.balance, difficulty: { aiExp: { ...parsed.balance.difficulty.aiExp, normal: Number(values['ai-exp']) } } } }
 const loadMs = performance.now() - loadStart
+
+if (values['formation-bench']) {
+  const n = Number(values.battles)
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`
+  for (const kind of ['war', 'league'] as const) {
+    const rows = formationBench(content, createRng(seed), n, kind)
+    if (values.json) { console.log(JSON.stringify({ kind, rows })); continue }
+    console.log(`X1 formation / tactic A/B · ${kind} · ${n} trials (same species, Lv40, same defender and battle seed per trial)`)
+    console.table(Object.fromEntries(rows.map(r => [r.label, { 'win rate': pct(r.winRate), 'vs recommended': `${r.delta >= 0 ? '+' : ''}${(r.delta * 100).toFixed(1)}pt`, '±95%': `${(r.ci95 * 100).toFixed(1)}pt` }])))
+  }
+  process.exit(0)
+}
 
 if (values['battle-bench']) {
   const n = Number(values.battles)
