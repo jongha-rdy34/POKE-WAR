@@ -5,7 +5,7 @@
  * Sp. Atk (a tie is physical), else special. Species overrides replace both.
  */
 import type { ContentPack } from './load.ts'
-import type { Move, PokemonType, Species } from './schema.ts'
+import type { LegendMoveDef, Move, MoveShape, PokemonType, Species } from './schema.ts'
 
 type Stage = 1 | 2 | 3
 
@@ -67,7 +67,23 @@ export interface BattleMove {
   area: boolean
   /** Dashes next to the target from any distance; invulnerable until the hit. */
   dash: boolean
+  /** Legend signature move effects (phase 12); null for every ordinary move. */
+  effect: MoveEffect | null
 }
+
+/** What a legend move does beyond a single hit (design 10 B-4). */
+export interface MoveEffect {
+  name: string
+  shape: MoveShape
+  hpPower?: number
+  rush?: { pierce: boolean }
+  vanishTicks?: number
+  channel?: { hits: number; interval: number }
+  delayTicks?: number
+}
+
+/** "inf" reach in tiles (larger than any grid). */
+export const INF_RANGE = 99
 
 export function battleMove(move: Move, content: Pick<ContentPack, 'moveOverrides' | 'balance'>): BattleMove {
   const o = content.moveOverrides.moves[move.id] ?? {}
@@ -89,5 +105,45 @@ export function battleMove(move: Move, content: Pick<ContentPack, 'moveOverrides
     cooldownTicks: o.cooldownTicks ?? Math.max(1, Math.round(derivedCooldown * (o.cooldownFactor ?? 1))),
     area: o.area ?? b.areaTargets.includes(move.target),
     dash: o.dash ?? false,
+    effect: null,
   }
+}
+
+/**
+ * A legend signature move as a battle move (phase 12 L3). Cooldown: the usual formula from power and
+ * reach (a status move counts as power 0) unless the data sets one. Range null: the shape decides
+ * (self-centred and front shapes need no target in reach).
+ */
+export function legendBattleMove(def: LegendMoveDef, content: Pick<ContentPack, 'balance'>): BattleMove {
+  const b = content.balance.moves
+  const power = def.power ?? 0
+  const range = def.range === 'inf' ? INF_RANGE : def.range ?? 0
+  const band = range <= b.range.melee ? 'melee' : range <= b.range.mid ? 'mid' : 'long'
+  const derived = Math.max(b.cooldown.minTicks, Math.round((b.cooldown.baseTicks + power * b.cooldown.ticksPerPower) * b.cooldown.bandFactor[band]))
+  const effect: MoveEffect = { name: def.name, shape: def.shape }
+  if (def.hpPower !== undefined) effect.hpPower = def.hpPower
+  if (def.rush) effect.rush = { pierce: def.rush.pierce }
+  if (def.vanishTicks !== undefined) effect.vanishTicks = def.vanishTicks
+  if (def.channel) effect.channel = def.channel
+  if (def.delayTicks !== undefined) effect.delayTicks = def.delayTicks
+  return {
+    id: def.id,
+    type: def.type,
+    damageClass: def.class === 'status' ? 'status' : def.class,
+    power,
+    accuracy: def.accuracy,
+    contact: def.class === 'physical',
+    range,
+    cooldownTicks: def.cooldownTicks ?? derived,
+    area: false,
+    dash: false,
+    effect,
+  }
+}
+
+/** Battle moves of a species: legend signature moves (phase 12) when it has them, else its usual moves. */
+export function battleMovesFor(species: Species, content: Pick<ContentPack, 'moves' | 'movesByType' | 'moveOverrides' | 'balance' | 'legendMoves'>, champion = false): BattleMove[] {
+  const legend = content.legendMoves[species.id]
+  if (legend) return legend.map(m => ('ref' in m ? battleMove(content.moves[m.ref]!, content) : legendBattleMove(m, content)))
+  return movesForSpecies(species, content, champion).map(id => battleMove(content.moves[id]!, content))
 }

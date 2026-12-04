@@ -52,11 +52,23 @@ export interface BattleSetup {
 /** Stable per-battle unit index: attacker units 0..n-1, then defender units. */
 export type UnitIndex = number
 
+export type StatusKind = 'vanish' | 'stun' | 'buff' | 'debuff' | 'taunt'
+
 export type BattleEvent =
   | { tick: number; type: 'move'; unit: UnitIndex; from: Cell; to: Cell }
   /** Dash move (Volt Tackle): straight to a cell next to the target, ignoring movement limits. */
   | { tick: number; type: 'dash'; unit: UnitIndex; from: Cell; to: Cell; target: UnitIndex }
-  | { tick: number; type: 'use-move'; unit: UnitIndex; move: string; target: UnitIndex; area: boolean }
+  /** `shape` and `cells` only for legend moves with a shape (phase 12 L3): the cells it covers, for the floor marker. */
+  | { tick: number; type: 'use-move'; unit: UnitIndex; move: string; target: UnitIndex; area: boolean; shape?: string; cells?: Cell[] }
+  /** P8: a held move (laser, storm) hitting from `fromTick` to `toTick`; the user does nothing else meanwhile. */
+  | { tick: number; type: 'channel'; unit: UnitIndex; cells: Cell[]; fromTick: number; toTick: number }
+  /** P8: cells marked now and hit at `hitTick` (Future Sight). */
+  | { tick: number; type: 'delayed'; unit: UnitIndex; cells: Cell[]; hitTick: number }
+  /** P7: reappears elsewhere (Shadow Force). */
+  | { tick: number; type: 'teleport'; unit: UnitIndex; from: Cell; to: Cell }
+  /** A state on a unit until `untilTick` (vanish in L3; stun, buff, debuff, taunt in L4). `value`: the effect size (e.g. −0.2), 0 when none. */
+  | { tick: number; type: 'status'; unit: UnitIndex; target: UnitIndex; kind: StatusKind; value: number; untilTick: number }
+  | { tick: number; type: 'status-end'; unit: UnitIndex; target: UnitIndex; kind: StatusKind }
   | { tick: number; type: 'miss'; unit: UnitIndex; target: UnitIndex }
   | { tick: number; type: 'damage'; unit: UnitIndex; target: UnitIndex; amount: number; hpAfter: number; effectiveness: number }
   /** `by` = the unit that landed the knock-out (exp goes to it, SPEC-delta-balance-capture §1). */

@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest'
+import { readContentDir } from '../../../scripts/lib/read-content.ts'
+import { parseContentPack, type ContentPack } from '../../../src/content/load.ts'
+import type { LegendMoveDef } from '../../../src/content/schema.ts'
+import { createRng } from '../../../src/core/rng.ts'
+import { simulateBattle } from '../../../src/systems/battle/simulate.ts'
+import type { BattleEvent, BattleLog, BattleSetup, BattleUnitSetup, Cell } from '../../../src/systems/battle/types.ts'
+import { computeStats } from '../../../src/systems/roster/stats.ts'
+
+// phase 12 L3: legend move primitives P1 shape, P2 power, P7 rush / vanish, P8 channel / delay, P9 direction.
+const base = parseContentPack(readContentDir('content'))
+const def = (d: Partial<LegendMoveDef> & Pick<LegendMoveDef, 'id' | 'shape'>): LegendMoveDef =>
+  ({ name: d.id, type: 'psychic', class: 'special', power: 90, range: 'inf', accuracy: null, ...d }) as LegendMoveDef
+const withMoves = (moves: LegendMoveDef[], species = 'mewtwo'): ContentPack => ({ ...base, legendMoves: { [species]: moves } })
+
+const unit = (pack: ContentPack, id: string, species: string, x: number, y: number, level = 50, hpShare = 1): BattleUnitSetup =>
+  ({ pokemonId: id, species, level, hp: Math.max(1, Math.round(computeStats(pack.species[species]!, level, pack.balance).hp * hpShare)), role: 'hold', cell: { x, y } })
+const side = (units: BattleUnitSetup[]) => ({ faction: null, commander: null, tactic: 'aggressive' as const, modifiers: { damageDealt: 1, damageTaken: 1 }, units })
+/** Mewtwo (unit 0) against a wall of sturdy defenders spread over the defender columns. */
+function battle(pack: ContentPack, opts: { hpShare?: number; foes?: number; seed?: number } = {}): BattleLog {
+  const foes = Array.from({ length: opts.foes ?? 8 }, (_, i) => unit(pack, `f${i}`, 'snorlax', 9 + (i % 3), Math.floor(i / 3) * 2 + (i % 2), 60))
+  const setup: BattleSetup = { kind: 'war', attacker: side([unit(pack, 'm', 'mewtwo', 2, 3, 50, opts.hpShare ?? 1)]), defender: side(foes) }
+  return simulateBattle(setup, createRng(opts.seed ?? 1), pack).log
+}
+
+/** Unit positions just before event `index`. */
+function positions(log: BattleLog, index: number): Cell[] {
+  const pos = log.units.map(u => u.start)
+  log.events.slice(0, index).forEach(e => { if (e.type === 'move' || e.type === 'dash' || e.type === 'teleport') pos[e.unit] = e.to })
+  return pos
+}
+const gone = (log: BattleLog, index: number) => new Set(log.events.slice(0, index).filter(e => e.type === 'faint' || e.type === 'withdraw').map(e => e.unit))
+/** Damage events that belong to the use-move at `index` (same unit, same tick, before its next action). */
+function hitsOf(log: BattleLog, index: number): number[] {
+  const use = log.events[index] as Extract<BattleEvent, { type: 'use-move' }>
+  const out: number[] = []
+  for (const e of log.events.slice(index + 1)) {
+    if (e.tick !== use.tick || (e.type === 'use-move' && e.unit === use.unit)) break
+    if (e.type === 'damage' && e.unit === use.unit) out.push(e.target)
+  }
+  return out
+}
+const uses = (log: BattleLog, move: string) => log.events.map((e, i) => [e, i] as const).filter(([e]) => e.type === 'use-move' && e.move === move)
+const at = (cells: Cell[], c: Cell) => cells.some(x => x.x === c.x && x.y === c.y)
+
+describe('legend move primitives (phase 12 L3)', () => {
+  it('a cell shape hits exactly the enemies standing on its cells (front rect, target square, self square)', () => {
+    for (const shape of [{ kind: 'front-rect', length: 12, width: 5 }, { kind: 'target-square', size: 3 }, { kind: 'self-square', size: 21 }] as const) {
+      const log = battle(withMoves([def({ id: 'probe', shape })]))
+      const list = uses(log, 'probe')
+      expect(list.length, shape.kind).toBeGreaterThan(0)
+      for (const [e, i] of list) {
+        const cells = (e as Extract<BattleEvent, { type: 'use-move' }>).cells!
+        const pos = positions(log, i)
+        const out = gone(log, i)
+        const standing = log.units.filter(u => u.side === 'defender' && !out.has(u.unit) && at(cells, pos[u.unit]!)).map(u => u.unit).sort()
+        expect(hitsOf(log, i).sort(), shape.kind).toEqual(standing)
+      }
+    }
+  })
+
+  it('front shapes face the enemy (P9): the attacker covers higher x than itself', () => {
+    const log = battle(withMoves([def({ id: 'probe', shape: { kind: 'front-rect', length: 3, width: 3 }, range: null })]))
+    for (const [e, i] of uses(log, 'probe')) {
+      const me = positions(log, i)[0]!
+      expect((e as Extract<BattleEvent, { type: 'use-move' }>).cells!.every(c => c.x > me.x)).toBe(true)
+    }
+  })
+
+  it('multi-target hits two different enemies; all-enemies hits everyone; a line hits at most `pierce` in order', () => {
+    const multi = battle(withMoves([def({ id: 'probe', shape: { kind: 'multi-target', count: 2 } })]))
+    const [, mi] = uses(multi, 'probe')[0]!
+    expect(new Set(hitsOf(multi, mi)).size).toBe(2)
+    const all = battle(withMoves([def({ id: 'probe', shape: { kind: 'all-enemies' }, power: 10 })]))
+    const [, ai] = uses(all, 'probe')[0]!
+    expect(hitsOf(all, ai)).toHaveLength(8)
+    const line = battle(withMoves([def({ id: 'probe', shape: { kind: 'line', pierce: 2 } })]))
+    for (const [, i] of uses(line, 'probe')) expect(hitsOf(line, i).length).toBeLessThanOrEqual(2)
+  })
+
+  it('HP-scaled power (P2): Water Spout hits harder at full HP', () => {
+    const spout = (hpShare: number) => {
+      const log = battle(withMoves([def({ id: 'probe', type: 'water', shape: { kind: 'multi-target', count: 4 }, power: 150, hpPower: 150 })]), { hpShare })
+      const [, i] = uses(log, 'probe')[0]!
+      const e = log.events.slice(i).find(x => x.type === 'damage')!
+      return (e as Extract<BattleEvent, { type: 'damage' }>).amount
+    }
+    expect(spout(1)).toBeGreaterThan(spout(0.4) * 1.8)
+  })
+
+  it('channel (P8): Thunder Storm hits a random enemy cell three times 10 ticks apart and the user waits meanwhile', () => {
+    const storm = def({ id: 'probe', type: 'electric', shape: { kind: 'random-cell' }, power: 110, channel: { hits: 3, interval: 10 } })
+    const log = battle(withMoves([storm]))
+    const ch = log.events.find(e => e.type === 'channel')!
+    expect(ch).toMatchObject({ unit: 0, toTick: ch.tick + 20 })
+    const strikes = uses(log, 'probe').filter(([e]) => e.tick >= ch.tick && e.tick <= ch.tick + 20).map(([e, i]) => [e.tick, (e as Extract<BattleEvent, { type: 'use-move' }>).cells!.length, hitsOf(log, i).length])
+    expect(strikes).toEqual([[ch.tick, 1, 1], [ch.tick + 10, 1, 1], [ch.tick + 20, 1, 1]])
+    // Nothing else from the user while it channels.
+    expect(log.events.filter(e => e.unit === 0 && e.tick > ch.tick && e.tick < ch.tick + 20 && (e.type === 'move' || (e.type === 'use-move' && e.move !== 'probe')))).toEqual([])
+    // Same seed, same storm.
+    expect(battle(withMoves([storm]))).toEqual(log)
+  })
+
+  it('delay (P8): Future Sight marks cells now and hits whoever stands there 20 ticks later', () => {
+    const log = battle(withMoves([def({ id: 'probe', shape: { kind: 'target-square', size: 3 }, delayTicks: 20 })]))
+    const d = log.events.findIndex(e => e.type === 'delayed')
+    const ev = log.events[d] as Extract<BattleEvent, { type: 'delayed' }>
+    expect(ev.hitTick).toBe(ev.tick + 20)
+    expect(log.events.filter(e => e.type === 'damage' && e.unit === 0 && e.tick === ev.tick)).toEqual([])
+    const land = log.events.findIndex(e => e.tick === ev.hitTick)
+    const pos = positions(log, land)
+    const hit = log.events.filter(e => e.type === 'damage' && e.unit === 0 && e.tick === ev.hitTick) as Extract<BattleEvent, { type: 'damage' }>[]
+    expect(hit.length).toBeGreaterThan(0)
+    for (const h of hit) expect(at(ev.cells, pos[h.target]!)).toBe(true)
+  })
+
+  it('rush (P7): Extreme Speed reaches up to its range, lands next to the target and hits; pierce also hits on the way', () => {
+    const log = battle(withMoves([def({ id: 'probe', type: 'normal', class: 'physical', shape: { kind: 'single' }, range: 4, rush: { pierce: false } })], 'mewtwo'))
+    const first = log.events.findIndex(e => e.type === 'dash')
+    expect(first).toBeGreaterThan(-1)
+    const dash = log.events[first] as Extract<BattleEvent, { type: 'dash' }>
+    expect(Math.max(Math.abs(dash.to.x - dash.from.x), Math.abs(dash.to.y - dash.from.y))).toBeLessThanOrEqual(4)
+    const pierce = battle(withMoves([def({ id: 'probe', type: 'dragon', class: 'physical', shape: { kind: 'single' }, range: 'inf', rush: { pierce: true } })], 'mewtwo'))
+    const [, i] = uses(pierce, 'probe')[0]!
+    expect(hitsOf(pierce, i).length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('vanish (P7): Shadow Force hides the user (no one hits it), then it reappears next to its target and strikes', () => {
+    const log = battle(withMoves([def({ id: 'probe', type: 'ghost', class: 'physical', shape: { kind: 'single' }, vanishTicks: 10 })], 'mewtwo'))
+    const v = log.events.find(e => e.type === 'status' && e.kind === 'vanish') as Extract<BattleEvent, { type: 'status' }>
+    expect(v.untilTick).toBe(v.tick + 10)
+    expect(log.events.filter(e => e.type === 'damage' && e.target === 0 && e.tick > v.tick && e.tick < v.untilTick)).toEqual([])
+    expect(log.events.some(e => e.type === 'status-end' && e.tick === v.untilTick)).toBe(true)
+    expect(log.events.some(e => e.type === 'damage' && e.unit === 0 && e.tick === v.untilTick)).toBe(true)
+  })
+
+  it('10:10 with legend moves on both sides stays under 50 ms and is deterministic', () => {
+    const pack: ContentPack = {
+      ...base,
+      legendMoves: {
+        mewtwo: [def({ id: 'p1', shape: { kind: 'multi-target', count: 2 }, power: 100 }), def({ id: 'p2', shape: { kind: 'line', pierce: 3 }, power: 120, channel: { hits: 10, interval: 1 } })],
+        kyogre: [def({ id: 'p3', type: 'water', shape: { kind: 'front-rect', length: 3, width: 6 }, power: 110, range: null }), def({ id: 'p4', type: 'water', shape: { kind: 'multi-target', count: 4 }, power: 150, hpPower: 150 })],
+      },
+    }
+    const team = (sx: number, sp: string) => Array.from({ length: 10 }, (_, i) => unit(pack, `${sp}${i}`, i < 2 ? sp : 'snorlax', sx + (i % 3), (i * 3) % 8, 60))
+    const setup: BattleSetup = { kind: 'war', attacker: side(team(0, 'mewtwo')), defender: side(team(9, 'kyogre')) }
+    simulateBattle(setup, createRng(2), pack)
+    const t0 = performance.now()
+    const runs = 10
+    let log: BattleLog | null = null
+    for (let i = 0; i < runs; i++) log = simulateBattle(setup, createRng(2), pack).log
+    expect((performance.now() - t0) / runs).toBeLessThan(50)
+    expect(simulateBattle(setup, createRng(2), pack).log).toEqual(log)
+  })
+})

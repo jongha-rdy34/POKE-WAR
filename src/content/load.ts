@@ -5,7 +5,7 @@
 import { z } from 'zod'
 import {
   Balance, BuildingDef, Connections, League, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
-  Legends, Quest, RebelGroup, SpecialBoss, Species, Trainer,
+  Legends, LegendMoves, Quest, RebelGroup, SpecialBoss, Species, Trainer,
   type Edge, type RegionNode,
 } from './schema.ts'
 
@@ -20,6 +20,8 @@ export interface RawContentPack {
   /** Special bosses and trainer quests (phase 5C); absent = none. */
   bosses?: unknown
   quests?: unknown
+  /** Legend signature moves (phase 12); absent = none. */
+  legendMoves?: unknown
   moves: unknown
   movesByType: unknown
   moveOverrides: unknown
@@ -55,6 +57,7 @@ export interface ContentPack {
   legends: Legends
   bosses: SpecialBoss[]
   quests: Quest[]
+  legendMoves: LegendMoves
 }
 
 export class ContentError extends Error {
@@ -100,6 +103,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const legends: Legends = raw.legends === undefined ? noLegends : (check(Legends, raw.legends, 'legends') ?? noLegends)
   const bosses = raw.bosses === undefined ? [] : (check(z.array(SpecialBoss), raw.bosses, 'bosses') ?? [])
   const quests = raw.quests === undefined ? [] : (check(z.array(Quest), raw.quests, 'quests') ?? [])
+  const legendMoves: LegendMoves = raw.legendMoves === undefined ? {} : (check(LegendMoves, raw.legendMoves, 'legendMoves') ?? {})
 
   // Abort before cross-reference checks if shapes are wrong (avoids noisy follow-ups).
   if (issues.length > 0 || !balance) throw new ContentError(issues)
@@ -121,6 +125,13 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     for (const cls of ['physical', 'special'] as const) {
       row?.[cls].forEach((id, j) => { if (id !== null && !moves[id]) issues.push(`movesByType.${type}.${cls}[${j}]: unknown move "${id}"`) })
     }
+  }
+  for (const [sid, list] of Object.entries(legendMoves)) {
+    if (!species[sid]) issues.push(`legendMoves.${sid}: unknown species "${sid}"`)
+    list.forEach((m, j) => {
+      if ('ref' in m) { if (!moves[m.ref]) issues.push(`legendMoves.${sid}[${j}].ref: unknown move "${m.ref}"`) }
+      else if (moves[m.id]) issues.push(`legendMoves.${sid}[${j}].id: "${m.id}" is already a move id`)
+    })
   }
   for (const id of Object.keys(moveOverrides.moves)) {
     if (!moves[id]) issues.push(`moveOverrides.moves.${id}: unknown move "${id}"`)
@@ -254,7 +265,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   legends.uprisingCandidates.forEach((sp, j) => { if (!species[sp]) issues.push(`legends.uprisingCandidates[${j}]: unknown species "${sp}"`) })
   if (issues.length > 0) throw new ContentError(issues)
 
-  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals, rebels, legends, bosses, quests }
+  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals, rebels, legends, bosses, quests, legendMoves }
 }
 
 function indexUnique<T extends { id: string }>(items: T[], root: string, issues: string[]): Record<string, T> {

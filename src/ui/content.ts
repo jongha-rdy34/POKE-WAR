@@ -29,6 +29,7 @@ export function loadBundledContent(): ContentPack {
     legends: file(root, 'legends.json'),
     bosses: file(root, 'special-bosses.json'),
     quests: file(root, 'quests.json'),
+    legendMoves: file(root, 'legend-moves.json'),
     moves: file(generated, 'moves.json'),
     encounters: file(generated, 'encounters.json'),
     movesByType: file(root, 'moves-by-type.json'),

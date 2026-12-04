@@ -576,3 +576,59 @@ export const Quest = z.object({
   steps: z.array(QuestStep).min(1),
 })
 export type Quest = z.infer<typeof Quest>
+
+/**
+ * Legend and super-legend signature moves (phase 12, design 10 B-4/B-5). Numbers are the user's
+ * draft as is; the engine combines these primitives (P1 shape, P2 power, P7 rush / vanish, P8
+ * channel / delay; P3–P6 effects in L4). A `{ ref }` entry keeps an existing move.
+ * Directions (P9): "front" is +x for the attacker and −x for the defender; shapes are clipped to the grid.
+ */
+export const MoveShape = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('single') }),
+  /** n×n around the user (odd: centred; even: from the user's cell forward and down). */
+  z.object({ kind: z.literal('self-square'), size: z.number().int().min(1) }),
+  /** From the cell in front: `length` columns forward × `width` rows centred on the user's row. */
+  z.object({ kind: z.literal('front-rect'), length: z.number().int().min(1), width: z.number().int().min(1) }),
+  /** n×n around the target (odd: centred; even: from the target's cell forward and down). */
+  z.object({ kind: z.literal('target-square'), size: z.number().int().min(1) }),
+  /** A straight line from the user through the target to the grid edge; hits the first `pierce` enemies. */
+  z.object({ kind: z.literal('line'), pierce: z.number().int().min(1) }),
+  /** The target and the next nearest enemies in range, `count` in all. */
+  z.object({ kind: z.literal('multi-target'), count: z.number().int().min(1) }),
+  /** Every enemy on the field, or the `count` nearest. */
+  z.object({ kind: z.literal('all-enemies'), count: z.number().int().min(1).optional() }),
+  /** One random cell holding an enemy (battle RNG). */
+  z.object({ kind: z.literal('random-cell') }),
+])
+export type MoveShape = z.infer<typeof MoveShape>
+
+export const LegendMoveDef = z.object({
+  id: Slug,
+  name: z.string().min(1),
+  type: PokemonType,
+  class: z.enum(['physical', 'special', 'status']),
+  /** null: no damage (status moves). */
+  power: z.number().int().min(1).nullable(),
+  /** Tiles; 'inf' reaches the whole grid; null: the shape decides (self-centred and front shapes). */
+  range: z.union([z.number().int().min(0), z.literal('inf')]).nullable(),
+  accuracy: z.number().int().min(1).max(100).nullable().default(null),
+  shape: MoveShape.default({ kind: 'single' }),
+  /** P2: power = hpPower × current HP / max HP (Water Spout). */
+  hpPower: z.number().int().min(1).optional(),
+  /** P7 rush: from up to `range` tiles straight next to the target, then hit; `pierce` also hits enemies on the way. */
+  rush: z.object({ pierce: z.boolean().default(false) }).optional(),
+  /** P7 vanish: untargetable for this many ticks, then reappear next to the target and hit. */
+  vanishTicks: z.number().int().min(1).optional(),
+  /** P8 channel: `hits` hits `interval` ticks apart (the first at once); the user does nothing else meanwhile. */
+  channel: z.object({ hits: z.number().int().min(1), interval: z.number().int().min(1) }).optional(),
+  /** P8 delay: the cells are marked now and hit this many ticks later. */
+  delayTicks: z.number().int().min(1).optional(),
+  /** Overrides the cooldown formula. */
+  cooldownTicks: z.number().int().min(1).optional(),
+})
+export type LegendMoveDef = z.infer<typeof LegendMoveDef>
+export const LegendMoveEntry = z.union([z.object({ ref: Slug }), LegendMoveDef])
+export type LegendMoveEntry = z.infer<typeof LegendMoveEntry>
+/** species → its moves in battle (replaces the species' usual moves). */
+export const LegendMoves = z.record(Slug, z.array(LegendMoveEntry).min(1))
+export type LegendMoves = z.infer<typeof LegendMoves>
