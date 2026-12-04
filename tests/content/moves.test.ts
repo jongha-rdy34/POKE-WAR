@@ -147,7 +147,7 @@ describe('real content: representative move table', async () => {
     const { readContentDir } = await import('../../scripts/lib/read-content.ts')
     const pack = parseContentPack(readContentDir('content'))
     expect(pack.balance.moves.cooldown.bandFactor).toEqual({ melee: 0.85, mid: 1, long: 1.15 })
-    expect(pack.balance.battle.rangeBand).toEqual({ melee: 1.4, mid: 1.2, long: 0.72 })
+    expect(pack.balance.battle.rangeBand).toEqual({ melee: 1.4, mid: 1.2, long: 0.8 }) // SPEC-delta-playtest3 D4: physical-only wins 53% at 0.8
     const cd = (id: string) => battleMove(pack.moves[id]!, pack).cooldownTicks
     expect(cd('waterfall')).toBe(Math.round(36 * 0.85)) // melee, power 80
     expect(cd('seed-bomb')).toBe(36) // mid (non-contact), power 80

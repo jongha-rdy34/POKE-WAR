@@ -325,7 +325,7 @@
     "rangeBand": {
       "melee": 1.4,
       "mid": 1.2,
-      "long": 0.72
+      "long": 0.8
     },
     "rollMin": 0.85,
     "useAccuracy": true,

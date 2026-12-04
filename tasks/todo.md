@@ -477,3 +477,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ### 9A 규칙·AI
 - [x] D3 훈련 따라잡기: 주력(자신 제외 상위 6) 평균 아래면 (평균까지 남은 경험치) ÷ (catchUpTurns[훈련장 Lv] − 배정 후 경과 턴) → Lv1 10턴·Lv3 5턴·Lv5 3턴 도달, 평균 이상은 effect(0.2~0.4) 느린 성장. `trainingSince`
 - [x] D1 난이도 장치: `game.difficulty`(새 게임 선택, 기본 노말), AI 포켓몬 경험치 × `difficulty.aiExp`(전투·훈련·이상한사탕 모두 gainExp 경유). 세이브 v15(`migrateV14`)
+- [x] D4 원거리 배율 0.72 → 0.8: 물리 전용 승률 63.5% → 53.0% (0.85 47.0%, 0.9 49.0%, 0.95 34.0%)
