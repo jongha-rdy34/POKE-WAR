@@ -514,3 +514,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] U2 타입 표시: 공식 아이콘의 기호 부분만(글자 없이, CSS 잘라 보이기), aria-label·툴팁에 한국어 타입명, 2타입은 2행(`TypeMarks`)
 - [x] U3 진화 조건: 이 게임 기준(`evolutionText`): Lv, 친밀도=보유 N개월(연구소 반영)+Lv15, 낮·밤=홀수/짝수 달, 기술·도구·파트너=Lv30, 돌=진화의 돌 1개 또는 1500₽(돌 이름 표기), 교류=교류 시설+500₽
 - [x] U5 전투 결과: 가한·받은 피해 1~3위(실제 HP 감소)
+- [x] Checkpoint 10 스크린샷 `docs/screenshots/phase10/` 1~8
