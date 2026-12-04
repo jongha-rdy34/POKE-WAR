@@ -44,3 +44,11 @@ it('the settings dark theme matches the system dark theme rule for rule (playtes
   const explicit = css.split('\n').filter(l => l.startsWith(':root[data-theme="dark"]')).map(l => l.trim().replaceAll(':root[data-theme="dark"]', 'ROOT'))
   expect(explicit).toEqual(media.filter(l => l.startsWith('ROOT')))
 })
+
+it('the chosen battle role is filled with the accent in both themes and its text is readable (playtest-5 B1)', () => {
+  expect(css).toMatch(/\.role-btn\.on \{ background: var\(--accent\); border-color: var\(--accent\); color: #fff;/)
+  const accent = token(lightRoot, 'accent')
+  expect(ratio('#ffffff', accent)).toBeGreaterThanOrEqual(4.5)
+  // The fill also stands apart from the dark card it sits on.
+  expect(ratio(accent, token(darkRoot, 'card'))).toBeGreaterThanOrEqual(2)
+})

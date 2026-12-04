@@ -1,7 +1,7 @@
 import type { ContentPack } from '../../content/load.ts'
 import type { GameState } from '../../core/types.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
-import { battleFactors, damageRanks } from '../battle-factors.ts'
+import { battleFactors, damageRanks, type DamageRank } from '../battle-factors.ts'
 import type { LastBattle } from '../store.ts'
 
 interface Props {
@@ -44,10 +44,18 @@ export function BattleResult({ content, game, battle, onBack }: Props) {
           <ol>{battleFactors(last, 'attacker', content).map((t, i) => <li key={i}>{t}</li>)}</ol>
           {(() => {
             const r = damageRanks(last, 'attacker', content)
+            // playtest-5 B3: amounts and each one's share of the team total as a bar (real HP removed).
+            const rows = (xs: DamageRank[], kind: 'dealt' | 'taken') => xs.map((x, i) => (
+              <li key={i}>
+                <span className="dmg-name">{x.name}</span>
+                <span className={`dmg-bar ${kind}`} aria-hidden="true"><i style={{ width: `${Math.round(x.share * 100)}%` }} /></span>
+                <small>{x.hp} HP ({Math.round(x.share * 100)}%)</small>
+              </li>
+            ))
             return (
               <div className="damage-ranks">
-                <section aria-label="가한 피해 순위"><h4>가한 피해</h4><ol>{r.dealt.map((x, i) => <li key={i}>{x.name} <small>{x.hp} HP</small></li>)}</ol></section>
-                <section aria-label="받은 피해 순위"><h4>받은 피해</h4><ol>{r.taken.map((x, i) => <li key={i}>{x.name} <small>{x.hp} HP</small></li>)}</ol></section>
+                <section aria-label="가한 피해량 순위"><h4>가한 피해량</h4><ol>{rows(r.dealt, 'dealt')}</ol></section>
+                <section aria-label="받은 피해량 순위"><h4>받은 피해량</h4><ol>{rows(r.taken, 'taken')}</ol></section>
               </div>
             )
           })()}

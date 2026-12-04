@@ -76,6 +76,6 @@ describe('playtest-4 U5: damage top three', () => {
       ],
       result: { winner: 'attacker', reason: 'wipeout', ticks: 20 },
     }
-    expect(damageRanks(log, 'attacker', pack)).toEqual({ dealt: [{ name: '리자몽', hp: 50 }, { name: '피카츄', hp: 1 }], taken: [{ name: '피카츄', hp: 20 }] })
+    expect(damageRanks(log, 'attacker', pack)).toEqual({ dealt: [{ name: '리자몽', hp: 50, share: 50 / 51 }, { name: '피카츄', hp: 1, share: 1 / 51 }], taken: [{ name: '피카츄', hp: 20, share: 1 }] })
   })
 })

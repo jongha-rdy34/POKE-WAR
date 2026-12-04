@@ -91,3 +91,44 @@ test('bulk release selects by clicking a card; roles are big buttons (playtest-3
   await expect(roles.getByRole('button', { name: /후방/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(roles.getByRole('button', { name: /돌격/ })).toHaveAttribute('aria-pressed', 'false')
 })
+
+test('formation cells can be dragged with a mouse and with a finger (playtest-5 B4)', async ({ page }) => {
+  await newGame(page)
+  await page.getByRole('button', { name: '모의 전투' }).click()
+  const grid = page.getByRole('group', { name: '진형 칸' })
+  const firstFilled = async () => grid.getByRole('button', { name: /행: (?!빈 칸)/ }).first()
+  const filled = await firstFilled()
+  const label = (await filled.getAttribute('aria-label'))!
+  const who = label.split(': ')[1]!
+  const empty = grid.getByRole('button', { name: /빈 칸$/ }).first()
+  const emptyLabel = (await empty.getAttribute('aria-label'))!.split(':')[0]!
+  await filled.dragTo(empty)
+  await expect(grid.getByRole('button', { name: `${emptyLabel}: ${who}` })).toBeVisible()
+  // No stray selection after a drag.
+  await expect(grid.locator('[aria-pressed=true]')).toHaveCount(0)
+
+  // Touch: drag it back to another empty cell.
+  const moved = grid.getByRole('button', { name: `${emptyLabel}: ${who}` })
+  await moved.scrollIntoViewIfNeeded()
+  const from = (await moved.boundingBox())!
+  // The nearest empty cell, so both ends are on screen.
+  const empties = grid.getByRole('button', { name: /빈 칸$/ })
+  let best = 0
+  let bestD = Infinity
+  for (let i = 0; i < await empties.count(); i++) {
+    const e = (await empties.nth(i).boundingBox())!
+    const d = Math.hypot(e.x - from.x, e.y - from.y)
+    if (d < bestD) { bestD = d; best = i }
+  }
+  const target = empties.nth(best)
+  const targetLabel = (await target.getAttribute('aria-label'))!.split(':')[0]!
+  const to = (await target.boundingBox())!
+  const cdp = await page.context().newCDPSession(page)
+  const pt = (b: { x: number; y: number; width: number; height: number }, f = 1) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2, f })
+  const a = pt(from)
+  const b = pt(to)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y }] })
+  for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + ((b.x - a.x) * i) / 8, y: a.y + ((b.y - a.y) * i) / 8 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(grid.getByRole('button', { name: `${targetLabel}: ${who}` })).toBeVisible()
+})

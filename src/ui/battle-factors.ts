@@ -77,10 +77,16 @@ export function battleFactors(log: BattleLog, me: Side, content: ContentPack): s
 }
 
 /** playtest-4 U5: our top three for real damage dealt and taken (species, HP). */
-export function damageRanks(log: BattleLog, me: Side, content: ContentPack): { dealt: { name: string; hp: number }[]; taken: { name: string; hp: number }[] } {
+export interface DamageRank { name: string; hp: number; share: number }
+
+/** Top three of my side by real HP dealt / taken, with each one's share of the side's total (playtest-5 B3). */
+export function damageRanks(log: BattleLog, me: Side, content: ContentPack): { dealt: DamageRank[]; taken: DamageRank[] } {
   const { dealt, taken } = realDamage(log)
-  const top = (m: Map<number, number>) => [...m.entries()].filter(([u, v]) => log.units[u]!.side === me && v > 0)
-    .sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3)
-    .map(([u, hp]) => ({ name: content.species[log.units[u]!.species]?.name.ko ?? log.units[u]!.species, hp }))
+  const top = (m: Map<number, number>) => {
+    const mine = [...m.entries()].filter(([u, v]) => log.units[u]!.side === me && v > 0)
+    const total = mine.reduce((a, [, v]) => a + v, 0)
+    return mine.sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3)
+      .map(([u, hp]) => ({ name: content.species[log.units[u]!.species]?.name.ko ?? log.units[u]!.species, hp, share: hp / total }))
+  }
   return { dealt: top(dealt), taken: top(taken) }
 }

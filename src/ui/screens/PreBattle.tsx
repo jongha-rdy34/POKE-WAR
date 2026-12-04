@@ -4,7 +4,7 @@
  * list beside it (roles set there), the tactic. The first formation is recommended against the
  * opponent's types and levels (pickTeam / ordersFor, the AI's own team choice).
  */
-import { useMemo, useState, type DragEvent, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { ordersFor, pickTeam } from '../../ai/team.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { BattleKind, BattleRole, BattleTactic, DeployOrder, GameState, GridCell } from '../../core/types.ts'
@@ -18,6 +18,7 @@ import type { Opponent } from '../battle-texts.ts'
 import { Sprite } from '../map/Sprite.tsx'
 import { reasonKo } from '../reasons.ts'
 import { roleEffects, tacticHint } from '../battle-text.ts'
+import { usePointerDrag } from '../panels/pointer-drag.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 
 /** Role buttons (playtest-3 9C): icon, name and what the role does. */
@@ -109,12 +110,12 @@ export function PreBattle({ content, game, kind, title, description, error, cand
   }
   const recommend = () => setOrders(os => recommendFormation(
     os.map(o => ({ pokemonId: o.pokemonId, species: player.pokemon.find(p => p.id === o.pokemonId)!.species })), 'attacker', kind, content))
-  const onDrop = (e: DragEvent, c: GridCell) => {
-    e.preventDefault()
-    const id = e.dataTransfer.getData('text/plain')
-    if (id) placeAt(id, c)
+  // playtest-5 B4: pointer drag on the grid (HTML5 drag never started from these buttons); a tap still selects.
+  const { drag, start } = usePointerDrag((id, t) => {
+    const [x, y] = t.place.split(',').map(Number)
+    placeAt(id, { x: x!, y: y! })
     setMoving(null)
-  }
+  }, '')
   const sprite = (id: string) => content.species[player.pokemon.find(p => p.id === id)!.species]!.sprites.front
   const clickCell = (c: GridCell) => {
     const here = orders.find(o => key(o.cell) === key(c))
@@ -193,10 +194,9 @@ export function PreBattle({ content, game, kind, title, description, error, cand
               const o = orders.find(v => v.cell.x === x && v.cell.y === y)
               const selected = !!o && o.pokemonId === moving
               return (
-                <button key={`${x},${y}`} type="button" className={`slot${selected ? ' moving' : ''}`} aria-pressed={selected}
+                <button key={`${x},${y}`} type="button" className={`slot${selected ? ' moving' : ''}${drag?.over === `${x},${y}` ? ' over' : ''}${drag && drag.id === o?.pokemonId ? ' lifted' : ''}`} aria-pressed={selected} data-drop={`${x},${y}`}
                   aria-label={`${x + 1}열 ${y + 1}행${o ? `: ${name(o.pokemonId)}` : ': 빈 칸'}${selected ? ' (옮길 포켓몬)' : ''}`} onClick={() => clickCell({ x, y })}
-                  draggable={!!o} onDragStart={e => { if (o) e.dataTransfer.setData('text/plain', o.pokemonId) }}
-                  onDragOver={e => e.preventDefault()} onDrop={e => onDrop(e, { x, y })}>
+                  {...(o ? { onPointerDown: start(o.pokemonId) } : {})}>
                   {o && <img src={sprite(o.pokemonId)} alt="" width={32} height={32} draggable={false} />}
                   {o ? <span>{name(o.pokemonId)}</span> : ''}
                 </button>
@@ -227,6 +227,7 @@ export function PreBattle({ content, game, kind, title, description, error, cand
             })}
           </ol>
         </div>
+        {drag && <img className="drag-ghost" src={sprite(drag.id)} alt="" width={48} height={48} style={{ left: drag.x, top: drag.y }} aria-hidden="true" />}
         <p className="hint" aria-live="polite">{moving ? `${name(moving)}을(를) 옮길 칸을 누르세요.` : ''}</p>
       </fieldset>
 

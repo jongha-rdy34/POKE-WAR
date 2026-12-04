@@ -32,7 +32,11 @@ export function edgeScroll(y: number, height: number): number {
   return 0
 }
 
-export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void) {
+/**
+ * `ignore`: presses starting on these never drag (default: form controls). The formation grid
+ * (playtest-5 B4) is made of buttons, so it passes '' and keeps the click for tap-to-move.
+ */
+export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void, ignore: string = INTERACTIVE) {
   const [drag, setDrag] = useState<DragState | null>(null)
   const onDropRef = useRef(onDrop)
   useEffect(() => { onDropRef.current = onDrop })
@@ -40,7 +44,7 @@ export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void)
   useEffect(() => () => cleanup.current?.(), [])
 
   const start = useCallback((id: string) => (e: ReactPointerEvent) => {
-    if (e.button !== 0 || (e.target as Element).closest(INTERACTIVE)) return
+    if (e.button !== 0 || (ignore && (e.target as Element).closest(ignore))) return
     cleanup.current?.()
     // Codex #7-1: only the pointer that started the drag moves or ends it.
     const pointer = e.pointerId
@@ -90,7 +94,7 @@ export function usePointerDrag(onDrop: (id: string, target: DropTarget) => void)
     window.addEventListener('pointercancel', cancel)
     window.addEventListener('keydown', key)
     cleanup.current = end
-  }, [])
+  }, [ignore])
 
   return { drag, start }
 }
