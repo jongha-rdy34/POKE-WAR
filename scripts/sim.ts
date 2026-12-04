@@ -56,6 +56,8 @@ const { values } = parseArgs({
     'check-determinism': { type: 'boolean', default: false },
     seeds: { type: 'string' },
     json: { type: 'boolean', default: false },
+    /** D1 calibration: overrides balance.difficulty.aiExp.normal (AI-only games use normal). */
+    'ai-exp': { type: 'string' },
   },
 })
 
@@ -69,7 +71,9 @@ if (length !== 'unlimited' && length !== 24 && length !== 36) throw new Error('-
 if (!Number.isInteger(badges) || badges < 0 || badges > 8) throw new Error('--badges must be 0..8')
 
 const loadStart = performance.now()
-const content = parseContentPack(readContentDir(values.content))
+const parsed = parseContentPack(readContentDir(values.content))
+const content = values['ai-exp'] === undefined ? parsed
+  : { ...parsed, balance: { ...parsed.balance, difficulty: { aiExp: { ...parsed.balance.difficulty.aiExp, normal: Number(values['ai-exp']) } } } }
 const loadMs = performance.now() - loadStart
 
 if (values['battle-bench']) {
@@ -205,12 +209,17 @@ const round = (x: number) => Math.round(x * 100) / 100
 if (values.seeds) {
   // AI report over many games (plan-phase6 검증 기준, A7d): seeds seed … seed + N − 1.
   const games: GameMetrics[] = []
+  const curve: Record<number, number[]> = {}
   for (let k = 0; k < Number(values.seeds); k++) {
     const r = run(content, seed + k)
     games.push(gameMetrics(seed + k, r.state, r.trace, Math.max(0, ...r.aiTurn), content))
+    for (const lv of Object.values(r.levels)) for (const m of [12, 17, 24, 36]) if (lv[m - 1] !== undefined) (curve[m] ??= []).push(lv[m - 1]!)
     if (r.violations.length) console.log(`seed ${seed + k}: ${r.violations.length} invariant violations`)
   }
   if (values.json) console.log(JSON.stringify(games))
+  // D1: AI main-team (top six) average level by month, over every faction and game (player reference: Lv56 at month 17).
+  const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : '-')
+  console.log(`AI top-6 level (aiExp.normal ${content.balance.difficulty.aiExp.normal}): ${Object.entries(curve).map(([m, xs]) => `m${m} ${avg(xs)}`).join(' · ')}`)
   const { failures } = printReport(games)
   process.exitCode = failures.length ? 1 : 0
   process.exit()

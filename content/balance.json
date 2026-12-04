@@ -214,7 +214,7 @@
       ]
     }
   },
-  "difficulty": { "aiExp": { "easy": 0.7, "normal": 1, "hard": 1.2 } },
+  "difficulty": { "aiExp": { "easy": 1.7, "normal": 2.25, "hard": 2.8 } },
   "roster": {
     "training": { "slotsPerLevel": 2, "maxSlots": 10, "catchUpTurns": [10, 7, 5, 4, 3], "teamSize": 6 },
     "recommendTypePenalty": 5,
@@ -521,6 +521,7 @@
     "cautiousBonus": 0.15,
     "stallMonths": 2,
     "stallRelief": 0,
+    "defense": { "threshold": 0.45, "utility": 0.85 },
     "cooldownMonths": 2,
     "investWindow": 3,
     "investDiminish": 0.5,

@@ -13,6 +13,12 @@
  *    factions' nodes are worth nothing, so squads turn to the uprisings.
  *  - Garrison (A6): an occupied region whose stability is below garrisonBelow keeps one non-strike
  *    squad standing on one of its nodes (it only strikes inside that region).
+ *  - Defence (SPEC-delta-playtest3 D2): own nodes next to an enemy squad (or the target of one at
+ *    sea) are threatened, the capital first. A free squad walks to each unguarded threatened node
+ *    and a squad standing on one stays there (it may still strike the enemy next to it). Retaking
+ *    own-region nodes and striking enemy squads inside or next to our land use the lower
+ *    defence threshold. While the capital is threatened or lost these actions are urgent (they
+ *    ignore the military share cap, A7d).
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Faction, GameState, NodeId, Squad } from '../../core/types.ts'
@@ -33,6 +39,35 @@ import { byId, factionOf, ownerOf, readyMons, tryCommand } from '../util.ts'
 const MIN_SQUAD = 3
 
 const isUprising = (kind: string) => kind === 'uprising' || kind === 'great-uprising'
+
+/** Own nodes an enemy squad stands next to (or sails to), capital first (D2). */
+export function threatened(s: GameState, f: Faction, content: ContentPack): NodeId[] {
+  const capital = content.capitals[f.id]
+  const out = new Set<NodeId>()
+  for (const x of s.factions) {
+    if (x.id === f.id || x.defeated || truceBetween(s, x.id, f.id, content)) continue
+    // Only a faction that may invade here is a threat: past the elite four, or the node lies in its region.
+    const can = (n: NodeId) => x.league.eliteFourCleared || content.nodeIndex[n]!.regionId === x.id
+    for (const q of x.squads) {
+      const reach = q.voyage ? [q.voyage.to] : [...adjacentNodes(q.nodeId, content), ...seaNeighbours(q.nodeId, content)]
+      for (const n of reach) if (ownerOf(s, n) === f.id && can(n)) out.add(n)
+    }
+  }
+  return [...out].sort((a, b) => (a === capital ? -1 : b === capital ? 1 : byId(a, b)))
+}
+
+/** Is attacking `node` defence (D2): an own-region node held by another faction, or an enemy squad there next to our land? */
+export function defensiveTarget(s: GameState, f: Faction, node: NodeId, content: ContentPack): boolean {
+  const owner = ownerOf(s, node)
+  if (!owner || owner === f.id) return false
+  if (content.nodeIndex[node]!.regionId === f.id) return true
+  const enemyHere = s.factions.some(x => x.id === owner && x.squads.some(q => q.nodeId === node && !q.voyage))
+  return enemyHere && [...adjacentNodes(node, content), ...seaNeighbours(node, content)].some(n => ownerOf(s, n) === f.id)
+}
+
+/** The capital is threatened or lost: defence becomes urgent. */
+const capitalAtRisk = (s: GameState, f: Faction, content: ContentPack) =>
+  ownerOf(s, content.capitals[f.id]!) !== f.id || threatened(s, f, content)[0] === content.capitals[f.id]
 
 /** How much taking `node` is worth to `f` (0 = not a target), and which domain it serves. */
 export function targetValue(s: GameState, f: Faction, node: NodeId, content: ContentPack): { value: number; domain: Domain } {
@@ -64,6 +99,7 @@ function reachableBy(s: GameState, f: Faction, node: NodeId, content: ContentPac
 function hasWork(s: GameState, f: Faction, content: ContentPack): boolean {
   if (f.league.eliteFourCleared) return true
   if (s.nodes.some(n => n.regionId === f.id && n.owner !== f.id)) return true
+  if (threatened(s, f, content).length) return true
   return s.rebellions.some(r => r.against === f.id || (isUprising(r.kind) && reachableBy(s, f, r.nodeId, content)))
 }
 
@@ -147,6 +183,8 @@ function squadCandidates(s: GameState, f: Faction, sq: Squad, guardRegion: strin
   const mons = sq.pokemonIds.map(id => f.pokemon.find(p => p.id === id)!).filter(p => p && canBattle(p, s.turn))
   if (!mons.length) return out
   const threshold = thresholdFor(s, f.id, 'war', content)
+  const defenseThreshold = Math.min(threshold, content.balance.ai.defense.threshold)
+  const urgent = capitalAtRisk(s, f, content)
   const cooling = coolingDown(s, f.id, 'war', content)
   const near = [...new Set([...adjacentNodes(sq.nodeId, content), ...seaNeighbours(sq.nodeId, content)])].sort(byId)
   for (const target of near) {
@@ -159,13 +197,17 @@ function squadCandidates(s: GameState, f: Faction, sq: Squad, guardRegion: strin
     const probe = { type: 'invade' as const, faction: f.id, squadId: sq.id, target, tactic: 'aggressive' as const, units }
     if (commandBlocker(s, probe, content) !== null) continue
     const plan = bestPlan(t => scoutedInvasionSetup(s, f.id, target, t, ownUnits(s, f.id, units), content), content, publicSeed(s.seed, s.turn, f.id, sq.id, target), ctx.budget, caution(s, f.id, 'war', content) > 0)
-    if (plan.p < threshold) continue
+    const defending = defensiveTarget(s, f, target, content)
+    if (plan.p < (defending ? defenseThreshold : threshold)) continue
     out.push({
-      domain, key: `sq:${sq.id}:invade:${target}`, utility: 0.3 + 0.6 * value * plan.p,
+      domain, key: `sq:${sq.id}:invade:${target}`, utility: 0.3 + 0.6 * value * plan.p + (defending ? 0.1 : 0),
       run: st => tryCommand(st, { ...probe, tactic: plan.tactic }, content),
+      ...(defending && urgent ? { urgent: true } : {}),
     })
   }
   if (guardRegion) return out
+  // D2: a squad standing on a threatened node holds it (no move away).
+  if (threatened(s, f, content).includes(sq.nodeId)) return out
   // Move: home to a lost or threatened capital first, else toward the most valuable frontier.
   const capital = content.capitals[f.id]!
   const capitalLost = ownerOf(s, capital) !== f.id
@@ -202,6 +244,22 @@ export const military: Generator = (s, ctx) => {
     if (sq.voyage || sq.movedTurn === s.turn || (busy && i === 0)) continue
     const region = [...guards.entries()].find(([, id]) => id === sq.id)?.[0] ?? null
     out.push(...squadCandidates(s, f, sq, region, ctx))
+  }
+  // D2: a free squad walks to each unguarded threatened node (capital first).
+  const urgent = capitalAtRisk(s, f, content)
+  const used = new Set<string>()
+  for (const node of threatened(s, f, content)) {
+    if (f.squads.some(q => q.nodeId === node && !q.voyage)) continue
+    const spare = f.squads.filter((q, i) => !q.voyage && q.movedTurn !== s.turn && !(busy && i === 0) && !used.has(q.id) && !threatened(s, f, content).includes(q.nodeId) && ![...guards.values()].includes(q.id))
+      .map(q => ({ q, via: q.nodeId === node ? null : frontierStep(s, f, q.nodeId, node, content) }))
+      .filter(x => x.via)[0]
+    if (!spare) continue
+    used.add(spare.q.id)
+    out.push({
+      domain: 'military', key: `defend:${node}:${spare.q.id}`, utility: content.balance.ai.defense.utility + (node === content.capitals[f.id] ? 0.1 : 0),
+      run: st => tryCommand(st, { type: 'move-squad', faction: f.id, squadId: spare.q.id, to: spare.via! }, content),
+      ...(urgent ? { urgent: true } : {}),
+    })
   }
   // A6: send a spare squad to an unguarded low-stability occupied region.
   for (const region of garrisonRegions(s, f, content)) {

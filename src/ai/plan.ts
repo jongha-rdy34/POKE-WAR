@@ -31,6 +31,8 @@ export interface Candidate {
   /** Pokedollars this action spends (counted against the domain's money share). */
   cost?: number
   run: (state: GameState) => GameState | null
+  /** Defence while the capital is threatened or lost (SPEC-delta-playtest3 D2): ignores the domain cap. */
+  urgent?: boolean
 }
 
 export interface AiContext {
@@ -116,7 +118,7 @@ export function planMonth(state: GameState, ctx: AiContext, generators: Record<D
   for (const d of floorOrder) if (slots > 0 && act(d, 'floor')) slots--
   // Weighted: best score among domains below their cap.
   while (slots > 0) {
-    const open = DOMAINS.filter(d => taken[d] < cap && queues[d].length)
+    const open = DOMAINS.filter(d => queues[d].length && (taken[d] < cap || queues[d][0]!.urgent))
     if (!open.length) break
     open.sort((a, b) => queues[b][0]!.utility * weights[b] - queues[a][0]!.utility * weights[a] || (a < b ? -1 : 1))
     let acted = false

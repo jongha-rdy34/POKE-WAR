@@ -4,7 +4,8 @@ import { playAiTurn } from '../../src/ai/index.ts'
 import { caution, coolingDown, diminishing, outcomes, streakOf, thresholdFor } from '../../src/ai/memory.ts'
 import { economy } from '../../src/ai/domains/economy.ts'
 import { league } from '../../src/ai/domains/league.ts'
-import { military, targetValue } from '../../src/ai/domains/military.ts'
+import { defensiveTarget, military, targetValue, threatened } from '../../src/ai/domains/military.ts'
+import { planMonth, type Candidate } from '../../src/ai/plan.ts'
 import { power } from '../../src/ai/domains/power.ts'
 import { quest } from '../../src/ai/domains/quest.ts'
 import type { AiContext } from '../../src/ai/plan.ts'
@@ -191,7 +192,49 @@ describe('whole games', () => {
 
   it('smoke: a player who does nothing is attacked by a strong AI neighbour', () => {
     let s = patch(start(), 'johto', f => ({ ...f, pokemon: army('j', 'tyranitar', 70, 20), league: { ...f.league, eliteFourCleared: true, eliteFourBeaten: [0, 1, 2, 3], champion: true } }))
+    // Kanto is gone and its land is Johto's: Hoenn, the passive player, is the only front left
+    // (a living Kanto now defends and retakes its nodes, D2, and keeps Johto busy).
+    s = { ...patch(s, 'kanto', f => ({ ...f, defeated: true, squads: [] })), nodes: s.nodes.map(n => (n.owner === 'kanto' ? { ...n, owner: 'johto' } : n)) }
     for (let i = 0; i < 12 && !s.log.some(e => e.type === 'invasion' && e.defender === 'hoenn'); i++) s = advanceMonth(playAiTurn(s, pack), pack)
     expect(s.log.some(e => e.type === 'invasion' && e.faction !== 'hoenn' && e.defender === 'hoenn')).toBe(true)
   }, 60_000)
+})
+
+describe('D2 AI defence (SPEC-delta-playtest3)', () => {
+  const sq = (id: string, nodeId: string, ids: string[]) => ({ id, nodeId, pokemonIds: ids, movedTurn: null, challengedTurn: null, voyage: null })
+  /** Kanto (past the elite four) has a squad next to Johto's capital; Johto has a free squad at home. */
+  const setup = (kantoE4 = true): GameState => {
+    let s = patch(start(), 'kanto', f => ({ ...f, pokemon: army('k', 'machamp', 40, 6), squads: [sq('qk', 'ecruteak-city', army('k', 'machamp', 40, 6).map(p => p.id))], league: { ...f.league, eliteFourCleared: kantoE4, eliteFourBeaten: kantoE4 ? [0, 1, 2, 3] : [] } }))
+    s = { ...s, nodes: s.nodes.map(n => (n.id === 'ecruteak-city' ? { ...n, owner: 'kanto' } : n)) }
+    // The first squad is the league squad (gyms still open); the second one is free to defend.
+    const mons = army('j', 'tyranitar', 50, 12)
+    return patch(s, 'johto', f => ({ ...f, pokemon: mons, squads: [sq('ql', 'violet-city', mons.slice(0, 6).map(p => p.id)), sq('qj', 'new-bark-town', mons.slice(6).map(p => p.id))] }))
+  }
+
+  it('an own node next to an enemy squad that may invade it is threatened, the capital first', () => {
+    const s = setup()
+    const t = threatened(s, fac(s, 'johto'), pack)
+    expect(t[0]).toBe(pack.capitals.johto)
+    expect(t).toContain('olivine-city')
+    // Before its elite four, Kanto cannot invade Johto: no threat.
+    expect(threatened(setup(false), fac(setup(false), 'johto'), pack)).toEqual([])
+  })
+
+  it('a free squad walks to the threatened capital (urgent); retaking an own-region node is defence', () => {
+    const s = setup()
+    const c = military(s, ctx()).find(x => x.key.startsWith(`defend:${pack.capitals.johto}:`))!
+    expect(c).toBeDefined()
+    expect(c.urgent).toBe(true)
+    expect(defensiveTarget(s, fac(s, 'johto'), 'ecruteak-city', pack)).toBe(true)
+    expect(defensiveTarget(s, fac(s, 'johto'), 'pallet-town', pack)).toBe(false)
+  })
+
+  it('urgent candidates ignore the domain cap', () => {
+    const mk = (key: string, urgent: boolean): Candidate => ({ domain: 'military', key, utility: 0.9, urgent, run: st => ({ ...st, log: [...st.log, { turn: st.turn, type: 'turn-ended' }] }) })
+    const gen = (urgent: boolean) => ({ economy: () => [], power: () => [], league: () => [], quest: () => [], military: () => Array.from({ length: 8 }, (_, i) => mk(`m${i}`, urgent)) })
+    const A = pack.balance.ai
+    const cap = Math.max(1, Math.floor(A.maxDomainShare * A.actionsPerMonth))
+    expect(planMonth(start(), ctx(), gen(false)).trace.length).toBe(cap)
+    expect(planMonth(start(), ctx(), gen(true)).trace.length).toBe(A.actionsPerMonth)
+  })
 })

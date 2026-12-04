@@ -483,6 +483,7 @@
   "cautiousBonus": 0.15,
   "stallMonths": 2,
   "stallRelief": 0,
+  "defense": { "threshold": 0.45, "utility": 0.85 },
   "cooldownMonths": 2,
   "investWindow": 3,
   "investDiminish": 0.5,

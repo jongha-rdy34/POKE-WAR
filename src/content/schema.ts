@@ -495,6 +495,12 @@ export const Balance = z.object({
     stallMonths: z.number().int().positive(),
     /** Gym threshold relief while stalled and not cautious (a lost battle still pays experience). */
     stallRelief: z.number().min(0).max(1),
+    /**
+     * SPEC-delta-playtest3 D2: defending. Invasions that retake own-region nodes or strike enemy squads
+     * inside or next to our territory use `threshold` instead of the war threshold; reinforcing a
+     * threatened node has `utility`.
+     */
+    defense: z.object({ threshold: z.number().min(0).max(1), utility: z.number().min(0).max(1) }),
     /** A7b: months after such a loss in which that class is not fought (reinforce instead). */
     cooldownMonths: z.number().int().min(0),
     /** A7c: each upgrade of the same building / node within investWindow months multiplies its utility by investDiminish. */
