@@ -1,6 +1,6 @@
 /** Team, tactic and prediction helpers shared by the league, quest and military domains (A3, A4, A5). */
 import type { ContentPack } from '../content/load.ts'
-import { battleMove, movesForSpecies } from '../content/moves.ts'
+import { battleMovesFor } from '../content/moves.ts'
 import type { BattleKind, BattleTactic, DeployOrder, PokemonInstance } from '../core/types.ts'
 import { planFormation } from '../systems/battle/formation.ts'
 import { effectiveness } from '../systems/battle/type-chart.ts'
@@ -13,7 +13,7 @@ export const TACTICS: BattleTactic[] = ['aggressive', 'type-advantage', 'defensi
 /** Mean (over opponents) of the best effectiveness among the species' move types. */
 export function matchup(species: string, opponents: readonly string[], content: ContentPack): number {
   if (!opponents.length) return 1
-  const types = movesForSpecies(content.species[species]!, content).map(id => battleMove(content.moves[id]!, content).type)
+  const types = battleMovesFor(content.species[species]!, content).map(m => m.type)
   return opponents.reduce((a, o) => a + Math.max(0, ...types.map(t => effectiveness(t, content.species[o]!.types))), 0) / opponents.length
 }
 

@@ -40,8 +40,9 @@ function jitter(seed: number, i: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
-export function particlesFor(p: ParticleInput, budget: number): Particle[] {
-  const n = Math.min(WANT[p.kind], budget)
+/** `more`: legends want 1.5× and super legends 2× the particles (phase 12 L5), within `budget`. */
+export function particlesFor(p: ParticleInput, budget: number, more = 1): Particle[] {
+  const n = Math.min(Math.round(WANT[p.kind] * more), budget)
   const c = p.cell
   const fx = (p.from.x + 0.5) * c
   const fy = (p.from.y + 0.5) * c

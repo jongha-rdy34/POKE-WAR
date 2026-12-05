@@ -39,6 +39,8 @@ describe('legend move shapes (phase 12 L3 P1/P9)', () => {
     expect(shapeCells({ kind: 'target-square', size: 3 }, { x: 0, y: 0 }, 'attacker', { x: 6, y: 3 }, g)).toHaveLength(9)
     expect(shapeCells({ kind: 'self-square', size: 3 }, { x: 6, y: 3 }, 'defender', null, g)).toHaveLength(9)
     expect(shapeCells({ kind: 'multi-target', count: 2 }, { x: 0, y: 0 }, 'attacker', { x: 3, y: 3 }, g)).toEqual([])
+    // Heat Wave "range 3, 2×3": from the target's cell 2 columns forward × 3 rows.
+    expect(key(shapeCells({ kind: 'target-rect', length: 2, width: 3 }, { x: 2, y: 2 }, 'attacker', { x: 5, y: 2 }, g))).toEqual(['5,1', '5,2', '5,3', '6,1', '6,2', '6,3'])
     expect(shapeCells({ kind: 'single' }, { x: 0, y: 0 }, 'attacker', { x: 3, y: 3 }, g)).toEqual([{ x: 3, y: 3 }])
   })
 })

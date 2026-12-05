@@ -1,6 +1,6 @@
 /** Korean labels for UI only (content keeps ids). */
 import type { ContentPack } from '../content/load.ts'
-import { movesForSpecies } from '../content/moves.ts'
+import { battleMovesFor, moveView } from '../content/moves.ts'
 import type { PokemonType, Species } from '../content/schema.ts'
 import { requiredFriendshipMonths } from '../systems/roster/special-evolution.ts'
 
@@ -42,7 +42,7 @@ export function evolutionText(l: Species['evolution']['to'][number], content: Co
 /** "불꽃·비행 · 불대문자, 에어슬래시 · Lv36 → 리자몽" style summary (backlog [4단계] 포켓몬 정보). */
 export function speciesInfo(species: Species, content: ContentPack, champion = false, research = 0): { types: string; moves: string; evolution: string } {
   const types = species.types.map(t => TYPE_KO[t]).join('·')
-  const moves = movesForSpecies(species, content, champion).map(id => content.moves[id]?.name.ko ?? id).join(', ')
+  const moves = battleMovesFor(species, content, champion).map(m => moveView(m.id, content)?.name ?? m.id).join(', ')
   const evolution = species.evolution.to.map(l => evolutionText(l, content, research)).join(' / ')
   return { types, moves, evolution: evolution || (species.evolution.stage === 1 ? '진화하지 않음' : '최종 진화') }
 }

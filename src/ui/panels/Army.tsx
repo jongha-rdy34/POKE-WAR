@@ -7,7 +7,7 @@
  */
 import { useMemo, useState } from 'react'
 import type { ContentPack } from '../../content/load.ts'
-import { movesForSpecies } from '../../content/moves.ts'
+import { battleMovesFor, moveView } from '../../content/moves.ts'
 import type { Command, Faction, GameState, PokemonInstance } from '../../core/types.ts'
 import { squadCap } from '../../systems/conquest/squads.ts'
 import { commandBlocker, issueCommand } from '../../systems/index.ts'
@@ -301,9 +301,9 @@ export function Army({ content, game, faction, onCommand }: Props) {
                   </label>
                 </div>
                 <ul className="mon-moves">
-                  {movesForSpecies(sp, content, faction.league.champion).map(id => {
-                    const m = content.moves[id]
-                    return m ? <li key={id}><TypeMark type={m.type} size={16} /> {m.name.ko} <small>{m.power ?? '-'}</small></li> : null
+                  {battleMovesFor(sp, content, faction.league.champion).map(bm => {
+                    const m = moveView(bm.id, content)
+                    return m ? <li key={bm.id}><TypeMark type={m.type} size={16} /> {m.name} <small>{bm.power || '-'}</small></li> : null
                   })}
                 </ul>
                 <div className="mon-evo"><small>{info.evolution}</small>

@@ -3,7 +3,7 @@
  * simulateBattle(setup, rng, content) → { log, rng }. Knows nothing about GameState.
  */
 import type { ContentPack } from '../../content/load.ts'
-import { battleMovesFor, type BattleMove } from '../../content/moves.ts'
+import { battleMovesFor, reachOf, type BattleMove } from '../../content/moves.ts'
 import type { PokemonType } from '../../content/schema.ts'
 import { chance, int, type RngState } from '../../core/rng.ts'
 import { computeStats, type Stats } from '../roster/stats.ts'
@@ -46,13 +46,7 @@ interface Unit {
   statuses: { kind: StatusKind; stat?: 'dealt' | 'taken'; value: number; until: number; source: number }[]
 }
 
-/** Tiles a move effectively reaches, for walking: self-centred and front shapes have no `range`. */
-export function reachOf(move: BattleMove): number {
-  const sh = move.effect?.shape
-  if (sh?.kind === 'self-square') return Math.max(1, Math.floor(sh.size / 2))
-  if (sh?.kind === 'front-rect') return sh.length
-  return move.range
-}
+export { reachOf }
 
 /** Range band of a move by its reach (SPEC-delta §2): melee ≤ range.melee < mid ≤ range.mid < long. */
 export function rangeBand(range: number, content: ContentPack): 'melee' | 'mid' | 'long' {

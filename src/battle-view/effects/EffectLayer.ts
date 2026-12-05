@@ -52,13 +52,24 @@ export class EffectLayer {
     this.root.addChild(this.g)
   }
 
-  render(effects: EffectFrame[]): void {
+  /**
+   * `boost(unit)`: 1 for ordinary pokemon; legends 1.5 and super legends 2 (design 10 A-1): more and
+   * bigger particles (×1.3) and a short cast flash, still under the global particle cap.
+   */
+  render(effects: EffectFrame[], boost: (unit: number) => number = () => 1): void {
     this.g.clear()
-    const budget = perEffectBudget(effects.length)
+    const weights = effects.map(e => boost(e.unit))
+    const total = weights.reduce((a, b) => a + b, 0)
     effects.forEach((e, i) => {
       const { type, kind } = this.info(e.move)
       const color = TYPE_COLORS[type]
       const k = effectKind(kind)
+      const w = weights[i]!
+      const budget = total > 0 ? Math.floor((perEffectBudget(1) * w) / total) : 0
+      if (w > 1 && e.progress < 0.15) {
+        // Cast flash at the user.
+        this.g.circle((e.from.x + 0.5) * this.cell, (e.from.y + 0.5) * this.cell, this.cell * 0.6 * (1 - e.progress / 0.15)).fill({ color: 0xffffff, alpha: 0.55 })
+      }
       if (k === 'projectile') {
         // Faint beam under the orb so long-range attacks read clearly.
         const c = this.cell
@@ -66,9 +77,8 @@ export class EffectLayer {
           .lineTo((e.from.x + 0.5 + (e.to.x - e.from.x) * e.progress) * c, (e.from.y + 0.5 + (e.to.y - e.from.y) * e.progress) * c)
           .stroke({ color, width: 2, alpha: 0.35 })
       }
-      for (const p of particlesFor({ kind: k, shape: TYPE_SHAPES[type], from: e.from, to: e.to, progress: e.progress, cell: this.cell, seed: e.unit * 31 + i }, budget)) {
-        drawParticle(this.g, p, color)
-      }
+      const ps = particlesFor({ kind: k, shape: TYPE_SHAPES[type], from: e.from, to: e.to, progress: e.progress, cell: this.cell, seed: e.unit * 31 + i }, budget, w)
+      for (const p of ps) drawParticle(this.g, w > 1 ? { ...p, size: p.size * 1.3 } : p, color)
     })
   }
 }

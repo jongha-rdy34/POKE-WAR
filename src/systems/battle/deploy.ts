@@ -1,7 +1,7 @@
 /** Shared checks and helpers for player deploy orders and NPC teams (mock, league, war). */
 import type { ContentPack } from '../../content/load.ts'
 import type { FormationRow } from '../../content/schema.ts'
-import { battleMove, movesForSpecies } from '../../content/moves.ts'
+import { battleMovesFor, reachOf } from '../../content/moves.ts'
 import type { BattleKind, BattleRole, DeployOrder, FactionId, GameState } from '../../core/types.ts'
 import { canBattle } from '../roster/recovery.ts'
 import { maxHp } from '../roster/stats.ts'
@@ -32,7 +32,7 @@ export function validateDeploy(state: GameState, faction: FactionId, units: read
 
 /** Long-range species default to the rear, others assault (also the UI's initial suggestion). */
 export function defaultRole(species: string, content: ContentPack): BattleRole {
-  const range = Math.max(0, ...movesForSpecies(content.species[species]!, content).map(id => battleMove(content.moves[id]!, content).range))
+  const range = Math.max(0, ...battleMovesFor(content.species[species]!, content).map(reachOf))
   return range >= 3 ? 'rear' : 'assault'
 }
 

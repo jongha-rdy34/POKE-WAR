@@ -11,7 +11,7 @@
  * Deterministic: ties break on pokemon id.
  */
 import type { ContentPack } from '../../content/load.ts'
-import { battleMove, movesForSpecies } from '../../content/moves.ts'
+import { battleMovesFor, reachOf } from '../../content/moves.ts'
 import type { FormationRow } from '../../content/schema.ts'
 import type { BattleKind, BattleRole, DeployOrder } from '../../core/types.ts'
 import type { Side } from './types.ts'
@@ -39,7 +39,7 @@ export interface SpeciesProfile {
 
 export function speciesProfile(species: string, content: ContentPack): SpeciesProfile {
   const sp = content.species[species]!
-  const reach = Math.max(0, ...movesForSpecies(sp, content).map(id => battleMove(content.moves[id]!, content).range))
+  const reach = Math.max(0, ...battleMovesFor(sp, content).map(reachOf))
   const b = sp.baseStats
   return {
     reach,

@@ -7,6 +7,7 @@ import { createPlayback } from './playback.ts'
 import { CutIn, type CutInSpeed } from './CutIn.tsx'
 import { advance, buildHolds, currentHold, PRESENTATION, START, type Hold, type Presentation } from './timeline.ts'
 import { artImage } from '../ui/assets.ts'
+import { moveView } from '../content/moves.ts'
 
 const SPEEDS = [1, 2, 4] as const
 /** Logical render width; the canvas is scaled by CSS to fit the window (review I1). */
@@ -90,7 +91,7 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
       }
       app = a
       el.appendChild(a.canvas)
-      const scene = new BattleScene(a, log, content)
+      const scene = new BattleScene(a, log, content, presentation)
       scene.render(playback.at(0))
       a.ticker.add(t => {
         if (!paused.current && !finished) {
@@ -132,13 +133,13 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
         <div ref={host} className="battle-canvas" data-testid="battle-canvas" />
         {cut && (() => {
           const u = log.units[cut.hold.unit]!
-          const m = content.moves[cut.hold.move]
+          const m = moveView(cut.hold.move, content)
           const sp = content.species[u.species]
           return (
             <CutIn
               key={cut.key}
               name={sp?.name.ko ?? u.species}
-              moveName={m?.name.ko ?? cut.hold.move}
+              moveName={m?.name ?? cut.hold.move}
               type={m?.type ?? sp?.types[0] ?? 'normal'}
               side={u.side}
               speed={(cut.toast ? 4 : Math.min(2, ui.speed)) as CutInSpeed}

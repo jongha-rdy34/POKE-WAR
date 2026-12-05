@@ -58,6 +58,7 @@ export function shapeCells(shape: MoveShape, user: Cell, side: Side, target: Cel
     case 'self-square': return square(user, shape.size, dir, g)
     case 'front-rect': return frontRect(user, shape.length, shape.width, dir, g)
     case 'target-square': return target ? square(target, shape.size, dir, g) : []
+    case 'target-rect': return target ? frontRect({ x: target.x - dir, y: target.y }, shape.length, shape.width, dir, g) : []
     case 'line': return target ? ray(user, target, g) : []
     default: return []
   }

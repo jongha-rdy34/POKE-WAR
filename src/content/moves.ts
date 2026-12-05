@@ -154,3 +154,21 @@ export function battleMovesFor(species: Species, content: Pick<ContentPack, 'mov
   if (legend) return legend.map(m => ('ref' in m ? battleMove(content.moves[m.ref]!, content) : legendBattleMove(m, content)))
   return movesForSpecies(species, content, champion).map(id => battleMove(content.moves[id]!, content))
 }
+
+/** Name, type and battle form of any move id, ordinary or legend (phase 12 L5), or null. */
+export function moveView(id: string, content: Pick<ContentPack, 'moves' | 'moveOverrides' | 'balance' | 'legendMoves'>): { name: string; type: PokemonType; battle: BattleMove } | null {
+  const m = content.moves[id]
+  if (m) return { name: m.name.ko, type: m.type, battle: battleMove(m, content) }
+  for (const list of Object.values(content.legendMoves)) {
+    for (const d of list) if (!('ref' in d) && d.id === id) return { name: d.name, type: d.type, battle: legendBattleMove(d, content) }
+  }
+  return null
+}
+
+/** Tiles a move effectively reaches: self-centred and front shapes have no `range` (phase 12). */
+export function reachOf(move: BattleMove): number {
+  const sh = move.effect?.shape
+  if (sh?.kind === 'self-square') return Math.max(1, Math.floor(sh.size / 2))
+  if (sh?.kind === 'front-rect') return sh.length
+  return move.range
+}

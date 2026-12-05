@@ -1,6 +1,6 @@
 /** Random battle setups (seeded, deterministic) for the bench, debug screens and tests. */
 import type { ContentPack } from '../../content/load.ts'
-import { battleMove, movesForSpecies } from '../../content/moves.ts'
+import { battleMovesFor } from '../../content/moves.ts'
 import { int, pick, type RngState } from '../../core/rng.ts'
 import { computeStats } from '../roster/stats.ts'
 import type { BattleSetup, BattleSide, BattleUnitSetup, Cell, Role, Side, Tactic } from './types.ts'
@@ -15,7 +15,7 @@ export function speciesPool(content: ContentPack, pool: Pool): string[] {
     .filter(s => !s.isLegendary && !s.isMythical)
     .filter(s => {
       if (pool === 'any') return true
-      const classes = movesForSpecies(s, content).map(id => battleMove(content.moves[id]!, content).damageClass)
+      const classes = battleMovesFor(s, content).map(m => m.damageClass)
       return classes.length > 0 && classes.every(c => c === pool)
     })
     .map(s => s.id)

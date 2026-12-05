@@ -12,7 +12,7 @@
  *    outcome is averaged with the estimate; nothing it does is kept in the game state.
  */
 import type { ContentPack } from '../content/load.ts'
-import { battleMove, movesForSpecies } from '../content/moves.ts'
+import { battleMovesFor, reachOf } from '../content/moves.ts'
 import { createRng } from '../core/rng.ts'
 import { computeDamage } from '../systems/battle/damage.ts'
 import { rangeBand, simulateBattle } from '../systems/battle/simulate.ts'
@@ -24,7 +24,7 @@ interface Fighter { types: readonly string[]; stats: ReturnType<typeof computeSt
 function fighters(side: BattleSide, content: ContentPack): Fighter[] {
   return side.units.filter(u => u.hp > 0).map(u => {
     const sp = content.species[u.species]!
-    const reach = Math.max(0, ...movesForSpecies(sp, content, !!u.champion).map(id => battleMove(content.moves[id]!, content).range))
+    const reach = Math.max(0, ...battleMovesFor(sp, content, !!u.champion).map(reachOf))
     return { types: sp.types, stats: computeStats(sp, u.level, content.balance), level: u.level, hp: u.hp, role: u.role, champion: !!u.champion, species: u.species, reach }
   })
 }
@@ -33,8 +33,7 @@ function fighters(side: BattleSide, content: ContentPack): Fighter[] {
 function dpt(u: Fighter, mine: BattleSide, t: Fighter, theirs: BattleSide, content: ContentPack): number {
   const B = content.balance.battle
   let best = 0
-  for (const id of movesForSpecies(content.species[u.species]!, content, u.champion)) {
-    const move = battleMove(content.moves[id]!, content)
+  for (const move of battleMovesFor(content.species[u.species]!, content, u.champion)) {
     const modifier = B.roles[u.role]!.dealt * B.tactics[mine.tactic]!.dealt * mine.modifiers.damageDealt * (1 + (mine.modifiers.typePower?.[move.type] ?? 0))
       * B.roles[t.role]!.taken * B.tactics[theirs.tactic]!.taken * theirs.modifiers.damageTaken * B.damageScale * B.rangeBand[rangeBand(move.range, content)]
     const dmg = computeDamage({ level: u.level, attackerTypes: u.types as never, attackerStats: u.stats, defenderTypes: t.types as never, defenderStats: t.stats, move, modifier, roll: (1 + B.rollMin) / 2, stab: B.stab }).amount

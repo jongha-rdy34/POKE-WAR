@@ -2,7 +2,7 @@
  * Pure playback model: what the battle looks like at a (fractional) tick.
  * BattleScene renders it; no Pixi here so it can be unit tested in Node.
  */
-import type { BattleEvent, BattleLog, Cell } from '../systems/battle/types.ts'
+import type { BattleEvent, BattleLog, Cell, StatusKind } from '../systems/battle/types.ts'
 
 /** Ticks a one-tile move animation takes. */
 export const TWEEN_TICKS = 6
@@ -26,6 +26,18 @@ export interface UnitFrame {
   /** Mid-dash: the scene draws a speed trail from `trailFrom`. */
   dashing: boolean
   trailFrom: Cell | null
+  /** phase 12 L5: states shown as icons; vanished units are drawn faint. */
+  statuses: StatusKind[]
+}
+
+/** phase 12 L5 floor marker: a move's cells (area), a coming blast (warn), or a held beam (channel). */
+export interface MarkFrame {
+  move: string
+  unit: number
+  kind: 'area' | 'warn' | 'channel'
+  cells: Cell[]
+  /** 0..1 */
+  progress: number
 }
 
 export interface EffectFrame {
@@ -59,6 +71,7 @@ export interface Frame {
   units: UnitFrame[]
   effects: EffectFrame[]
   captions: CaptionFrame[]
+  marks: MarkFrame[]
 }
 
 export interface Playback {
@@ -81,6 +94,9 @@ export function createPlayback(log: BattleLog): Playback {
       const gone: (number | null)[] = log.units.map(() => null)
       const effects: EffectFrame[] = []
       const captions: CaptionFrame[] = []
+      const marks: MarkFrame[] = []
+      const states: Map<StatusKind, number>[] = log.units.map(() => new Map())
+      let lastMove = ''
       const caption = (unit: number, kind: CaptionFrame['kind'], at: number) => {
         if (tick - at < CAPTION_TICKS) captions.push({ unit, kind, progress: (tick - at) / CAPTION_TICKS })
       }
@@ -116,7 +132,21 @@ export function createPlayback(log: BattleLog): Playback {
           case 'withdraw':
             gone[e.unit] = e.tick
             break
+          case 'status':
+            states[e.target]!.set(e.kind, e.untilTick)
+            break
+          case 'status-end':
+            states[e.target]!.delete(e.kind)
+            break
+          case 'delayed':
+            if (tick < e.hitTick) marks.push({ move: lastMove, unit: e.unit, kind: 'warn', cells: e.cells, progress: (tick - e.tick) / Math.max(1, e.hitTick - e.tick) })
+            break
+          case 'channel':
+            if (tick <= e.toTick) marks.push({ move: lastMove, unit: e.unit, kind: 'channel', cells: e.cells, progress: (tick - e.fromTick) / Math.max(1, e.toTick - e.fromTick) })
+            break
           case 'use-move':
+            lastMove = e.move
+            if (e.cells && tick - e.tick < EFFECT_TICKS * 2) marks.push({ move: e.move, unit: e.unit, kind: 'area', cells: e.cells, progress: (tick - e.tick) / (EFFECT_TICKS * 2) })
             if (tick - e.tick < EFFECT_TICKS) {
               effects.push({ unit: e.unit, target: e.target, move: e.move, area: e.area, from: pos[e.unit]!, to: pos[e.target]!, progress: (tick - e.tick) / EFFECT_TICKS })
             }
@@ -147,9 +177,10 @@ export function createPlayback(log: BattleLog): Playback {
           visible: goneAt === null || tick - goneAt < FADE_TICKS,
           dashing: moving && !!t?.dash,
           trailFrom: moving && t?.dash ? t.path[0]! : null,
+          statuses: [...states[i]!.entries()].filter(([, until]) => until > tick).map(([k]) => k),
         }
       })
-      return { tick, units, effects, captions }
+      return { tick, units, effects, captions, marks }
     },
   }
 }
