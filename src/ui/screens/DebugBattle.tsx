@@ -8,16 +8,22 @@ const BattleView = lazy(() => import('../../battle-view/BattleView.tsx').then(m 
 
 /**
  * Debug screen (?debug=battle): replays a random 10:10 war battle. With `&cutin=1` (phase 12 L2)
- * the first attacker is treated as a super legend whose moves all show a cut-in.
+ * the first attacker is treated as a super legend whose moves all show a cut-in. With
+ * `&legend=<species>` (phase 12 L6) the first attacker is that legend, with its signature moves.
  */
 export function DebugBattle({ content }: { content: ContentPack }) {
   const [seed, setSeed] = useState(1)
   const [finished, setFinished] = useState(false)
+  const legend = new URLSearchParams(window.location.search).get('legend')
   const log = useMemo(() => {
     const pool = speciesPool(content, 'any')
     const r = randomSetup(createRng(seed), content, 'war', pool, pool)
-    return simulateBattle(r.setup, r.rng, content).log
-  }, [content, seed])
+    const lead = r.setup.attacker.units[0]!
+    const setup = legend && content.species[legend]
+      ? { ...r.setup, attacker: { ...r.setup.attacker, units: [{ ...lead, species: legend, hp: Math.max(lead.hp, 1) * 2 }, ...r.setup.attacker.units.slice(1)] } }
+      : r.setup
+    return simulateBattle(setup, r.rng, content).log
+  }, [content, seed, legend])
   const cutin = new URLSearchParams(window.location.search).get('cutin') === '1'
   const presentation = useMemo(() => {
     const hero = log.units[0]!

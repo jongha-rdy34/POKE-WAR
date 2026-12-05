@@ -79,3 +79,27 @@ describe('playtest-4 U5: damage top three', () => {
     expect(damageRanks(log, 'attacker', pack)).toEqual({ dealt: [{ name: '리자몽', hp: 50, share: 50 / 51 }, { name: '피카츄', hp: 1, share: 1 / 51 }], taken: [{ name: '피카츄', hp: 20, share: 1 }] })
   })
 })
+
+describe('phase 12 L6: heals and guards in the explanation', () => {
+  it('counts HP healed and damage kept off by a "damage taken −50%" guard; real HP stays right after a heal', () => {
+    const u = (unit: number, side: 'attacker' | 'defender', species: string) => ({ unit, side, pokemonId: `p${unit}`, species, level: 30, maxHp: 100, hpStart: 100, hpEnd: 0, start: { x: 0, y: 0 }, fainted: false, withdrawn: false, moves: [] })
+    const log: BattleLog = {
+      kind: 'league', grid: { width: 8, height: 6 }, ticksPerSecond: 10,
+      units: [u(0, 'attacker', 'pikachu'), u(1, 'attacker', 'charizard'), u(2, 'defender', 'rattata')],
+      events: [
+        { tick: 1, type: 'damage', unit: 2, target: 1, amount: 60, hpAfter: 40, effectiveness: 1 },
+        { tick: 2, type: 'heal', unit: 0, target: 1, amount: 30, hpAfter: 70 },
+        { tick: 3, type: 'status', unit: 0, target: 1, kind: 'buff', value: -0.5, untilTick: 20 },
+        { tick: 4, type: 'damage', unit: 2, target: 1, amount: 20, hpAfter: 50, effectiveness: 1 },
+        { tick: 30, type: 'damage', unit: 2, target: 1, amount: 10, hpAfter: 40, effectiveness: 1 },
+      ],
+      result: { winner: 'defender', reason: 'time-limit', ticks: 40 },
+    }
+    const d = realDamage(log)
+    expect(d.taken.get(1)).toBe(90) // 60 + 20 + 10, measured from the healed HP
+    expect(d.healed.get(0)).toBe(30)
+    expect(d.blocked.get(1)).toBe(20) // only the hit inside the guard: 20 taken, 20 kept off
+    const lines = battleFactors(log, 'attacker', pack)
+    expect(lines.some(l => l.includes('HP 30을(를) 회복'))).toBe(true)
+  })
+})

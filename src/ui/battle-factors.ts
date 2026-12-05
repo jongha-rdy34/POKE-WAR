@@ -18,21 +18,36 @@ export function realDamage(log: BattleLog) {
   const dealt = new Map<number, number>()
   const taken = new Map<number, number>()
   const strong = new Map<number, number>()
+  // phase 12 L6: HP healed by each unit, and damage kept off each target by "damage taken" buffs.
+  const healed = new Map<number, number>()
+  const blocked = new Map<number, number>()
+  const guards = new Map<number, { value: number; until: number }[]>()
   for (const e of log.events) {
+    if (e.type === 'heal') {
+      hp.set(e.target, e.hpAfter)
+      healed.set(e.unit, (healed.get(e.unit) ?? 0) + e.amount)
+      continue
+    }
+    if (e.type === 'status' && (e.kind === 'buff' || e.kind === 'debuff') && e.value < 0) {
+      guards.set(e.target, [...(guards.get(e.target) ?? []), { value: e.value, until: e.untilTick }])
+      continue
+    }
     if (e.type !== 'damage') continue
+    const guard = (guards.get(e.target) ?? []).filter(g => g.until > e.tick).reduce((a, g) => a + g.value, 0)
+    if (guard < 0 && guard > -1) blocked.set(e.target, (blocked.get(e.target) ?? 0) + Math.round(e.amount * (1 / (1 + guard) - 1)))
     const real = Math.max(0, (hp.get(e.target) ?? 0) - e.hpAfter)
     hp.set(e.target, e.hpAfter)
     dealt.set(e.unit, (dealt.get(e.unit) ?? 0) + real)
     taken.set(e.target, (taken.get(e.target) ?? 0) + real)
     if (e.effectiveness > 1) strong.set(e.unit, (strong.get(e.unit) ?? 0) + real)
   }
-  return { dealt, taken, strong }
+  return { dealt, taken, strong, healed, blocked }
 }
 
 export function battleFactors(log: BattleLog, me: Side, content: ContentPack): string[] {
   const name = (u: number) => content.species[log.units[u]!.species]?.name.ko ?? log.units[u]!.species
   const mine = (u: number) => log.units[u]!.side === me
-  const { dealt, taken, strong } = realDamage(log)
+  const { dealt, taken, strong, healed, blocked } = realDamage(log)
   const kos = new Map<number, number>()
   for (const e of log.events) if (e.type === 'faint') kos.set(e.by, (kos.get(e.by) ?? 0) + 1)
   const sum = (m: Map<number, number>, side: boolean) => [...m.entries()].filter(([u]) => mine(u) === side).reduce((a, [, v]) => a + v, 0)
@@ -65,6 +80,14 @@ export function battleFactors(log: BattleLog, me: Side, content: ContentPack): s
   // Type matchups.
   if (myDamage > 0 && myStrong / myDamage >= 0.2) out.push({ score: myStrong / myDamage, text: `상성 우위 공격이 아군 피해의 ${pct(myStrong / myDamage)}%` })
   if (foeDamage > 0 && foeStrong / foeDamage >= 0.2) out.push({ score: foeStrong / foeDamage, text: `상대의 상성 우위 공격이 받은 피해의 ${pct(foeStrong / foeDamage)}%` })
+  // phase 12 L6: heals and damage kept off by guards (legend moves).
+  const myHeal = sum(healed, true)
+  if (myHeal > 0 && foeDamage > 0) {
+    const top = best(true, healed)!
+    out.push({ score: myHeal / foeDamage, text: `${name(top[0])}이(가) 아군 HP ${myHeal}을(를) 회복했다` })
+  }
+  const myBlocked = sum(blocked, true)
+  if (myBlocked > 0 && foeDamage > 0) out.push({ score: myBlocked / (foeDamage + myBlocked), text: `방어 효과가 받은 피해 ${myBlocked}을(를) 막았다` })
   // Levels.
   const avg = (s: boolean) => { const us = log.units.filter(u => (u.side === me) === s); return us.reduce((a, u) => a + u.level, 0) / Math.max(1, us.length) }
   const gap = avg(true) - avg(false)
