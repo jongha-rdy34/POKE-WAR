@@ -3,6 +3,7 @@
  *   npm run sim -- --seed 42 --turns 36 [--length 24|36|unlimited] [--check-determinism] [--json]
  *                  [--report levels] [--badges N] [--mock-battles N]
  *   npm run sim -- --battle-bench [--battles 200]
+ *   npm run sim -- --legend-bench [--battles 200]   (phase 12: legend and signature moves A/B)
  *   npm run sim -- --ai-accuracy [--battles 200]   (AI-2: predicted vs real battle outcomes)
  *   npm run sim -- --seeds 10 [--seed 1] [--turns 36]   (phase 6 AI report over many games, A7d)
  * --mock-battles N: each AI faction fights N mock battles per month against the reference
@@ -35,6 +36,7 @@ import { monthlyEncounterSlots } from '../src/systems/roster/capture.ts'
 import { rosterCap, rosterCount } from '../src/systems/roster/pokemon.ts'
 import { bench, physicalVsSpecial } from './lib/battle-bench.ts'
 import { formationBench } from './lib/formation-bench.ts'
+import { legendBench } from './lib/legend-bench.ts'
 import { aiAccuracy } from './lib/ai-accuracy.ts'
 import { gameMetrics, printReport, type GameMetrics } from './lib/ai-report.ts'
 import { readContentDir } from './lib/read-content.ts'
@@ -52,6 +54,7 @@ const { values } = parseArgs({
     'battle-bench': { type: 'boolean', default: false },
     /** X1 (playtest-3 D5): formation and tactic A/B bench. */
     'formation-bench': { type: 'boolean', default: false },
+    'legend-bench': { type: 'boolean', default: false },
     'ai-accuracy': { type: 'boolean', default: false },
     battles: { type: 'string', default: '200' },
     'mock-battles': { type: 'string', default: '0' },
@@ -79,6 +82,16 @@ const content = values['ai-exp'] === undefined ? parsed
   : { ...parsed, balance: { ...parsed.balance, difficulty: { aiExp: { ...parsed.balance.difficulty.aiExp, normal: Number(values['ai-exp']) } } } }
 const loadMs = performance.now() - loadStart
 
+if (values['legend-bench']) {
+  // phase 12: legend A/B (common vs legend with ordinary moves vs legend with signature moves), paired.
+  const n = Number(values.battles)
+  const rows = legendBench(content, createRng(seed), n)
+  const pt = (x: number) => `${(x * 100).toFixed(1)}%`
+  const d = (x: number, ci: number) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}pt [${((x - ci) * 100).toFixed(1)}, ${((x + ci) * 100).toFixed(1)}]`
+  console.log(`legend A/B bench · war 10:10 · Lv50 · ${n} paired trials per legend (seed ${seed})`)
+  console.table(Object.fromEntries(rows.map(r => [content.species[r.legend]?.name.ko ?? r.legend, { '일반 포켓몬': pt(r.without), '전설(일반 기술)': pt(r.plain), '전설(전용 기술)': pt(r.moves), '전설 효과': d(r.legendDelta, r.legendCi), '전용 기술 효과': d(r.movesDelta, r.movesCi) }])))
+  process.exit(0)
+}
 if (values['formation-bench']) {
   const n = Number(values.battles)
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`

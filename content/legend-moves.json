@@ -1,1 +1,18 @@
-{}
+{
+  "zapdos": [
+    { "id": "thunder-storm-pw", "name": "번개폭풍", "type": "electric", "class": "special", "power": 110, "range": "inf", "shape": { "kind": "random-cell" }, "channel": { "hits": 3, "interval": 10 } },
+    { "ref": "thunderbolt" }
+  ],
+  "entei": [
+    { "id": "raging-fury-pw", "name": "대격분", "type": "fire", "class": "physical", "power": 120, "range": null, "shape": { "kind": "self-square", "size": 2 } },
+    { "id": "extreme-speed-pw", "name": "신속", "type": "normal", "class": "physical", "power": 80, "range": 4, "shape": { "kind": "single" }, "rush": { "pierce": false } }
+  ],
+  "regice": [
+    { "id": "glacial-guard-pw", "name": "빙하의 수호", "type": "ice", "class": "status", "power": null, "range": null, "shape": { "kind": "self-square", "size": 3 }, "stun": { "ticks": 10 } },
+    { "ref": "ice-beam" }
+  ],
+  "latios": [
+    { "id": "luster-purge-pw", "name": "라스트버지", "type": "psychic", "class": "special", "power": 95, "range": 4, "shape": { "kind": "line", "pierce": 2 } },
+    { "id": "draco-meteor-pw", "name": "용성군", "type": "dragon", "class": "special", "power": 130, "range": 4, "shape": { "kind": "target-square", "size": 2 } }
+  ]
+}
