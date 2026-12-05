@@ -153,3 +153,80 @@ describe('legend move primitives (phase 12 L3)', () => {
     expect(simulateBattle(setup, createRng(2), pack).log).toEqual(log)
   })
 })
+
+describe('legend move states (phase 12 L4)', () => {
+  type Ev<T extends BattleEvent['type']> = Extract<BattleEvent, { type: T }>
+  it('stun (P3): everyone hit does nothing until it wears off, then the state ends with a status-end', () => {
+    const log = battle(withMoves([def({ id: 'probe', type: 'dark', class: 'status', power: null, shape: { kind: 'all-enemies' }, stun: { ticks: 5 } })]))
+    const st = log.events.filter(e => e.type === 'status' && e.kind === 'stun') as Ev<'status'>[]
+    expect(st.length % 8).toBe(0)
+    expect(st.length).toBeGreaterThan(0)
+    for (const x of st.filter(y => y.untilTick < log.result.ticks)) {
+      expect(x.untilTick).toBe(x.tick + 5)
+      const acts = log.events.filter(e => (e.type === 'move' || e.type === 'use-move') && e.unit === x.target && e.tick > x.tick && e.tick < x.untilTick)
+      expect(acts).toEqual([])
+      expect(log.events.some(e => e.type === 'status-end' && e.target === x.target && e.kind === 'stun' && e.tick === x.untilTick)).toBe(true)
+    }
+  })
+
+  it('taunt (P6): enemies hit go only for the taunter while it lasts', () => {
+    const pack: ContentPack = { ...base, legendMoves: { mewtwo: [def({ id: 'probe', type: 'rock', class: 'status', power: null, shape: { kind: 'all-enemies' }, taunt: { ticks: 200 }, statuses: [{ kind: 'buff', stat: 'taken', value: -0.5, ticks: 200, to: 'self' }] })] } }
+    const foes = Array.from({ length: 4 }, (_, i) => ({ ...unit(pack, `f${i}`, 'snorlax', 9 + (i % 3), i * 2, 60), role: 'assault' as const }))
+    const setup: BattleSetup = { kind: 'war', attacker: side([unit(pack, 'm', 'mewtwo', 2, 3), unit(pack, 'b', 'blissey', 1, 6)]), defender: side(foes) }
+    const log = simulateBattle(setup, createRng(3), pack).log
+    const t = log.events.find(e => e.type === 'status' && e.kind === 'taunt') as Ev<'status'>
+    const later = log.events.filter(e => e.type === 'use-move' && e.unit >= 2 && e.tick > t.tick && e.tick < t.untilTick) as Ev<'use-move'>[]
+    expect(later.length).toBeGreaterThan(0)
+    // While the taunter stands (a fainted taunter frees them).
+    const down = log.events.find(e => e.type === 'faint' && e.unit === 0)?.tick ?? Infinity
+    const during = later.filter(e => e.tick < down)
+    expect(during.length).toBeGreaterThan(0)
+    expect(during.every(e => e.target === 0)).toBe(true)
+  })
+
+  it('buff and debuff (P5) change damage, and a second one refreshes instead of stacking', () => {
+    const hit = (statuses: LegendMoveDef['statuses']) => {
+      const log = battle(withMoves([def({ id: 'probe', shape: { kind: 'single' }, power: 80, statuses, cooldownTicks: 30 })]), { foes: 1 })
+      const dmg = log.events.filter(e => e.type === 'damage' && e.unit === 0) as Ev<'damage'>[]
+      return { first: dmg[0]!.amount, second: dmg[1]!.amount, log }
+    }
+    const none = hit([])
+    const weaken = hit([{ kind: 'debuff', stat: 'taken', value: 0.5, ticks: 100, to: 'hits' }])
+    expect(weaken.first).toBe(none.first) // damage lands before the state
+    expect(weaken.second).toBeGreaterThan(none.second * 1.3)
+    const statuses = (weaken.log.events.filter(e => e.type === 'status') as Ev<'status'>[]).filter(e => e.target === 1)
+    expect(statuses.length).toBeGreaterThan(1)
+    // Refreshed, never stacked: the damage multiplier stays at +50% (second ≈ third).
+    const dmg = weaken.log.events.filter(e => e.type === 'damage' && e.unit === 0) as Ev<'damage'>[]
+    if (dmg[2]) expect(dmg[2].amount).toBeLessThan(dmg[1]!.amount * 1.3)
+  })
+
+  it('heal (P4): Roost restores 25% of max HP when the user has lost enough', () => {
+    const pack = withMoves([def({ id: 'probe', type: 'flying', class: 'status', power: null, shape: { kind: 'single' }, range: null, heal: { percent: 0.25, to: 'self' } }), def({ id: 'hit', shape: { kind: 'single' }, power: 60 })])
+    const log = battle(pack, { hpShare: 0.3 })
+    const h = log.events.find(e => e.type === 'heal') as Ev<'heal'>
+    const max = log.units[0]!.maxHp
+    expect(h).toMatchObject({ unit: 0, target: 0 })
+    expect(h.amount).toBe(Math.min(Math.round(max * 0.25), max - (h.hpAfter - h.amount)))
+    // Not wasted on a healthy user.
+    expect(battle(pack, { hpShare: 1 }).events.slice(0, 40).some(e => e.type === 'heal')).toBe(false)
+  })
+
+  it('order within a tick is fixed: states end first, then within a move damage → stun → taunt → buffs → heal', () => {
+    const move = def({ id: 'probe', shape: { kind: 'all-enemies' }, power: 40, stun: { ticks: 3 }, taunt: { ticks: 3 }, statuses: [{ kind: 'debuff', stat: 'dealt', value: -0.2, ticks: 3, to: 'hits' }, { kind: 'buff', stat: 'dealt', value: 0.5, ticks: 3, to: 'self' }], heal: { percent: 0.1, to: 'self' }, cooldownTicks: 3 })
+    const log = battle(withMoves([move]), { hpShare: 0.5 })
+    const ticks = [...new Set((log.events.filter(e => e.type === 'use-move' && e.unit === 0) as Ev<'use-move'>[]).map(e => e.tick))]
+    expect(ticks.length).toBeGreaterThan(1)
+    for (const t of ticks) {
+      const kinds = log.events.filter(e => e.tick === t && (e.unit === 0 || e.type === 'status-end')).map(e => (e.type === 'status' ? `status:${e.kind}${e.target === 0 ? ':self' : ''}` : e.type))
+      const first = kinds.indexOf('use-move')
+      // States that ran out at this tick are announced before anyone acts.
+      expect(kinds.slice(first).includes('status-end')).toBe(false)
+      const order = kinds.slice(first).filter((k, i, a) => a.indexOf(k) === i)
+      const want = ['use-move', 'damage', 'status:stun', 'status:taunt', 'status:debuff', 'status:buff:self', 'heal']
+      expect(order.filter(k => want.includes(k))).toEqual(want.filter(k => order.includes(k)))
+    }
+    expect(battle(withMoves([move]), { hpShare: 0.5 })).toEqual(log)
+  })
+})
+

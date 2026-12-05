@@ -69,6 +69,8 @@ export type BattleEvent =
   /** A state on a unit until `untilTick` (vanish in L3; stun, buff, debuff, taunt in L4). `value`: the effect size (e.g. −0.2), 0 when none. */
   | { tick: number; type: 'status'; unit: UnitIndex; target: UnitIndex; kind: StatusKind; value: number; untilTick: number }
   | { tick: number; type: 'status-end'; unit: UnitIndex; target: UnitIndex; kind: StatusKind }
+  /** P4: HP restored (capped at max HP). */
+  | { tick: number; type: 'heal'; unit: UnitIndex; target: UnitIndex; amount: number; hpAfter: number }
   | { tick: number; type: 'miss'; unit: UnitIndex; target: UnitIndex }
   | { tick: number; type: 'damage'; unit: UnitIndex; target: UnitIndex; amount: number; hpAfter: number; effectiveness: number }
   /** `by` = the unit that landed the knock-out (exp goes to it, SPEC-delta-balance-capture §1). */

@@ -623,6 +623,23 @@ export const LegendMoveDef = z.object({
   channel: z.object({ hits: z.number().int().min(1), interval: z.number().int().min(1) }).optional(),
   /** P8 delay: the cells are marked now and hit this many ticks later. */
   delayTicks: z.number().int().min(1).optional(),
+  /** P3: everyone hit cannot act for this many ticks. */
+  stun: z.object({ ticks: z.number().int().min(1) }).optional(),
+  /** P6: everyone hit targets only the user for this many ticks. */
+  taunt: z.object({ ticks: z.number().int().min(1) }).optional(),
+  /**
+   * P5: damage dealt / taken ±% for `ticks`, on everyone hit, the user, or the allies on the shape's
+   * cells (self-centred shapes; the user included). A second one of the same kind and stat refreshes it.
+   */
+  statuses: z.array(z.object({
+    kind: z.enum(['buff', 'debuff']),
+    stat: z.enum(['dealt', 'taken']),
+    value: z.number().min(-0.95).max(5),
+    ticks: z.number().int().min(1),
+    to: z.enum(['hits', 'self', 'allies']),
+  })).default([]),
+  /** P4: heal this share of max HP — the user, the allies on the shape's cells, or the one ally in range with the lowest HP share. */
+  heal: z.object({ percent: z.number().positive().max(1), to: z.enum(['self', 'allies', 'lowest-ally']) }).optional(),
   /** Overrides the cooldown formula. */
   cooldownTicks: z.number().int().min(1).optional(),
 })

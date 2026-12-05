@@ -11,7 +11,7 @@ import { computeDamage, damageRoll } from './damage.ts'
 import { backEdge, chooseStep, distance, inDeployZone, sameCell, type GridSpec } from './grid.ts'
 import { nearest, pickMove, pickTarget, type ChooserView, type TargetView } from './targeting.ts'
 import { ray, shapeCells } from './shapes.ts'
-import type { BattleEvent, BattleLog, BattleSetup, BattleSide, Cell, Role, Side } from './types.ts'
+import type { BattleEvent, BattleLog, BattleSetup, BattleSide, Cell, Role, Side, StatusKind } from './types.ts'
 
 interface Unit {
   idx: number
@@ -42,6 +42,8 @@ interface Unit {
   hidden: boolean
   /** Channelling or vanished: no action before this tick. */
   busyUntil: number
+  /** P3/P5/P6 states (phase 12 L4): a few at most; one per kind and stat, a new one refreshes it. */
+  statuses: { kind: StatusKind; stat?: 'dealt' | 'taken'; value: number; until: number; source: number }[]
 }
 
 /** Tiles a move effectively reaches, for walking: self-centred and front shapes have no `range`. */
@@ -92,6 +94,31 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
   const pending: { tick: number; seq: number; run: () => void }[] = []
   let seq = 0
   const schedule = (at: number, run: () => void) => { pending.push({ tick: at, seq: seq++, run }) }
+
+  // phase 12 L4 states. Order within a tick (fixed, tested): 1. states that run out end;
+  // 2. scheduled hits; 3. units act by speed. Within one move: damage → stun → taunt →
+  // buffs/debuffs (on those hit, then the user, then allies) → heal.
+  const statMod = (x: Unit, stat: 'dealt' | 'taken') => x.statuses.reduce((a, st) => (st.stat === stat ? a + st.value : a), 0)
+  const stunned = (x: Unit, tick: number) => x.statuses.some(st => st.kind === 'stun' && st.until > tick)
+  const tauntSource = (x: Unit): Unit | null => {
+    const st = x.statuses.find(y => y.kind === 'taunt')
+    const src = st ? units[st.source] : undefined
+    return src && src.onField && !src.hidden ? src : null
+  }
+  function addStatus(by: Unit, tick: number, x: Unit, kind: StatusKind, ticks: number, value = 0, stat?: 'dealt' | 'taken') {
+    const until = tick + ticks
+    x.statuses = x.statuses.filter(st => !(st.kind === kind && st.stat === stat))
+    x.statuses.push({ kind, ...(stat ? { stat } : {}), value, until, source: by.idx })
+    events.push({ tick, type: 'status', unit: by.idx, target: x.idx, kind, value, untilTick: until })
+  }
+  function expire(tick: number) {
+    for (const x of units) {
+      if (!x.statuses.length) continue
+      const keep = x.statuses.filter(st => st.until > tick)
+      if (x.onField) for (const st of x.statuses) if (st.until <= tick) events.push({ tick, type: 'status-end', unit: x.idx, target: x.idx, kind: st.kind })
+      x.statuses = keep
+    }
+  }
   const sideAlive = (s: Side) => units.some(u => u.onField && u.side === s)
   // Action order: speed desc, attacker before defender, then setup order (SPEC-battle §2).
   const order = [...units].sort((a, b) => b.stats.speed - a.stats.speed || (a.side === b.side ? a.idx - b.idx : a.side === 'attacker' ? -1 : 1))
@@ -131,6 +158,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     const modifier =
       B.roles[u.role]!.dealt * B.tactics[mine.tactic]!.dealt * mine.modifiers.damageDealt * (1 + (mine.modifiers.typePower?.[move.type] ?? 0)) *
       B.roles[t.role]!.taken * B.tactics[theirs.tactic]!.taken * theirs.modifiers.damageTaken * areaMult * B.damageScale *
+      (1 + statMod(u, 'dealt')) * (1 + statMod(t, 'taken')) *
       B.rangeBand[rangeBand(move.range, content)]
     const roll = damageRoll(rng, B.rollMin)
     rng = roll.rng
@@ -161,7 +189,51 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     for (const t of hits) strike(u, tick, move, t, areaMult)
   }
 
-  type Plan = { target: Unit; cells: Cell[]; hits: Unit[] }
+  type Plan = { target: Unit; cells: Cell[]; hits: Unit[]; heal?: Unit[] }
+  const alliesOf = (u: Unit) => units.filter(a => a.onField && !a.hidden && a.side === u.side)
+  const needsHeal = (a: Unit, percent: number) => a.hp / a.maxHp <= 1 - percent / 2
+
+  /** Support moves (no damage, nothing on enemies): heal or buff when someone needs it (P4/P5). */
+  function planSupport(u: Unit, move: BattleMove): Plan | null {
+    const e = move.effect!
+    const cells = e.shape.kind === 'self-square' ? shapeCells(e.shape, u.cell, u.side, null, grid) : [u.cell]
+    const inCells = standingOn(cells, alliesOf(u))
+    if (e.heal) {
+      const h = e.heal
+      const heal = h.to === 'self' ? (needsHeal(u, h.percent) ? [u] : [])
+        : h.to === 'allies' ? inCells.filter(a => needsHeal(a, h.percent))
+        : alliesOf(u).filter(a => distance(u.cell, a.cell) <= move.range && needsHeal(a, h.percent)).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.idx - b.idx).slice(0, 1)
+      return heal.length ? { target: u, cells, hits: [], heal } : null
+    }
+    if (!enemiesOf(u).some(x => distance(u.cell, x.cell) <= maxRange(u) + 1)) return null
+    const lacking = e.statuses.some(st => (st.to === 'self' ? [u] : inCells).some(a => !a.statuses.some(x => x.kind === st.kind && x.stat === st.stat)))
+    return lacking ? { target: u, cells, hits: [] } : null
+  }
+
+  /** After the damage of a legend move: stun, taunt, buffs and debuffs, heal (fixed order, P3–P6). */
+  function afterHits(u: Unit, tick: number, move: BattleMove, hits: Unit[], cells: Cell[], heal?: Unit[]) {
+    const e = move.effect!
+    const alive = hits.filter(h => h.onField && !h.hidden)
+    if (e.stun) for (const h of alive) addStatus(u, tick, h, 'stun', e.stun.ticks)
+    if (e.taunt) for (const h of alive) addStatus(u, tick, h, 'taunt', e.taunt.ticks)
+    const allies = standingOn(cells, alliesOf(u))
+    for (const to of ['hits', 'self', 'allies'] as const) {
+      for (const st of e.statuses.filter(x => x.to === to)) {
+        const who = to === 'hits' ? alive : to === 'self' ? [u] : allies.length ? allies : [u]
+        for (const x of who) addStatus(u, tick, x, st.kind, st.ticks, st.value, st.stat)
+      }
+    }
+    if (e.heal) {
+      const h = e.heal
+      const who = heal ?? (h.to === 'self' ? [u] : h.to === 'allies' ? allies : [])
+      for (const x of who) {
+        if (!x.onField) continue
+        const amount = Math.min(x.maxHp - x.hp, Math.round(x.maxHp * h.percent))
+        x.hp += amount
+        events.push({ tick, type: 'heal', unit: u.idx, target: x.idx, amount, hpAfter: x.hp })
+      }
+    }
+  }
   const standingOn = (cells: Cell[], among: Unit[]) => among.filter(x => cells.some(c => sameCell(c, x.cell)))
   const byDistance = (u: Unit) => (a: Unit, b: Unit) => distance(u.cell, a.cell) - distance(u.cell, b.cell) || a.idx - b.idx
   const freeNextTo = (u: Unit, e: Unit): Cell | null => {
@@ -175,6 +247,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     const e = move.effect!
     const enemies = enemiesOf(u)
     if (!enemies.length) return null
+    if (move.power <= 0 && !e.stun && !e.taunt && !e.statuses.some(st => st.to === 'hits')) return planSupport(u, move)
     const sh = e.shape
     if (sh.kind === 'self-square' || sh.kind === 'front-rect') {
       const cells = shapeCells(sh, u.cell, u.side, null, grid)
@@ -193,7 +266,8 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       const t = pool[r.value]!
       return { target: t, cells: [t.cell], hits: [t] }
     }
-    const reach = enemies.filter(x => distance(u.cell, x.cell) <= move.range && (!e.rush || freeNextTo(u, x) !== null || distance(u.cell, x.cell) <= 1))
+    const taunted = tauntSource(u)
+    const reach = (taunted ? [taunted] : enemies).filter(x => distance(u.cell, x.cell) <= move.range && (!e.rush || freeNextTo(u, x) !== null || distance(u.cell, x.cell) <= 1))
     const picked = pickTarget(chooser(u), reach.map(view), sides[u.side].tactic === 'type-advantage')
     if (!picked) return null
     const t = units[picked.idx]!
@@ -236,6 +310,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
           u.prev = null
         }
         strike(u, until, move, t, 1)
+        afterHits(u, until, move, [t], [t.cell])
       })
       return
     }
@@ -252,6 +327,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
         u.prev = null
       }
       for (const h of hits) strike(u, tick, move, h, 1)
+      afterHits(u, tick, move, hits, [...path, t.cell])
       return
     }
     use(plan.cells, plan.target)
@@ -260,7 +336,11 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       const at = tick + e.delayTicks
       const cells = plan.cells
       events.push({ tick, type: 'delayed', unit: u.idx, cells, hitTick: at })
-      schedule(at, () => { for (const t of standingOn(cells, enemiesOf(u))) strike(u, at, move, t, 1) })
+      schedule(at, () => {
+        const hit = standingOn(cells, enemiesOf(u))
+        for (const t of hit) strike(u, at, move, t, 1)
+        afterHits(u, at, move, hit, cells)
+      })
       return
     }
     if (e.channel) {
@@ -270,6 +350,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       events.push({ tick, type: 'channel', unit: u.idx, cells: plan.cells, fromTick: tick, toTick: last })
       u.busyUntil = last
       for (const h of plan.hits) strike(u, tick, move, h, 1)
+      afterHits(u, tick, move, plan.hits, plan.cells)
       for (let i = 1; i < hits; i++) {
         const at = tick + interval * i
         schedule(at, () => {
@@ -279,20 +360,26 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
             if (!p) return
             events.push({ tick: at, type: 'use-move', unit: u.idx, move: move.id, target: p.target.idx, area: false, shape: e.shape.kind, cells: p.cells })
             for (const h of p.hits) strike(u, at, move, h, 1)
+            afterHits(u, at, move, p.hits, p.cells)
           } else {
-            for (const h of standingOn(plan.cells, enemiesOf(u))) strike(u, at, move, h, 1)
+            const hit = standingOn(plan.cells, enemiesOf(u))
+            for (const h of hit) strike(u, at, move, h, 1)
+            afterHits(u, at, move, hit, plan.cells)
           }
         })
       }
       return
     }
     for (const h of plan.hits) strike(u, tick, move, h, 1)
+    afterHits(u, tick, move, plan.hits, plan.cells, plan.heal)
   }
 
   function act(u: Unit, tick: number) {
     const side = sides[u.side]
-    if (u.hidden || u.busyUntil > tick) return
-    const enemies = enemiesOf(u)
+    if (u.hidden || u.busyUntil > tick || stunned(u, tick)) return
+    // P6: a taunted unit only goes for the one who taunted it.
+    const taunter = tauntSource(u)
+    const enemies = taunter ? [taunter] : enemiesOf(u)
     if (enemies.length === 0) return
 
     // 1. Preserve tactic: below the HP threshold fall back to the back edge and withdraw there,
@@ -388,11 +475,11 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       ? (c: Cell) => (u.side === 'attacker' ? c.x <= grid.deployColumns - 1 + B.holdAdvance : c.x >= grid.width - grid.deployColumns - B.holdAdvance)
       : undefined
     const inRange = () => {
-      const c = nearest(u.cell, enemiesOf(u).map(view))
+      const c = nearest(u.cell, (taunter ? [taunter] : enemiesOf(u)).map(view))
       return !c || distance(u.cell, c.cell) <= range
     }
     travel(u, tick, () => {
-      const goal = nearest(u.cell, enemiesOf(u).map(view))!.cell
+      const goal = nearest(u.cell, (taunter ? [taunter] : enemiesOf(u)).map(view))!.cell
       return chooseStep({ from: u.cell, side: u.side, goal, prev: u.prev, isFree, ...(limit ? { allowed: limit } : {}) })
     }, inRange)
   }
@@ -400,6 +487,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
   let tick = 1
   let reason: 'wipeout' | 'time-limit' = 'time-limit'
   outer: for (; tick <= tickLimit; tick++) {
+    expire(tick)
     // Scheduled hits of this tick first, in the order they were scheduled.
     if (pending.length) {
       const due = pending.filter(p => p.tick === tick).sort((a, b) => a.seq - b.seq)
@@ -471,7 +559,7 @@ function buildUnits(setup: BattleSetup, grid: GridSpec & { maxUnits?: number }, 
         maxHp: stats.hp, hpStart: Math.min(u.hp, stats.hp), hp: Math.min(u.hp, stats.hp), start: u.cell, cell: u.cell, prev: null,
         role: u.role, moves, moveReady: moves.map(() => 0),
         tiles: tilesForSpeed(species.baseStats.speed, content),
-        nextStep: 0, onField: true, fainted: false, withdrawn: false, hidden: false, busyUntil: 0,
+        nextStep: 0, onField: true, fainted: false, withdrawn: false, hidden: false, busyUntil: 0, statuses: [],
       })
     }
   }

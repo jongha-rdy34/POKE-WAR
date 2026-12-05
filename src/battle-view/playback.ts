@@ -98,6 +98,9 @@ export function createPlayback(log: BattleLog): Playback {
             tween[e.unit] = { path: [e.from, e.to], start: e.tick, ticks: DASH_TICKS, dash: true }
             pos[e.unit] = e.to
             break
+          case 'heal':
+            hp[e.target] = e.hpAfter
+            break
           case 'teleport':
             // phase 12 P7: reappears at once (no walk between).
             tween[e.unit] = null

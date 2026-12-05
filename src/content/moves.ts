@@ -80,6 +80,10 @@ export interface MoveEffect {
   vanishTicks?: number
   channel?: { hits: number; interval: number }
   delayTicks?: number
+  stun?: { ticks: number }
+  taunt?: { ticks: number }
+  statuses: { kind: 'buff' | 'debuff'; stat: 'dealt' | 'taken'; value: number; ticks: number; to: 'hits' | 'self' | 'allies' }[]
+  heal?: { percent: number; to: 'self' | 'allies' | 'lowest-ally' }
 }
 
 /** "inf" reach in tiles (larger than any grid). */
@@ -120,7 +124,10 @@ export function legendBattleMove(def: LegendMoveDef, content: Pick<ContentPack, 
   const range = def.range === 'inf' ? INF_RANGE : def.range ?? 0
   const band = range <= b.range.melee ? 'melee' : range <= b.range.mid ? 'mid' : 'long'
   const derived = Math.max(b.cooldown.minTicks, Math.round((b.cooldown.baseTicks + power * b.cooldown.ticksPerPower) * b.cooldown.bandFactor[band]))
-  const effect: MoveEffect = { name: def.name, shape: def.shape }
+  const effect: MoveEffect = { name: def.name, shape: def.shape, statuses: def.statuses ?? [] }
+  if (def.stun) effect.stun = def.stun
+  if (def.taunt) effect.taunt = def.taunt
+  if (def.heal) effect.heal = def.heal
   if (def.hpPower !== undefined) effect.hpPower = def.hpPower
   if (def.rush) effect.rush = { pierce: def.rush.pierce }
   if (def.vanishTicks !== undefined) effect.vanishTicks = def.vanishTicks
