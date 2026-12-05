@@ -89,7 +89,7 @@ if (values['legend-bench']) {
   const pt = (x: number) => `${(x * 100).toFixed(1)}%`
   const d = (x: number, ci: number) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}pt [${((x - ci) * 100).toFixed(1)}, ${((x + ci) * 100).toFixed(1)}]`
   console.log(`legend A/B bench · war 10:10 · Lv50 · ${n} paired trials per legend (seed ${seed})`)
-  console.table(Object.fromEntries(rows.map(r => [content.species[r.legend]?.name.ko ?? r.legend, { '일반 포켓몬': pt(r.without), '전설(일반 기술)': pt(r.plain), '전설(전용 기술)': pt(r.moves), '전설 효과': d(r.legendDelta, r.legendCi), '전용 기술 효과': d(r.movesDelta, r.movesCi) }])))
+  console.table(Object.fromEntries(rows.map(r => [content.species[r.legend]?.name.ko ?? r.legend, { '일반 포켓몬': pt(r.without), '전설(일반 기술)': pt(r.plain), '전설(전용 기술)': pt(r.moves), '전설 효과': d(r.legendDelta, r.legendCi), '전용 기술 효과': d(r.movesDelta, r.movesCi), 'AI 예측 적중': pt(r.accuracy), '(기술 무시)': pt(r.naive) }])))
   process.exit(0)
 }
 if (values['formation-bench']) {

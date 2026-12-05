@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readContentDir } from '../../scripts/lib/read-content.ts'
 import { parseContentPack } from '../../src/content/load.ts'
-import { estimateBattle, predictBattle } from '../../src/ai/strength.ts'
+import { estimateBattle, expectedHits, predictBattle } from '../../src/ai/strength.ts'
+import { battleMovesFor } from '../../src/content/moves.ts'
 import type { BattleSetup, BattleUnitSetup } from '../../src/systems/battle/types.ts'
 import { maxHp } from '../../src/systems/roster/stats.ts'
 import { planFormation } from '../../src/systems/battle/formation.ts'
@@ -53,3 +54,27 @@ describe('AI-2 strength estimate (A3)', () => {
     expect(predictBattle(lopsided, pack, 1, { left: 5 }).mocked).toBe(false)
   })
 })
+
+describe('legend moves in the estimate (phase 12 L6)', () => {
+  it('a shaped move counts its expected hits; ordinary moves count one', () => {
+    const [storm, bolt] = battleMovesFor(pack.species.zapdos!, pack)
+    expect(expectedHits(bolt!, 10)).toBe(1)
+    expect(expectedHits(storm!, 10)).toBe(3) // three channelled hits, one cell each
+    const [purge, meteor] = battleMovesFor(pack.species.latios!, pack)
+    expect(expectedHits(purge!, 1)).toBe(1)
+    expect(expectedHits(purge!, 10)).toBeLessThanOrEqual(2)
+    expect(expectedHits(meteor!, 10)).toBeGreaterThan(1)
+  })
+
+  it('a legend with signature moves raises its side\'s estimate; a legend fight is mocked even outside the band', () => {
+    const team = [['zapdos', 50], ['snorlax', 50]] as [string, number][]
+    const foe = [['snorlax', 50], ['snorlax', 50]] as [string, number][]
+    const s = setup(team, foe)
+    const plain = { ...pack, legendMoves: {} }
+    expect(estimateBattle(s, pack).p).toBeGreaterThan(estimateBattle(s, plain).p)
+    const lopsided = setup([['zapdos', 80]], [['rattata', 10]])
+    expect(predictBattle(lopsided, pack, 1, { left: 5 }).mocked).toBe(true)
+    expect(predictBattle(lopsided, plain, 1, { left: 5 }).mocked).toBe(false)
+  })
+})
+

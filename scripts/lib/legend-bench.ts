@@ -13,8 +13,11 @@ import { speciesPool } from '../../src/systems/battle/sample.ts'
 import { simulateBattle } from '../../src/systems/battle/simulate.ts'
 import type { BattleSide, BattleUnitSetup } from '../../src/systems/battle/types.ts'
 import { computeStats } from '../../src/systems/roster/stats.ts'
+import { estimateBattle } from '../../src/ai/strength.ts'
 
-export interface LegendBenchRow { legend: string; trials: number; without: number; plain: number; moves: number; legendDelta: number; legendCi: number; movesDelta: number; movesCi: number }
+export interface LegendBenchRow { legend: string; trials: number; without: number; plain: number; moves: number; legendDelta: number; legendCi: number; movesDelta: number; movesCi: number
+  /** AI estimate (phase 12 L6) right about the signature-move battles; `naive`: the estimate that ignores the signature moves. */
+  accuracy: number; naive: number }
 
 const paired = (a: number[], b: number[]) => {
   const d = a.map((x, i) => x - b[i]!)
@@ -36,6 +39,8 @@ export function legendBench(content: ContentPack, rng0: RngState, trials: number
   for (const legend of Object.keys(content.legendMoves).sort()) {
     const plain = plainContent(legend)
     const res = { without: [] as number[], plain: [] as number[], moves: [] as number[] }
+    const right: number[] = []
+    const naive: number[] = []
     for (let t = 0; t < trials; t++) {
       const species: Record<string, string> = {}
       const team = (s: string) => Array.from({ length: g.maxUnits }, (_, i) => {
@@ -47,20 +52,25 @@ export function legendBench(content: ContentPack, rng0: RngState, trials: number
       const def = team('defender')
       const defender = side(units(planFormation(def, 'defender', kind, content), species))
       const seed = int(rng, 0, 2 ** 31 - 1); rng = seed.rng
-      const run = (members: { pokemonId: string; species: string }[], c: ContentPack) => {
+      const run = (members: { pokemonId: string; species: string }[], c: ContentPack, judge = false) => {
         const sp = { ...species, ...Object.fromEntries(members.map(m => [m.pokemonId, m.species])) }
-        const out = simulateBattle({ kind, attacker: side(units(planFormation(members, 'attacker', kind, c), sp)), defender }, createRng(seed.value), c)
-        return out.log.result.winner === 'attacker' ? 1 : 0
+        const setup = { kind, attacker: side(units(planFormation(members, 'attacker', kind, c), sp)), defender }
+        const won = simulateBattle(setup, createRng(seed.value), c).log.result.winner === 'attacker' ? 1 : 0
+        if (judge) {
+          right.push((estimateBattle(setup, c).p >= 0.5 ? 1 : 0) === won ? 1 : 0)
+          naive.push((estimateBattle(setup, plain).p >= 0.5 ? 1 : 0) === won ? 1 : 0)
+        }
+        return won
       }
       const withLegend = [{ pokemonId: 'attacker-0', species: legend }, ...att.slice(1)]
       res.without.push(run(att, content))
       res.plain.push(run(withLegend, plain))
-      res.moves.push(run(withLegend, content))
+      res.moves.push(run(withLegend, content, true))
     }
     const rate = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
     const l = paired(res.plain, res.without)
     const m = paired(res.moves, res.plain)
-    rows.push({ legend, trials, without: rate(res.without), plain: rate(res.plain), moves: rate(res.moves), legendDelta: l.mean, legendCi: l.ci, movesDelta: m.mean, movesCi: m.ci })
+    rows.push({ legend, trials, without: rate(res.without), plain: rate(res.plain), moves: rate(res.moves), legendDelta: l.mean, legendCi: l.ci, movesDelta: m.mean, movesCi: m.ci, accuracy: rate(right), naive: rate(naive) })
   }
   return rows
 }
