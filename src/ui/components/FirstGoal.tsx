@@ -3,15 +3,25 @@
  * now — catch a pokemon from this month's encounters — and, once done, what it changed.
  * A small status card on the map, not a dialog: the game stays playable.
  */
-import type { Faction } from '../../core/types.ts'
+import type { Faction, GameEvent } from '../../core/types.ts'
 
-export interface GoalStart { pokemon: number; dex: number; balls: number }
+/** Counts when the goal was set, and where the log stood then. */
+export interface GoalStart { pokemon: number; dex: number; balls: number; logIndex: number }
 
-export const goalStart = (f: Faction): GoalStart => ({ pokemon: f.pokemon.length, dex: f.dex.length, balls: f.resources.pokeballs ?? 0 })
+export const goalStart = (f: Faction, log: readonly GameEvent[] = []): GoalStart => ({ pokemon: f.pokemon.length, dex: f.dex.length, balls: f.resources.pokeballs ?? 0, logIndex: log.length })
 
-export function FirstGoal({ start, faction, onClose }: { start: GoalStart; faction: Faction; onClose: () => void }) {
-  const now = goalStart(faction)
-  const done = now.pokemon > start.pokemon
+/** Codex #9-6: met by a capture of this faction after the goal was set (a gift or reward does not count). */
+export function goalDone(start: GoalStart, log: readonly GameEvent[], faction: string): boolean {
+  for (let i = start.logIndex; i < log.length; i++) {
+    const e = log[i]!
+    if (e.type === 'capture-succeeded' && e.faction === faction) return true
+  }
+  return false
+}
+
+export function FirstGoal({ start, faction, log, onClose }: { start: GoalStart; faction: Faction; log: readonly GameEvent[]; onClose: () => void }) {
+  const now = goalStart(faction, log)
+  const done = goalDone(start, log, faction.id)
   return (
     <aside className={`first-goal${done ? ' done' : ''}`} role="status" aria-label="첫 목표">
       {done ? (

@@ -140,9 +140,9 @@ export function App() {
         />
       )}
       {preview > 0 && <EventModal content={content} event={PREVIEW[debug === 'ending' ? 'ending' : 'modal'][2 - preview]!} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
-      {goal && player && ui.screen === 'map' && <FirstGoal start={goal} faction={player} onClose={() => setGoal(null)} />}
+      {goal && player && ui.screen === 'map' && <FirstGoal start={goal} faction={player} log={game!.log} onClose={() => setGoal(null)} />}
       {showTitle && <Title onDone={() => setTitleOpen(false)} />}
-      {showTutorial && <Tutorial content={content} onClose={() => { if (!settings.tutorialSeen && player) setGoal(goalStart(player)); setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
+      {showTutorial && <Tutorial content={content} onClose={() => { if (!settings.tutorialSeen && player) setGoal(goalStart(player, game?.log)); setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} onStory={() => setStory(true)} />}
     </main>
   )
