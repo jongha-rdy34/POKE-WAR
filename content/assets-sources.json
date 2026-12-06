@@ -395,5 +395,145 @@
    "file": "assets/art/giratina.png",
    "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png"
   }
+ },
+ "audio": {
+  "status": "bundled (playtest-7 C5, 2026-12-06): downloaded from play.pokemonshowdown.com/audio. BGM re-encoded to 96 kbps MP3 with ffmpeg (originals 133–169 kbps, 17 MB → 11.8 MB); cries unchanged.",
+  "notice": "비공식·비영리 팬게임. 음악·울음소리 저작권은 원 권리자(닌텐도·게임프리크·포켓몬컴퍼니)에게 있다.",
+  "bgm": {
+   "hgss-kanto-trainer": {
+    "use": "관동 진영 전쟁",
+    "source": "https://play.pokemonshowdown.com/audio/hgss-kanto-trainer.mp3",
+    "file": "assets/audio/bgm/hgss-kanto-trainer.mp3"
+   },
+   "hgss-johto-trainer": {
+    "use": "성도 진영 전쟁",
+    "source": "https://play.pokemonshowdown.com/audio/hgss-johto-trainer.mp3",
+    "file": "assets/audio/bgm/hgss-johto-trainer.mp3"
+   },
+   "oras-trainer": {
+    "use": "호연 진영 전쟁(그 밖의 전쟁 포함)",
+    "source": "https://play.pokemonshowdown.com/audio/oras-trainer.mp3",
+    "file": "assets/audio/bgm/oras-trainer.mp3"
+   },
+   "bw2-kanto-gym-leader": {
+    "use": "체육관 관장",
+    "source": "https://play.pokemonshowdown.com/audio/bw2-kanto-gym-leader.mp3",
+    "file": "assets/audio/bgm/bw2-kanto-gym-leader.mp3"
+   },
+   "spl-elite4": {
+    "use": "사천왕",
+    "source": "https://play.pokemonshowdown.com/audio/spl-elite4.mp3",
+    "file": "assets/audio/bgm/spl-elite4.mp3"
+   },
+   "bw-rival": {
+    "use": "챔피언",
+    "source": "https://play.pokemonshowdown.com/audio/bw-rival.mp3",
+    "file": "assets/audio/bgm/bw-rival.mp3"
+   },
+   "dpp-rival": {
+    "use": "전설·대봉기",
+    "source": "https://play.pokemonshowdown.com/audio/dpp-rival.mp3",
+    "file": "assets/audio/bgm/dpp-rival.mp3"
+   },
+   "xd-miror-b": {
+    "use": "특수 보스",
+    "source": "https://play.pokemonshowdown.com/audio/xd-miror-b.mp3",
+    "file": "assets/audio/bgm/xd-miror-b.mp3"
+   }
+  },
+  "cries": {
+   "moltres": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/moltres.mp3",
+    "file": "assets/audio/cries/moltres.mp3"
+   },
+   "articuno": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/articuno.mp3",
+    "file": "assets/audio/cries/articuno.mp3"
+   },
+   "zapdos": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/zapdos.mp3",
+    "file": "assets/audio/cries/zapdos.mp3"
+   },
+   "mewtwo": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/mewtwo.mp3",
+    "file": "assets/audio/cries/mewtwo.mp3"
+   },
+   "entei": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/entei.mp3",
+    "file": "assets/audio/cries/entei.mp3"
+   },
+   "suicune": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/suicune.mp3",
+    "file": "assets/audio/cries/suicune.mp3"
+   },
+   "raikou": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/raikou.mp3",
+    "file": "assets/audio/cries/raikou.mp3"
+   },
+   "ho-oh": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/hooh.mp3",
+    "file": "assets/audio/cries/ho-oh.mp3"
+   },
+   "lugia": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/lugia.mp3",
+    "file": "assets/audio/cries/lugia.mp3"
+   },
+   "regirock": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/regirock.mp3",
+    "file": "assets/audio/cries/regirock.mp3"
+   },
+   "regice": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/regice.mp3",
+    "file": "assets/audio/cries/regice.mp3"
+   },
+   "registeel": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/registeel.mp3",
+    "file": "assets/audio/cries/registeel.mp3"
+   },
+   "latias": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/latias.mp3",
+    "file": "assets/audio/cries/latias.mp3"
+   },
+   "latios": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/latios.mp3",
+    "file": "assets/audio/cries/latios.mp3"
+   },
+   "groudon": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/groudon.mp3",
+    "file": "assets/audio/cries/groudon.mp3"
+   },
+   "kyogre": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/kyogre.mp3",
+    "file": "assets/audio/cries/kyogre.mp3"
+   },
+   "rayquaza": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/rayquaza.mp3",
+    "file": "assets/audio/cries/rayquaza.mp3"
+   },
+   "uxie": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/uxie.mp3",
+    "file": "assets/audio/cries/uxie.mp3"
+   },
+   "mesprit": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/mesprit.mp3",
+    "file": "assets/audio/cries/mesprit.mp3"
+   },
+   "azelf": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/azelf.mp3",
+    "file": "assets/audio/cries/azelf.mp3"
+   },
+   "dialga": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/dialga.mp3",
+    "file": "assets/audio/cries/dialga.mp3"
+   },
+   "palkia": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/palkia.mp3",
+    "file": "assets/audio/cries/palkia.mp3"
+   },
+   "giratina": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/giratina.mp3",
+    "file": "assets/audio/cries/giratina.mp3"
+   }
+  }
  }
 }

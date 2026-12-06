@@ -559,3 +559,8 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .story-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.85rem; }
 .story-legend i { display: inline-block; width: 12px; height: 3px; vertical-align: middle; }
 .story-score td { white-space: nowrap; }
+
+/* playtest-7 C5: sound settings */
+.sound-row { display: grid; grid-template-columns: 1fr; gap: 2px; margin-bottom: 6px; }
+.sound-row input[type=range] { width: 100%; }
+.sound-row .sound-value { font-size: 0.8rem; color: var(--muted); }

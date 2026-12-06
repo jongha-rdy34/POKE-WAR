@@ -33,12 +33,14 @@ interface Props {
   reduceFx?: boolean
   /** Tests and previews pass their own; the shipped one otherwise. */
   presentation?: Presentation
+  /** playtest-7 C5: a cut-in starts (or passes as a 4× toast) — the app plays the legend's cry. */
+  onCutIn?: (species: string) => void
 }
 
 const prefersReduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /** Replays a BattleLog with PixiJS. Controls: 1x/2x/4x, pause, skip; FPS debug toggle. */
-export function BattleView({ log, content, onFinished, cutInShort = true, reduceFx = false, presentation = PRESENTATION }: Props) {
+export function BattleView({ log, content, onFinished, cutInShort = true, reduceFx = false, presentation = PRESENTATION, onCutIn }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const speed = useRef<number>(1)
   const paused = useRef(false)
@@ -47,9 +49,11 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
   // The cut-in on screen (hold index), or a 4× toast; set only when it changes.
   const [cut, setCut] = useState<{ hold: Hold; key: number; toast: boolean } | null>(null)
 
+  const cutInRef = useRef(onCutIn)
   useEffect(() => {
     done.current = onFinished
-  }, [onFinished])
+    cutInRef.current = onCutIn
+  }, [onFinished, onCutIn])
 
   useEffect(() => {
     const el = host.current
@@ -99,9 +103,10 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
           clock = advance(clock, t.deltaMS / 1000, speed.current, holds, log.ticksPerSecond)
           // A hold entered (cut-in), or passed at 4× (toast); React state only on change.
           const h = currentHold(clock, holds)
-          if (h && shown !== clock.hold) { shown = clock.hold; setCut({ hold: h, key: clock.hold, toast: false }) }
+          const species = (hold: Hold) => log.units[hold.unit]?.species
+          if (h && shown !== clock.hold) { shown = clock.hold; setCut({ hold: h, key: clock.hold, toast: false }); const sp = species(h); if (sp) cutInRef.current?.(sp) }
           else if (!h && shown >= 0 && before.holdLeft > 0) { shown = -1; setCut(null) }
-          else if (!h && clock.hold > before.hold && speed.current >= 4) { const passed = holds[clock.hold - 1]!; setCut({ hold: passed, key: clock.hold - 1, toast: true }) }
+          else if (!h && clock.hold > before.hold && speed.current >= 4) { const passed = holds[clock.hold - 1]!; setCut({ hold: passed, key: clock.hold - 1, toast: true }); const sp = species(passed); if (sp) cutInRef.current?.(sp) }
         }
         const tick = clock.tick
         scene.render(playback.at(tick))

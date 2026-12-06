@@ -24,6 +24,8 @@ export interface LastBattle {
   before: GameState
   /** playtest-7 C6: a replay from the story screen — after it, back to the map (no result screen). */
   replay?: true
+  /** The attacking faction, for the war music (C5); null for NPC attackers. */
+  attacker?: string | null
 }
 
 export type UiState =
@@ -98,14 +100,14 @@ export function uiReducer(content: ContentPack) {
         const blocker = commandBlocker(state.game, cmd, content)
         if (blocker) return { ...state, error: blocker }
         const r = run(state.game, cmd, content)
-        const battle: LastBattle = { purpose: state.purpose, logs: r.logs, before: state.game }
+        const battle: LastBattle = { purpose: state.purpose, logs: r.logs, before: state.game, attacker: playerFaction(state.game) }
         // Auto-cleared gyms and sea voyages have no battle to replay.
         return r.logs.length === 0 ? { screen: 'battle-result', game: r.state, battle } : { screen: 'battle', game: r.state, battle, index: 0 }
       }
       case 'replay': {
         if (state.screen !== 'map') return state
         const log = simulateBattle(action.replay.setup, action.replay.rng, content).log
-        return { screen: 'battle', game: state.game, battle: { purpose: { kind: 'mock' }, logs: [log], before: state.game, replay: true }, index: 0 }
+        return { screen: 'battle', game: state.game, battle: { purpose: { kind: 'mock' }, logs: [log], before: state.game, replay: true, attacker: action.replay.setup.attacker.faction }, index: 0 }
       }
       case 'battle-finished':
         if (state.screen !== 'battle') return state

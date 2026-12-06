@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
-const KEY = { theme: 'poke-war:theme', tutorial: 'poke-war:tutorial-seen', title: 'poke-war:title', cutInShort: 'poke-war:cutin-short', reduceFx: 'poke-war:reduce-fx' } as const
+const KEY = { theme: 'poke-war:theme', tutorial: 'poke-war:tutorial-seen', title: 'poke-war:title', cutInShort: 'poke-war:cutin-short', reduceFx: 'poke-war:reduce-fx', bgm: 'poke-war:bgm', sfx: 'poke-war:sfx' } as const
 
 function read(key: string): string | null {
   try { return window.localStorage.getItem(key) } catch { return null }
@@ -40,5 +40,20 @@ export function useSettings() {
   const setCutInShort = useCallback((on: boolean) => { setCutInShortState(on); write(KEY.cutInShort, on ? null : 'off') }, [])
   const [reduceFx, setReduceFxState] = useState(() => read(KEY.reduceFx) === '1')
   const setReduceFx = useCallback((on: boolean) => { setReduceFxState(on); write(KEY.reduceFx, on ? '1' : null) }, [])
-  return { theme, setTheme, tutorialSeen, setTutorialSeen, title, setTitle, cutInShort, setCutInShort, reduceFx, setReduceFx }
+  // playtest-7 C5: music and sound effects, each on/off with a volume ("on:0.5" / "off:0.5").
+  const [bgm, setBgmState] = useState(() => readSound(KEY.bgm, 0.5))
+  const [sfx, setSfxState] = useState(() => readSound(KEY.sfx, 0.7))
+  const setBgm = useCallback((v: Sound) => { setBgmState(v); write(KEY.bgm, `${v.on ? 'on' : 'off'}:${v.volume}`) }, [])
+  const setSfx = useCallback((v: Sound) => { setSfxState(v); write(KEY.sfx, `${v.on ? 'on' : 'off'}:${v.volume}`) }, [])
+  return { theme, setTheme, tutorialSeen, setTutorialSeen, title, setTitle, cutInShort, setCutInShort, reduceFx, setReduceFx, bgm, setBgm, sfx, setSfx }
 }
+
+export interface Sound { on: boolean; volume: number }
+
+/** "on:0.4" → { on, volume }; anything else → on at the default volume. */
+export function parseSound(raw: string | null, fallback: number): Sound {
+  const m = raw?.match(/^(on|off):(\d(?:\.\d+)?)$/)
+  if (!m) return { on: true, volume: fallback }
+  return { on: m[1] === 'on', volume: Math.min(1, Math.max(0, Number(m[2]))) }
+}
+function readSound(key: string, fallback: number): Sound { return parseSound(read(key), fallback) }

@@ -559,4 +559,4 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ### 13B UI
 - [x] C4 이상한 사탕 여러 개 · [x] C6 경위 화면 + 결정적 전투 다시보기
 ### 13C 소리
-- [ ] C5 오디오 동봉·설정 · [ ] 전설 울음소리 · [ ] 상황별 BGM
+- [x] C5 오디오 동봉·설정 · [x] 전설 울음소리 · [x] 상황별 BGM

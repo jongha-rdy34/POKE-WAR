@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises'
 type Ev = { type: string; turn: number; nodeId?: string; replay?: unknown; top6?: Record<string, number> }
 
 // playtest-7 C6: the story of the playtest-7 defeat — timeline, level graph, scores, and a replay.
-test('C6: story screen from the result panel, with a battle replay', async ({ page }) => {
+test('C6: story screen from the result panel, with a battle replay (C5: music and cry)', async ({ page }) => {
+  test.setTimeout(120_000)
   await page.goto('/')
   const save = JSON.parse(await readFile('docs/bugs/playtest7-kanto-y3m7.json', 'utf8')) as { log: Ev[] }
   // The save predates C6: add monthly levels and a replay to the fall of Saffron, as a new save keeps them.
@@ -14,7 +15,7 @@ test('C6: story screen from the result panel, with a battle replay', async ({ pa
     units: [{ pokemonId: `${faction}-1`, species, level, hp: 200, role: 'assault', cell: { x, y: 3 } }],
   })
   save.log.find(e => e.type === 'invasion' && e.nodeId === 'saffron-city')!.replay = {
-    setup: { kind: 'war', attacker: side('johto', 'aggressive', 'typhlosion', 60, 1), defender: side('kanto', 'defensive', 'charizard', 55, 10) },
+    setup: { kind: 'war', attacker: side('johto', 'aggressive', 'lugia', 70, 1), defender: side('kanto', 'defensive', 'charizard', 55, 10) },
     rng: [1, 2, 3, 4],
   }
   await page.locator('input[type=file]').setInputFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save)) })
@@ -26,8 +27,14 @@ test('C6: story screen from the result panel, with a battle replay', async ({ pa
   await expect(story.getByRole('img', { name: /상위 6마리 평균 레벨/ })).toBeVisible()
   await expect(story.locator('.story-score tbody tr')).toHaveCount(3)
   if (process.env.SHOTS) await story.screenshot({ path: 'docs/screenshots/phase13/c6-story.png' })
+  // C5: a legend on the field → the legend track; its signature move's cut-in → its cry.
+  const music = page.waitForRequest(r => r.url().endsWith('/assets/audio/bgm/dpp-rival.mp3'))
+  const cry = page.waitForRequest(r => r.url().endsWith('/assets/audio/cries/lugia.mp3'), { timeout: 60_000 })
   await story.getByRole('button', { name: '전투 다시보기' }).click()
   await expect(page.getByText('전투 다시보기 — 결과는 이미 반영되어')).toBeVisible()
+  await music
+  await page.getByRole('button', { name: '4x' }).click()
+  await cry
   await page.getByRole('button', { name: '건너뛰기' }).click()
   // Back on the map with the story still open.
   await expect(page.getByRole('region', { name: /경위/ })).toBeVisible({ timeout: 15_000 })
