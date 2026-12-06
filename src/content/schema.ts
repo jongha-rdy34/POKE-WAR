@@ -357,6 +357,8 @@ export const Balance = z.object({
     /** SPEC-delta-playtest2 W: wanted species per node and their draw weight multiplier. */
     wantedMax: z.number().int().min(0),
     wantedWeight: z.number().positive(),
+    /** playtest-7 C1: share (%) of a node's table each gift or fossil pokemon takes (content/gift-encounters.json). */
+    giftEncounterPercent: z.number().min(0).max(20),
     /**
      * SPEC-delta-playtest1 R2: wild level = the faction's top-6 average + an offset drawn from
      * [offset0, offset1]; with tailChance the offset comes from [tail0, tail1] instead (a strong one).

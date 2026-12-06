@@ -38,7 +38,7 @@ const ApiLocationArea = z.object({
 })
 
 /** Regular wild encounters. Gifts, statics and event-only methods are excluded. */
-const METHODS = new Set(['walk', 'surf', 'old-rod', 'good-rod', 'super-rod', 'rock-smash', 'headbutt'])
+const METHODS = new Set(['walk', 'surf', 'old-rod', 'good-rod', 'super-rod', 'rock-smash', 'headbutt', 'feebas-tile-fishing'])
 /** Conditional slots that are not normal wild encounters (radio sounds, swarms, GBA dual-slot, bug contest). */
 const EXCLUDED_CONDITION = /^(radio-(hoenn|sinnoh)|swarm-yes|slot2-(?!none)|bug-catching-contest-yes)/
 

@@ -556,6 +556,7 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] C2 원티드 ×5(`capture.wantedWeight`), 무작위 조우 이벤트는 원티드가 있는 거점·종에서 출현표 가중치로(없으면 전과 같이), AI 같은 규칙(같은 생성 함수)
 - [x] C3 연구시설: 돌 대체 1500→500(레벨마다 −200, `evolution.stoneAlternativeDiscountPerResearchLevel`), 호연은 거점 레벨업 −10%/레벨(`regions.hoenn.researchNodeDiscount`); 규칙·AI·UI(건물 카드 지금/다음, 자원 도움말, 진화 문구, 거점 버튼) 모두 balance에서
 - [x] C1 출현표 매핑 보강 + 전후 표
+- [x] C1 추가 결정: 빈티나·니로우·델빌 야생, 선물·화석 포켓몬을 받는 거점에 1%(`content/gift-encounters.json`, `capture.giftEncounterPercent`)
 ### 13B UI
 - [x] C4 이상한 사탕 여러 개 · [x] C6 경위 화면 + 결정적 전투 다시보기
 ### 13C 소리

@@ -22,6 +22,8 @@ export interface RawContentPack {
   quests?: unknown
   /** Legend signature moves (phase 12); absent = none. */
   legendMoves?: unknown
+  /** playtest-7 C1: gift and fossil pokemon added at their original home node (content/gift-encounters.json). */
+  gifts?: unknown
   moves: unknown
   movesByType: unknown
   moveOverrides: unknown
@@ -94,10 +96,12 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const buildings = check(z.array(BuildingDef), raw.buildings, 'buildings') ?? []
   const regions = raw.regions.map((r, i) => check(Region, r, `regions[${i}]`)).filter(r => r !== undefined)
   const connections = check(Connections, raw.connections, 'connections') ?? []
-  const encounters = check(Encounters, raw.encounters, 'encounters') ?? {}
+  const generatedEncounters = check(Encounters, raw.encounters, 'encounters') ?? {}
+  const gifts = raw.gifts === undefined ? { nodes: {} } : (check(GiftEncounters, raw.gifts, 'gifts') ?? { nodes: {} })
   const trainers = raw.trainers.map((t, i) => check(Trainer, t, `trainers[${i}]`)).filter(t => t !== undefined)
   const leagueList = raw.leagues.map((l, i) => check(League, l, `leagues[${i}]`)).filter(l => l !== undefined)
   const balance = check(Balance, raw.balance, 'balance')
+  const encounters = balance ? withGifts(generatedEncounters, gifts, balance.capture.giftEncounterPercent) : generatedEncounters
   const rebels = raw.rebels === undefined ? [] : (check(z.array(RebelGroup), raw.rebels, 'rebels') ?? [])
   const noLegends: Legends = { uprisingCandidates: [], championCapture: [] }
   const legends: Legends = raw.legends === undefined ? noLegends : (check(Legends, raw.legends, 'legends') ?? noLegends)
@@ -281,6 +285,30 @@ function indexUnique<T extends { id: string }>(items: T[], root: string, issues:
   for (const item of items) {
     if (out[item.id]) issues.push(`${root}: duplicate id "${item.id}"`)
     out[item.id] = item
+  }
+  return out
+}
+
+/** playtest-7 C1 (user decision): gifts and fossils at the node where the original games hand them out. */
+const GiftEncounters = z.object({
+  notice: z.string().optional(),
+  nodes: z.record(z.string(), z.array(z.object({ species: z.string(), minLevel: z.number().int().min(1).max(100), maxLevel: z.number().int().min(1).max(100), source: z.string() }))),
+})
+
+/**
+ * Each gift takes `percent` % of its node's table (the other entries keep their shares of the
+ * rest). A species already in the table keeps its wild entry.
+ */
+export function withGifts(encounters: Encounters, gifts: z.infer<typeof GiftEncounters>, percent: number): Encounters {
+  const out: Encounters = { ...encounters }
+  for (const [nodeId, list] of Object.entries(gifts.nodes)) {
+    const table = out[nodeId] ?? []
+    const added = list.filter(g => !table.some(e => e.species === g.species))
+    if (!added.length) continue
+    const total = table.reduce((s, e) => s + e.weight, 0)
+    const share = percent / 100
+    const weight = Math.round((total * share / Math.max(0.01, 1 - share * added.length)) * 100) / 100
+    out[nodeId] = [...table, ...added.map(g => ({ species: g.species, minLevel: g.minLevel, maxLevel: g.maxLevel, weight }))]
   }
   return out
 }

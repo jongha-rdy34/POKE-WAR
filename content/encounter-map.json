@@ -79,6 +79,20 @@
         "kanto-route-7-area",
         "kanto-route-16-area",
         "kanto-route-17-area"
+      ],
+      "manual": [
+        {
+          "species": "murkrow",
+          "minLevel": 28,
+          "maxLevel": 29,
+          "weight": 5
+        },
+        {
+          "species": "houndour",
+          "minLevel": 15,
+          "maxLevel": 18,
+          "weight": 5
+        }
       ]
     },
     "vermilion-city": {

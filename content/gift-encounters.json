@@ -1,0 +1,47 @@
+{
+ "notice": "playtest-7 C1 추가 결정(사용자, 2026-12-06): 원작에서 선물·화석 복원·알로 받는 포켓몬을 그 장소의 대표 거점에 낮은 확률로 출현시킨다. 확률은 balance.capture.giftEncounterPercent(거점 표의 %), 레벨은 원작에서 받는 레벨. 원티드로 지정할 수 있다.",
+ "nodes": {
+  "saffron-city": [
+   { "species": "lapras", "minLevel": 25, "maxLevel": 25, "source": "FRLG 실프주식회사 7층 선물" }
+  ],
+  "celadon-city": [
+   { "species": "eevee", "minLevel": 25, "maxLevel": 25, "source": "FRLG 무지개맨션 선물" },
+   { "species": "porygon", "minLevel": 26, "maxLevel": 26, "source": "FRLG 게임코너 경품" }
+  ],
+  "goldenrod-city": [
+   { "species": "eevee", "minLevel": 20, "maxLevel": 20, "source": "HGSS 금빛시티 이수재 선물" }
+  ],
+  "cinnabar-island": [
+   { "species": "omanyte", "minLevel": 5, "maxLevel": 5, "source": "FRLG 홍련섬 연구소 화석 복원(조개화석)" },
+   { "species": "kabuto", "minLevel": 5, "maxLevel": 5, "source": "FRLG 홍련섬 연구소 화석 복원(껍질화석)" },
+   { "species": "aerodactyl", "minLevel": 5, "maxLevel": 5, "source": "FRLG 홍련섬 연구소 화석 복원(비밀의호박)" }
+  ],
+  "mossdeep-city": [
+   { "species": "beldum", "minLevel": 5, "maxLevel": 5, "source": "RSE 성호 집(이끼시티) 선물" },
+   { "species": "clamperl", "minLevel": 20, "maxLevel": 35, "source": "RSE 124번 수로 해저(다이빙)" }
+  ],
+  "rustboro-city": [
+   { "species": "lileep", "minLevel": 20, "maxLevel": 20, "source": "RSE 데봉코퍼레이션 화석 복원(뿌리화석)" },
+   { "species": "anorith", "minLevel": 20, "maxLevel": 20, "source": "RSE 데봉코퍼레이션 화석 복원(발톱화석)" }
+  ],
+  "sootopolis-city": [
+   { "species": "relicanth", "minLevel": 30, "maxLevel": 35, "source": "RSE 126번 수로 해저(다이빙)" },
+   { "species": "luvdisc", "minLevel": 20, "maxLevel": 30, "source": "RSE 128번 수로 낚시" }
+  ],
+  "fortree-city": [
+   { "species": "castform", "minLevel": 25, "maxLevel": 25, "source": "RSE 기상연구소(119번 도로) 선물" }
+  ],
+  "lavaridge-town": [
+   { "species": "wynaut", "minLevel": 5, "maxLevel": 5, "source": "RSE 용암마을 할머니의 알" }
+  ],
+  "mauville-city": [
+   { "species": "azurill", "minLevel": 5, "maxLevel": 5, "source": "RSE 키우미집(117번 도로) 알" }
+  ],
+  "mahogany-town": [
+   { "species": "tyrogue", "minLevel": 10, "maxLevel": 10, "source": "HGSS 엄동산 가라테왕 선물" }
+  ],
+  "violet-city": [
+   { "species": "unown", "minLevel": 5, "maxLevel": 5, "source": "HGSS 알프의 유적(도라지시티 남쪽)" }
+  ]
+ }
+}
