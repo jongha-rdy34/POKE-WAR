@@ -103,3 +103,46 @@ describe('phase 12 L6: heals and guards in the explanation', () => {
     expect(lines.some(l => l.includes('HP 30을(를) 회복'))).toBe(true)
   })
 })
+
+describe('Codex #9-3: guards and heals are counted once and credited right', () => {
+  const u = (unit: number, side: 'attacker' | 'defender', species: string) => ({ unit, side, pokemonId: `p${unit}`, species, level: 30, maxHp: 200, hpStart: 200, hpEnd: 0, start: { x: 0, y: 0 }, fainted: false, withdrawn: false, moves: [] })
+  const log = (events: BattleLog['events']): BattleLog => ({
+    kind: 'league', grid: { width: 8, height: 6 }, ticksPerSecond: 10,
+    units: [u(0, 'attacker', 'pikachu'), u(1, 'attacker', 'charizard'), u(2, 'defender', 'rattata'), u(3, 'attacker', 'pidgey')],
+    events, result: { winner: 'defender', reason: 'time-limit', ticks: 40 },
+  })
+
+  it('an attack debuff on the one hit is not a guard; on the attacker it keeps damage off', () => {
+    const own = realDamage(log([
+      { tick: 1, type: 'status', unit: 2, target: 1, kind: 'debuff', value: -0.2, untilTick: 50 },
+      { tick: 2, type: 'damage', unit: 2, target: 1, amount: 40, hpAfter: 160, effectiveness: 1 },
+    ]))
+    expect(own.blocked.get(1) ?? 0).toBe(0)
+    const theirs = realDamage(log([
+      { tick: 1, type: 'status', unit: 0, target: 2, kind: 'debuff', value: -0.2, untilTick: 50 },
+      { tick: 2, type: 'damage', unit: 2, target: 1, amount: 40, hpAfter: 160, effectiveness: 1 },
+    ]))
+    expect(theirs.blocked.get(1)).toBe(10) // 40 dealt at ×0.8 → 50 without it
+  })
+
+  it('a refreshed guard counts once', () => {
+    const d = realDamage(log([
+      { tick: 1, type: 'status', unit: 0, target: 1, kind: 'buff', value: -0.2, untilTick: 50 },
+      { tick: 2, type: 'status', unit: 0, target: 1, kind: 'buff', value: -0.2, untilTick: 60 },
+      { tick: 3, type: 'damage', unit: 2, target: 1, amount: 60, hpAfter: 140, effectiveness: 1 },
+    ]))
+    expect(d.blocked.get(1)).toBe(15) // 60 at ×0.8 → 75
+  })
+
+  it('heals from two healers are not all credited to one', () => {
+    const l = log([
+      { tick: 1, type: 'damage', unit: 2, target: 1, amount: 100, hpAfter: 100, effectiveness: 1 },
+      { tick: 2, type: 'heal', unit: 0, target: 1, amount: 30, hpAfter: 130 },
+      { tick: 3, type: 'heal', unit: 3, target: 1, amount: 20, hpAfter: 150 },
+    ])
+    const line = battleFactors(l, 'attacker', pack).find(x => x.includes('회복'))!
+    expect(line).not.toContain('피카츄이(가) 아군 HP 50') // the old text credited all 50 to one healer
+    expect(line).toContain('30')
+    expect(line).toContain('50')
+  })
+})

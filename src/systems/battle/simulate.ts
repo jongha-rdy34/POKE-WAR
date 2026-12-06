@@ -103,7 +103,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     const until = tick + ticks
     x.statuses = x.statuses.filter(st => !(st.kind === kind && st.stat === stat))
     x.statuses.push({ kind, ...(stat ? { stat } : {}), value, until, source: by.idx })
-    events.push({ tick, type: 'status', unit: by.idx, target: x.idx, kind, value, untilTick: until })
+    events.push({ tick, type: 'status', unit: by.idx, target: x.idx, kind, value, untilTick: until, ...(stat ? { stat } : {}) })
   }
   function expire(tick: number) {
     for (const x of units) {

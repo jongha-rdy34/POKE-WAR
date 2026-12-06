@@ -67,7 +67,7 @@ export type BattleEvent =
   /** P7: reappears elsewhere (Shadow Force). */
   | { tick: number; type: 'teleport'; unit: UnitIndex; from: Cell; to: Cell }
   /** A state on a unit until `untilTick` (vanish in L3; stun, buff, debuff, taunt in L4). `value`: the effect size (e.g. −0.2), 0 when none. */
-  | { tick: number; type: 'status'; unit: UnitIndex; target: UnitIndex; kind: StatusKind; value: number; untilTick: number }
+  | { tick: number; type: 'status'; unit: UnitIndex; target: UnitIndex; kind: StatusKind; value: number; untilTick: number; stat?: 'dealt' | 'taken' }
   | { tick: number; type: 'status-end'; unit: UnitIndex; target: UnitIndex; kind: StatusKind }
   /** P4: HP restored (capped at max HP). */
   | { tick: number; type: 'heal'; unit: UnitIndex; target: UnitIndex; amount: number; hpAfter: number }
