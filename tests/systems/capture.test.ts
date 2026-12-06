@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createRng } from '../../src/core/rng.ts'
 import type { ContentPack } from '../../src/content/load.ts'
 import { deserialize, serialize } from '../../src/core/serialize.ts'
 import type { GameState } from '../../src/core/types.ts'
@@ -61,6 +62,26 @@ describe('encounter generation', () => {
 })
 
 describe('wild level (SPEC-delta-playtest1 R2)', () => {
+  it('playtest-7 C2: the random event draws only wanted species when any are set; otherwise any species', () => {
+    const always = { ...pack, balance: { ...pack.balance, capture: { ...C, guaranteedEventChance: 1 } } }
+    let s = start(3, always)
+    const node = s.nodes.find(n => n.owner === 'kanto' && (pack.encounters[n.id]?.length ?? 0) > 1)!
+    const target = pack.encounters[node.id]!.at(-1)!.species
+    s = { ...s, factions: s.factions.map(f => (f.id === 'kanto' ? { ...f, wanted: { [node.id]: [target] } } : f)) }
+    const species = new Set<string>()
+    for (let m = 1; m <= 40; m++) {
+      const g = generateEncounters({ ...s, rng: createRng(m) }, always, m)
+      const ev = mine(g).filter(e => e.guaranteed)
+      expect(ev).toHaveLength(1)
+      expect(ev[0]!.nodeId).toBe(node.id)
+      species.add(ev[0]!.species)
+    }
+    // Only the wanted species (or the form it has grown into at that level).
+    const forms = new Set([target, ...pack.species[target]!.evolution.to.map(t => t.species), ...pack.species[target]!.evolution.to.flatMap(t => pack.species[t.species]!.evolution.to.map(x => x.species))])
+    for (const sp of species) expect(forms.has(sp), sp).toBe(true)
+    expect(C.wantedWeight).toBe(5)
+  })
+
   it('top-6 average + offset in [offset0, offset1]; the tail [tail0, tail1] at about tailChance', () => {
     const W = C.wild
     let tail = 0
@@ -292,7 +313,7 @@ describe('playtest-2 W: wanted pokemon', () => {
       for (let seed = 1; seed <= 1500; seed++) {
         let s = fresh(seed)
         if (wanted) s = want(s, [target])
-        const drawn = generateEncounters(s, full, 1).encounters.filter(e => e.faction === 'kanto' && e.nodeId === node)
+        const drawn = generateEncounters(s, full, 1).encounters.filter(e => e.faction === 'kanto' && e.nodeId === node && !e.guaranteed) // regular draws (the random event is wanted-only, playtest-7 C2)
         all += drawn.length
         hit += drawn.filter(e => e.species === target).length
       }

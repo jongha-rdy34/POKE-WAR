@@ -76,10 +76,14 @@ export function generateEncounters(state: GameState, content: ContentPack, month
     const average = topLevel(state, f.id)
 
     let i = 0
-    const drawAt = (nodeId: string, guaranteed: boolean) => {
-      // playtest-2 W: wanted species weigh ×wantedWeight.
+    const drawAt = (nodeId: string, guaranteed: boolean, onlyWanted = false) => {
+      // playtest-2 W: wanted species weigh ×wantedWeight. playtest-7 C2: the random event draws
+      // among the wanted species alone, with their table weights.
       const wanted = f.wanted[nodeId] ?? []
-      const entry = weighted(rng, content.encounters[nodeId]!.map(e => ({ item: e, weight: wanted.includes(e.species) ? e.weight * c.wantedWeight : e.weight })))
+      const table = content.encounters[nodeId]!
+      const pool = onlyWanted ? table.filter(e => wanted.includes(e.species)).map(e => ({ item: e, weight: e.weight }))
+        : table.map(e => ({ item: e, weight: wanted.includes(e.species) ? e.weight * c.wantedWeight : e.weight }))
+      const entry = weighted(rng, pool)
       const level = wildLevel(entry.rng, average, content.balance)
       const form = wildForm(level.rng, entry.value.species, level.value, content)
       rng = form.rng
@@ -91,9 +95,12 @@ export function generateEncounters(state: GameState, content: ContentPack, month
     const special = chance(rng, c.guaranteedEventChance)
     rng = special.rng
     if (special.value) {
-      const node = pick(rng, owned)
+      // playtest-7 C2: with wanted species anywhere open, the event is one of them (a wanted node at
+      // random, then a wanted species by table weight); with none, any species as before. AI alike.
+      const wantedNodes = owned.filter(n => (f.wanted[n.id] ?? []).some(sp => content.encounters[n.id]!.some(e => e.species === sp)))
+      const node = pick(rng, wantedNodes.length ? wantedNodes : owned)
       rng = node.rng
-      drawAt(node.value.id, true)
+      drawAt(node.value.id, true, wantedNodes.length > 0)
     }
   }
   return { ...state, rng, encounters, log }

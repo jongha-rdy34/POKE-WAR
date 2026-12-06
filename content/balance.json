@@ -228,7 +228,7 @@
   "capture": {
     "guaranteedEventChance": 0.15,
     "wantedMax": 3,
-    "wantedWeight": 3,
+    "wantedWeight": 5,
     "wild": { "offset": [-3, 2], "tailChance": 0.08, "tail": [3, 5] },
     "floor": 0.25,
     "ceiling": 0.9,
