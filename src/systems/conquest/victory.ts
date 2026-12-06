@@ -14,12 +14,20 @@ import type { FactionId, GameResult, GameState } from '../../core/types.ts'
 import { averageStability, syncStabilityRegions } from '../unrest/stability.ts'
 import { ownerOf, patchFaction } from './squads.ts'
 
-export function scoreOf(state: GameState, faction: FactionId, content: ContentPack): number {
+/** playtest-7 C6: each part of the score, as counted and as points (the story screen's table). */
+export interface ScoreBreakdown { nodes: number; species: number; badges: number; stability: number; points: { nodes: number; species: number; badges: number; stability: number }; total: number }
+
+export function scoreBreakdown(state: GameState, faction: FactionId, content: ContentPack): ScoreBreakdown {
   const S = content.balance.conquest.score
   const f = state.factions.find(x => x.id === faction)!
   const nodes = state.nodes.filter(n => n.owner === faction).length
-  const species = f.dex.length
-  return nodes * S.perNode + species * S.perSpecies + f.badges * S.perBadge + Math.round(averageStability(f))
+  const stability = Math.round(averageStability(f))
+  const points = { nodes: nodes * S.perNode, species: f.dex.length * S.perSpecies, badges: f.badges * S.perBadge, stability }
+  return { nodes, species: f.dex.length, badges: f.badges, stability, points, total: points.nodes + points.species + points.badges + points.stability }
+}
+
+export function scoreOf(state: GameState, faction: FactionId, content: ContentPack): number {
+  return scoreBreakdown(state, faction, content).total
 }
 
 export function scores(state: GameState, content: ContentPack): Record<FactionId, number> {

@@ -155,6 +155,16 @@ export function scoutedInvasionSetup(state: GameState, faction: FactionId, targe
   return { ...real, defender: { ...real.defender, units: npcUnits(scout.members, 'defender', 'war', `scout-${target}`, content).map((u, i) => ({ ...u, cell: real.defender.units[i]?.cell ?? u.cell, role: real.defender.units[i]?.role ?? u.role })) } }
 }
 
+/**
+ * playtest-7 C6: battles kept for the story screen's replay — every fight for a capital, and the
+ * player's own invasions and defences (a 36-month game keeps a few dozen, about 2 KB each).
+ */
+function decisive(state: GameState, attacker: FactionId, defender: FactionId | null, target: NodeId, content: ContentPack): boolean {
+  if (Object.values(content.capitals).includes(target)) return true
+  const player = state.factions.find(f => f.controller === 'player')?.id
+  return player !== undefined && (attacker === player || defender === player)
+}
+
 /** Fights for `target` with a squad standing next to it; applies the outcome. */
 export function resolveInvasion(state: GameState, faction: FactionId, squadId: string, target: NodeId, tactic: Tactic, units: readonly DeployOrder[], content: ContentPack): { state: GameState; log: BattleLog | null } {
   const def = defendersAt(state, target, content)
@@ -163,10 +173,11 @@ export function resolveInvasion(state: GameState, faction: FactionId, squadId: s
   let s = patchSquad(state, faction, squadId, x => ({ ...x, movedTurn: state.turn }))
   if (attackers.length === 0) return { state: s, log: null }
   const setup = invasionSetup(state, faction, target, tactic, attackers, content)
+  const replay = decisive(state, faction, def.faction, target, content) ? { setup, rng: s.rng } : null
   const out = simulateBattle(setup, s.rng, content)
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: faction, defender: def.faction }, content)
   const won = out.log.result.winner === 'attacker'
-  s = { ...s, log: [...s.log, { turn: s.turn, type: 'invasion', faction, defender: def.faction, nodeId: target, won, champion, garrison: def.stationed.length === 0 && !rebellionAt(state, target) }] }
+  s = { ...s, log: [...s.log, { turn: s.turn, type: 'invasion', faction, defender: def.faction, nodeId: target, won, champion, garrison: def.stationed.length === 0 && !rebellionAt(state, target), ...(replay ? { replay } : {}) }] }
   if (won) s = captureNode(suppressAt(s, faction, target, content), faction, squadId, target)
   return { state: s, log: out.log }
 }

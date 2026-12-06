@@ -10,7 +10,7 @@ import type { ContentPack } from '../../content/load.ts'
 import type { Highlight } from '../highlights.ts'
 import { Sprite } from '../map/Sprite.tsx'
 
-export function EventModal({ content, event, left, onClose }: { content: ContentPack; event: Highlight; left: number; onClose: () => void }) {
+export function EventModal({ content, event, left, onClose, onStory }: { content: ContentPack; event: Highlight; left: number; onClose: () => void; onStory?: () => void }) {
   const dialog = useRef<HTMLDivElement>(null)
   const ok = useRef<HTMLButtonElement>(null)
   // Codex #6-1: the control to return to is taken at the first render, before this modal moves focus.
@@ -60,6 +60,7 @@ export function EventModal({ content, event, left, onClose }: { content: Content
         )}
         <p id="event-text">{event.text}</p>
         <button ref={ok} type="button" className="primary" onClick={onClose}>확인{left > 0 ? ` (${left}개 더)` : ''}</button>
+        {event.ending && onStory && <button type="button" onClick={() => { onClose(); onStory() }}>경위 보기</button>}
       </div>
     </div>,
     document.body,

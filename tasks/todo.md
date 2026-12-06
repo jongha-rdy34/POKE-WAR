@@ -557,6 +557,6 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] C3 연구시설: 돌 대체 1500→500(레벨마다 −200, `evolution.stoneAlternativeDiscountPerResearchLevel`), 호연은 거점 레벨업 −10%/레벨(`regions.hoenn.researchNodeDiscount`); 규칙·AI·UI(건물 카드 지금/다음, 자원 도움말, 진화 문구, 거점 버튼) 모두 balance에서
 - [x] C1 출현표 매핑 보강 + 전후 표
 ### 13B UI
-- [x] C4 이상한 사탕 여러 개 · [ ] C6 경위 화면 + 결정적 전투 다시보기
+- [x] C4 이상한 사탕 여러 개 · [x] C6 경위 화면 + 결정적 전투 다시보기
 ### 13C 소리
 - [ ] C5 오디오 동봉·설정 · [ ] 전설 울음소리 · [ ] 상황별 BGM

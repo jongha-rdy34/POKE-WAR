@@ -19,7 +19,7 @@ export function advanceTurn(state: GameState, content: ContentPack, hooks: TurnH
   for (const phase of TURN_PHASES) {
     for (const hook of hooks[phase] ?? []) s = hook(s, content)
   }
-  const ended = { turn: s.turn, type: 'turn-ended' } as const
+  const ended = { turn: s.turn, type: 'turn-ended', top6: top6(s) } as const
   const turn = s.turn + 1
   // A hook decided the game (conquest, defeat, final score): keep its result.
   if (s.status === 'ended') return { ...s, turn, log: [...s.log, ended] }
@@ -28,6 +28,14 @@ export function advanceTurn(state: GameState, content: ContentPack, hooks: TurnH
     return { ...s, turn, status: 'ended', log: [...s.log, ended, { turn, type: 'game-ended', reason: 'length-reached' }] }
   }
   return { ...s, turn, log: [...s.log, ended] }
+}
+
+/** playtest-7 C6: top-6 average level per faction (one decimal), logged each month for the story graph. */
+export function top6(state: GameState): Record<string, number> {
+  return Object.fromEntries(state.factions.map(f => {
+    const top = f.pokemon.map(p => p.level).sort((a, b) => b - a).slice(0, 6)
+    return [f.id, top.length ? Math.round((top.reduce((a, b) => a + b, 0) / top.length) * 10) / 10 : 0]
+  }))
 }
 
 function lengthInTurns(state: GameState): number | null {

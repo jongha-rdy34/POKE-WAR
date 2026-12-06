@@ -2,7 +2,7 @@ import type { ContentPack } from '../../content/load.ts'
 import type { GameState } from '../../core/types.ts'
 
 /** Result panel (C3) once the game has ended. */
-export function GameOver({ content, game }: { content: ContentPack; game: GameState }) {
+export function GameOver({ content, game, onStory }: { content: ContentPack; game: GameState; onStory?: () => void }) {
   if (game.status !== 'ended' || !game.result) return null
   const r = game.result
   const me = game.factions.find(f => f.controller === 'player')!
@@ -21,6 +21,7 @@ export function GameOver({ content, game }: { content: ContentPack; game: GameSt
         </tbody>
       </table>
       <p><small>점수 = 거점×10 + 도감(잡은 적 있는 종) + 배지×5 + 평균 안정도</small></p>
+      {onStory && <p><button type="button" className="primary" onClick={onStory}>경위 보기</button> <small>주요 사건, 레벨 추이, 점수 내역, 결정적 전투 다시보기</small></p>}
     </section>
   )
 }

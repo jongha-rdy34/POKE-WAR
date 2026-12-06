@@ -544,3 +544,18 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .cutin-stage { position: relative; height: 420px; border-radius: 12px; overflow: hidden; background: repeating-linear-gradient(45deg, #22324a 0 24px, #1d2b40 24px 48px); margin: 8px 0; }
 .cutin-table td { padding: 2px 4px; }
 .cutin-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* playtest-7 C6: story screen */
+.story h2 { display: flex; justify-content: space-between; align-items: center; }
+.story-timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.story-timeline li { padding: 4px 8px; border-left: 4px solid var(--line); background: var(--soft); }
+.story-timeline li.tone-good { border-left-color: var(--pos); }
+.story-timeline li.tone-bad { border-left-color: var(--accent); }
+.story-when { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.story-graph { margin: 0; max-width: 100%; }
+.story-graph svg { width: 100%; height: auto; max-width: 640px; display: block; }
+.story-graph text { font-size: 11px; fill: var(--muted); }
+.story-graph .grid { stroke: var(--soft-line); }
+.story-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.85rem; }
+.story-legend i { display: inline-block; width: 12px; height: 3px; vertical-align: middle; }
+.story-score td { white-space: nowrap; }

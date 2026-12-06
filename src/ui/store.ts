@@ -3,7 +3,8 @@ import { useReducer } from 'react'
 import { playAiTurn } from '../ai/index.ts'
 import type { ContentPack } from '../content/load.ts'
 import type { NewGameOptions } from '../core/create-game.ts'
-import type { BattleKind, BattleTactic, Command, DeployOrder, GameState, LeagueOpponent } from '../core/types.ts'
+import type { BattleKind, BattleReplay, BattleTactic, Command, DeployOrder, GameState, LeagueOpponent } from '../core/types.ts'
+import { simulateBattle } from '../systems/battle/simulate.ts'
 import { mockBattleWithLog } from '../systems/battle/mock.ts'
 import type { BattleLog } from '../systems/battle/types.ts'
 import { invadeWithLog } from '../systems/conquest/invade.ts'
@@ -21,6 +22,8 @@ export interface LastBattle {
   purpose: BattlePurpose
   logs: BattleLog[]
   before: GameState
+  /** playtest-7 C6: a replay from the story screen — after it, back to the map (no result screen). */
+  replay?: true
 }
 
 export type UiState =
@@ -39,6 +42,8 @@ export type UiAction =
   | { type: 'open-pre-battle'; purpose?: BattlePurpose }
   | { type: 'start-battle'; units: DeployOrder[]; tactic: BattleTactic }
   | { type: 'battle-finished' }
+  /** playtest-7 C6: fight a kept battle again (same setup and RNG → the same battle); the game does not change. */
+  | { type: 'replay'; replay: BattleReplay }
   | { type: 'back-to-map' }
   | { type: 'quit' }
 
@@ -97,11 +102,15 @@ export function uiReducer(content: ContentPack) {
         // Auto-cleared gyms and sea voyages have no battle to replay.
         return r.logs.length === 0 ? { screen: 'battle-result', game: r.state, battle } : { screen: 'battle', game: r.state, battle, index: 0 }
       }
+      case 'replay': {
+        if (state.screen !== 'map') return state
+        const log = simulateBattle(action.replay.setup, action.replay.rng, content).log
+        return { screen: 'battle', game: state.game, battle: { purpose: { kind: 'mock' }, logs: [log], before: state.game, replay: true }, index: 0 }
+      }
       case 'battle-finished':
         if (state.screen !== 'battle') return state
-        return state.index + 1 < state.battle.logs.length
-          ? { ...state, index: state.index + 1 }
-          : { screen: 'battle-result', game: state.game, battle: state.battle }
+        if (state.index + 1 < state.battle.logs.length) return { ...state, index: state.index + 1 }
+        return state.battle.replay ? { screen: 'map', game: state.game } : { screen: 'battle-result', game: state.game, battle: state.battle }
       case 'back-to-map':
         return state.screen === 'new-game' ? state : { screen: 'map', game: state.game }
       case 'quit':

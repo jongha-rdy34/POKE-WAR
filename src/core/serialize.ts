@@ -26,6 +26,23 @@ const Gender = z.enum(['male', 'female', 'genderless'])
 const Tactic = z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve'])
 const Deploy = z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })
 
+const Cell = z.object({ x: z.number().int().min(0).max(100), y: z.number().int().min(0).max(100) })
+const ReplaySide = z.object({
+  faction: Id.nullable(),
+  commander: Id.nullable(),
+  tactic: Tactic,
+  modifiers: z.object({ damageDealt: z.number().min(0).max(100), damageTaken: z.number().min(0).max(100), typePower: z.record(Id, z.number().min(-10).max(10)).optional() }),
+  units: z.array(z.object({
+    pokemonId: z.string(), species: Id, level: z.number().int().min(1).max(100), hp: z.number().int().min(0).max(MAX_VALUE),
+    role: z.enum(['assault', 'hold', 'rear']), cell: Cell, shiny: z.boolean().optional(), champion: z.boolean().optional(),
+  })).max(30),
+})
+/** playtest-7 C6: a decisive battle's setup and starting RNG, to fight it again on the story screen. */
+const Replay = z.object({
+  setup: z.object({ kind: z.enum(['war', 'league', 'mock']), attacker: ReplaySide, defender: ReplaySide }),
+  rng: z.tuple([Uint32, Uint32, Uint32, Uint32]),
+})
+
 const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('pass'), faction: Id }),
   z.object({ type: z.literal('upgrade-building'), faction: Id, building: z.string() }),
@@ -56,7 +73,7 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('game-started'), seed: z.number(), playerFaction: Id }),
   z.object({ turn: z.number().int(), type: z.literal('command-accepted'), command: CommandSchema }),
   z.object({ turn: z.number().int(), type: z.literal('command-rejected'), command: CommandSchema, reason: z.string() }),
-  z.object({ turn: z.number().int(), type: z.literal('turn-ended') }),
+  z.object({ turn: z.number().int(), type: z.literal('turn-ended'), top6: z.record(Id, z.number().min(0).max(100)).optional() }),
   z.object({ turn: z.number().int(), type: z.literal('income'), faction: Id, gained: z.record(z.string(), z.number()) }),
   z.object({ turn: z.number().int(), type: z.literal('berry-shortage'), faction: Id, missing: z.number().min(0) }),
   z.object({ turn: z.number().int(), type: z.literal('building-upgraded'), faction: Id, building: z.string(), level: z.number().int() }),
@@ -83,7 +100,7 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('squad-disbanded'), faction: Id, squadId: Id, defeated: z.boolean() }),
   z.object({ turn: z.number().int(), type: z.literal('squad-moved'), faction: Id, squadId: Id, from: Id, to: Id }),
   z.object({ turn: z.number().int(), type: z.literal('squad-sailed'), faction: Id, squadId: Id, from: Id, to: Id, arriveTurn: z.number().int() }),
-  z.object({ turn: z.number().int(), type: z.literal('invasion'), faction: Id, defender: Id.nullable(), nodeId: Id, won: z.boolean(), champion: z.boolean(), garrison: z.boolean() }),
+  z.object({ turn: z.number().int(), type: z.literal('invasion'), faction: Id, defender: Id.nullable(), nodeId: Id, won: z.boolean(), champion: z.boolean(), garrison: z.boolean(), replay: Replay.optional() }),
   z.object({ turn: z.number().int(), type: z.literal('node-captured'), faction: Id, nodeId: Id, from: Id.nullable() }),
   z.object({ turn: z.number().int(), type: z.literal('capital-lost'), faction: Id, nodeId: Id, deadline: z.number().int() }),
   z.object({ turn: z.number().int(), type: z.literal('capital-recovered'), faction: Id, nodeId: Id }),

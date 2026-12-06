@@ -8,7 +8,7 @@
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import { calendar } from '../../core/turn.ts'
-import type { Command, GameState, NodeId } from '../../core/types.ts'
+import type { Command, GameState, NodeId, BattleReplay } from '../../core/types.ts'
 import { seaNeighbours } from '../../systems/conquest/squads.ts'
 import { commandBlocker } from '../../systems/index.ts'
 import { adjacentNodes } from '../../systems/league/army.ts'
@@ -17,6 +17,7 @@ import { Buildings } from '../panels/Buildings.tsx'
 import { Encounters } from '../modals/Encounter.tsx'
 import { League } from '../panels/League.tsx'
 import { GameOver } from '../panels/GameOver.tsx'
+import { Story } from '../panels/Story.tsx'
 import { News } from '../panels/News.tsx'
 import { Army } from '../panels/Army.tsx'
 import { QuestPanel } from '../panels/QuestPanel.tsx'
@@ -40,6 +41,10 @@ interface Props {
   onExport: () => void
   /** Save slot this game autosaves to. */
   slot?: number
+  /** playtest-7 C6: the story screen is open (from the result panel or the ending modal). */
+  story?: boolean
+  onStory?: (open: boolean) => void
+  onReplay?: (replay: BattleReplay) => void
 }
 
 const TABS = [
@@ -51,7 +56,7 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
-export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockBattle, onChallenge, onExport, slot }: Props) {
+export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockBattle, onChallenge, onExport, slot, story = false, onStory, onReplay }: Props) {
   const { year, month } = calendar(game, content.balance)
   const player = game.factions.find(f => f.controller === 'player')
   const [node, setNode] = useState<NodeId | null>(player?.homeNodeId ?? null)
@@ -106,7 +111,8 @@ export function MapView({ content, game, onNextMonth, onQuit, onCommand, onMockB
         <button type="button" className="primary" onClick={onNextMonth} disabled={game.status === 'ended'}>다음 달</button>
       </header>
       {player && <ResourceBar content={content} game={game} faction={player} />}
-      <GameOver content={content} game={game} />
+      <GameOver content={content} game={game} {...(onStory ? { onStory: () => onStory(true) } : {})} />
+      {story && onStory && onReplay && game.status === 'ended' && <Story content={content} game={game} onReplay={onReplay} onClose={() => onStory(false)} />}
 
       <div className="map-main">
         <div className="map-frame">

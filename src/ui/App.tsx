@@ -40,6 +40,8 @@ export function App() {
   const saves = useSaves(content)
   const settings = useSettings()
   const [tutorial, setTutorial] = useState(false)
+  // playtest-7 C6: the story screen (from the result panel or the ending modal); stays open across a replay.
+  const [story, setStory] = useState(false)
   // playtest-6 D4: the first goal after the first-run walkthrough.
   const [goal, setGoal] = useState<GoalStart | null>(null)
   // playtest-5 T1: the title once per launch, before region selection.
@@ -109,6 +111,7 @@ export function App() {
           onCancel={() => dispatch({ type: 'back-to-map' })} />
       ) : ui.screen === 'battle' ? (
         <Suspense fallback={<p>전투 화면을 불러오는 중…</p>}>
+          {ui.battle.replay && <p className="battle-step" role="status">전투 다시보기 — 결과는 이미 반영되어 있어 게임은 바뀌지 않습니다</p>}
           {ui.battle.logs.length > 1 && <p className="battle-step" role="status">연전 {ui.index + 1} / {ui.battle.logs.length}</p>}
           <BattleView key={ui.index} log={ui.battle.logs[ui.index]!} content={content} cutInShort={settings.cutInShort} reduceFx={settings.reduceFx} onFinished={() => dispatch({ type: 'battle-finished' })} />
         </Suspense>
@@ -125,13 +128,15 @@ export function App() {
           onCommand={command => dispatch({ type: 'command', command })}
           {...(dev ? { onMockBattle: () => dispatch({ type: 'open-pre-battle', purpose: { kind: 'mock' } }) } : {})}
           onChallenge={purpose => dispatch({ type: 'open-pre-battle', purpose })}
+          story={story} onStory={setStory}
+          onReplay={replay => dispatch({ type: 'replay', replay })}
         />
       )}
       {preview > 0 && <EventModal content={content} event={PREVIEW[debug === 'ending' ? 'ending' : 'modal'][2 - preview]!} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}
       {goal && player && ui.screen === 'map' && <FirstGoal start={goal} faction={player} onClose={() => setGoal(null)} />}
       {showTitle && <Title onDone={() => setTitleOpen(false)} />}
       {showTutorial && <Tutorial content={content} onClose={() => { if (!settings.tutorialSeen && player) setGoal(goalStart(player)); setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
-      {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} />}
+      {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} onStory={() => setStory(true)} />}
     </main>
   )
 }
