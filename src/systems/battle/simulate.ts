@@ -190,7 +190,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
   /** Support moves (no damage, nothing on enemies): heal or buff when someone needs it (P4/P5). */
   function planSupport(u: Unit, move: BattleMove): Plan | null {
     const e = move.effect!
-    const cells = e.shape.kind === 'self-square' ? shapeCells(e.shape, u.cell, u.side, null, grid) : [u.cell]
+    const cells = e.shape.kind === 'self-square' || e.shape.kind === 'self-columns' ? shapeCells(e.shape, u.cell, u.side, null, grid) : [u.cell]
     const inCells = standingOn(cells, alliesOf(u))
     if (e.heal) {
       const h = e.heal
@@ -236,12 +236,34 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     return around[0] ?? null
   }
 
+  /** Reach of the user's damaging moves (at least 1). */
+  const damageReach = (u: Unit) => Math.max(1, ...u.moves.filter(m => m.power > 0).map(reachOf))
+  /**
+   * Could any damaging move of `u` hit someone from where it stands (cooldowns aside)? A unit whose
+   * moves are shapes (a 4×3 beam in front) is not done walking just because an enemy is "in range".
+   */
+  function couldHit(u: Unit, foes: Unit[]): boolean {
+    for (const m of u.moves) {
+      if (m.power <= 0) continue
+      const sh = m.effect?.shape
+      if (sh && (sh.kind === 'self-square' || sh.kind === 'front-rect' || sh.kind === 'self-columns')) {
+        if (standingOn(shapeCells(sh, u.cell, u.side, null, grid), foes).length) return true
+      } else if (sh && (sh.kind === 'all-enemies' || sh.kind === 'random-cell')) {
+        if (foes.length) return true
+      } else if (foes.some(x => distance(u.cell, x.cell) <= m.range)) return true
+    }
+    return false
+  }
+
   /** Who a legend move would hit now (P1), or null when it would hit no one. */
   function planEffect(u: Unit, move: BattleMove): Plan | null {
     const e = move.effect!
     const enemies = enemiesOf(u)
     if (!enemies.length) return null
     if (move.power <= 0 && !e.stun && !e.taunt && !e.statuses.some(st => st.to === 'hits')) return planSupport(u, move)
+    // A move that does no damage (Leer, Lord of Time) waits until the fight reaches the user, so it
+    // does not stand casting it from afar instead of closing in.
+    if (move.power <= 0 && !enemies.some(x => distance(u.cell, x.cell) <= damageReach(u) + 1)) return null
     const sh = e.shape
     if (sh.kind === 'self-square' || sh.kind === 'front-rect') {
       const cells = shapeCells(sh, u.cell, u.side, null, grid)
@@ -454,7 +476,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     if (u.nextStep > tick || u.moves.length === 0) return
     const range = maxRange(u)
     const closest = nearest(u.cell, enemies.map(view))!
-    if (distance(u.cell, closest.cell) <= range) {
+    if (distance(u.cell, closest.cell) <= range && couldHit(u, enemies)) {
       // Rear units with reach ≥ 2 step back from an adjacent enemy.
       if (u.role === 'rear' && range >= 2 && distance(u.cell, closest.cell) <= 1) {
         const to = chooseStep({ from: u.cell, side: u.side, goal: closest.cell, prev: u.prev, isFree, away: true })
@@ -469,8 +491,9 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       ? (c: Cell) => (u.side === 'attacker' ? c.x <= grid.deployColumns - 1 + B.holdAdvance : c.x >= grid.width - grid.deployColumns - B.holdAdvance)
       : undefined
     const inRange = () => {
-      const c = nearest(u.cell, (taunter ? [taunter] : enemiesOf(u)).map(view))
-      return !c || distance(u.cell, c.cell) <= range
+      const foes = taunter ? [taunter] : enemiesOf(u)
+      const c = nearest(u.cell, foes.map(view))
+      return !c || (distance(u.cell, c.cell) <= range && couldHit(u, foes))
     }
     travel(u, tick, () => {
       const goal = nearest(u.cell, (taunter ? [taunter] : enemiesOf(u)).map(view))!.cell

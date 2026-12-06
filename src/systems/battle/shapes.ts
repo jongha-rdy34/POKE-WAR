@@ -58,6 +58,12 @@ export function shapeCells(shape: MoveShape, user: Cell, side: Side, target: Cel
     case 'self-square': return square(user, shape.size, dir, g)
     case 'front-rect': return frontRect(user, shape.length, shape.width, dir, g)
     case 'target-square': return target ? square(target, shape.size, dir, g) : []
+    case 'self-columns': {
+      const k = Math.floor((shape.width - 1) / 2)
+      const out: Cell[] = []
+      for (let x = user.x - k; x <= user.x + k; x++) for (let y = 0; y < g.height; y++) out.push({ x, y })
+      return out.filter(c => inGrid(g, c))
+    }
     case 'target-rect': return target ? frontRect({ x: target.x - dir, y: target.y }, shape.length, shape.width, dir, g) : []
     case 'line': return target ? ray(user, target, g) : []
     default: return []

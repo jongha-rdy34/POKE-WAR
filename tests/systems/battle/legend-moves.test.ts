@@ -230,3 +230,37 @@ describe('legend move states (phase 12 L4)', () => {
   })
 })
 
+describe('every legend with its real signature moves (phase 12 L5, content/legend-moves.json)', () => {
+  const team = (pack: ContentPack, sx: number, lead: string | null) => Array.from({ length: 10 }, (_, i) => unit(pack, `${sx}-${i}`, i === 0 && lead ? lead : 'snorlax', sx + (i % 3), (i * 3) % 8, 55))
+  const assault = (us: BattleUnitSetup[]) => us.map(u => ({ ...u, role: 'assault' as const }))
+  const fight = (lead: string, seed = 1) => simulateBattle({ kind: 'war', attacker: side(assault(team(base, 0, lead))), defender: side(assault(team(base, 9, null))) }, createRng(seed), base).log
+
+  it('each of the 23 uses its signature moves in a 10:10 war, deterministically and under 50 ms', () => {
+    expect(Object.keys(base.legendMoves)).toHaveLength(23)
+    for (const sp of Object.keys(base.legendMoves)) {
+      const t0 = performance.now()
+      const log = fight(sp)
+      const ms = performance.now() - t0
+      expect(ms, sp).toBeLessThan(50)
+      const own = base.legendMoves[sp]!.filter(m => !('ref' in m)).map(m => (m as LegendMoveDef).id)
+      const used = new Set(log.events.filter(e => e.type === 'use-move' && e.unit === 0).map(e => (e as Extract<BattleEvent, { type: 'use-move' }>).move))
+      expect(own.some(id => used.has(id)), `${sp} used ${[...used].join(',')}`).toBe(true)
+      expect(fight(sp)).toEqual(log)
+    }
+  })
+
+  it('Entei rushes in with Extreme Speed first, then uses Raging Fury', () => {
+    const log = fight('entei')
+    const mine = log.events.filter(e => e.type === 'use-move' && e.unit === 0).map(e => (e as Extract<BattleEvent, { type: 'use-move' }>).move)
+    expect(mine[0]).toBe('extreme-speed-pw')
+    expect(mine).toContain('raging-fury-pw')
+  })
+
+  it('Regice\'s Glacial Guard stuns and taunts the enemies around it', () => {
+    const log = fight('regice')
+    const st = log.events.filter(e => e.type === 'status' && e.unit === 0) as Extract<BattleEvent, { type: 'status' }>[]
+    expect(st.some(e => e.kind === 'stun' && e.untilTick === e.tick + 10)).toBe(true)
+    expect(st.some(e => e.kind === 'taunt' && e.untilTick === e.tick + 50)).toBe(true)
+  })
+})
+

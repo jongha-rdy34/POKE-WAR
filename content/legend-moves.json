@@ -1,18 +1,680 @@
 {
-  "zapdos": [
-    { "id": "thunder-storm-pw", "name": "번개폭풍", "type": "electric", "class": "special", "power": 110, "range": "inf", "shape": { "kind": "random-cell" }, "channel": { "hits": 3, "interval": 10 } },
-    { "ref": "thunderbolt" }
-  ],
-  "entei": [
-    { "id": "raging-fury-pw", "name": "대격분", "type": "fire", "class": "physical", "power": 120, "range": null, "shape": { "kind": "self-square", "size": 2 } },
-    { "id": "extreme-speed-pw", "name": "신속", "type": "normal", "class": "physical", "power": 80, "range": 4, "shape": { "kind": "single" }, "rush": { "pierce": false } }
-  ],
-  "regice": [
-    { "id": "glacial-guard-pw", "name": "빙하의 수호", "type": "ice", "class": "status", "power": null, "range": null, "shape": { "kind": "self-square", "size": 3 }, "stun": { "ticks": 10 } },
-    { "ref": "ice-beam" }
-  ],
-  "latios": [
-    { "id": "luster-purge-pw", "name": "라스트버지", "type": "psychic", "class": "special", "power": 95, "range": 4, "shape": { "kind": "line", "pierce": 2 } },
-    { "id": "draco-meteor-pw", "name": "용성군", "type": "dragon", "class": "special", "power": 130, "range": 4, "shape": { "kind": "target-square", "size": 2 } }
-  ]
+ "moltres": [
+  {
+   "id": "heat-wave-pw",
+   "name": "열풍",
+   "type": "fire",
+   "class": "special",
+   "power": 95,
+   "range": 3,
+   "shape": {
+    "kind": "target-rect",
+    "length": 2,
+    "width": 3
+   }
+  },
+  {
+   "id": "leer-pw",
+   "name": "째려보기",
+   "type": "normal",
+   "class": "status",
+   "power": null,
+   "range": "inf",
+   "shape": {
+    "kind": "all-enemies"
+   },
+   "stun": {
+    "ticks": 5
+   }
+  }
+ ],
+ "articuno": [
+  {
+   "id": "sheer-cold-pw",
+   "name": "절대영도",
+   "type": "ice",
+   "class": "special",
+   "power": 90,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 3
+   }
+  },
+  {
+   "id": "roost-pw",
+   "name": "날개쉬기",
+   "type": "flying",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "single"
+   },
+   "heal": {
+    "percent": 0.25,
+    "to": "self"
+   }
+  }
+ ],
+ "zapdos": [
+  {
+   "id": "thunder-storm-pw",
+   "name": "번개폭풍",
+   "type": "electric",
+   "class": "special",
+   "power": 110,
+   "range": "inf",
+   "shape": {
+    "kind": "random-cell"
+   },
+   "channel": {
+    "hits": 3,
+    "interval": 10
+   }
+  },
+  {
+   "ref": "thunderbolt"
+  }
+ ],
+ "mewtwo": [
+  {
+   "id": "psystrike-pw",
+   "name": "사이코브레이크",
+   "type": "psychic",
+   "class": "special",
+   "power": 100,
+   "range": "inf",
+   "shape": {
+    "kind": "multi-target",
+    "count": 2
+   }
+  },
+  {
+   "id": "hyper-beam-pw",
+   "name": "파괴광선",
+   "type": "normal",
+   "class": "special",
+   "power": 75,
+   "range": null,
+   "shape": {
+    "kind": "front-rect",
+    "length": 12,
+    "width": 1
+   },
+   "channel": {
+    "hits": 2,
+    "interval": 5
+   }
+  }
+ ],
+ "entei": [
+  {
+   "id": "raging-fury-pw",
+   "name": "대격분",
+   "type": "fire",
+   "class": "physical",
+   "power": 120,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 2
+   },
+   "cooldownTicks": 37
+  },
+  {
+   "id": "extreme-speed-pw",
+   "name": "신속",
+   "type": "normal",
+   "class": "physical",
+   "power": 80,
+   "range": 4,
+   "shape": {
+    "kind": "single"
+   },
+   "rush": {
+    "pierce": false
+   },
+   "cooldownTicks": 37
+  }
+ ],
+ "suicune": [
+  {
+   "id": "sheer-cold-pw-suicune",
+   "name": "절대영도",
+   "type": "ice",
+   "class": "special",
+   "power": 90,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 3
+   }
+  },
+  {
+   "id": "scald-pw",
+   "name": "열탕",
+   "type": "water",
+   "class": "special",
+   "power": 80,
+   "range": 4,
+   "shape": {
+    "kind": "single"
+   },
+   "statuses": [
+    {
+     "kind": "debuff",
+     "stat": "dealt",
+     "value": -0.2,
+     "ticks": 30,
+     "to": "hits"
+    }
+   ]
+  }
+ ],
+ "raikou": [
+  {
+   "id": "wild-charge-pw",
+   "name": "질풍신뢰",
+   "type": "electric",
+   "class": "physical",
+   "power": 90,
+   "range": 4,
+   "shape": {
+    "kind": "single"
+   },
+   "rush": {
+    "pierce": false
+   }
+  },
+  {
+   "id": "discharge-pw",
+   "name": "방전",
+   "type": "electric",
+   "class": "special",
+   "power": 80,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 3
+   }
+  }
+ ],
+ "ho-oh": [
+  {
+   "id": "sacred-fire-pw",
+   "name": "성스러운불꽃",
+   "type": "fire",
+   "class": "physical",
+   "power": 100,
+   "range": 3,
+   "shape": {
+    "kind": "target-rect",
+    "length": 2,
+    "width": 3
+   },
+   "statuses": [
+    {
+     "kind": "debuff",
+     "stat": "dealt",
+     "value": -0.5,
+     "ticks": 10,
+     "to": "hits"
+    }
+   ]
+  },
+  {
+   "id": "regenerating-flame-pw",
+   "name": "재생하는 불꽃",
+   "type": "fire",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 3
+   },
+   "heal": {
+    "percent": 0.3,
+    "to": "allies"
+   }
+  }
+ ],
+ "lugia": [
+  {
+   "id": "aeroblast-pw",
+   "name": "에어로블라스트",
+   "type": "flying",
+   "class": "special",
+   "power": 100,
+   "range": null,
+   "shape": {
+    "kind": "front-rect",
+    "length": 4,
+    "width": 3
+   }
+  },
+  {
+   "id": "safeguard-pw",
+   "name": "수호의 부적",
+   "type": "psychic",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 3
+   },
+   "statuses": [
+    {
+     "kind": "buff",
+     "stat": "taken",
+     "value": -0.2,
+     "ticks": 30,
+     "to": "allies"
+    }
+   ]
+  }
+ ],
+ "regirock": [
+  {
+   "id": "rock-guard-pw",
+   "name": "암석의 수호",
+   "type": "rock",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 3
+   },
+   "taunt": {
+    "ticks": 50
+   },
+   "statuses": [
+    {
+     "kind": "buff",
+     "stat": "taken",
+     "value": -0.5,
+     "ticks": 50,
+     "to": "self"
+    }
+   ]
+  },
+  {
+   "ref": "stone-edge"
+  }
+ ],
+ "regice": [
+  {
+   "id": "glacial-guard-pw",
+   "name": "빙하의 수호",
+   "type": "ice",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 3
+   },
+   "stun": {
+    "ticks": 10
+   },
+   "taunt": {
+    "ticks": 50
+   }
+  },
+  {
+   "ref": "ice-beam"
+  }
+ ],
+ "registeel": [
+  {
+   "id": "steel-guard-pw",
+   "name": "강철의 수호",
+   "type": "steel",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "self-columns",
+    "width": 3
+   },
+   "statuses": [
+    {
+     "kind": "buff",
+     "stat": "taken",
+     "value": -0.3,
+     "ticks": 30,
+     "to": "allies"
+    }
+   ]
+  },
+  {
+   "ref": "flash-cannon"
+  }
+ ],
+ "latias": [
+  {
+   "id": "mist-ball-pw",
+   "name": "미스트볼",
+   "type": "psychic",
+   "class": "special",
+   "power": 95,
+   "range": 4,
+   "shape": {
+    "kind": "single"
+   },
+   "statuses": [
+    {
+     "kind": "debuff",
+     "stat": "dealt",
+     "value": -0.2,
+     "ticks": 30,
+     "to": "hits"
+    }
+   ]
+  },
+  {
+   "id": "heal-pulse-pw",
+   "name": "치유파동",
+   "type": "psychic",
+   "class": "status",
+   "power": null,
+   "range": "inf",
+   "shape": {
+    "kind": "single"
+   },
+   "heal": {
+    "percent": 0.3,
+    "to": "lowest-ally"
+   }
+  }
+ ],
+ "latios": [
+  {
+   "id": "luster-purge-pw",
+   "name": "라스트버지",
+   "type": "psychic",
+   "class": "special",
+   "power": 95,
+   "range": 4,
+   "shape": {
+    "kind": "line",
+    "pierce": 2
+   }
+  },
+  {
+   "id": "draco-meteor-pw",
+   "name": "용성군",
+   "type": "dragon",
+   "class": "special",
+   "power": 130,
+   "range": 4,
+   "shape": {
+    "kind": "target-square",
+    "size": 2
+   }
+  }
+ ],
+ "groudon": [
+  {
+   "id": "precipice-blades-pw",
+   "name": "단애의칼",
+   "type": "ground",
+   "class": "physical",
+   "power": 120,
+   "range": null,
+   "shape": {
+    "kind": "front-rect",
+    "length": 3,
+    "width": 5
+   }
+  },
+  {
+   "id": "eruption-pw",
+   "name": "분연",
+   "type": "fire",
+   "class": "special",
+   "power": 150,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 5
+   },
+   "hpPower": 150
+  }
+ ],
+ "kyogre": [
+  {
+   "id": "origin-pulse-pw",
+   "name": "근원의파동",
+   "type": "water",
+   "class": "special",
+   "power": 110,
+   "range": null,
+   "shape": {
+    "kind": "front-rect",
+    "length": 3,
+    "width": 6
+   }
+  },
+  {
+   "id": "water-spout-pw",
+   "name": "해수스파우팅",
+   "type": "water",
+   "class": "special",
+   "power": 150,
+   "range": "inf",
+   "shape": {
+    "kind": "multi-target",
+    "count": 4
+   },
+   "hpPower": 150
+  }
+ ],
+ "rayquaza": [
+  {
+   "id": "dragon-ascent-pw",
+   "name": "화룡점정",
+   "type": "flying",
+   "class": "physical",
+   "power": 120,
+   "range": "inf",
+   "shape": {
+    "kind": "single"
+   },
+   "rush": {
+    "pierce": true
+   }
+  },
+  {
+   "id": "draco-meteor-pw-rayquaza",
+   "name": "용성군",
+   "type": "dragon",
+   "class": "special",
+   "power": 130,
+   "range": 4,
+   "shape": {
+    "kind": "target-square",
+    "size": 3
+   }
+  }
+ ],
+ "uxie": [
+  {
+   "id": "extrasensory-pw",
+   "name": "신통력",
+   "type": "psychic",
+   "class": "special",
+   "power": 90,
+   "range": 4,
+   "shape": {
+    "kind": "target-square",
+    "size": 3
+   }
+  },
+  {
+   "id": "imprison-pw",
+   "name": "봉인",
+   "type": "psychic",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 5
+   },
+   "stun": {
+    "ticks": 10
+   }
+  }
+ ],
+ "mesprit": [
+  {
+   "id": "psychic-pw",
+   "name": "사이코키네시스",
+   "type": "psychic",
+   "class": "special",
+   "power": 90,
+   "range": 4,
+   "shape": {
+    "kind": "target-square",
+    "size": 2
+   }
+  },
+  {
+   "id": "healing-wave-pw",
+   "name": "치유파동",
+   "type": "psychic",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "self-square",
+    "size": 5
+   },
+   "heal": {
+    "percent": 0.15,
+    "to": "allies"
+   }
+  }
+ ],
+ "azelf": [
+  {
+   "id": "future-sight-pw",
+   "name": "미래예지",
+   "type": "psychic",
+   "class": "special",
+   "power": 120,
+   "range": 4,
+   "shape": {
+    "kind": "target-square",
+    "size": 3
+   },
+   "delayTicks": 20
+  },
+  {
+   "id": "nasty-plot-pw",
+   "name": "나쁜음모",
+   "type": "dark",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "single"
+   },
+   "statuses": [
+    {
+     "kind": "buff",
+     "stat": "dealt",
+     "value": 0.5,
+     "ticks": 50,
+     "to": "self"
+    }
+   ]
+  }
+ ],
+ "dialga": [
+  {
+   "id": "roar-of-time-pw",
+   "name": "시간의포효",
+   "type": "dragon",
+   "class": "special",
+   "power": 150,
+   "range": null,
+   "shape": {
+    "kind": "front-rect",
+    "length": 3,
+    "width": 6
+   }
+  },
+  {
+   "id": "lord-of-time-pw",
+   "name": "시간의 신",
+   "type": "steel",
+   "class": "status",
+   "power": null,
+   "range": "inf",
+   "shape": {
+    "kind": "all-enemies"
+   },
+   "stun": {
+    "ticks": 10
+   }
+  }
+ ],
+ "palkia": [
+  {
+   "id": "spacial-rend-pw",
+   "name": "공간절단",
+   "type": "dragon",
+   "class": "special",
+   "power": 100,
+   "range": "inf",
+   "shape": {
+    "kind": "target-square",
+    "size": 3
+   }
+  },
+  {
+   "id": "aqua-tail-pw",
+   "name": "아쿠아테일",
+   "type": "water",
+   "class": "physical",
+   "power": 90,
+   "range": null,
+   "shape": {
+    "kind": "front-rect",
+    "length": 3,
+    "width": 3
+   }
+  }
+ ],
+ "giratina": [
+  {
+   "id": "shadow-force-pw",
+   "name": "섀도다이브",
+   "type": "ghost",
+   "class": "physical",
+   "power": 120,
+   "range": "inf",
+   "shape": {
+    "kind": "single"
+   },
+   "vanishTicks": 10
+  },
+  {
+   "id": "dragon-pulse-pw",
+   "name": "용의파동",
+   "type": "dragon",
+   "class": "special",
+   "power": 85,
+   "range": 4,
+   "shape": {
+    "kind": "line",
+    "pierce": 3
+   }
+  }
+ ]
 }

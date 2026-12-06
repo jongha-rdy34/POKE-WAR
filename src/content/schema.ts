@@ -591,6 +591,8 @@ export const MoveShape = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('front-rect'), length: z.number().int().min(1), width: z.number().int().min(1) }),
   /** n×n around the target (odd: centred; even: from the target's cell forward and down). */
   z.object({ kind: z.literal('target-square'), size: z.number().int().min(1) }),
+  /** The user's column and the columns either side (`width` columns), full height (Registeel's guard). */
+  z.object({ kind: z.literal('self-columns'), width: z.number().int().min(1) }),
   /** From the target's cell: `length` columns forward × `width` rows centred on its row ("사거리 3, 2×3"). */
   z.object({ kind: z.literal('target-rect'), length: z.number().int().min(1), width: z.number().int().min(1) }),
   /** A straight line from the user through the target to the grid edge; hits the first `pierce` enemies. */
