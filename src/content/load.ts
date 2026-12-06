@@ -168,6 +168,14 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
     if (a && b && a.regionId === b.regionId) issues.push(`connections[${j}]: must link two different regions`)
     if (e.kind === 'sea' && a && b && !(a.node.port && b.node.port)) issues.push(`connections[${j}]: sea links must join two port nodes`)
   })
+  // playtest-7 C7 (permanent rule): no route ever joins two capitals directly — within or across regions.
+  const capitalIds = new Set(Object.values(capitals))
+  connections.forEach((e, j) => {
+    if (capitalIds.has(e.from) && capitalIds.has(e.to)) issues.push(`connections[${j}]: must not join two capitals ("${e.from}" – "${e.to}")`)
+  })
+  regions.forEach((region, i) => region.edges.forEach((e, j) => {
+    if (capitalIds.has(e.from) && capitalIds.has(e.to)) issues.push(`regions[${i}].edges[${j}]: must not join two capitals ("${e.from}" – "${e.to}")`)
+  }))
 
   for (const nodeId of Object.keys(nodeIndex)) {
     if (!encounters[nodeId]?.length) issues.push(`encounters.${nodeId}: missing encounter table for node "${nodeId}"`)

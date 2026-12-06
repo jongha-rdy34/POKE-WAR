@@ -5,11 +5,6 @@
     "kind": "land"
   },
   {
-    "from": "saffron-city",
-    "to": "goldenrod-city",
-    "kind": "land"
-  },
-  {
     "from": "vermilion-city",
     "to": "olivine-city",
     "kind": "sea"

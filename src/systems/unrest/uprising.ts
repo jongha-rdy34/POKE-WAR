@@ -120,7 +120,7 @@ function startMinor(state: GameState, content: ContentPack): GameState {
       .map(n => n.id).sort((a, b) => hash(s, f.id, a) - hash(s, f.id, b) || (a < b ? -1 : 1))
     const node = options[0]
     if (!node) continue
-    s = seize(s, node, 'uprising', wildUnits(s, node, M.size, topLevel(s, f.id) * M.levelRatio, content), null)
+    s = seize(s, node, 'uprising', wildUnits(s, node, M.size, clampLevel(topLevel(s, f.id) * M.levelRatio), content), null)
     nodes.push(node)
   }
   return nodes.length ? { ...s, log: [...s.log, { turn: s.turn, type: 'uprising-started', kind: 'minor', nodes, legend: null, tension: s.tension.value }] } : s

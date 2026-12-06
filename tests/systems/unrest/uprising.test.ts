@@ -107,6 +107,11 @@ describe('playtest-2 U: uprisings do not stall the game', () => {
     expect(commandBlocker(over, invade(over, 'new-bark-town'), pack)).toBeNull()
   })
 
+  it('minor uprising units have whole levels (playtest-7: 49.95 broke the save format)', () => {
+    const s = checkUprisings(tension(game(), U.minorThreshold), pack)
+    for (const r of s.rebellions) for (const u of r.units) expect(Number.isInteger(u.level), `${u.level}`).toBe(true)
+  })
+
   it('after the last force is put down, no new uprising for cooldownMonths (playtest-6 D7)', () => {
     const ended = { ...tension(game(), U.greatThreshold), log: [...game().log, { turn: 10, type: 'uprising-ended' as const, faction: 'kanto', tension: 80 }] }
     for (let m = 10; m < 10 + U.cooldownMonths; m++) {

@@ -450,6 +450,24 @@ export function repairRoster(raw: Raw, content: ContentPack, out: string[] = [])
 }
 
 /** Parses, migrates older saves/** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
+/**
+ * playtest-7: minor uprisings used to get a fractional level (top-6 level × 0.9, not rounded), which
+ * the save format refuses. Such saves load with the levels rounded (1–100) and a note.
+ */
+function repairLevels(raw: Raw, out: string[]): Raw {
+  let fixed = 0
+  const rebellions = Array.isArray(raw.rebellions) ? (raw.rebellions as Raw[]).map(r => ({
+    ...r,
+    units: Array.isArray(r.units) ? (r.units as Raw[]).map(u => {
+      if (typeof u.level !== 'number' || Number.isInteger(u.level)) return u
+      fixed++
+      return { ...u, level: Math.max(1, Math.min(100, Math.round(u.level))) }
+    }) : r.units,
+  })) : raw.rebellions
+  if (fixed) out.push(`봉기 세력의 레벨 ${fixed}개를 정수로 고침`)
+  return fixed ? { ...raw, rebellions } : raw
+}
+
 export function loadGame(json: string, content: ContentPack, repairs: string[] = []): GameState {
   let text = json
   try {
@@ -466,6 +484,7 @@ export function loadGame(json: string, content: ContentPack, repairs: string[] =
       if (raw.schemaVersion === 13) raw = migrateV13(raw, content)
       if (raw.schemaVersion === 14) raw = migrateV14(raw)
       raw = repairRoster(raw, content, repairs)
+      raw = repairLevels(raw, repairs)
       text = JSON.stringify(raw)
     }
   } catch {
