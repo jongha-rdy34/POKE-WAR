@@ -29,7 +29,11 @@
         "viridian-city-area",
         "kanto-route-2-south-towards-viridian-city",
         "kanto-route-22-area",
-        "viridian-forest-area"
+        "viridian-forest-area",
+        "kanto-route-23-area",
+        "kanto-victory-road-2-1f",
+        "kanto-victory-road-2-2f",
+        "kanto-victory-road-2-3f"
       ]
     },
     "pewter-city": {
@@ -47,7 +51,12 @@
         "cerulean-city-area",
         "kanto-route-4-area",
         "kanto-route-24-area",
-        "kanto-route-25-area"
+        "kanto-route-25-area",
+        "kanto-route-9-area",
+        "kanto-route-10-area",
+        "rock-tunnel-1f",
+        "rock-tunnel-b1f",
+        "kanto-power-plant-area"
       ]
     },
     "saffron-city": {
@@ -55,7 +64,12 @@
       "areas": [
         "saffron-city-area",
         "kanto-route-5-area",
-        "kanto-route-8-area"
+        "kanto-route-8-area",
+        "pokemon-tower-3f",
+        "pokemon-tower-4f",
+        "pokemon-tower-5f",
+        "pokemon-tower-6f",
+        "pokemon-tower-7f"
       ]
     },
     "celadon-city": {
@@ -63,7 +77,8 @@
       "areas": [
         "celadon-city-area",
         "kanto-route-7-area",
-        "kanto-route-16-area"
+        "kanto-route-16-area",
+        "kanto-route-17-area"
       ]
     },
     "vermilion-city": {
@@ -72,14 +87,26 @@
         "vermilion-city-area",
         "kanto-route-6-area",
         "kanto-route-11-area",
-        "digletts-cave-area"
+        "digletts-cave-area",
+        "kanto-route-12-area"
       ]
     },
     "new-bark-town": {
       "region": "johto",
       "areas": [
         "new-bark-town-area",
-        "johto-route-29-area"
+        "johto-route-29-area",
+        "kanto-route-27-area",
+        "tohjo-falls-area",
+        "kanto-route-26-area",
+        "mt-silver-outside",
+        "mt-silver-1f",
+        "mt-silver-2f",
+        "mt-silver-3f",
+        "mt-silver-4f",
+        "mt-silver-mountainside",
+        "mt-silver-top",
+        "mt-silver-1f-top"
       ]
     },
     "cherrygrove-city": {
@@ -96,7 +123,8 @@
         "johto-route-31-area",
         "johto-route-32-area",
         "sprout-tower-2f",
-        "ruins-of-alph-outside"
+        "ruins-of-alph-outside",
+        "dark-cave-violet-city-entrance"
       ]
     },
     "azalea-town": {
@@ -106,7 +134,10 @@
         "johto-route-33-area",
         "union-cave-1f",
         "slowpoke-well-1f",
-        "ilex-forest-area"
+        "ilex-forest-area",
+        "union-cave-b1f",
+        "union-cave-b2f",
+        "slowpoke-well-b1f"
       ]
     },
     "goldenrod-city": {
@@ -123,7 +154,8 @@
         "ecruteak-city-area",
         "johto-route-36-area",
         "johto-route-37-area",
-        "burned-tower-1f"
+        "burned-tower-1f",
+        "burned-tower-b1f"
       ]
     },
     "olivine-city": {
@@ -156,7 +188,12 @@
       "areas": [
         "rustboro-city-area",
         "hoenn-route-116-area",
-        "rusturf-tunnel-area"
+        "rusturf-tunnel-area",
+        "hoenn-route-115-area",
+        "meteor-falls-area",
+        "meteor-falls-back",
+        "meteor-falls-b1f",
+        "meteor-falls-backsmall-room"
       ]
     },
     "mauville-city": {
@@ -189,7 +226,19 @@
         "lilycove-city-area",
         "hoenn-route-121-area",
         "hoenn-route-122-area",
-        "mt-pyre-1f"
+        "mt-pyre-1f",
+        "mt-pyre-2f",
+        "mt-pyre-3f",
+        "mt-pyre-4f",
+        "mt-pyre-5f",
+        "mt-pyre-6f",
+        "mt-pyre-outside",
+        "mt-pyre-summit",
+        "hoenn-safari-zone-sw",
+        "hoenn-safari-zone-se",
+        "hoenn-safari-zone-nwmach-bike-area",
+        "hoenn-safari-zone-neacro-bike-area",
+        "hoenn-route-123-area"
       ]
     },
     "fuchsia-city": {
@@ -198,7 +247,12 @@
         "fuchsia-city-area",
         "kanto-route-15-area",
         "kanto-route-18-area",
-        "kanto-safari-zone-middle"
+        "kanto-safari-zone-middle",
+        "kanto-route-13-area",
+        "kanto-route-14-area",
+        "kanto-safari-zone-area-1-east",
+        "kanto-safari-zone-area-2-north",
+        "kanto-safari-zone-area-3-west"
       ]
     },
     "cinnabar-island": {
@@ -207,7 +261,11 @@
         "cinnabar-island-area",
         "kanto-sea-route-20-area",
         "pokemon-mansion-1f",
-        "seafoam-islands-1f"
+        "seafoam-islands-1f",
+        "seafoam-islands-b1f",
+        "seafoam-islands-b2f",
+        "seafoam-islands-b3f",
+        "seafoam-islands-b4f"
       ]
     },
     "mahogany-town": {
@@ -216,7 +274,11 @@
         "mahogany-town-area",
         "johto-route-42-area",
         "johto-route-43-area",
-        "lake-of-rage-area"
+        "lake-of-rage-area",
+        "mt-mortar-1f",
+        "mt-mortar-lower-cave",
+        "mt-mortar-upper-cave",
+        "mt-mortar-b1f"
       ]
     },
     "blackthorn-city": {
@@ -226,7 +288,12 @@
         "johto-route-44-area",
         "ice-path-1f",
         "johto-route-45-area",
-        "johto-route-46-area"
+        "johto-route-46-area",
+        "dragons-den-area",
+        "ice-path-b1f",
+        "ice-path-b2f",
+        "ice-path-b3f",
+        "dark-cave-blackthorn-city-entrance"
       ]
     },
     "cianwood-city": {
@@ -244,7 +311,10 @@
         "dewford-town-area",
         "granite-cave-1f",
         "hoenn-route-106-area",
-        "hoenn-route-107-area"
+        "hoenn-route-107-area",
+        "granite-cave-b1f",
+        "granite-cave-b2f",
+        "granite-cave-1fsmall-room"
       ]
     },
     "lavaridge-town": {
@@ -253,7 +323,9 @@
         "lavaridge-town-area",
         "hoenn-route-112-area",
         "fiery-path-area",
-        "jagged-pass-area"
+        "jagged-pass-area",
+        "hoenn-route-113-area",
+        "hoenn-route-114-area"
       ]
     },
     "mossdeep-city": {
@@ -262,7 +334,11 @@
         "mossdeep-city-area",
         "hoenn-route-124-area",
         "hoenn-route-125-area",
-        "shoal-cave-low-tide"
+        "shoal-cave-low-tide",
+        "shoal-cave-high-tide",
+        "shoal-cave-b1f",
+        "shoal-cave-b2f",
+        "shoal-cave-b3f"
       ]
     },
     "sootopolis-city": {
@@ -271,7 +347,11 @@
         "sootopolis-city-area",
         "hoenn-route-126-area",
         "hoenn-route-127-area",
-        "cave-of-origin-entrance"
+        "cave-of-origin-entrance",
+        "hoenn-victory-road-1f",
+        "hoenn-victory-road-b1f",
+        "hoenn-victory-road-b2f",
+        "seafloor-cavern-area"
       ]
     }
   }

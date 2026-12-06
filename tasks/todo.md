@@ -555,7 +555,7 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] C7 금빛–노랑 경로 삭제, 수도끼리 직접 잇는 경로 금지(콘텐츠 검증), 옛 세이브(육로 이동은 그 달에 끝나 경로 위 부대 없음) + playtest7 세이브 로드 회귀; 발견 버그: 소봉기 레벨 소수(49.95) → 세이브 거부, 생성 반올림 + 로드 시 복구
 - [x] C2 원티드 ×5(`capture.wantedWeight`), 무작위 조우 이벤트는 원티드가 있는 거점·종에서 출현표 가중치로(없으면 전과 같이), AI 같은 규칙(같은 생성 함수)
 - [x] C3 연구시설: 돌 대체 1500→500(레벨마다 −200, `evolution.stoneAlternativeDiscountPerResearchLevel`), 호연은 거점 레벨업 −10%/레벨(`regions.hoenn.researchNodeDiscount`); 규칙·AI·UI(건물 카드 지금/다음, 자원 도움말, 진화 문구, 거점 버튼) 모두 balance에서
-- [ ] C1 출현표 매핑 보강 + 전후 표
+- [x] C1 출현표 매핑 보강 + 전후 표
 ### 13B UI
 - [ ] C4 이상한 사탕 여러 개 · [ ] C6 경위 화면 + 결정적 전투 다시보기
 ### 13C 소리
