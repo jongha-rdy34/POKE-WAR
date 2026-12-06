@@ -66,3 +66,17 @@ describe('display timeline with cut-in holds (phase 12 L2)', () => {
     expect(frame.units.map(u => u.hp)).toEqual(log.units.map(u => u.hpEnd))
   })
 })
+
+describe('Codex #9-4: switching to 4× during a cut-in', () => {
+  it('ends the hold at once and the battle moves on', () => {
+    const holds = buildHolds(log, pres, { shortRepeats: true, reduced: false })
+    let c = START
+    while (!currentHold(c, holds)) c = advance(c, 1 / 60, 1, holds, tps)
+    const at = c.tick
+    expect(c.holdLeft).toBeGreaterThan(0)
+    c = advance(c, 0.05, 4, holds, tps)
+    expect(currentHold(c, holds)).toBeNull()
+    expect(c.holdLeft).toBe(0)
+    expect(c.tick).toBeGreaterThan(at)
+  })
+})

@@ -58,6 +58,8 @@ export function advance(c: Clock, dt: number, speed: number, holds: readonly Hol
   let { tick, hold, holdLeft } = c
   let rem = dt * speed
   while (rem > 1e-9) {
+    // Codex #9-4: switching to 4× during a cut-in ends it now (the view shows it as a toast).
+    if (holdLeft > 0 && speed >= 4) { holdLeft = 0; hold++; continue }
     if (holdLeft > 0) {
       const used = Math.min(rem, holdLeft)
       holdLeft -= used

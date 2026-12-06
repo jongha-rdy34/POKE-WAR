@@ -105,7 +105,12 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
           const h = currentHold(clock, holds)
           const species = (hold: Hold) => log.units[hold.unit]?.species
           if (h && shown !== clock.hold) { shown = clock.hold; setCut({ hold: h, key: clock.hold, toast: false }); const sp = species(h); if (sp) cutInRef.current?.(sp) }
-          else if (!h && shown >= 0 && before.holdLeft > 0) { shown = -1; setCut(null) }
+          else if (!h && shown >= 0 && before.holdLeft > 0) {
+            shown = -1
+            // Codex #9-4: cut short by switching to 4× → the banner becomes the 4× toast.
+            if (speed.current >= 4 && clock.hold > before.hold) setCut({ hold: holds[clock.hold - 1]!, key: clock.hold - 1, toast: true })
+            else setCut(null)
+          }
           else if (!h && clock.hold > before.hold && speed.current >= 4) { const passed = holds[clock.hold - 1]!; setCut({ hold: passed, key: clock.hold - 1, toast: true }); const sp = species(passed); if (sp) cutInRef.current?.(sp) }
         }
         const tick = clock.tick
