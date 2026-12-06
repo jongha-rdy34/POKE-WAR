@@ -8,6 +8,7 @@ import { CutIn, type CutInSpeed } from './CutIn.tsx'
 import { advance, buildHolds, currentHold, PRESENTATION, START, type Hold, type Presentation } from './timeline.ts'
 import { artImage } from '../ui/assets.ts'
 import { moveView } from '../content/moves.ts'
+import { announcements } from './announce.ts'
 
 const SPEEDS = [1, 2, 4] as const
 /** Logical render width; the canvas is scaled by CSS to fit the window (review I1). */
@@ -45,7 +46,7 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
   const speed = useRef<number>(1)
   const paused = useRef(false)
   const done = useRef(onFinished)
-  const [ui, setUi] = useState({ speed: 1, paused: false, showFps: false, fps: 0, second: 0, ended: false })
+  const [ui, setUi] = useState({ speed: 1, paused: false, showFps: false, fps: 0, second: 0, ended: false, say: '' })
   // The cut-in on screen (hold index), or a 4× toast; set only when it changes.
   const [cut, setCut] = useState<{ hold: Hold; key: number; toast: boolean } | null>(null)
 
@@ -67,6 +68,10 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
     let shown = -1
     let finished = false
     let lastUi = 0
+    // Codex #9-5: states and floor warnings in words, read out as the battle reaches them.
+    const said = announcements(log, content)
+    let nextSay = 0
+    let heard: string[] = []
     const aspect = log.grid.width / log.grid.height
     const fit = () => {
       const box = el.parentElement
@@ -115,10 +120,14 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
         }
         const tick = clock.tick
         scene.render(playback.at(tick))
+        while (nextSay < said.length && said[nextSay]!.tick <= tick) heard.push(said[nextSay++]!.text)
         const now = performance.now()
         if (now - lastUi > 250) {
           lastUi = now
-          setUi(s => ({ ...s, fps: Math.round(a.ticker.FPS), second: Math.floor(tick / log.ticksPerSecond) }))
+          // At most the last three lines per update, so 4× does not flood the reader.
+          const say = heard.length ? heard.slice(-3).join('. ') : null
+          heard = []
+          setUi(s => ({ ...s, fps: Math.round(a.ticker.FPS), second: Math.floor(tick / log.ticksPerSecond), ...(say ? { say } : {}) }))
         }
         if (!finished && tick >= playback.duration) {
           finished = true
@@ -180,6 +189,7 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
         {ui.showFps && <span className="fps" data-testid="fps">{ui.fps} fps</span>}
       </div>
       {/* The canvas is invisible to screen readers; announce the outcome (N14). */}
+      <p className="sr-only" aria-live="polite" data-testid="battle-announce">{ui.ended ? '' : ui.say}</p>
       <p className="sr-only" aria-live="polite">{ui.ended ? `전투 종료: ${log.result.winner === 'attacker' ? '공격 측' : '방어 측'} 승리` : ''}</p>
     </section>
   )

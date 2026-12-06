@@ -23,3 +23,12 @@ test('a legend battle plays through 1×/2×/4× and keeps a playable frame rate'
   await expect(page.getByTestId('battle-finished')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+// Codex #9-5: states shown only on the canvas are also read out (polite live region).
+test('a legend battle announces stuns, taunts and buffs in words', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/?debug=battle&legend=regice')
+  await expect(page.locator('[data-testid=battle-canvas] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: '4x' }).click()
+  await expect(page.getByTestId('battle-announce')).toHaveText(/정지|도발|받는 피해|주는 피해|경고|계속 공격/, { timeout: 90_000 })
+})
