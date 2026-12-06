@@ -296,6 +296,9 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .mon-evo > small { color: var(--muted); }
 .roster li.mon-card button.small:first-of-type { margin-left: 0; }
 .mon-evo > .release { margin-left: auto; }
+.candy-picker { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.candy-picker .candy-count { width: 4em; }
+.candy-picker .candy-preview { color: var(--text); font-weight: 600; }
 /* Node card encounter table (playtest-2 C) */
 .enc-table summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; margin: 4px 0; }
 .enc-table ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 8px; max-height: 220px; overflow: auto; }

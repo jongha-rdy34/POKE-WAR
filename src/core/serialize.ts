@@ -38,7 +38,7 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('upgrade-node'), faction: Id, nodeId: z.string() }),
   z.object({ type: z.literal('challenge-gym'), faction: Id, gymId: z.string(), squadId: z.string(), tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })) }),
   z.object({ type: z.literal('challenge-league'), faction: Id, opponent: z.union([z.number().int().min(0).max(10), z.literal('champion')]), squadId: z.string(), tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })) }),
-  z.object({ type: z.literal('use-rare-candy'), faction: Id, pokemonId: z.string() }),
+  z.object({ type: z.literal('use-rare-candy'), faction: Id, pokemonId: z.string(), count: z.number().int().min(1).max(100).optional() }),
   z.object({ type: z.literal('form-squad'), faction: Id, pokemonIds: z.array(z.string()) }),
   z.object({ type: z.literal('set-squad'), faction: Id, squadId: z.string(), pokemonIds: z.array(z.string()) }),
   z.object({ type: z.literal('disband-squad'), faction: Id, squadId: z.string() }),

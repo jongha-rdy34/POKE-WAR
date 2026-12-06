@@ -155,25 +155,59 @@ export const evolvePokemon: CommandHandler<Evolve> = {
 
 type RareCandy = Extract<Command, { type: 'use-rare-candy' }>
 
-/** One rare candy = exactly the exp to the next level (no region bonus). */
+/** playtest-7 C4: how many rare candies this pokemon can take now (stock, and levels left to 100). */
+export function rareCandyMax(state: GameState, factionId: FactionId, pokemonId: string, content: ContentPack): number {
+  const f = state.factions.find(x => x.id === factionId)
+  const mon = f?.pokemon.find(p => p.id === pokemonId)
+  if (!f || !mon) return 0
+  return Math.max(0, Math.min(f.resources[content.balance.roster.rareCandyResource] ?? 0, MAX_LEVEL - mon.level))
+}
+
+/** One candy: exactly the exp to the next level (no region bonus; the AI difficulty multiplier applies). */
+function oneCandy(state: GameState, factionId: FactionId, pokemonId: string, content: ContentPack): GameState {
+  const res = content.balance.roster.rareCandyResource
+  const mon = state.factions.find(x => x.id === factionId)!.pokemon.find(p => p.id === pokemonId)!
+  const need = expForLevel(content.species[mon.species]!.growthRate, mon.level + 1) - mon.exp
+  const paid: GameState = {
+    ...state,
+    factions: state.factions.map(x => (x.id === factionId ? { ...x, resources: { ...x.resources, [res]: x.resources[res]! - 1 } } : x)),
+  }
+  return gainExp(paid, factionId, pokemonId, need, content, true)
+}
+
+/** N candies = N single uses in a row; stops (and spends no more) once the pokemon reaches 100. */
+function candies(state: GameState, factionId: FactionId, pokemonId: string, count: number, content: ContentPack): GameState {
+  let s = state
+  for (let i = 0; i < count; i++) {
+    const mon = s.factions.find(x => x.id === factionId)!.pokemon.find(p => p.id === pokemonId)
+    if (!mon || mon.level >= MAX_LEVEL) break
+    s = oneCandy(s, factionId, pokemonId, content)
+  }
+  return s
+}
+
+/** The level and species after `count` candies (pure; the UI preview). */
+export function rareCandyPreview(state: GameState, factionId: FactionId, pokemonId: string, count: number, content: ContentPack): { level: number; species: string } {
+  const mon = candies(state, factionId, pokemonId, count, content).factions.find(x => x.id === factionId)!.pokemon.find(p => p.id === pokemonId)!
+  return { level: mon.level, species: mon.species }
+}
+
+/** One rare candy = exactly the exp to the next level (no region bonus). `count` (default 1) uses several at once. */
 export const useRareCandy: CommandHandler<RareCandy> = {
   validate(state, cmd, content) {
     const f = state.factions.find(x => x.id === cmd.faction)!
     const mon = f.pokemon.find(p => p.id === cmd.pokemonId)
     if (!mon) return `unknown pokemon "${cmd.pokemonId}"`
     if (mon.level >= MAX_LEVEL) return 'already at max level'
-    if ((f.resources[content.balance.roster.rareCandyResource] ?? 0) < 1) return 'no rare candy'
+    const count = cmd.count ?? 1
+    if (!Number.isInteger(count) || count < 1) return 'rare candy count must be a whole number of at least 1'
+    const stock = f.resources[content.balance.roster.rareCandyResource] ?? 0
+    if (stock < 1) return 'no rare candy'
+    if (stock < count) return 'not enough rare candy'
+    if (mon.level + count > MAX_LEVEL) return 'that many candies would go above max level'
     return null
   },
   apply(state, cmd, content) {
-    const res = content.balance.roster.rareCandyResource
-    const f = state.factions.find(x => x.id === cmd.faction)!
-    const mon = f.pokemon.find(p => p.id === cmd.pokemonId)!
-    const need = expForLevel(content.species[mon.species]!.growthRate, mon.level + 1) - mon.exp
-    const paid: GameState = {
-      ...state,
-      factions: state.factions.map(x => (x.id === cmd.faction ? { ...x, resources: { ...x.resources, [res]: x.resources[res]! - 1 } } : x)),
-    }
-    return gainExp(paid, cmd.faction, cmd.pokemonId, need, content, true)
+    return candies(state, cmd.faction, cmd.pokemonId, cmd.count ?? 1, content)
   },
 }

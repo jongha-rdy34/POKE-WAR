@@ -261,7 +261,7 @@ export type Command =
   | { type: 'challenge-gym'; faction: FactionId; gymId: string; squadId: string; tactic: BattleTactic; units: DeployOrder[] }
   /** One elite four member (index) or the champion, by one squad, as a single battle (playtest-2 L). */
   | { type: 'challenge-league'; faction: FactionId; opponent: LeagueOpponent; squadId: string; tactic: BattleTactic; units: DeployOrder[] }
-  | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string }
+  | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string; count?: number }
   | { type: 'form-squad'; faction: FactionId; pokemonIds: string[] }
   | { type: 'set-squad'; faction: FactionId; squadId: string; pokemonIds: string[] }
   | { type: 'disband-squad'; faction: FactionId; squadId: string }

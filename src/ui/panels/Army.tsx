@@ -23,6 +23,7 @@ import { TypeMark } from '../components/TypeMark.tsx'
 import { speciesInfo } from '../labels.ts'
 import { reasonKo } from '../reasons.ts'
 import { Sprite } from '../map/Sprite.tsx'
+import { CandyPicker } from './CandyPicker.tsx'
 import { usePointerDrag } from './pointer-drag.ts'
 
 interface Props {
@@ -124,6 +125,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
   const [checked, setChecked] = useState<string[]>([])
   const [confirmBulk, setConfirmBulk] = useState(false)
   const [releasing, setReleasing] = useState<string | null>(null)
+  const [candyFor, setCandyFor] = useState<string | null>(null)
   // playtest-5 I4: pick several pokemon on the zones, then move them together.
   const [picking, setPicking] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
@@ -311,7 +313,8 @@ export function Army({ content, game, faction, onCommand }: Props) {
                   {candy && (() => {
                     const cmd: Command = { type: 'use-rare-candy', faction: faction.id, pokemonId: p.id }
                     const blocker = commandBlocker(game, cmd, content)
-                    return <button type="button" className="small" disabled={blocker !== null} aria-label={`${sp.name.ko} 이상한사탕 사용`} onClick={() => onCommand(cmd)}>이상한사탕</button>
+                    if (candyFor === p.id && blocker === null) return <CandyPicker content={content} game={game} factionId={faction.id} mon={p} onCommand={onCommand} onClose={() => setCandyFor(null)} />
+                    return <button type="button" className="small" disabled={blocker !== null} aria-label={`${sp.name.ko} 이상한사탕 사용`} onClick={() => setCandyFor(p.id)}>이상한사탕</button>
                   })()}
                   {sp.evolution.to.filter(l => l.trigger === 'stone' || l.trigger === 'trade').map(l => {
                     const cmd: Command = { type: 'evolve', faction: faction.id, pokemonId: p.id, into: l.species }
