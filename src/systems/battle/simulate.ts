@@ -265,24 +265,29 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     // does not stand casting it from afar instead of closing in.
     if (move.power <= 0 && !enemies.some(x => distance(u.cell, x.cell) <= damageReach(u) + 1)) return null
     const sh = e.shape
+    // Codex #9-2: a taunted unit's legend move goes for the taunter whatever its shape — an area
+    // only when the taunter stands in it (as the main target), a random storm strikes the taunter.
+    const taunted = tauntSource(u)
     if (sh.kind === 'self-square' || sh.kind === 'front-rect') {
       const cells = shapeCells(sh, u.cell, u.side, null, grid)
       const hits = standingOn(cells, enemies).sort(byDistance(u))
+      if (taunted) return hits.includes(taunted) ? { target: taunted, cells, hits: [taunted, ...hits.filter(h => h !== taunted)] } : null
       return hits.length ? { target: hits[0]!, cells, hits } : null
     }
     if (sh.kind === 'all-enemies') {
       const all = [...enemies].sort(byDistance(u))
-      const hits = sh.count ? all.slice(0, sh.count) : all
+      const ordered = taunted ? [taunted, ...all.filter(h => h !== taunted)] : all
+      const hits = sh.count ? ordered.slice(0, sh.count) : ordered
       return { target: hits[0]!, cells: hits.map(h => h.cell), hits }
     }
     if (sh.kind === 'random-cell') {
+      if (taunted) return { target: taunted, cells: [taunted.cell], hits: [taunted] }
       const pool = [...enemies].sort((a, b) => a.idx - b.idx)
       const r = int(rng, 0, pool.length - 1)
       rng = r.rng
       const t = pool[r.value]!
       return { target: t, cells: [t.cell], hits: [t] }
     }
-    const taunted = tauntSource(u)
     const reach = (taunted ? [taunted] : enemies).filter(x => distance(u.cell, x.cell) <= move.range && (!e.rush || freeNextTo(u, x) !== null || distance(u.cell, x.cell) <= 1))
     const picked = pickTarget(chooser(u), reach.map(view), sides[u.side].tactic === 'type-advantage')
     if (!picked) return null
@@ -412,8 +417,16 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       if (shot) {
         const t = units[shot.idx]!
         const move = pickMove(chooser(u), u.moves.filter((_, i) => u.moveReady[i]! <= tick), view(t))
-        if (move) {
-          attack(u, tick, move, t)
+        // Codex #9-1: a legend move keeps its shape, range and effects while retreating (rush and
+        // vanish would carry the unit forward, so those are left for ordinary moves).
+        const plan = move?.effect && !move.effect.rush && !move.effect.vanishTicks ? planEffect(u, move) : null
+        if (move && plan) {
+          useEffect(u, tick, move, plan)
+          return
+        }
+        const plain = move?.effect ? pickMove(chooser(u), u.moves.filter((m, i) => !m.effect && u.moveReady[i]! <= tick), view(t)) : move
+        if (plain && (plain === move || distance(u.cell, t.cell) <= plain.range)) {
+          attack(u, tick, plain, t)
           return
         }
       }
