@@ -9,7 +9,7 @@ import type { ContentPack } from '../../content/load.ts'
 import type { EvolutionLink } from '../../content/schema.ts'
 import type { CommandHandler } from '../../core/commands.ts'
 import type { Command, FactionId, GameEvent, GameState, PokemonInstance, Resources } from '../../core/types.ts'
-import { buildingEffect, buildingLevel } from '../economy/buildings.ts'
+import { buildingEffect, buildingLevel, stoneAlternativePrice } from '../economy/buildings.ts'
 import { expForLevel, levelForExp, MAX_LEVEL } from './exp.ts'
 import { addPokemon, recordDex, rosterCap, rosterCount } from './pokemon.ts'
 import { maxHp } from './stats.ts'
@@ -123,7 +123,7 @@ function evolveCost(state: GameState, cmd: Evolve, content: ContentPack): { cost
     case 'stone':
       if (!conditionsMet(mon, link)) return { reason: genderReason(link) }
       if (have(E.stoneResource) >= E.stoneCost) return { cost: { [E.stoneResource]: E.stoneCost } }
-      if (have('pokedollar') >= E.stoneAlternativePokedollar) return { cost: { pokedollar: E.stoneAlternativePokedollar } }
+      if (have('pokedollar') >= stoneAlternativePrice(faction, content)) return { cost: { pokedollar: stoneAlternativePrice(faction, content) } }
       return { reason: 'needs an evolution stone or pokedollars for the alternative' }
     case 'trade': {
       if (buildingLevel(faction, 'exchange') === 0) return { reason: 'trade evolution needs the exchange building' }

@@ -7,7 +7,7 @@ import type { Balance, Species } from '../../content/schema.ts'
 import type { CommandHandler } from '../../core/commands.ts'
 import { chance, int, pick, weighted, type Draw, type RngState } from '../../core/rng.ts'
 import type { Command, Encounter, Faction, GameEvent, GameState } from '../../core/types.ts'
-import { buildingLevel, canAfford, payCost } from '../economy/buildings.ts'
+import { buildingLevel, canAfford, payCost, nodeLevelCost } from '../economy/buildings.ts'
 import { addPokemon, encounterGender, rosterCap, rosterCount } from './pokemon.ts'
 import { adjacentNodes } from '../league/army.ts'
 import { topLevel } from '../conquest/invade.ts'
@@ -136,15 +136,15 @@ export const upgradeNode: CommandHandler<UpgradeNode> = {
     if (node.owner !== cmd.faction) return 'node is not yours'
     // docs/design/08-playtest-2.md C2: a node not yet opened (gym still standing) cannot be raised.
     if (!openNodes(state, cmd.faction, content).has(cmd.nodeId)) return 'the node is closed'
-    const cost = content.balance.capture.nodeLevelCosts[node.level - 1]
-    if (!cost) return `already at max level ${content.balance.capture.nodeLevelCosts.length + 1}`
     const f = state.factions.find(x => x.id === cmd.faction)!
+    const cost = nodeLevelCost(f, node.level, content)
+    if (!cost) return `already at max level ${content.balance.capture.nodeLevelCosts.length + 1}`
     if (!canAfford(f.resources, cost)) return 'not enough resources'
     return null
   },
   apply(state, cmd, content) {
     const node = state.nodes.find(n => n.id === cmd.nodeId)!
-    const cost = content.balance.capture.nodeLevelCosts[node.level - 1]!
+    const cost = nodeLevelCost(state.factions.find(x => x.id === cmd.faction)!, node.level, content)!
     return {
       ...state,
       nodes: state.nodes.map(n => (n.id === cmd.nodeId ? { ...n, level: n.level + 1 } : n)),

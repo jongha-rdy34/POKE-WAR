@@ -3,6 +3,7 @@
  * closed, the gym card (leader, type, entry sprites and levels), a special boss there, the forces
  * holding it (scouting) and what the selected squad can do here (move, invade, challenge).
  */
+import { nodeLevelCost } from '../../systems/economy/buildings.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { Command, Faction, GameState, NodeId, Squad } from '../../core/types.ts'
 import { seaNeighbours } from '../../systems/conquest/squads.ts'
@@ -80,7 +81,7 @@ export function NodePanel({ content, game, me, node, squad, onCommand, onChallen
       {owner === me.id && (
         <p>
           <button type="button" className="small" disabled={upgradeBlock !== null} aria-describedby={upgradeBlock ? `why-up-${node}` : undefined} onClick={() => onCommand(upgrade)}>
-            거점 레벨 올리기 ({content.balance.capture.nodeLevelCosts[state.level - 1]?.pokedollar ?? '-'}₽)
+            거점 레벨 올리기 ({nodeLevelCost(me, state.level, content)?.pokedollar ?? '-'}₽)
           </button>
           <Reason id={`why-up-${node}`} reason={upgradeBlock} />
         </p>

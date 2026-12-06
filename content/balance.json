@@ -247,6 +247,7 @@
     "stoneResource": "evolution-stone",
     "stoneCost": 1,
     "stoneAlternativePokedollar": 1500,
+    "stoneAlternativeDiscountPerResearchLevel": 200,
     "tradePokedollar": 500,
     "friendshipBaseMonths": 6,
     "friendshipMinMonths": 1,
@@ -470,6 +471,7 @@
       "captureBonus": 0.15
     },
     "hoenn": {
+      "researchNodeDiscount": 0.1,
       "seaTravelTurnReduction": 1,
       "portDefenseBonus": 0.2
     }

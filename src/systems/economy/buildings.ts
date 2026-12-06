@@ -73,3 +73,24 @@ export const upgradeBuilding: CommandHandler<Upgrade> = {
   },
 }
 
+
+/**
+ * playtest-7 C3: research-lab effects. A faction whose region sets `researchNodeDiscount` (Hoenn,
+ * whose specialty is the evolution stone) gets cheaper node upgrades instead of a cheaper stone
+ * alternative.
+ */
+export function researchNodeDiscount(faction: Faction, content: ContentPack): number {
+  return (content.balance.regions[faction.id]?.researchNodeDiscount ?? 0) * buildingLevel(faction, 'research-lab')
+}
+export function stoneAlternativePrice(faction: Faction, content: ContentPack): number {
+  const E = content.balance.evolution
+  if (content.balance.regions[faction.id]?.researchNodeDiscount) return E.stoneAlternativePokedollar
+  return Math.max(0, E.stoneAlternativePokedollar - E.stoneAlternativeDiscountPerResearchLevel * buildingLevel(faction, 'research-lab'))
+}
+/** Cost to raise a node from `level` (undefined at the top level), after the research discount. */
+export function nodeLevelCost(faction: Faction, level: number, content: ContentPack): Resources | undefined {
+  const base = content.balance.capture.nodeLevelCosts[level - 1]
+  if (!base) return undefined
+  const k = 1 - researchNodeDiscount(faction, content)
+  return Object.fromEntries(Object.entries(base).map(([r, v]) => [r, Math.round((v ?? 0) * k)]))
+}

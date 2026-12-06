@@ -23,7 +23,9 @@ interface SimSummary {
 describe('npm run sim (headless, Node only)', () => {
   it('runs 36 turns, ends the game and reports nodes per faction', () => {
     const { json } = sim('--seed', '1', '--turns', '36')
-    expect(json).toMatchObject({ seed: 1, turns: 36, status: 'ended' })
+    // A conquest may end the game before month 36.
+    expect(json).toMatchObject({ seed: 1, status: 'ended' })
+    expect(json.turns).toBeLessThanOrEqual(36)
     expect(json.factions.map(f => f.id).sort()).toEqual(['hoenn', 'johto', 'kanto'])
     // Every node is held by a faction or has no owner (rebels, uprisings).
     expect(json.factions.reduce((s, f) => s + f.nodes, 0) + json.unownedNodes).toBe(30)

@@ -11,7 +11,7 @@
  */
 import type { ContentPack } from '../../content/load.ts'
 import type { Faction, GameState } from '../../core/types.ts'
-import { buildingLevel, nextLevelCost } from '../../systems/economy/buildings.ts'
+import { buildingLevel, nextLevelCost, nodeLevelCost } from '../../systems/economy/buildings.ts'
 import { adjacentNodes } from '../../systems/league/army.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
@@ -67,7 +67,7 @@ export const economy: Generator = (s, ctx) => {
   for (const n of s.nodes.filter(x => x.owner === f.id && (ctx.content.encounters[x.id]?.length ?? 0) > 0 && x.level - 1 < costs.length).sort((a, b) => a.level - b.level || (a.id < b.id ? -1 : 1)).slice(0, 3)) {
     out.push({
       domain: 'economy', key: `node:${n.id}`, utility: 0.4 * (1 - 0.15 * (n.level - 1)) * diminishing(s, f.id, `node:${n.id}`, ctx.content),
-      cost: costs[n.level - 1]!.pokedollar ?? 0,
+      cost: nodeLevelCost(f, n.level, ctx.content)?.pokedollar ?? 0,
       run: st => tryCommand(st, { type: 'upgrade-node', faction: f.id, nodeId: n.id }, ctx.content),
     })
   }

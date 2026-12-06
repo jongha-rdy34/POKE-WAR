@@ -16,6 +16,7 @@ import { recommendSquad } from '../../systems/roster/recommend.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
 import { maxHp } from '../../systems/roster/stats.ts'
 import { trainingSlots } from '../../systems/roster/training.ts'
+import { stoneAlternativePrice } from '../../systems/economy/buildings.ts'
 import { Gender } from '../components/Gender.tsx'
 import { Reason } from '../components/Reason.tsx'
 import { TypeMark } from '../components/TypeMark.tsx'
@@ -277,7 +278,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
         {sorted.map(p => {
           const sp = content.species[p.species]!
           const place = placeOf(faction, p.id)
-          const info = speciesInfo(sp, content, faction.league.champion, faction.buildings['research-lab'] ?? 0)
+          const info = speciesInfo(sp, content, faction.league.champion, faction.buildings['research-lab'] ?? 0, stoneAlternativePrice(faction, content))
           const candy = (faction.resources[content.balance.roster.rareCandyResource] ?? 0) > 0
           return (
             <li key={p.id} className={`mon-card${place === 'training' ? ' training' : ''}${selecting ? ' selectable' : ''}${checked.includes(p.id) ? ' checked' : ''}`} {...(selecting ? {} : dragProps(p.id))}

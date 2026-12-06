@@ -20,7 +20,8 @@ const ICON: Record<string, string> = {
 }
 
 /** One building's effect at `level` (0 = not built) as a short Korean phrase. */
-export function buildingEffectText(id: string, level: number, content: ContentPack): string {
+/** `faction` decides region-specific effects (playtest-7 C3: Hoenn's research lab). */
+export function buildingEffectText(id: string, level: number, content: ContentPack, faction?: Faction): string {
   if (level === 0) return '없음'
   const v = content.balance.buildings[id]?.effect[level - 1] ?? 0
   const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -30,7 +31,13 @@ export function buildingEffectText(id: string, level: number, content: ContentPa
     case 'friendly-shop': return `몬스터볼 +${v}/월 · 포획률 +${Math.round(level * content.balance.capture.shopBonusPerLevel * 100)}%p`
     case 'training-ground': return `훈련 슬롯 포켓몬 경험치 다음 레벨의 ${pct(v)}/월`
     case 'defense': return `본거지 받는 피해 −${pct(v)}`
-    case 'research-lab': return `연구 Lv${v}`
+    case 'research-lab': {
+      // playtest-7 C3: cheaper stone alternative; Hoenn (stones are its specialty) cheaper node upgrades.
+      const node = faction ? content.balance.regions[faction.id]?.researchNodeDiscount ?? 0 : 0
+      const E = content.balance.evolution
+      return node ? `연구 Lv${v} · 거점 레벨 올리기 비용 −${Math.round(node * level * 100)}%`
+        : `연구 Lv${v} · 돌 대신 ${Math.max(0, E.stoneAlternativePokedollar - E.stoneAlternativeDiscountPerResearchLevel * level)}₽`
+    }
     case 'exchange': return `교환 진화 비용 ×${v}`
     default: return String(v)
   }
@@ -58,8 +65,8 @@ export function Buildings({ content, game, faction, onCommand }: Props) {
                 <strong>{b.name}</strong>
                 <span className="pips" aria-label={`레벨 ${level} / ${max}`}>{Array.from({ length: max }, (_, i) => <i key={i} className={i < level ? 'on' : ''} />)}</span>
               </header>
-              <p className="effect"><span>지금</span> {buildingEffectText(b.id, level, content)}</p>
-              {level < max && <p className="effect next"><span>다음</span> {buildingEffectText(b.id, level + 1, content)}</p>}
+              <p className="effect"><span>지금</span> {buildingEffectText(b.id, level, content, faction)}</p>
+              {level < max && <p className="effect next"><span>다음</span> {buildingEffectText(b.id, level + 1, content, faction)}</p>}
               <footer>
                 {locked ? <small>🔒 배지 {def.unlockBadges}개 필요</small> : cost ? (
                   <>

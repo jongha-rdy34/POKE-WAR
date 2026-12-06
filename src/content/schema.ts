@@ -383,6 +383,8 @@ export const Balance = z.object({
     stoneCost: z.number().int().positive(),
     /** Expensive fallback when no stone is available. */
     stoneAlternativePokedollar: z.number().int().positive(),
+    /** playtest-7 C3: the stone alternative gets this much cheaper per research-lab level (1500 → 500 at Lv5). */
+    stoneAlternativeDiscountPerResearchLevel: z.number().int().min(0),
     /** Trade evolution via the exchange building: cost × exchange effect (discount by level). */
     tradePokedollar: z.number().int().positive(),
     /** Friendship evolutions (SPEC 해결된 질문 9): months held ≥ max(min, base − perLevel × research-lab level). */

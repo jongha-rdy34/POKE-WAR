@@ -87,3 +87,30 @@ describe('buildings', () => {
     expect(buildingYield(kanto(s), pack)).toEqual({ berries: B['berry-farm']!.effect[0], pokeballs: B['friendly-shop']!.effect[0] })
   })
 })
+
+describe('playtest-7 C3: research lab', async () => {
+  const { readContentDir } = await import('../../scripts/lib/read-content.ts')
+  const { parseContentPack } = await import('../../src/content/load.ts')
+  const { nodeLevelCost, stoneAlternativePrice } = await import('../../src/systems/economy/buildings.ts')
+  const { buildingEffectText } = await import('../../src/ui/panels/Buildings.tsx')
+  const full = parseContentPack(readContentDir('content'))
+  const fac = (id: string, lab: number) => ({ id, buildings: lab ? { 'research-lab': lab } : {} }) as unknown as import('../../src/core/types.ts').Faction
+
+  it('the stone alternative drops 200 per level, 1500 → 500 at Lv5; Hoenn keeps 1500', () => {
+    expect([0, 1, 2, 3, 4, 5].map(l => stoneAlternativePrice(fac('kanto', l), full))).toEqual([1500, 1300, 1100, 900, 700, 500])
+    expect(stoneAlternativePrice(fac('hoenn', 5), full)).toBe(1500)
+  })
+
+  it('Hoenn: node upgrades −10% per level, −50% at Lv5 (400 → 200, 900 → 450); others unchanged', () => {
+    expect(nodeLevelCost(fac('hoenn', 5), 1, full)).toEqual({ pokedollar: 200 })
+    expect(nodeLevelCost(fac('hoenn', 5), 2, full)).toEqual({ pokedollar: 450 })
+    expect(nodeLevelCost(fac('hoenn', 2), 1, full)).toEqual({ pokedollar: 320 })
+    expect(nodeLevelCost(fac('kanto', 5), 1, full)).toEqual({ pokedollar: 400 })
+    expect(nodeLevelCost(fac('hoenn', 5), full.balance.capture.nodeLevelCosts.length + 1, full)).toBeUndefined()
+  })
+
+  it('the building card text comes from balance', () => {
+    expect(buildingEffectText('research-lab', 5, full, fac('kanto', 5))).toBe('연구 Lv5 · 돌 대신 500₽')
+    expect(buildingEffectText('research-lab', 2, full, fac('hoenn', 2))).toBe('연구 Lv2 · 거점 레벨 올리기 비용 −20%')
+  })
+})

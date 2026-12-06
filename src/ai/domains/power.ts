@@ -9,6 +9,7 @@
  *  - While reinforcing (a class cooling down after a losing streak, A7b, or no battle for
  *    stallMonths) every power action is more urgent.
  */
+import { stoneAlternativePrice } from '../../systems/economy/buildings.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { Faction, GameState } from '../../core/types.ts'
 import { rosterCap, rosterCount } from '../../systems/roster/pokemon.ts'
@@ -88,7 +89,7 @@ export const power: Generator = (s, ctx) => {
   // Evolutions: one roster decision a month, best base-stat gains first (stones before money).
   const evolutions = [...f.pokemon].sort((a, b) => b.level - a.level || byId(a.id, b.id)).flatMap(p => content.species[p.species]!.evolution.to
     .filter(l => (l.trigger === 'stone' || l.trigger === 'trade') && content.species[l.species] && bst(l.species, content) > bst(p.species, content))
-    .map(l => ({ pokemonId: p.id, into: l.species, gain: bst(l.species, content) - bst(p.species, content), money: l.trigger === 'trade' ? content.balance.evolution.tradePokedollar : content.balance.evolution.stoneAlternativePokedollar })))
+    .map(l => ({ pokemonId: p.id, into: l.species, gain: bst(l.species, content) - bst(p.species, content), money: l.trigger === 'trade' ? content.balance.evolution.tradePokedollar : stoneAlternativePrice(f, content) })))
     .sort((a, b) => b.gain - a.gain || byId(a.pokemonId, b.pokemonId))
   if (evolutions.length) {
     const stones = f.resources[content.balance.evolution.stoneResource] ?? 0

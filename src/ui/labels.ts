@@ -20,12 +20,13 @@ const STONE_KO: Record<string, string> = {
  * (a level), and what stone and trade evolutions cost. `research`: the research lab level, which
  * shortens the friendship wait.
  */
-export function evolutionText(l: Species['evolution']['to'][number], content: ContentPack, research = 0): string {
+/** `stonePrice`: the faction's stone alternative after its research discount (playtest-7 C3). */
+export function evolutionText(l: Species['evolution']['to'][number], content: ContentPack, research = 0, stonePrice = content.balance.evolution.stoneAlternativePokedollar): string {
   const E = content.balance.evolution
   const to = content.species[l.species]?.name.ko ?? l.species
   switch (l.trigger) {
     case 'level': return `Lv${l.minLevel} → ${to}`
-    case 'stone': return `${l.item ? `${STONE_KO[l.item] ?? '진화의 돌'} 자리에 ` : ''}진화의 돌 ${E.stoneCost}개 또는 ${E.stoneAlternativePokedollar}₽ → ${to}`
+    case 'stone': return `${l.item ? `${STONE_KO[l.item] ?? '진화의 돌'} 자리에 ` : ''}진화의 돌 ${E.stoneCost}개 또는 ${stonePrice}₽ → ${to}`
     case 'trade': return `교류 시설 + ${E.tradePokedollar}₽ → ${to}`
     case 'other': {
       const c = l.conditions
@@ -40,10 +41,10 @@ export function evolutionText(l: Species['evolution']['to'][number], content: Co
 }
 
 /** "불꽃·비행 · 불대문자, 에어슬래시 · Lv36 → 리자몽" style summary (backlog [4단계] 포켓몬 정보). */
-export function speciesInfo(species: Species, content: ContentPack, champion = false, research = 0): { types: string; moves: string; evolution: string } {
+export function speciesInfo(species: Species, content: ContentPack, champion = false, research = 0, stonePrice = content.balance.evolution.stoneAlternativePokedollar): { types: string; moves: string; evolution: string } {
   const types = species.types.map(t => TYPE_KO[t]).join('·')
   const moves = battleMovesFor(species, content, champion).map(m => moveView(m.id, content)?.name ?? m.id).join(', ')
-  const evolution = species.evolution.to.map(l => evolutionText(l, content, research)).join(' / ')
+  const evolution = species.evolution.to.map(l => evolutionText(l, content, research, stonePrice)).join(' / ')
   return { types, moves, evolution: evolution || (species.evolution.stage === 1 ? '진화하지 않음' : '최종 진화') }
 }
 
