@@ -4428,25 +4428,25 @@
    "species": "magikarp",
    "minLevel": 3,
    "maxLevel": 25,
-   "weight": 26.2
+   "weight": 25.8
   },
   {
    "species": "psyduck",
    "minLevel": 4,
    "maxLevel": 40,
-   "weight": 8.6
+   "weight": 8.4
   },
   {
    "species": "gyarados",
    "minLevel": 30,
    "maxLevel": 55,
-   "weight": 8.3
+   "weight": 8.2
   },
   {
    "species": "bidoof",
    "minLevel": 2,
    "maxLevel": 14,
-   "weight": 5.4
+   "weight": 5.3
   },
   {
    "species": "starly",
@@ -4458,12 +4458,6 @@
    "species": "shinx",
    "minLevel": 3,
    "maxLevel": 28,
-   "weight": 3.5
-  },
-  {
-   "species": "shellos",
-   "minLevel": 7,
-   "maxLevel": 30,
    "weight": 3.4
   },
   {
@@ -4473,10 +4467,16 @@
    "weight": 3.4
   },
   {
+   "species": "shellos",
+   "minLevel": 7,
+   "maxLevel": 30,
+   "weight": 3.3
+  },
+  {
    "species": "zubat",
    "minLevel": 3,
    "maxLevel": 30,
-   "weight": 3.4
+   "weight": 3.3
   },
   {
    "species": "kricketot",
@@ -4512,19 +4512,25 @@
    "species": "barboach",
    "minLevel": 10,
    "maxLevel": 25,
-   "weight": 2
+   "weight": 1.9
   },
   {
    "species": "whiscash",
    "minLevel": 20,
    "maxLevel": 55,
-   "weight": 2
+   "weight": 1.9
   },
   {
    "species": "buizel",
    "minLevel": 7,
    "maxLevel": 12,
    "weight": 1.8
+  },
+  {
+   "species": "budew",
+   "minLevel": 3,
+   "maxLevel": 14,
+   "weight": 1.5
   },
   {
    "species": "sentret",
@@ -4950,79 +4956,85 @@
    "species": "gastly",
    "minLevel": 12,
    "maxLevel": 17,
-   "weight": 35.2
+   "weight": 33.8
   },
   {
    "species": "graveler",
    "minLevel": 27,
    "maxLevel": 40,
-   "weight": 7.2
+   "weight": 6.9
   },
   {
    "species": "magikarp",
    "minLevel": 3,
    "maxLevel": 25,
-   "weight": 4.9
+   "weight": 4.7
   },
   {
    "species": "medicham",
    "minLevel": 37,
    "maxLevel": 41,
-   "weight": 4.8
+   "weight": 4.6
   },
   {
    "species": "clefairy",
    "minLevel": 17,
    "maxLevel": 42,
-   "weight": 4.5
+   "weight": 4.3
   },
   {
    "species": "bronzong",
    "minLevel": 37,
    "maxLevel": 42,
-   "weight": 4.4
+   "weight": 4.2
   },
   {
    "species": "machoke",
    "minLevel": 27,
    "maxLevel": 41,
-   "weight": 4.4
+   "weight": 4.2
   },
   {
    "species": "meditite",
    "minLevel": 12,
    "maxLevel": 35,
-   "weight": 4.3
+   "weight": 4.1
   },
   {
    "species": "golbat",
    "minLevel": 20,
    "maxLevel": 41,
-   "weight": 4
+   "weight": 3.8
   },
   {
    "species": "zubat",
    "minLevel": 12,
    "maxLevel": 40,
-   "weight": 3.6
+   "weight": 3.4
+  },
+  {
+   "species": "chingling",
+   "minLevel": 13,
+   "maxLevel": 40,
+   "weight": 3.1
   },
   {
    "species": "geodude",
    "minLevel": 12,
    "maxLevel": 19,
-   "weight": 2.1
+   "weight": 2
   },
   {
    "species": "gyarados",
    "minLevel": 20,
    "maxLevel": 55,
-   "weight": 1.7
+   "weight": 1.6
   },
   {
    "species": "ponyta",
    "minLevel": 13,
    "maxLevel": 28,
-   "weight": 1.7
+   "weight": 1.6
   },
   {
    "species": "barboach",
@@ -5034,19 +5046,7 @@
    "species": "abomasnow",
    "minLevel": 38,
    "maxLevel": 40,
-   "weight": 1.3
-  },
-  {
-   "species": "bronzor",
-   "minLevel": 14,
-   "maxLevel": 36,
-   "weight": 1.1
-  },
-  {
-   "species": "loudred",
-   "minLevel": 39,
-   "maxLevel": 40,
-   "weight": 1.1
+   "weight": 1.2
   },
   {
    "species": "whiscash",
@@ -5055,27 +5055,45 @@
    "weight": 1.1
   },
   {
+   "species": "bronzor",
+   "minLevel": 14,
+   "maxLevel": 36,
+   "weight": 1
+  },
+  {
+   "species": "loudred",
+   "minLevel": 39,
+   "maxLevel": 40,
+   "weight": 1
+  },
+  {
    "species": "bidoof",
    "minLevel": 12,
    "maxLevel": 14,
-   "weight": 1
+   "weight": 0.9
+  },
+  {
+   "species": "budew",
+   "minLevel": 10,
+   "maxLevel": 12,
+   "weight": 0.9
   },
   {
    "species": "snover",
    "minLevel": 36,
    "maxLevel": 38,
-   "weight": 1
-  },
-  {
-   "species": "psyduck",
-   "minLevel": 20,
-   "maxLevel": 40,
    "weight": 0.9
   },
   {
    "species": "chimecho",
    "minLevel": 39,
    "maxLevel": 42,
+   "weight": 0.8
+  },
+  {
+   "species": "psyduck",
+   "minLevel": 20,
+   "maxLevel": 40,
    "weight": 0.8
   },
   {
@@ -5127,12 +5145,6 @@
    "weight": 0.5
   },
   {
-   "species": "swablu",
-   "minLevel": 27,
-   "maxLevel": 28,
-   "weight": 0.4
-  },
-  {
    "species": "dratini",
    "minLevel": 15,
    "maxLevel": 25,
@@ -5154,6 +5166,12 @@
    "species": "kricketot",
    "minLevel": 10,
    "maxLevel": 14,
+   "weight": 0.3
+  },
+  {
+   "species": "swablu",
+   "minLevel": 27,
+   "maxLevel": 28,
    "weight": 0.3
   },
   {
@@ -5252,7 +5270,7 @@
    "species": "graveler",
    "minLevel": 33,
    "maxLevel": 56,
-   "weight": 4.6
+   "weight": 4.5
   },
   {
    "species": "snorunt",
@@ -5361,6 +5379,12 @@
    "minLevel": 34,
    "maxLevel": 36,
    "weight": 0.3
+  },
+  {
+   "species": "chingling",
+   "minLevel": 34,
+   "maxLevel": 36,
+   "weight": 0.1
   }
  ],
  "hearthome-city": [
@@ -5368,31 +5392,31 @@
    "species": "gastly",
    "minLevel": 16,
    "maxLevel": 22,
-   "weight": 22.3
+   "weight": 22
   },
   {
    "species": "zubat",
    "minLevel": 16,
    "maxLevel": 21,
-   "weight": 16.8
+   "weight": 16.5
   },
   {
    "species": "magikarp",
    "minLevel": 3,
    "maxLevel": 25,
-   "weight": 11.3
+   "weight": 11.1
   },
   {
    "species": "unown",
    "minLevel": 14,
    "maxLevel": 30,
-   "weight": 9.2
+   "weight": 9.1
   },
   {
    "species": "psyduck",
    "minLevel": 16,
    "maxLevel": 40,
-   "weight": 7.1
+   "weight": 7
   },
   {
    "species": "gyarados",
@@ -5404,7 +5428,7 @@
    "species": "ponyta",
    "minLevel": 18,
    "maxLevel": 21,
-   "weight": 2.8
+   "weight": 2.7
   },
   {
    "species": "duskull",
@@ -5455,16 +5479,16 @@
    "weight": 1.2
   },
   {
-   "species": "golbat",
-   "minLevel": 19,
-   "maxLevel": 23,
-   "weight": 1.1
-  },
-  {
    "species": "kricketune",
    "minLevel": 18,
    "maxLevel": 19,
    "weight": 1.1
+  },
+  {
+   "species": "golbat",
+   "minLevel": 19,
+   "maxLevel": 23,
+   "weight": 1
   },
   {
    "species": "seaking",
@@ -5515,6 +5539,18 @@
    "weight": 0.7
   },
   {
+   "species": "bonsly",
+   "minLevel": 16,
+   "maxLevel": 20,
+   "weight": 0.6
+  },
+  {
+   "species": "mime-jr",
+   "minLevel": 16,
+   "maxLevel": 20,
+   "weight": 0.6
+  },
+  {
    "species": "roselia",
    "minLevel": 19,
    "maxLevel": 21,
@@ -5524,18 +5560,6 @@
    "species": "chansey",
    "minLevel": 16,
    "maxLevel": 21,
-   "weight": 0.4
-  },
-  {
-   "species": "hoothoot",
-   "minLevel": 20,
-   "maxLevel": 27,
-   "weight": 0.4
-  },
-  {
-   "species": "noctowl",
-   "minLevel": 21,
-   "maxLevel": 27,
    "weight": 0.4
   },
   {
@@ -5551,9 +5575,27 @@
    "weight": 0.3
   },
   {
+   "species": "hoothoot",
+   "minLevel": 20,
+   "maxLevel": 27,
+   "weight": 0.3
+  },
+  {
+   "species": "noctowl",
+   "minLevel": 21,
+   "maxLevel": 27,
+   "weight": 0.3
+  },
+  {
    "species": "bagon",
    "minLevel": 25,
    "maxLevel": 30,
+   "weight": 0.2
+  },
+  {
+   "species": "budew",
+   "minLevel": 18,
+   "maxLevel": 19,
    "weight": 0.2
   },
   {
@@ -5610,7 +5652,7 @@
    "species": "geodude",
    "minLevel": 20,
    "maxLevel": 25,
-   "weight": 41.7
+   "weight": 41.6
   },
   {
    "species": "magikarp",
@@ -5640,7 +5682,7 @@
    "species": "kricketune",
    "minLevel": 20,
    "maxLevel": 27,
-   "weight": 4.3
+   "weight": 4.2
   },
   {
    "species": "ponyta",
@@ -5652,7 +5694,7 @@
    "species": "bibarel",
    "minLevel": 21,
    "maxLevel": 41,
-   "weight": 2.9
+   "weight": 2.8
   },
   {
    "species": "gyarados",
@@ -5769,6 +5811,12 @@
    "weight": 0.3
   },
   {
+   "species": "chingling",
+   "minLevel": 35,
+   "maxLevel": 36,
+   "weight": 0.2
+  },
+  {
    "species": "poochyena",
    "minLevel": 23,
    "maxLevel": 24,
@@ -5798,55 +5846,55 @@
    "species": "magikarp",
    "minLevel": 3,
    "maxLevel": 25,
-   "weight": 22.7
+   "weight": 22.1
   },
   {
    "species": "wooper",
    "minLevel": 18,
    "maxLevel": 40,
-   "weight": 9.4
+   "weight": 9.2
   },
   {
    "species": "gyarados",
    "minLevel": 15,
    "maxLevel": 55,
-   "weight": 5.9
+   "weight": 5.8
   },
   {
    "species": "barboach",
    "minLevel": 10,
    "maxLevel": 25,
-   "weight": 3.5
+   "weight": 3.4
   },
   {
    "species": "marill",
    "minLevel": 16,
    "maxLevel": 30,
-   "weight": 3.4
+   "weight": 3.3
   },
   {
    "species": "bibarel",
    "minLevel": 18,
    "maxLevel": 28,
-   "weight": 3.3
+   "weight": 3.2
   },
   {
    "species": "carvanha",
    "minLevel": 15,
    "maxLevel": 55,
-   "weight": 3.2
+   "weight": 3.1
   },
   {
    "species": "quagsire",
    "minLevel": 20,
    "maxLevel": 40,
-   "weight": 2.9
+   "weight": 2.8
   },
   {
    "species": "tentacool",
    "minLevel": 20,
    "maxLevel": 30,
-   "weight": 2.7
+   "weight": 2.6
   },
   {
    "species": "whiscash",
@@ -5858,7 +5906,7 @@
    "species": "staravia",
    "minLevel": 16,
    "maxLevel": 26,
-   "weight": 2.5
+   "weight": 2.4
   },
   {
    "species": "roselia",
@@ -5873,22 +5921,22 @@
    "weight": 2.1
   },
   {
-   "species": "psyduck",
-   "minLevel": 20,
-   "maxLevel": 40,
-   "weight": 2.1
-  },
-  {
    "species": "remoraid",
    "minLevel": 10,
    "maxLevel": 25,
    "weight": 2.1
   },
   {
+   "species": "psyduck",
+   "minLevel": 20,
+   "maxLevel": 40,
+   "weight": 2
+  },
+  {
    "species": "kricketune",
    "minLevel": 16,
    "maxLevel": 23,
-   "weight": 1.8
+   "weight": 1.7
   },
   {
    "species": "shellos",
@@ -5897,9 +5945,9 @@
    "weight": 1.7
   },
   {
-   "species": "starly",
+   "species": "budew",
    "minLevel": 16,
-   "maxLevel": 26,
+   "maxLevel": 24,
    "weight": 1.5
   },
   {
@@ -5907,6 +5955,12 @@
    "minLevel": 20,
    "maxLevel": 30,
    "weight": 1.5
+  },
+  {
+   "species": "starly",
+   "minLevel": 16,
+   "maxLevel": 26,
+   "weight": 1.4
   },
   {
    "species": "hoothoot",
@@ -5921,13 +5975,13 @@
    "weight": 1.3
   },
   {
-   "species": "croagunk",
+   "species": "carnivine",
    "minLevel": 22,
    "maxLevel": 30,
-   "weight": 1
+   "weight": 0.9
   },
   {
-   "species": "carnivine",
+   "species": "croagunk",
    "minLevel": 22,
    "maxLevel": 30,
    "weight": 0.9
@@ -5981,28 +6035,28 @@
    "weight": 0.9
   },
   {
-   "species": "bidoof",
-   "minLevel": 22,
-   "maxLevel": 26,
-   "weight": 0.8
-  },
-  {
-   "species": "goldeen",
-   "minLevel": 10,
-   "maxLevel": 25,
-   "weight": 0.8
-  },
-  {
    "species": "golduck",
    "minLevel": 20,
    "maxLevel": 40,
    "weight": 0.8
   },
   {
+   "species": "bidoof",
+   "minLevel": 22,
+   "maxLevel": 26,
+   "weight": 0.7
+  },
+  {
+   "species": "goldeen",
+   "minLevel": 10,
+   "maxLevel": 25,
+   "weight": 0.7
+  },
+  {
    "species": "seaking",
    "minLevel": 20,
    "maxLevel": 55,
-   "weight": 0.8
+   "weight": 0.7
   },
   {
    "species": "tangela",
@@ -6047,6 +6101,12 @@
    "weight": 0.4
   },
   {
+   "species": "bonsly",
+   "minLevel": 16,
+   "maxLevel": 22,
+   "weight": 0.3
+  },
+  {
    "species": "castform",
    "minLevel": 16,
    "maxLevel": 22,
@@ -6071,6 +6131,12 @@
    "weight": 0.3
   },
   {
+   "species": "happiny",
+   "minLevel": 16,
+   "maxLevel": 22,
+   "weight": 0.3
+  },
+  {
    "species": "jigglypuff",
    "minLevel": 16,
    "maxLevel": 22,
@@ -6084,6 +6150,12 @@
   },
   {
    "species": "meowth",
+   "minLevel": 16,
+   "maxLevel": 22,
+   "weight": 0.3
+  },
+  {
+   "species": "mime-jr",
    "minLevel": 16,
    "maxLevel": 22,
    "weight": 0.3
@@ -6172,7 +6244,7 @@
    "species": "magikarp",
    "minLevel": 3,
    "maxLevel": 25,
-   "weight": 22.9
+   "weight": 22.8
   },
   {
    "species": "golbat",
@@ -6202,7 +6274,7 @@
    "species": "floatzel",
    "minLevel": 30,
    "maxLevel": 55,
-   "weight": 4.8
+   "weight": 4.7
   },
   {
    "species": "remoraid",
@@ -6307,15 +6379,15 @@
    "weight": 0.5
   },
   {
-   "species": "azumarill",
-   "minLevel": 41,
-   "maxLevel": 49,
-   "weight": 0.4
-  },
-  {
    "species": "flaaffy",
    "minLevel": 38,
    "maxLevel": 42,
+   "weight": 0.4
+  },
+  {
+   "species": "mantyke",
+   "minLevel": 30,
+   "maxLevel": 45,
    "weight": 0.4
   },
   {
@@ -6323,6 +6395,12 @@
    "minLevel": 41,
    "maxLevel": 43,
    "weight": 0.4
+  },
+  {
+   "species": "azumarill",
+   "minLevel": 41,
+   "maxLevel": 49,
+   "weight": 0.3
   },
   {
    "species": "dewgong",
