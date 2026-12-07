@@ -8,11 +8,26 @@
     "suicune",
     "regirock",
     "regice",
-    "registeel"
+    "registeel",
+    "uxie",
+    "mesprit",
+    "azelf",
+    "giratina",
+    "palkia"
   ],
   "championCapture": [
     "articuno",
     "zapdos",
     "moltres"
-  ]
+  ],
+  "regional": {
+    "sinnoh": [
+      "uxie",
+      "mesprit",
+      "azelf",
+      "giratina",
+      "palkia",
+      "dialga"
+    ]
+  }
 }

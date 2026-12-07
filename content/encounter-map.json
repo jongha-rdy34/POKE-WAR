@@ -12,8 +12,33 @@
       "emerald",
       "ruby",
       "sapphire"
+    ],
+    "sinnoh": [
+      "platinum",
+      "diamond",
+      "pearl"
     ]
   },
+  "excludeSpecies": [
+    "pichu",
+    "cleffa",
+    "igglybuff",
+    "togepi",
+    "tyrogue",
+    "smoochum",
+    "elekid",
+    "magby",
+    "azurill",
+    "wynaut",
+    "budew",
+    "chingling",
+    "bonsly",
+    "mime-jr",
+    "happiny",
+    "munchlax",
+    "riolu",
+    "mantyke"
+  ],
   "nodes": {
     "pallet-town": {
       "region": "kanto",
@@ -366,6 +391,174 @@
         "hoenn-victory-road-b1f",
         "hoenn-victory-road-b2f",
         "seafloor-cavern-area"
+      ]
+    },
+    "twinleaf-town": {
+      "region": "sinnoh",
+      "areas": [
+        "twinleaf-town-area",
+        "sinnoh-route-201-area",
+        "lake-verity-before-galactic-intervention",
+        "lake-verity-after-galactic-intervention",
+        "sinnoh-route-219-area",
+        "sinnoh-sea-route-220-area",
+        "sinnoh-route-221-area"
+      ]
+    },
+    "jubilife-city": {
+      "region": "sinnoh",
+      "areas": [
+        "sinnoh-route-202-area",
+        "sinnoh-route-203-area",
+        "sinnoh-route-204-south-towards-jubilife-city",
+        "sinnoh-route-204-north-towards-floaroma-town",
+        "ravaged-path-area",
+        "floaroma-meadow-area",
+        "sinnoh-route-205-south-towards-floaroma-town",
+        "sinnoh-route-205-east-towards-eterna-city",
+        "valley-windworks-area",
+        "fuego-ironworks-area"
+      ]
+    },
+    "canalave-city": {
+      "region": "sinnoh",
+      "areas": [
+        "canalave-city-area",
+        "sinnoh-route-218-area",
+        "iron-island-area",
+        "iron-island-1f",
+        "iron-island-b1f-left",
+        "iron-island-b1f-right",
+        "iron-island-b2f-right",
+        "iron-island-b2f-left",
+        "iron-island-b3f",
+        "newmoon-island-area"
+      ]
+    },
+    "oreburgh-city": {
+      "region": "sinnoh",
+      "areas": [
+        "oreburgh-mine-1f",
+        "oreburgh-mine-b1f",
+        "oreburgh-gate-1f",
+        "oreburgh-gate-b1f",
+        "sinnoh-route-207-area",
+        "wayward-cave-1f",
+        "wayward-cave-b1f"
+      ]
+    },
+    "eterna-city": {
+      "region": "sinnoh",
+      "areas": [
+        "eterna-city-area",
+        "eterna-city-west-gate",
+        "eterna-city-eterna-condominiums",
+        "eterna-forest-area",
+        "old-chateau-entrance",
+        "old-chateau-dining-room",
+        "old-chateau-2f-private-room",
+        "old-chateau-2f",
+        "old-chateau-2f-leftmost-room",
+        "old-chateau-2f-left-room",
+        "old-chateau-2f-middle-room",
+        "old-chateau-2f-right-room",
+        "old-chateau-2f-rightmost-room",
+        "sinnoh-route-206-area",
+        "sinnoh-route-211-west-towards-eterna-city",
+        "sinnoh-route-211-east-towards-celestic-town",
+        "mt-coronet-1f-route-207",
+        "mt-coronet-2f",
+        "mt-coronet-3f",
+        "mt-coronet-exterior-snowfall",
+        "mt-coronet-exterior-blizzard",
+        "mt-coronet-4f",
+        "mt-coronet-4f-small-room",
+        "mt-coronet-5f",
+        "mt-coronet-6f",
+        "mt-coronet-1f-from-exterior",
+        "mt-coronet-1f-route-216",
+        "mt-coronet-1f-route-211",
+        "mt-coronet-b1f"
+      ]
+    },
+    "snowpoint-city": {
+      "region": "sinnoh",
+      "areas": [
+        "sinnoh-route-216-area",
+        "sinnoh-route-217-area",
+        "acuity-lakefront-area",
+        "lake-acuity-area",
+        "lake-acuity-cavern",
+        "snowpoint-temple-1f",
+        "snowpoint-temple-b1f",
+        "snowpoint-temple-b2f",
+        "snowpoint-temple-b3f",
+        "snowpoint-temple-b4f",
+        "snowpoint-temple-b5f"
+      ]
+    },
+    "hearthome-city": {
+      "region": "sinnoh",
+      "areas": [
+        "hearthome-city-area",
+        "hearthome-city-west-gate",
+        "sinnoh-route-208-area",
+        "sinnoh-route-209-area",
+        "lost-tower-1f",
+        "lost-tower-2f",
+        "lost-tower-3f",
+        "lost-tower-4f",
+        "lost-tower-5f",
+        "sinnoh-route-210-south-towards-solaceon-town",
+        "sinnoh-route-210-west-towards-celestic-town",
+        "celestic-town-area",
+        "solaceon-ruins-2f"
+      ]
+    },
+    "veilstone-city": {
+      "region": "sinnoh",
+      "areas": [
+        "veilstone-city-area",
+        "sinnoh-route-214-area",
+        "sinnoh-route-215-area",
+        "ruin-maniac-cave-0-9-different-unown-caught",
+        "ruin-maniac-cave-10-25-different-unown-caught",
+        "maniac-tunnel-26-plus-different-unown-caught",
+        "valor-lakefront-area",
+        "lake-valor-area",
+        "lake-valor-cavern"
+      ]
+    },
+    "pastoria-city": {
+      "region": "sinnoh",
+      "areas": [
+        "pastoria-city-area",
+        "sinnoh-route-212-north-towards-hearthome-city",
+        "sinnoh-route-212-east-towards-pastoria-city",
+        "sinnoh-route-213-area",
+        "great-marsh-area-1",
+        "great-marsh-area-2",
+        "great-marsh-area-3",
+        "great-marsh-area-4",
+        "great-marsh-area-5",
+        "great-marsh-area-6",
+        "trophy-garden-area"
+      ]
+    },
+    "sunyshore-city": {
+      "region": "sinnoh",
+      "areas": [
+        "sunyshore-city-area",
+        "sinnoh-route-222-area",
+        "sinnoh-sea-route-223-area",
+        "sinnoh-victory-road-1f",
+        "sinnoh-victory-road-2f",
+        "sinnoh-victory-road-b1f",
+        "sinnoh-victory-road-inside-b1f",
+        "sinnoh-victory-road-inside",
+        "sinnoh-victory-road-inside-exit",
+        "sinnoh-route-224-area",
+        "sinnoh-pokemon-league-area"
       ]
     }
   }

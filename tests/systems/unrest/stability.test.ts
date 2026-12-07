@@ -76,7 +76,7 @@ describe('U-1 stability per faction × region', () => {
     let s = setStab(game(), 'kanto', { kanto: 99 })
     s = updateStability(s, pack)
     expect(fac(s, 'kanto').stability.kanto).toBe(100)
-    expect(s.log.at(-1)).toMatchObject({ type: 'stability-changed', faction: 'kanto', from: 99 })
+    expect(s.log.filter(e => e.type === 'stability-changed' && e.faction === 'kanto').at(-1)).toMatchObject({ type: 'stability-changed', faction: 'kanto', from: 99 })
     s = updateStability(withEvents(setStab(s, 'kanto', { kanto: 4 }), [{ turn: s.turn, type: 'berry-shortage', faction: 'kanto', missing: 1 }]), pack)
     expect(fac(s, 'kanto').stability.kanto).toBe(0)
   })

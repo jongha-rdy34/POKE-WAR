@@ -127,7 +127,8 @@ export const RegionNode = z.object({
   port: z.boolean(),
   /** Position on the world map (1000 × 600, self-drawn abstract map; plan-phase7 M1). Optional: missing → auto layout. */
   x: z.number().min(0).max(1000).optional(),
-  y: z.number().min(0).max(600).optional(),
+  /** Phase 14: the map grows downward for Sinnoh (height = lowest node + margin, at least 600). */
+  y: z.number().min(0).max(1000).optional(),
 })
 export type RegionNode = z.infer<typeof RegionNode>
 
@@ -545,6 +546,8 @@ export const Legends = z.object({
   uprisingCandidates: z.array(Slug).min(1),
   /** Red's champion reward: a guaranteed capture of one of these not yet claimed (T5). */
   championCapture: z.array(Slug).default([]),
+  /** Phase 14 N8: legends that belong to one region; a game without that region does not use them. */
+  regional: z.record(Slug, z.array(Slug)).default({}),
 })
 export type Legends = z.infer<typeof Legends>
 

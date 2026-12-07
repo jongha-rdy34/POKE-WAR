@@ -4,6 +4,7 @@
  * (imports, hand-edited files), so a save that the game itself could never have
  * produced fails with a clear error instead of crashing later.
  */
+import { restrictContent } from '../content/restrict.ts'
 import { seaNeighbours } from './conquest/squads.ts'
 import { replayProblem } from './battle/replay.ts'
 import type { ContentPack } from '../content/load.ts'
@@ -486,11 +487,14 @@ function repairReplays(state: GameState, content: ContentPack, out: string[]): G
 }
 
 /** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
-export function loadGame(json: string, content: ContentPack, repairs: string[] = []): GameState {
+export function loadGame(json: string, fullContent: ContentPack, repairs: string[] = []): GameState {
   let text = json
+  // Phase 14 N8: a save plays with the regions it was started with (three before Sinnoh).
+  let content = fullContent
   try {
     let raw = JSON.parse(json) as Raw | null
     if (raw && typeof raw === 'object') {
+      if (Array.isArray(raw.factions)) content = restrictContent(fullContent, (raw.factions as Raw[]).map(f => String(f.id)))
       if (raw.schemaVersion === 5) raw = migrateV5(raw, content)
       if (raw.schemaVersion === 6) raw = migrateV6(raw)
       if (raw.schemaVersion === 7) raw = migrateV7(raw)

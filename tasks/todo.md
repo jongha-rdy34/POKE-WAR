@@ -579,4 +579,5 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 ### 14S
 - [x] S1 BGM 준비 창부터 + 상황별 매핑(곡 출처는 새 호스트 승인 대기, 지금은 대체곡) · [x] S2 울음소리 한 번만 · [x] S3 여러 부대 방어 문구
 ### 14N
-- [ ] N1 지역 데이터 · [ ] N2 연결 · [ ] N3 리그 · [ ] N4 전설 · [ ] N5 지도·카드 · [ ] N6 4진영 AI · [ ] N7 임시 트레이너 · [ ] N8 세이브
+- [x] N1 지역 데이터 · [x] N2 연결 · [x] N3 리그 · [x] N4 전설 · [x] N5 지도·카드(지도 배경은 사용자 업로드 대기) · [x] N6 4진영 AI · [x] N7 임시 트레이너 · [x] N8 세이브
+### Checkpoint 14 → 보고하고 멈춤 (`docs/reports/2026-12-07-phase14-sinnoh.md`)

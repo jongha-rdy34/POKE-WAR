@@ -28,5 +28,10 @@
     "id": "evolution-stone",
     "name": "진화의 돌",
     "kind": "specialty"
+  },
+  {
+    "id": "honey",
+    "name": "달콤한꿀",
+    "kind": "specialty"
   }
 ]

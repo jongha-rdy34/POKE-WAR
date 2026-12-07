@@ -98,5 +98,22 @@
       "wailmer",
       "corphish"
     ]
+  },
+  {
+    "id": "team-galactic",
+    "name": "갤럭시단",
+    "region": "sinnoh",
+    "species": [
+      "stunky",
+      "skuntank",
+      "glameow",
+      "purugly",
+      "zubat",
+      "golbat",
+      "croagunk",
+      "bronzor",
+      "houndour",
+      "murkrow"
+    ]
   }
 ]

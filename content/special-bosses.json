@@ -122,5 +122,32 @@
       }
     ],
     "drops": "red-orb"
+  },
+  {
+    "id": "cyrus",
+    "name": "태홍",
+    "nodeId": "veilstone-city",
+    "team": [
+      {
+        "species": "gyarados",
+        "row": "front"
+      },
+      {
+        "species": "houndoom",
+        "row": "front"
+      },
+      {
+        "species": "weavile",
+        "row": "mid"
+      },
+      {
+        "species": "crobat",
+        "row": "mid"
+      },
+      {
+        "species": "honchkrow",
+        "row": "back"
+      }
+    ]
   }
 ]

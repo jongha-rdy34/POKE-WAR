@@ -5,6 +5,7 @@ export const FACTION_COLOR: Record<string, string> = {
   kanto: '#d1495b',
   johto: '#d99a1e',
   hoenn: '#2a8f84',
+  sinnoh: '#6a5acd',
 }
 
 export function factionLabel(owner: string | null, content: ContentPack): string {

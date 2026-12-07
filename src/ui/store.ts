@@ -1,4 +1,5 @@
 /** UI state: which screen, plus the current GameState. The UI only issues core calls/commands. */
+import { contentFor } from '../content/restrict.ts'
 import { replaySituation, situationFor, type Situation } from './audio-tracks.ts'
 import { useReducer } from 'react'
 import { playAiTurn } from '../ai/index.ts'
@@ -86,8 +87,10 @@ function run(game: GameState, cmd: Command, content: ContentPack): { state: Game
   }
 }
 
-export function uiReducer(content: ContentPack) {
+export function uiReducer(fullContent: ContentPack) {
   return (state: UiState, action: UiAction): UiState => {
+    // Phase 14 N8: a game plays with its own regions (a pre-Sinnoh save keeps three).
+    const content = state.screen === 'new-game' ? fullContent : contentFor(fullContent, state.game)
     switch (action.type) {
       case 'start':
         return { screen: 'map', game: newGame(action.options, content) }

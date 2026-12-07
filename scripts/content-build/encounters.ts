@@ -11,6 +11,8 @@ import type { PokeApi } from './pokeapi.ts'
 export const EncounterMap = z.object({
   /** region id → game versions to read (first-party games of that region). */
   versions: z.record(Slug, z.array(Slug).min(1)),
+  /** Species left out of every table (phase 14: baby pokemon stay out of the wild, R10). */
+  excludeSpecies: z.array(Slug).default([]),
   nodes: z.record(Slug, z.object({
     region: Slug,
     areas: z.array(Slug),
@@ -129,7 +131,8 @@ export async function buildEncounters(api: PokeApi, map: EncounterMap, maxDex: n
       if (!url) throw new Error(`encounter-map: unknown location-area "${name}" (node ${nodeId})`)
       areas.push(areaWeights(await api.get(url), versions, maxDex))
     }
-    encounters[nodeId] = mergeNodeTable(areas, spec.manual ?? [])
+    const out = new Set(map.excludeSpecies)
+    encounters[nodeId] = mergeNodeTable(areas.map(a => Object.fromEntries(Object.entries(a).filter(([sp]) => !out.has(sp)))), spec.manual ?? [])
     report.push({ node: nodeId, areas: spec.areas.length, species: encounters[nodeId].length, manual: spec.manual?.length ?? 0 })
   }
   return { encounters, report }

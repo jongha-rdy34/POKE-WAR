@@ -42,7 +42,7 @@ function Continue({ content, saves, onContinue, onDelete }: Required<Pick<Props,
 const trainerLabel = (t: { name: string; names?: { male: string; female: string } | undefined }) => (t.names ? `${t.names.male} | ${t.names.female}` : t.name)
 
 /** playtest-6 D2: how each region plays, in one line above its effect. */
-const PLAY_STYLE: Record<string, string> = { kanto: '주력을 빠르게 육성', johto: '포획해 부대 넓히기', hoenn: '해로로 기동하고 항구 방어' }
+const PLAY_STYLE: Record<string, string> = { kanto: '주력을 빠르게 육성', johto: '포획해 부대 넓히기', hoenn: '해로로 기동하고 항구 방어', sinnoh: '바다 건너 고립된 지역에서 시작(트레이너 설계 대기)' }
 
 /** playtest-6 D3: an ability's drawback (the part after "대신") is marked apart from its gain. */
 export function abilityParts(description: string): { gain: string; cost: string | null } {
@@ -101,7 +101,7 @@ function CardChoice<T extends string>(props: {
 
 /** playtest-5 T2: the region's map as the card background with its super legends moving on it. */
 /** The super legends on each region card (playtest-5 T2). */
-const REGION_LEGENDS: Record<string, string[]> = { kanto: ['mewtwo'], johto: ['ho-oh', 'lugia'], hoenn: ['groudon', 'kyogre', 'rayquaza'] }
+const REGION_LEGENDS: Record<string, string[]> = { kanto: ['mewtwo'], johto: ['ho-oh', 'lugia'], hoenn: ['groudon', 'kyogre', 'rayquaza'], sinnoh: ['dialga', 'palkia', 'giratina'] }
 
 /** Codex #8-5: the animated GIF when bundled and loading, else the species' still sprite. */
 function LegendSprite({ species, gif, still, i }: { species: string; gif: string | null; still: string; i: number }) {

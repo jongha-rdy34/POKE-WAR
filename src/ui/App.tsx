@@ -1,3 +1,4 @@
+import { contentFor } from '../content/restrict.ts'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { playBgm, playCry, setAudioSettings, stopCry, unlockOnGesture } from './audio.ts'
 import { bgmFor, situationFor } from './audio-tracks.ts'
@@ -37,9 +38,11 @@ const PREVIEW: Record<'modal' | 'ending', Highlight[]> = {
 }
 
 export function App() {
-  const content = useMemo(() => loadBundledContent(), [])
-  const [ui, dispatch] = useUiStore(content)
-  const saves = useSaves(content)
+  const fullContent = useMemo(() => loadBundledContent(), [])
+  const [ui, dispatch] = useUiStore(fullContent)
+  const saves = useSaves(fullContent)
+  // Phase 14 N8: the content of the game on screen (a pre-Sinnoh save keeps its three regions).
+  const content = ui.screen === 'new-game' ? fullContent : contentFor(fullContent, ui.game)
   const settings = useSettings()
   // playtest-7 C5: sound waits for the first gesture; music follows the battle screen.
   useEffect(() => { unlockOnGesture() }, [])

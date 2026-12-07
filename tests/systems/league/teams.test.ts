@@ -11,8 +11,8 @@ const L = pack.balance.league
 const gym = (region: string, id: string) => pack.leagues[region]!.gyms.find(g => g.id === id)!
 
 describe('league content (L1)', () => {
-  it('three regions, 8 gyms on their own nodes, 4 elite four, a champion per trainer', () => {
-    expect(Object.keys(pack.leagues).sort()).toEqual(['hoenn', 'johto', 'kanto'])
+  it('four regions (Sinnoh from phase 14), 8 gyms on their own nodes, 4 elite four, a champion per trainer', () => {
+    expect(Object.keys(pack.leagues).sort()).toEqual(['hoenn', 'johto', 'kanto', 'sinnoh'])
     for (const [region, l] of Object.entries(pack.leagues)) {
       expect(l.gyms).toHaveLength(8)
       for (const g of l.gyms) expect(pack.nodeIndex[g.nodeId]!.regionId).toBe(region)

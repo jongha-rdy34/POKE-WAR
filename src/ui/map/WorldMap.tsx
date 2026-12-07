@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react'
 import type { ContentPack } from '../../content/load.ts'
 import type { FactionId, GameState, NodeId } from '../../core/types.ts'
 import { openNodes } from '../../systems/roster/capture.ts'
-import { edgePath, convexHull, MAP_H, MAP_W, mapEdges, nodePositions, pointsAttr } from './geometry.ts'
+import { edgePath, convexHull, mapHeight, MAP_W, mapEdges, nodePositions, pointsAttr } from './geometry.ts'
 import { FACTION_COLOR, factionLabel } from './colors.ts'
 import { regionMapImage } from '../assets.ts'
 
@@ -32,6 +32,7 @@ export function WorldMap({ content, game, player, selected, highlights, onSelect
   const pos = useMemo(() => nodePositions(content), [content])
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set())
   const edges = useMemo(() => mapEdges(content), [content])
+  const mapH = mapHeight(content)
   const hulls = useMemo(() => content.regions.map(r => ({ id: r.id, name: r.name, hull: convexHull(r.nodes.map(n => pos.get(n.id)!)) })), [content, pos])
   const gymAt = useMemo(() => new Map(Object.values(content.leagues).flatMap(l => l.gyms.map(g => [g.nodeId, g] as const))), [content])
   const me = player ? game.factions.find(f => f.id === player) : undefined
@@ -44,14 +45,14 @@ export function WorldMap({ content, game, player, selected, highlights, onSelect
   }
 
   return (
-    <svg className="world-map" viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="group" aria-label="세계 지도: 거점을 선택하면 정보와 행동이 나옵니다">
+    <svg className="world-map" viewBox={`0 0 ${MAP_W} ${mapH}`} role="group" aria-label="세계 지도: 거점을 선택하면 정보와 행동이 나옵니다">
       <defs>
         <pattern id="sea" width="24" height="24" patternUnits="userSpaceOnUse">
           <path d="M0 12 q6 -6 12 0 t12 0" fill="none" stroke="var(--map-wave)" strokeWidth="1" />
         </pattern>
       </defs>
-      <rect width={MAP_W} height={MAP_H} fill="var(--map-sea)" />
-      <rect width={MAP_W} height={MAP_H} fill="url(#sea)" opacity="0.6" />
+      <rect width={MAP_W} height={mapH} fill="var(--map-sea)" />
+      <rect width={MAP_W} height={mapH} fill="url(#sea)" opacity="0.6" />
       {hulls.map(h => (
         <g key={h.id} className={`region-shape region-${h.id}`}>
           <polygon points={pointsAttr(h.hull)} fill="var(--map-land)" stroke="var(--map-land)" strokeWidth="90" strokeLinejoin="round" />

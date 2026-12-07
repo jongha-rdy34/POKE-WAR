@@ -103,7 +103,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const balance = check(Balance, raw.balance, 'balance')
   const encounters = balance ? withGifts(generatedEncounters, gifts, balance.capture.giftEncounterPercent) : generatedEncounters
   const rebels = raw.rebels === undefined ? [] : (check(z.array(RebelGroup), raw.rebels, 'rebels') ?? [])
-  const noLegends: Legends = { uprisingCandidates: [], championCapture: [] }
+  const noLegends: Legends = { uprisingCandidates: [], championCapture: [], regional: {} }
   const legends: Legends = raw.legends === undefined ? noLegends : (check(Legends, raw.legends, 'legends') ?? noLegends)
   const bosses = raw.bosses === undefined ? [] : (check(z.array(SpecialBoss), raw.bosses, 'bosses') ?? [])
   const quests = raw.quests === undefined ? [] : (check(z.array(Quest), raw.quests, 'quests') ?? [])

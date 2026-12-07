@@ -93,6 +93,49 @@
     "originalLevel": "Lv5",
     "source": "HGSS 알프의 유적(도라지시티 남쪽)"
    }
+  ],
+  "oreburgh-city": [
+   {
+    "species": "cranidos",
+    "originalLevel": "Lv20",
+    "source": "Pt 무쇠시티 탄광박물관 화석 복원(두개화석)"
+   },
+   {
+    "species": "shieldon",
+    "originalLevel": "Lv20",
+    "source": "Pt 무쇠시티 탄광박물관 화석 복원(방패화석)"
+   }
+  ],
+  "jubilife-city": [
+   {
+    "species": "combee",
+    "originalLevel": "Lv5–15",
+    "source": "Pt 꿀나무(꽃향기마을 주변)"
+   },
+   {
+    "species": "drifloon",
+    "originalLevel": "Lv22",
+    "source": "Pt 골짜기발전소(금요일)"
+   }
+  ],
+  "hearthome-city": [
+   {
+    "species": "eevee",
+    "originalLevel": "Lv20",
+    "source": "Pt 연고시티 민지 선물"
+   },
+   {
+    "species": "spiritomb",
+    "originalLevel": "Lv25",
+    "source": "Pt 209번 도로 신비한 탑"
+   }
+  ],
+  "eterna-city": [
+   {
+    "species": "rotom",
+    "originalLevel": "Lv20",
+    "source": "Pt 숲의 양옥집 텔레비전"
+   }
   ]
  }
 }

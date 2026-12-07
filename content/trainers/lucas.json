@@ -1,0 +1,33 @@
+{
+ "id": "lucas",
+ "region": "sinnoh",
+ "name": "광휘",
+ "names": {
+  "male": "광휘",
+  "female": "빛나"
+ },
+ "role": "protagonist",
+ "startNodeId": "twinleaf-town",
+ "starters": {
+  "fixed": [],
+  "choice": [
+   "turtwig",
+   "chimchar",
+   "piplup"
+  ]
+ },
+ "ability": {
+  "id": "none",
+  "name": "능력 없음(임시)",
+  "description": "신오 트레이너는 사용자가 설계합니다. 그 전까지는 능력이 없는 임시 트레이너입니다."
+ },
+ "quest": {
+  "id": "time-and-space",
+  "name": "시간과 공간(임시)",
+  "description": "챔피언이 된 뒤 갤럭시단 보스 태홍을 이기면 디아루가가 동료가 된다.",
+  "reward": [
+   "dialga"
+  ],
+  "notes": "임시 퀘스트: 신오 트레이너 설계가 오면 바뀐다."
+ }
+}
