@@ -148,6 +148,46 @@
         "species": "honchkrow",
         "row": "back"
       }
-    ]
+    ],
+    "levelOffset": 5,
+    "then": "giratina-guardian"
+  },
+  {
+    "id": "giratina-guardian",
+    "name": "기라티나",
+    "team": [
+      {
+        "species": "giratina",
+        "row": "front"
+      }
+    ],
+    "levelOffset": 5,
+    "rewardSpecies": "giratina"
+  },
+  {
+    "id": "creator-trial",
+    "name": "창조신의 부대",
+    "team": [
+      {
+        "species": "dialga",
+        "row": "front"
+      },
+      {
+        "species": "palkia",
+        "row": "front"
+      },
+      {
+        "species": "giratina",
+        "row": "mid"
+      },
+      {
+        "species": "arceus",
+        "row": "back"
+      }
+    ],
+    "levelOffset": 5,
+    "placement": "anywhere",
+    "approach": "adjacent",
+    "oneShot": true
   }
 ]

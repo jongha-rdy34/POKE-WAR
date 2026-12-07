@@ -1,4 +1,6 @@
 /** Assembles system hooks (monthly pipeline) and command handlers. UI, AI and sim use these entry points. */
+import { checkMilestones, chooseReward } from './trainers/rewards.ts'
+import { topLevel } from './conquest/invade.ts'
 import type { ContentPack } from '../content/load.ts'
 import { applyCommand, CORE_HANDLERS, validateCommand, type CommandHandlers } from '../core/commands.ts'
 import { createGame, type NewGameOptions } from '../core/create-game.ts'
@@ -24,7 +26,8 @@ import { setTraining, slotTraining } from './roster/training.ts'
 import { grantStarters } from './roster/starters.ts'
 
 export const SYSTEM_HOOKS: TurnHooks = {
-  income: [(s, c) => collectIncome(s, c, buildingYield), payUpkeep],
+  // Phase 15 T1: Chosen One stages are judged as the month starts (before its income).
+  income: [(s, c) => checkMilestones(s, c, topLevel), (s, c) => collectIncome(s, c, buildingYield), payUpkeep],
   // Encounters for the month that starts after this one.
   events: [(s, c) => generateEncounters(s, c, s.turn + 1)],
   // Voyages land (sea invasions), then training slots (playtest-2 T), special-condition evolutions, monthly recovery.
@@ -55,6 +58,7 @@ export const COMMAND_HANDLERS: CommandHandlers = {
   'move-squad': moveSquad,
   invade,
   'challenge-boss': challengeBoss,
+  'choose-reward': chooseReward,
 }
 
 /** Full new game: core state + starting pokemon. UI and sim use this; throws GameSetupError on bad options. */

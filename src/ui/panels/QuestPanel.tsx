@@ -2,7 +2,7 @@ import type { ContentPack } from '../../content/load.ts'
 import type { QuestStep } from '../../content/schema.ts'
 import type { Faction, GameState } from '../../core/types.ts'
 import { commandBlocker } from '../../systems/index.ts'
-import { availableBosses, questOf } from '../../systems/trainers/quests.ts'
+import { availableBosses, bossApproach, questOf } from '../../systems/trainers/quests.ts'
 import { Reason } from '../components/Reason.tsx'
 import type { BattlePurpose } from '../store.ts'
 
@@ -25,12 +25,13 @@ function stepText(step: QuestStep, content: ContentPack, f: Faction): string {
 export function QuestPanel({ content, game, faction, onChallenge }: { content: ContentPack; game: GameState; faction: Faction; onChallenge: (p: BattlePurpose) => void }) {
   const quest = questOf(faction, content)
   if (!quest || !faction.quest) return null
-  const reward = content.species[quest.reward]?.name.ko ?? quest.reward
+  // Phase 15: a picked reward (Creator's Trial) has no single species.
+  const reward = quest.reward ? content.species[quest.reward]?.name.ko ?? quest.reward : '쓰러뜨린 수에 따라 고름'
   const bosses = availableBosses(game, faction.id, content)
   const probe = faction.pokemon.slice(0, 1).map(p => ({ pokemonId: p.id, role: 'assault' as const, cell: { x: 0, y: 0 } }))
   return (
     <section className="panel" aria-labelledby="quest-title">
-      <h3 id="quest-title">퀘스트: {quest.name} <small>보상 {reward}{game.legends[quest.reward] && game.legends[quest.reward] !== faction.id ? ' (이미 주인 있음 → 이상한사탕으로 대체)' : ''}</small></h3>
+      <h3 id="quest-title">퀘스트: {quest.name} <small>보상 {reward}{quest.reward && game.legends[quest.reward] && game.legends[quest.reward] !== faction.id ? ' (이미 주인 있음 → 이상한사탕으로 대체)' : ''}</small></h3>
       <ol className="quest-steps">
         {quest.steps.map((st, i) => (
           <li key={i} className={i < faction.quest!.step ? 'done' : i === faction.quest!.step ? 'current' : ''} aria-current={i === faction.quest!.step ? 'step' : undefined}>
@@ -41,9 +42,10 @@ export function QuestPanel({ content, game, faction, onChallenge }: { content: C
       {faction.quest.done && <p role="status">퀘스트 완료!</p>}
       {faction.quest.items.length > 0 && <p>지닌 아이템: {faction.quest.items.map(i => ITEM_KO[i] ?? i).join(', ')}</p>}
       {bosses.map(({ boss, nodeId }) => {
-        // R4: a squad standing on the boss node challenges it.
-        const squad = faction.squads.find(q => q.nodeId === nodeId && !q.voyage)
-        const blocker = squad ? commandBlocker(game, { type: 'challenge-boss', faction: faction.id, bossId: boss.id, squadId: squad.id, tactic: 'aggressive', units: probe.filter(u => squad.pokemonIds.includes(u.pokemonId)) }, content) : '부대가 보스 거점에 있어야 합니다'
+        // R4: a squad standing on the boss node challenges it (phase 15: or next to it, for the Creator's Trial).
+        const from = bossApproach(boss, nodeId, content)
+        const squad = faction.squads.find(q => from.includes(q.nodeId) && !q.voyage)
+        const blocker = squad ? commandBlocker(game, { type: 'challenge-boss', faction: faction.id, bossId: boss.id, squadId: squad.id, tactic: 'aggressive', units: probe.filter(u => squad.pokemonIds.includes(u.pokemonId)) }, content) : boss.approach === 'adjacent' ? '부대가 그 거점이나 이웃 거점에 있어야 합니다' : '부대가 보스 거점에 있어야 합니다'
         const why = `why-boss-${boss.id}`
         return (
           <p key={boss.id}>

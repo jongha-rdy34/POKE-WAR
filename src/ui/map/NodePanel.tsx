@@ -13,7 +13,7 @@ import { validateGym } from '../../systems/league/challenge.ts'
 import { gymTeam } from '../../systems/league/teams.ts'
 import { encounterOdds, openNodes } from '../../systems/roster/capture.ts'
 import { canBattle } from '../../systems/roster/recovery.ts'
-import { availableBosses } from '../../systems/trainers/quests.ts'
+import { availableBosses, bossApproach } from '../../systems/trainers/quests.ts'
 import { Reason } from '../components/Reason.tsx'
 import { TrainerPortrait } from '../components/TrainerPortrait.tsx'
 import { TypeMark } from '../components/TypeMark.tsx'
@@ -52,6 +52,8 @@ export function NodePanel({ content, game, me, node, squad, onCommand, onChallen
     ? (gym ? [gym] : gyms.filter(g => adjacentNodes(node, content).includes(g.nodeId)))
     : []
   const boss = availableBosses(game, me.id, content).find(b => b.nodeId === node)
+  // Phase 15 T1: the Creator's Trial can be challenged from the nodes next to it too.
+  const bossSquads = boss ? me.squads.filter(q => !q.voyage && bossApproach(boss.boss, boss.nodeId, content).includes(q.nodeId)) : []
   const encounters = content.encounters[node]?.length ? state.level : 0
 
   // Selected squad's options here.
@@ -159,10 +161,11 @@ export function NodePanel({ content, game, me, node, squad, onCommand, onChallen
 
       {boss && (
         <article className="gym-card boss-card" aria-label={`특수 보스 ${boss.boss.name}`}>
-          <header><strong>특수 보스 {boss.boss.name}</strong><small>Lv{content.balance.quests.bossLevels[0]}~{content.balance.quests.bossLevels[1]}</small></header>
+          <header><strong>특수 보스 {boss.boss.name}</strong><small>{boss.boss.levelOffset !== undefined ? `주력 평균 +${boss.boss.levelOffset}` : `Lv${content.balance.quests.bossLevels[0]}~${content.balance.quests.bossLevels[1]}`}{boss.boss.oneShot ? ' · 단 한 번의 승부(6마리)' : ''}</small></header>
+          {boss.boss.oneShot && <p><small>이기든 지든 쓰러뜨린 수에 따라 보상을 고르고, 부대는 사라집니다. 이웃 거점의 부대로도 도전할 수 있습니다.</small></p>}
           <div className="actions">
-            {mySquads.length === 0 && <small className="blocker">부대가 이 거점에 있어야 도전할 수 있습니다</small>}
-            {mySquads.map(q => {
+            {bossSquads.length === 0 && <small className="blocker">{boss.boss.approach === 'adjacent' ? '부대가 이 거점이나 이웃 거점에 있어야 도전할 수 있습니다' : '부대가 이 거점에 있어야 도전할 수 있습니다'}</small>}
+            {bossSquads.map(q => {
               const reason = commandBlocker(game, { type: 'challenge-boss', faction: me.id, bossId: boss.boss.id, squadId: q.id, tactic: 'aggressive', units: probeFor(me, q, game.turn) }, content)
               return (
                 <span key={q.id}>

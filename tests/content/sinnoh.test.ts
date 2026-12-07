@@ -28,8 +28,11 @@ describe('phase 14 N1/N2: Sinnoh', () => {
     // Phase 15 T3: the lake trio lead uprisings; Giratina and Palkia come from trainer quests.
     for (const s of ['uxie', 'mesprit', 'azelf']) expect(pack.legends.uprisingCandidates).toContain(s)
     for (const s of ['giratina', 'palkia', 'dialga', 'arceus']) expect(pack.legends.uprisingCandidates).not.toContain(s)
-    expect(pack.quests.find(q => q.trainer === 'lucas')!.reward).toBe('dialga')
-    expect(pack.bosses.find(b => b.id === 'cyrus')!.nodeId).toBe('veilstone-city')
+    // Phase 15: Lucas/Dawn's Creator's Trial (picked rewards), Cynthia's guardian quest (Cyrus then Giratina).
+    expect(pack.quests.find(q => q.trainer === 'lucas')!.id).toBe('creator-trial')
+    expect(pack.quests.find(q => q.trainer === 'lucas')!.reward).toBeUndefined()
+    expect(pack.quests.find(q => q.trainer === 'cynthia')).toMatchObject({ id: 'sinnoh-guardian', reward: 'giratina' })
+    expect(pack.bosses.find(b => b.id === 'cyrus')).toMatchObject({ nodeId: 'veilstone-city', then: 'giratina-guardian', levelOffset: 5 })
   })
   it('Gible is wild at Oreburgh; fossils are gifts there', () => {
     expect(pack.encounters['oreburgh-city']!.map(e => e.species)).toEqual(expect.arrayContaining(['gible', 'cranidos', 'shieldon']))

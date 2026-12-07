@@ -78,7 +78,7 @@ describe('regions (real content pack)', () => {
   it('trainer start nodes follow SPEC-start-and-league §1', () => {
     expect(Object.fromEntries(pack.trainers.map(t => [t.id, t.startNodeId]))).toEqual({
       red: 'pallet-town', giovanni: 'saffron-city', ethan: 'new-bark-town', silver: 'cherrygrove-city',
-      brendan: 'littleroot-town', maxie: 'lavaridge-town', archie: 'lilycove-city', lucas: 'twinleaf-town',
+      brendan: 'littleroot-town', maxie: 'lavaridge-town', archie: 'lilycove-city', lucas: 'twinleaf-town', cynthia: 'hearthome-city',
     })
   })
 })

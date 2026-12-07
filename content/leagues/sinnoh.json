@@ -247,6 +247,23 @@
     "milotic",
     "garchomp"
    ]
+  },
+  "cynthia": {
+   "name": "광휘",
+   "team": [
+    {
+     "oneOf": [
+      "torterra",
+      "infernape",
+      "empoleon"
+     ]
+    },
+    "staraptor",
+    "luxray",
+    "gastrodon",
+    "lucario",
+    "togekiss"
+   ]
   }
  }
 }

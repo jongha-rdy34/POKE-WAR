@@ -15,7 +15,8 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
       for (const e of l.eliteFour) names.add(e.name)
       for (const c of Object.values(l.champions)) names.add(c.name)
     }
-    for (const b of pack.bosses) names.add(b.name)
+    // Legend forces (phase 15: Giratina, the Creator's force) are pokemon, not trainers.
+    for (const b of pack.bosses) if (!b.team.every(m => { const sp = typeof m === 'string' ? m : 'species' in m ? m.species : ''; return pack.species[sp]?.isLegendary || pack.species[sp]?.isMythical })) names.add(b.name)
     const t = sources.trainers as Record<string, { file: string; source: string }>
     for (const n of names) {
       expect(t[n], n).toBeDefined()

@@ -5,6 +5,7 @@
  *  - trade evolutions: `evolve` command, needs the exchange building (cost × its effect)
  *  - other triggers (friendship, time, known move…) are not supported yet
  */
+import { lineExpBonus } from '../trainers/abilities.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { EvolutionLink } from '../../content/schema.ts'
 import type { CommandHandler } from '../../core/commands.ts'
@@ -64,7 +65,7 @@ export function gainExp(state: GameState, factionId: FactionId, pokemonId: strin
   const faction = state.factions.find(f => f.id === factionId)!
   let mon = faction.pokemon.find(p => p.id === pokemonId)
   if (!mon || amount <= 0) return state
-  const bonus = raw ? 0 : (content.balance.regions[factionId]?.expBonus ?? 0)
+  const bonus = raw ? 0 : (content.balance.regions[factionId]?.expBonus ?? 0) + lineExpBonus(faction, mon.species, content)
   // SPEC-delta-playtest3 D1: AI pokemon gain exp × the difficulty's multiplier (battles, training, rare candy).
   const ai = faction.controller === 'ai' && !final ? content.balance.difficulty.aiExp[state.difficulty] : 1
   // `final`: the amount already includes every multiplier (E1 bench share of what the fighters got).

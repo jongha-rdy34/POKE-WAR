@@ -9,7 +9,7 @@
  */
 import { nextLevelCost, buildingLevel } from '../../systems/economy/buildings.ts'
 import { abilityValue } from '../../systems/trainers/abilities.ts'
-import { availableBosses, bossSetup, currentStep } from '../../systems/trainers/quests.ts'
+import { availableBosses, bossApproach, bossSetup, currentStep } from '../../systems/trainers/quests.ts'
 import { caution, coolingDown, thresholdFor } from '../memory.ts'
 import type { Candidate, Generator } from '../plan.ts'
 import { publicSeed } from '../strength.ts'
@@ -40,14 +40,20 @@ export const quest: Generator = (s, ctx) => {
         const units = ordersFor(team, 'league', content)
         return units.length ? { units, ...bestPlan(t => bossSetup(s, f.id, boss.id, t, units, content), content, publicSeed(s.seed, s.turn, f.id, squadId, boss.id), ctx.budget, cautious) } : null
       }
-      for (const sq of f.squads.filter(q => !q.voyage && q.nodeId === nodeId && q.challengedTurn !== s.turn)) {
+      // Phase 15: the Creator's Trial is challenged from its node or a node next to it; it is one battle
+      // whose rewards follow the knockouts, so the AI goes in when ready rather than waiting to win.
+      const from = bossApproach(boss, nodeId, content)
+      const need = boss.oneShot ? content.balance.ai.oneShotBossChance : threshold
+      for (const sq of f.squads.filter(q => !q.voyage && from.includes(q.nodeId) && q.challengedTurn !== s.turn)) {
         const pl = plan(sq.id)
-        if (pl && pl.p >= threshold) out.push({ domain: 'quest', key: `quest:boss:${boss.id}:${sq.id}`, utility: 0.6 + 0.35 * pl.p, run: st => tryCommand(st, { type: 'challenge-boss', faction: f.id, bossId: boss.id, squadId: sq.id, tactic: pl.tactic, units: pl.units }, content) })
+        if (pl && pl.p >= need) out.push({ domain: 'quest', key: `quest:boss:${boss.id}:${sq.id}`, utility: 0.6 + 0.35 * pl.p, run: st => tryCommand(st, { type: 'challenge-boss', faction: f.id, bossId: boss.id, squadId: sq.id, tactic: pl.tactic, units: pl.units }, content) })
       }
       const lead = f.squads[0]
-      if (!lead || lead.voyage || lead.movedTurn === s.turn || lead.nodeId === nodeId) continue
+      if (!lead || lead.voyage || lead.movedTurn === s.turn || from.includes(lead.nodeId)) continue
       const pl = plan(lead.id)
-      const to = pl && pl.p >= threshold ? pathStep(s, content, f.id, lead.nodeId, nodeId) : null
+      // Walk to the boss node, or (adjacent approach) to the first own node next to it that a path reaches.
+      const goals = boss.approach === 'adjacent' ? from.filter(n => s.nodes.find(x => x.id === n)?.owner === f.id) : [nodeId]
+      const to = pl && pl.p >= need ? goals.map(g => pathStep(s, content, f.id, lead.nodeId, g)).find(x => !!x) ?? null : null
       if (to) out.push({ domain: 'quest', key: `quest:move:${lead.id}:${to}`, utility: 0.55, run: st => tryCommand(st, { type: 'move-squad', faction: f.id, squadId: lead.id, to }, content) })
     }
   }

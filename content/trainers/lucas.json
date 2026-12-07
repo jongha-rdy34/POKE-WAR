@@ -9,7 +9,9 @@
  "role": "protagonist",
  "startNodeId": "twinleaf-town",
  "starters": {
-  "fixed": [],
+  "fixed": [
+   "starly"
+  ],
   "choice": [
    "turtwig",
    "chimchar",
@@ -17,17 +19,20 @@
   ]
  },
  "ability": {
-  "id": "none",
-  "name": "능력 없음(임시)",
-  "description": "신오 트레이너는 사용자가 설계합니다. 그 전까지는 능력이 없는 임시 트레이너입니다."
+  "id": "chosen-one",
+  "name": "선택 받은 자",
+  "description": "주력 6마리 평균 레벨이 30·50·70·100에 이를 때마다 한 번씩 보상: Lv36 히스이 블레이범·모크나이퍼·대검귀 중 하나 / 3000₽ / Lv70 다투곰·사마자르·포푸니크 / 엠라이트·아그놈·유크시 중 하나."
  },
  "quest": {
-  "id": "time-and-space",
-  "name": "시간과 공간(임시)",
-  "description": "챔피언이 된 뒤 갤럭시단 보스 태홍을 이기면 디아루가가 동료가 된다.",
+  "id": "creator-trial",
+  "name": "창조신의 시련",
+  "description": "챔피언이 되면 디아루가·펄기아·기라티나·아르세우스 부대가 어딘가에 나타난다. 단 한 번, 6마리로 싸워 쓰러뜨린 수에 따라 보상을 고른다.",
   "reward": [
-   "dialga"
+   "dialga",
+   "palkia",
+   "giratina",
+   "arceus"
   ],
-  "notes": "임시 퀘스트: 신오 트레이너 설계가 오면 바뀐다."
+  "notes": "0: 없음 · 1: 디아루가·펄기아·기라티나 중 하나 · 2: 그중 하나 + 호수의 세 마리 중 하나 · 3: 그중 둘 · 4: 셋 모두, 또는 하나 + 아르세우스"
  }
 }

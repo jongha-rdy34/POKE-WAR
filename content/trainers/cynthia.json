@@ -1,0 +1,32 @@
+{
+ "id": "cynthia",
+ "region": "sinnoh",
+ "name": "난천",
+ "role": "other",
+ "startNodeId": "hearthome-city",
+ "starters": {
+  "fixed": [
+   "gible",
+   "riolu",
+   "togepi",
+   "spiritomb",
+   "feebas",
+   "budew"
+  ],
+  "choice": []
+ },
+ "ability": {
+  "id": "strongest-champion",
+  "name": "최강의 챔피언",
+  "description": "딥상어동·한바이트·한카리아스의 경험치 획득 +50%."
+ },
+ "quest": {
+  "id": "sinnoh-guardian",
+  "name": "신오의 수호자",
+  "description": "챔피언이 되면 장막시티에 갤럭시단 보스 태홍이 나타난다. 태홍을 이기면 그대로 기라티나와 연전하고, 이기면 기라티나를 얻는다.",
+  "reward": [
+   "giratina"
+  ],
+  "notes": "지면 다음 달에 다시 도전할 수 있다(연전 전체를 다시)."
+ }
+}

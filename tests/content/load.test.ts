@@ -71,7 +71,7 @@ describe('real content files (schema only until species/regions are generated)',
     const { Trainer, Balance, ResourceDef } = await import('../../src/content/schema.ts')
     const { readdirSync, readFileSync } = await import('node:fs')
     const files = readdirSync('content/trainers')
-    expect(files).toHaveLength(8) // phase 14: the Sinnoh placeholder (lucas)
+    expect(files).toHaveLength(9) // phase 15: Lucas/Dawn and Cynthia for Sinnoh
     for (const f of files) Trainer.parse(JSON.parse(readFileSync(`content/trainers/${f}`, 'utf8')))
     Balance.parse(JSON.parse(readFileSync('content/balance.json', 'utf8')))
     ResourceDef.array().parse(JSON.parse(readFileSync('content/resources.json', 'utf8')))

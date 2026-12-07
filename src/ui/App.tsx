@@ -1,3 +1,4 @@
+import { RewardChoice } from './modals/RewardChoice.tsx'
 import { contentFor } from '../content/restrict.ts'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { playBgm, playCry, setAudioSettings, stopCry, unlockOnGesture } from './audio.ts'
@@ -51,6 +52,8 @@ export function App() {
   const track = ui.screen === 'pre-battle' ? bgmFor(situationFor(ui.purpose, ui.game, content))
     : ui.screen === 'battle' ? bgmFor(ui.battle.situation ?? situationFor(ui.battle.purpose, ui.battle.before, content, ui.battle.logs)) : null
   useEffect(() => { playBgm(track); if (!track) stopCry() }, [track])
+  // Phase 15 T1: a reward put off with "나중에" waits until next month.
+  const [laterTurn, setLaterTurn] = useState<number | null>(null)
   const [tutorial, setTutorial] = useState(false)
   // playtest-7 C6: the story screen (from the result panel or the ending modal); stays open across a replay.
   const [story, setStory] = useState(false)
@@ -76,6 +79,7 @@ export function App() {
   const player = game?.factions.find(f => f.controller === 'player')
   // playtest-4 U4: the walkthrough on the map the first time (or when asked from Settings); events wait for it.
   const showTutorial = ui.screen === 'map' && (tutorial || !settings.tutorialSeen)
+  const rewardOpen = !!(ui.screen === 'map' && player?.pendingRewards?.length && laterTurn !== game?.turn)
   const pending = game && player && ui.screen === 'map' && !showTutorial ? highlights(game.log, seen, player.id, content, { ownerOf: id => game.nodes.find(n => n.id === id)?.owner ?? null, result: game.result }) : []
   const params = new URLSearchParams(window.location.search)
   const debug = params.get('debug')
@@ -84,7 +88,7 @@ export function App() {
   const showTitle = titleOpen && ui.screen === 'new-game' && !debug
 
   return (
-    <main className="app" inert={!!pending[0] || preview > 0 || showTutorial || showTitle}>
+    <main className="app" inert={!!pending[0] || preview > 0 || showTutorial || showTitle || rewardOpen}>
       <header className="app-head">
         <h1>POKE-WAR</h1>
         <SettingsMenu theme={settings.theme} onTheme={settings.setTheme} title={settings.title} onTitle={settings.setTitle} fx={settings} sound={settings} {...(ui.screen === 'map' ? { onTutorial: () => setTutorial(true) } : {})} />
@@ -153,6 +157,10 @@ export function App() {
       {goal && player && ui.screen === 'map' && <FirstGoal start={goal} faction={player} log={game!.log} onClose={() => setGoal(null)} />}
       {showTitle && <Title onDone={() => setTitleOpen(false)} />}
       {showTutorial && <Tutorial content={content} onClose={() => { if (!settings.tutorialSeen && player) setGoal(goalStart(player, game?.log)); setTutorial(false); settings.setTutorialSeen(true) }} fallbackFocus={() => document.querySelector<HTMLElement>('.settings > button')} />}
+      {!pending[0] && !showTutorial && ui.screen === 'map' && player?.pendingRewards?.[0] && laterTurn !== game!.turn && (
+        <RewardChoice content={content} reward={player.pendingRewards[0]} onLater={() => setLaterTurn(game!.turn)}
+          onPick={option => dispatch({ type: 'command', command: { type: 'choose-reward', faction: player.id, rewardId: player.pendingRewards![0]!.id, option } })} />
+      )}
       {pending[0] && <EventModal content={content} event={pending[0]} left={pending.length - 1} onClose={() => setSeen(pending[0]!.index + 1)} onStory={() => setStory(true)} />}
     </main>
   )

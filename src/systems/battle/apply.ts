@@ -4,6 +4,7 @@
  * side knocked out (per-battle level cap, higher below Lv30), "fought this month" marker and
  * world-tension counters.
  */
+import { lineExpBonus } from '../trainers/abilities.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { Species } from '../../content/schema.ts'
 import type { FactionId, GameLength, GameState, PokemonInstance } from '../../core/types.ts'
@@ -90,7 +91,7 @@ export function applyBattleResult(state: GameState, log: BattleLog, sides: Recor
       const species = content.species[mon.species]!
       // Silver: battleWinExpBonus when this side won.
       const winBonus = log.result.winner === side ? (content.balance.trainers[faction.trainerId]?.battleWinExpBonus ?? 0) : 0
-      const exp = battleExp(updated, species, kos, log.kind, bonus + winBonus, content, expRate(s.length, content))
+      const exp = battleExp(updated, species, kos, log.kind, bonus + winBonus + lineExpBonus(faction, mon.species, content), content, expRate(s.length, content))
       s = gainExp(s, factionId, mon.id, exp, content, true)
     }
   }

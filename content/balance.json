@@ -478,6 +478,7 @@
     }
   },
   "trainers": {
+    "cynthia": { "gibleLineExpBonus": 0.5 },
     "red": {
       "championLegendCapture": 1,
       "gymRewardPokeballs": 5,
@@ -514,6 +515,7 @@
     }
   },
   "ai": {
+    "oneShotBossChance": 0,
     "sharpness": 2.5,
     "holdMeleeFactor": 0.25,
     "mockBand": [0.3, 0.95],

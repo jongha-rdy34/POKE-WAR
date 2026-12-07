@@ -178,7 +178,7 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
       }
     })
     // A finished quest leaves its reward in the registry (or a substitute because another faction holds it).
-    if (qp.done && state.legends[q.reward] === undefined) bad(`${at}: done but reward "${q.reward}" is not in the legend registry`)
+    if (qp.done && q.reward !== undefined && state.legends[q.reward] === undefined) bad(`${at}: done but reward "${q.reward}" is not in the legend registry`)
   }
   for (const f of state.factions) {
     for (const region of Object.keys(f.stability)) if (!content.regions.some(x => x.id === region)) bad(`faction "${f.id}": stability for unknown region "${region}"`)

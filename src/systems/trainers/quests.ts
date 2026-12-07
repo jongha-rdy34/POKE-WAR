@@ -12,6 +12,9 @@
  *  - Reward: the legend joins (registry T6); if it is already claimed, rare candies instead.
  *    legendTensionGain raises world tension (Groudon / Kyogre).
  */
+import { adjacentNodes } from '../league/army.ts'
+import { seaNeighbours } from '../conquest/squads.ts'
+import { offerReward, rewardOptions } from './rewards.ts'
 import { createRng } from '../../core/rng.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { Quest, QuestStep, SpecialBoss } from '../../content/schema.ts'
@@ -57,8 +60,9 @@ function hash(state: GameState, ...parts: string[]): number {
 /** Where a boss stands for this faction: its fixed node, or a seeded non-capital node of the faction's region. */
 export function bossNode(state: GameState, boss: SpecialBoss, faction: FactionId, content: ContentPack): NodeId {
   if (boss.nodeId) return boss.nodeId
-  const region = content.regions.find(r => r.id === faction)!
-  const nodes = region.nodes.filter(n => !n.capital).map(n => n.id).sort()
+  // Phase 15 T1: the Creator's Trial force may stand anywhere (a seeded non-capital node of any region).
+  const regions = boss.placement === 'anywhere' ? content.regions : [content.regions.find(r => r.id === faction)!]
+  const nodes = regions.flatMap(r => r.nodes).filter(n => !n.capital).map(n => n.id).sort()
   return nodes[hash(state, 'boss', boss.id, faction) % nodes.length]!
 }
 
@@ -156,7 +160,10 @@ function evaluate(state: GameState, f: Faction, step: QuestStep, content: Conten
 }
 
 function reward(state: GameState, f: Faction, quest: Quest, content: ContentPack): GameState {
-  const r = grantLegend(state, f.id, quest.reward, content.balance.quests.questRewardLevel, `quest:${quest.id}`, content)
+  // Phase 15 T1: a picked reward (Creator's Trial) was handed out after its battle.
+  if (quest.reward === undefined) return { ...state, log: [...state.log, { turn: state.turn, type: 'quest-completed', faction: f.id, quest: quest.id, reward: '', substitute: false }] }
+  // Phase 15 T2: a legend beaten in the quest battle joins at its battle level.
+  const r = grantLegend(state, f.id, quest.reward, f.quest?.rewardLevel ?? content.balance.quests.questRewardLevel, `quest:${quest.id}`, content)
   let s = r.state
   if (r.granted) {
     const gain = abilityValue(f, 'legendTensionGain', content)
@@ -199,50 +206,100 @@ export function advanceQuests(state: GameState, content: ContentPack): GameState
   return state.factions.reduce((s, f) => (f.defeated ? s : advanceQuest(s, f.id, content)), state)
 }
 
+/** Phase 15 T1: the nodes a squad may challenge this boss from (its node, or also the nodes next to it). */
+export function bossApproach(boss: SpecialBoss, nodeId: NodeId, content: ContentPack): NodeId[] {
+  return boss.approach === 'adjacent' ? [nodeId, ...adjacentNodes(nodeId, content), ...seaNeighbours(nodeId, content)] : [nodeId]
+}
+
 export function validateBoss(state: GameState, cmd: ChallengeBoss, content: ContentPack): string | null {
   const target = availableBosses(state, cmd.faction, content).find(b => b.boss.id === cmd.bossId)
   if (!target) return `boss "${cmd.bossId}" is not available`
-  return squadChallengeProblem(state, cmd.faction, cmd.squadId, target.nodeId, `boss:${cmd.bossId}`, cmd.units) ?? validateDeploy(state, cmd.faction, cmd.units, 'league', content)
+  const sq = factionOf(state, cmd.faction).squads.find(q => q.id === cmd.squadId)
+  if (sq && !sq.voyage && !bossApproach(target.boss, target.nodeId, content).includes(sq.nodeId)) return target.boss.approach === 'adjacent' ? 'a squad must stand on or next to that node' : 'a squad must stand on that node'
+  return squadChallengeProblem(state, cmd.faction, cmd.squadId, null, `boss:${cmd.bossId}`, cmd.units) ?? validateDeploy(state, cmd.faction, cmd.units, 'league', content)
+}
+
+/** A boss's members with their levels: the challenger's top-6 average + levelOffset (max 100), or quests.bossLevels. */
+function bossMembers(state: GameState, boss: SpecialBoss, faction: FactionId, rng: ReturnType<typeof createRng>, content: ContentPack) {
+  const f = factionOf(state, faction)
+  const team = resolveTeam(boss.team, rng, f.starterSpecies)
+  const levels = boss.levelOffset !== undefined
+    ? team.members.map(() => Math.max(1, Math.min(100, Math.round(topLevel(state, faction) + boss.levelOffset!))))
+    : spreadLevels(content.balance.quests.bossLevels, team.members.length)
+  return { members: team.members.map((m, k) => ({ ...m, level: levels[k]! })), rng: team.rng }
 }
 
 /** The special boss battle as the faction can know it in advance (AI prediction; fixed public seed). */
 export function bossSetup(state: GameState, faction: FactionId, bossId: string, tactic: ChallengeBoss['tactic'], units: ChallengeBoss['units'], content: ContentPack): BattleSetup {
   const boss = content.bosses.find(b => b.id === bossId)!
   const f = factionOf(state, faction)
-  const team = resolveTeam(boss.team, createRng(0), f.starterSpecies)
-  const levels = spreadLevels(content.balance.quests.bossLevels, team.members.length)
+  const { members } = bossMembers(state, boss, faction, createRng(0), content)
   return {
     kind: 'league',
     attacker: { faction, commander: f.trainerId, tactic, modifiers: factionModifiers(f, content), units: ownUnits(state, faction, units) },
-    defender: { faction: null, commander: null, tactic: 'type-advantage', modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(team.members.map((m, k) => ({ ...m, level: levels[k]! })), 'defender', 'league', `boss-${boss.id}`, content) },
+    defender: { faction: null, commander: null, tactic: 'type-advantage', modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(members, 'defender', 'league', `boss-${boss.id}`, content) },
   }
 }
 
 export function challengeBossWithLogs(state: GameState, cmd: ChallengeBoss, content: ContentPack): { state: GameState; logs: BattleLog[] } {
-  const boss = content.bosses.find(b => b.id === cmd.bossId)!
+  const first = content.bosses.find(b => b.id === cmd.bossId)!
   const f = factionOf(state, cmd.faction)
-  let s = markChallenge(state, cmd.faction, cmd.squadId, `boss:${boss.id}`)
-  const team = resolveTeam(boss.team, s.rng, f.starterSpecies)
-  s = { ...s, rng: team.rng }
-  const levels = spreadLevels(content.balance.quests.bossLevels, team.species.length)
-  const setup: BattleSetup = {
-    kind: 'league',
-    attacker: { faction: cmd.faction, commander: f.trainerId, tactic: cmd.tactic, modifiers: factionModifiers(f, content), units: ownUnits(s, cmd.faction, cmd.units) },
-    defender: { faction: null, commander: null, tactic: 'type-advantage', modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(team.members.map((m, k) => ({ ...m, level: levels[k]! })), 'defender', 'league', `boss-${boss.id}`, content) },
+  let s = markChallenge(state, cmd.faction, cmd.squadId, `boss:${first.id}`)
+  const logs: BattleLog[] = []
+  let won = true
+  let rewardLevel: number | undefined
+  let trialLevels: Record<string, number> = {}
+  let knockouts = 0
+  // Phase 15 T2: a chain (Cyrus → Giratina) is one challenge; HP carries over like a league run.
+  for (let boss: SpecialBoss | undefined = first; boss; boss = boss.then ? content.bosses.find(b => b.id === boss!.then) : undefined) {
+    const alive = cmd.units.filter(u => (factionOf(s, cmd.faction).pokemon.find(p => p.id === u.pokemonId)?.hp ?? 0) > 0)
+    if (!alive.length) { won = false; break }
+    const team = bossMembers(s, boss, cmd.faction, s.rng, content)
+    s = { ...s, rng: team.rng }
+    const setup: BattleSetup = {
+      kind: 'league',
+      attacker: { faction: cmd.faction, commander: f.trainerId, tactic: cmd.tactic, modifiers: factionModifiers(factionOf(s, cmd.faction), content), units: ownUnits(s, cmd.faction, alive) },
+      defender: { faction: null, commander: null, tactic: 'type-advantage', modifiers: { damageDealt: 1, damageTaken: 1 }, units: npcUnits(team.members, 'defender', 'league', `boss-${boss.id}`, content) },
+    }
+    const out = simulateBattle(setup, s.rng, content)
+    const before = s
+    s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)
+    s = shareBenchExp(before, s, cmd.faction, cmd.squadId, alive.map(u => u.pokemonId), content)
+    logs.push(out.log)
+    if (boss.rewardSpecies) rewardLevel = team.members.find(m => m.species === boss!.rewardSpecies)?.level
+    if (boss.oneShot) {
+      knockouts = out.log.units.filter(u => u.side === 'defender' && u.fainted).length
+      trialLevels = Object.fromEntries(team.members.map(m => [m.species, m.level]))
+    }
+    if (out.log.result.winner !== 'attacker') { won = false; break }
   }
-  const out = simulateBattle(setup, s.rng, content)
-  const before = s
-  s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: cmd.faction, defender: null }, content)
-  s = shareBenchExp(before, s, cmd.faction, cmd.squadId, cmd.units.map(u => u.pokemonId), content)
-  if (out.log.result.winner !== 'attacker') {
-    return { state: { ...s, log: [...s.log, { turn: s.turn, type: 'league-challenge-failed', faction: cmd.faction, stage: `boss:${boss.id}`, penalty: 0 }] }, logs: [out.log] }
+  // Phase 15 T1: a one-shot trial ends after its battle, won or lost; the rewards follow the knockouts.
+  if (first.oneShot) {
+    s = patch(s, cmd.faction, x => ({ ...x, quest: { ...x.quest!, bossesDefeated: [...x.quest!.bossesDefeated, first.id] } }))
+    s = { ...s, log: [...s.log, won ? { turn: s.turn, type: 'boss-defeated', faction: cmd.faction, boss: first.id, item: null } : { turn: s.turn, type: 'league-challenge-failed', faction: cmd.faction, stage: `boss:${first.id}`, penalty: 0 }] }
+    const trial = content.rewards.trials[first.id]
+    const alternatives = trial?.byKnockouts[Math.min(knockouts, trial.byKnockouts.length - 1)] ?? []
+    const fallback = Math.max(1, ...Object.values(trialLevels))
+    const options = rewardOptions(alternatives, s, content, (sp, l) => l ?? trialLevels[sp] ?? fallback)
+    s = offerReward(s, cmd.faction, { id: `trial-${first.id}`, title: `${trial?.title ?? first.name} · ${knockouts}마리 쓰러뜨림`, options }, `trial:${first.id}`, content)
+    return { state: advanceQuest(s, cmd.faction, content), logs }
   }
+  if (!won) {
+    return { state: { ...s, log: [...s.log, { turn: s.turn, type: 'league-challenge-failed', faction: cmd.faction, stage: `boss:${first.id}`, penalty: 0 }] }, logs }
+  }
+  const chain: SpecialBoss[] = []
+  for (let b: SpecialBoss | undefined = first; b; b = b.then ? content.bosses.find(x => x.id === b!.then) : undefined) chain.push(b)
   s = patch(s, cmd.faction, x => ({
     ...x,
-    quest: { ...x.quest!, bossesDefeated: [...x.quest!.bossesDefeated, boss.id], items: boss.drops ? [...x.quest!.items, boss.drops] : x.quest!.items },
+    quest: {
+      ...x.quest!,
+      bossesDefeated: [...x.quest!.bossesDefeated, ...chain.map(b => b.id)],
+      items: [...x.quest!.items, ...chain.flatMap(b => (b.drops ? [b.drops] : []))],
+      ...(rewardLevel !== undefined ? { rewardLevel } : {}),
+    },
   }))
-  s = { ...s, log: [...s.log, { turn: s.turn, type: 'boss-defeated', faction: cmd.faction, boss: boss.id, item: boss.drops ?? null }] }
-  return { state: advanceQuest(s, cmd.faction, content), logs: [out.log] }
+  for (const b of chain) s = { ...s, log: [...s.log, { turn: s.turn, type: 'boss-defeated', faction: cmd.faction, boss: b.id, item: b.drops ?? null }] }
+  return { state: advanceQuest(s, cmd.faction, content), logs }
 }
 
 export const challengeBoss: CommandHandler<ChallengeBoss> = {

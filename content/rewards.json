@@ -1,0 +1,24 @@
+{
+  "notice": "phase 15 (spec/SPEC-delta-sinnoh-trainers.md T1): picked rewards. A slot picks `pick` of `pool`; an alternative is a list of slots; the player picks one bundle (the AI by priority). A legend another faction already holds is left out; each missing pick becomes substitutePokedollar. level null = the battle level (trial) or the top-6 average (stage).",
+  "substitutePokedollar": 3000,
+  "milestones": {
+    "lucas": [
+      { "atTop6": 30, "title": "선택 받은 자 · 주력 평균 30", "alternatives": [[{ "pool": ["typhlosion-hisui", "decidueye-hisui", "samurott-hisui"], "pick": 1, "level": 36 }]] },
+      { "atTop6": 50, "title": "선택 받은 자 · 주력 평균 50", "pokedollar": 3000 },
+      { "atTop6": 70, "title": "선택 받은 자 · 주력 평균 70", "alternatives": [[{ "pool": ["ursaluna", "kleavor", "sneasler"], "pick": 3, "level": 70 }]] },
+      { "atTop6": 100, "title": "선택 받은 자 · 주력 평균 100", "alternatives": [[{ "pool": ["mesprit", "azelf", "uxie"], "pick": 1, "level": null }]] }
+    ]
+  },
+  "trials": {
+    "creator-trial": {
+      "title": "창조신의 시련",
+      "byKnockouts": [
+        [],
+        [[{ "pool": ["dialga", "palkia", "giratina"], "pick": 1, "level": null }]],
+        [[{ "pool": ["dialga", "palkia", "giratina"], "pick": 1, "level": null }, { "pool": ["mesprit", "azelf", "uxie"], "pick": 1, "level": null }]],
+        [[{ "pool": ["dialga", "palkia", "giratina"], "pick": 2, "level": null }]],
+        [[{ "pool": ["dialga", "palkia", "giratina"], "pick": 3, "level": null }], [{ "pool": ["dialga", "palkia", "giratina"], "pick": 1, "level": null }, { "pool": ["arceus"], "pick": 1, "level": null }]]
+      ]
+    }
+  }
+}

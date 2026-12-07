@@ -6,7 +6,7 @@ import { z } from 'zod'
 import {
   Balance, BuildingDef, Connections, League, Encounters, Move, MoveOverrides, MovesByType, Region, ResourceDef,
   Legends, LegendMoves, Quest, RebelGroup, SpecialBoss, Species, Trainer,
-  type Edge, type RegionNode,
+  Rewards, type Edge, type RegionNode,
 } from './schema.ts'
 
 export interface RawContentPack {
@@ -24,6 +24,8 @@ export interface RawContentPack {
   legendMoves?: unknown
   /** playtest-7 C1: gift and fossil pokemon added at their original home node (content/gift-encounters.json). */
   gifts?: unknown
+  /** Phase 15: picked rewards (content/rewards.json). */
+  rewards?: unknown
   moves: unknown
   movesByType: unknown
   moveOverrides: unknown
@@ -60,6 +62,7 @@ export interface ContentPack {
   bosses: SpecialBoss[]
   quests: Quest[]
   legendMoves: LegendMoves
+  rewards: Rewards
 }
 
 export class ContentError extends Error {
@@ -264,7 +267,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const drops = new Set(bosses.flatMap(b => (b.drops ? [b.drops] : [])))
   quests.forEach((q, i) => {
     if (!trainers.some(t => t.id === q.trainer)) issues.push(`quests[${i}].trainer: unknown trainer "${q.trainer}"`)
-    if (!species[q.reward]) issues.push(`quests[${i}].reward: unknown species "${q.reward}"`)
+    if (q.reward !== undefined && !species[q.reward]) issues.push(`quests[${i}].reward: unknown species "${q.reward}"`)
     q.steps.forEach((st, j) => {
       if (st.type === 'defeat-bosses') for (const b of st.bosses) if (!bosses.some(x => x.id === b)) issues.push(`quests[${i}].steps[${j}]: unknown boss "${b}"`)
       if (st.type === 'offer-item' && !drops.has(st.item)) issues.push(`quests[${i}].steps[${j}]: no boss drops "${st.item}"`)
@@ -277,7 +280,12 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   legends.uprisingCandidates.forEach((sp, j) => { if (!species[sp]) issues.push(`legends.uprisingCandidates[${j}]: unknown species "${sp}"`) })
   if (issues.length > 0) throw new ContentError(issues)
 
-  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals, rebels, legends, bosses, quests, legendMoves }
+  const rewards: Rewards = raw.rewards === undefined ? { substitutePokedollar: 0, milestones: {}, trials: {} } : (check(Rewards, raw.rewards, 'rewards') ?? { substitutePokedollar: 0, milestones: {}, trials: {} })
+  const slots = [...Object.values(rewards.milestones).flatMap(m => m.flatMap(st => (st.alternatives ?? []).flat())), ...Object.values(rewards.trials).flatMap(t => t.byKnockouts.flat(2))]
+  for (const sl of slots) for (const sp of sl.pool) if (!species[sp]) issues.push(`rewards: unknown species "${sp}"`)
+  for (const tid of Object.keys(rewards.milestones)) if (!trainers.some(t => t.id === tid)) issues.push(`rewards.milestones: unknown trainer "${tid}"`)
+  for (const bid of Object.keys(rewards.trials)) if (!bosses.some(b => b.id === bid)) issues.push(`rewards.trials: unknown boss "${bid}"`)
+  return { species, moves, movesByType, moveOverrides, resources, buildings, regions, connections, encounters, trainers, leagues, balance, nodeIndex, capitals, rebels, legends, bosses, quests, legendMoves, rewards }
 }
 
 function indexUnique<T extends { id: string }>(items: T[], root: string, issues: string[]): Record<string, T> {

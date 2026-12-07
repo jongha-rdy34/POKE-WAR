@@ -566,3 +566,8 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .sound-row { display: grid; grid-template-columns: 1fr; gap: 2px; margin-bottom: 6px; }
 .sound-row input[type=range] { width: 100%; }
 .sound-row .sound-value { font-size: 0.8rem; color: var(--muted); }
+
+/* Phase 15 T1: picked rewards */
+.reward-options { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; max-height: 60vh; overflow: auto; }
+.reward-options button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; }
+.reward-sprites { display: inline-flex; }

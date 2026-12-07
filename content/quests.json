@@ -139,10 +139,26 @@
     ]
   },
   {
-    "id": "time-and-space",
+    "id": "creator-trial",
     "trainer": "lucas",
-    "name": "시간과 공간(임시)",
-    "reward": "dialga",
+    "name": "창조신의 시련",
+    "steps": [
+      {
+        "type": "champion"
+      },
+      {
+        "type": "defeat-bosses",
+        "bosses": [
+          "creator-trial"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sinnoh-guardian",
+    "trainer": "cynthia",
+    "name": "신오의 수호자",
+    "reward": "giratina",
     "steps": [
       {
         "type": "champion"

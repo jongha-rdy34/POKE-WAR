@@ -475,6 +475,7 @@
   }
  },
  "ai": {
+  "oneShotBossChance": 0,
   "sharpness": 2,
   "holdMeleeFactor": 0.25,
   "mockBand": [0.3, 0.95],

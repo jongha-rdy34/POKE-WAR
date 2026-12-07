@@ -480,6 +480,8 @@ export const Balance = z.object({
   trainers: z.record(Slug, z.record(z.string(), z.number())),
   /** AI factions (plan-phase6). */
   ai: z.object({
+    /** Phase 15: the predicted win chance at which the AI takes a one-shot boss (Creator's Trial; rewards follow knockouts). */
+    oneShotBossChance: z.number().min(0).max(1),
     /** Win-chance curve steepness: p = 1 / (1 + ratio^-sharpness). */
     sharpness: z.number().positive(),
     /** Share of its damage a short-reach unit with the hold role is expected to deal (it waits). */
@@ -559,6 +561,18 @@ export const SpecialBoss = z.object({
   team: z.array(TeamEntry).min(1).max(6),
   /** Quest item the winner receives (e.g. Archie drops the red orb). */
   drops: Slug.optional(),
+  /** Phase 15: every member at the challenger's top-6 average + this (max 100), instead of quests.bossLevels. */
+  levelOffset: z.number().int().optional(),
+  /** Phase 15 T2: beating this boss goes straight on to that boss (HP carries over, like a league run). */
+  then: Slug.optional(),
+  /** Phase 15 T1: where it appears when `nodeId` is unset — a seeded non-capital node of the faction's region (default) or of any region. */
+  placement: z.enum(['own-region', 'anywhere']).default('own-region'),
+  /** Phase 15 T1: challenged by a squad standing on the node (default) or next to it (land or sea). */
+  approach: z.enum(['on-node', 'adjacent']).default('on-node'),
+  /** Phase 15 T1: one battle only — won or lost, the step is done and `trial` rewards follow the knockouts. */
+  oneShot: z.boolean().default(false),
+  /** Phase 15 T1/T2: the species this boss battle hands out (quest reward level = its battle level). */
+  rewardSpecies: Slug.optional(),
 })
 export type SpecialBoss = z.infer<typeof SpecialBoss>
 
@@ -579,7 +593,8 @@ export const Quest = z.object({
   id: Slug,
   trainer: Slug,
   name: z.string().min(1),
-  reward: Slug,
+  /** The legend it rewards; absent when the reward is picked (phase 15: Creator's Trial). */
+  reward: Slug.optional(),
   steps: z.array(QuestStep).min(1),
 })
 export type Quest = z.infer<typeof Quest>
@@ -664,3 +679,21 @@ export type LegendMoveEntry = z.infer<typeof LegendMoveEntry>
 /** species → its moves in battle (replaces the species' usual moves). */
 export const LegendMoves = z.record(Slug, z.array(LegendMoveEntry).min(1))
 export type LegendMoves = z.infer<typeof LegendMoves>
+
+/** Phase 15 T1: rewards the receiver picks (content/rewards.json). */
+const RewardSlot = z.object({ pool: z.array(Slug).min(1), pick: z.number().int().min(1), level: z.number().int().min(1).max(100).nullable() })
+export type RewardSlot = z.infer<typeof RewardSlot>
+export const Rewards = z.object({
+  notice: z.string().optional(),
+  substitutePokedollar: z.number().int().min(0),
+  /** trainer id → stages by top-6 average (each received once). */
+  milestones: z.record(Slug, z.array(z.object({
+    atTop6: z.number().int().min(1).max(100),
+    title: z.string().min(1),
+    pokedollar: z.number().int().min(0).optional(),
+    alternatives: z.array(z.array(RewardSlot)).optional(),
+  }))).default({}),
+  /** one-shot boss id → reward alternatives by the number of its members knocked out (index). */
+  trials: z.record(Slug, z.object({ title: z.string().min(1), byKnockouts: z.array(z.array(z.array(RewardSlot))) })).default({}),
+})
+export type Rewards = z.infer<typeof Rewards>

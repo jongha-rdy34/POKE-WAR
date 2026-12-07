@@ -50,8 +50,13 @@ export function highlights(log: readonly GameEvent[], from: number, player: Fact
       case 'gym-cleared':
         if (mine) h('배지 획득', `관장 ${e.leader}에게서 배지를 얻었다 (배지 ${e.badges}개)${e.auto ? ' — 자동 클리어' : ''}`, 'good')
         break
+      case 'reward-granted':
+        // Phase 15 T1: what a stage or the Creator's Trial gave.
+        if (mine) h(e.title, `받은 보상: ${[...e.species.map(sp), ...(e.pokedollar ? [`${e.pokedollar}₽`] : [])].join(', ') || '없음'}`, 'good', e.species[0] ?? null)
+        break
       case 'quest-completed':
-        if (mine) h('퀘스트 완료', e.substitute ? `보상 ${sp(e.reward)}은(는) 이미 주인이 있어 이상한사탕으로 받았다.` : `보상으로 ${sp(e.reward)}을(를) 얻었다!`, 'good', e.substitute ? null : e.reward)
+        if (mine && !e.reward) h('퀘스트 완료', '보상은 전투 결과에 따라 골랐다.', 'good')
+        else if (mine) h('퀘스트 완료', e.substitute ? `보상 ${sp(e.reward)}은(는) 이미 주인이 있어 이상한사탕으로 받았다.` : `보상으로 ${sp(e.reward)}을(를) 얻었다!`, 'good', e.substitute ? null : e.reward)
         break
       case 'uprising-started':
         h(e.kind === 'great' ? '대봉기 발생' : '봉기 발생', `${e.nodes.map(node).join(', ')}에서 봉기가 일어났다${e.legend ? ` — ${sp(e.legend)}이(가) 이끈다` : ''}. ${content.balance.uprising.truceMonths}개월 동안 맞닿은 지역끼리 휴전한다.`, 'world', e.legend)

@@ -56,6 +56,10 @@ export interface Faction {
   defeated: boolean
   /** The trainer's quest progress (phase 5C), or null when the trainer has none. */
   quest: QuestProgress | null
+  /** Phase 15 T1: rewards waiting for the player's pick. */
+  pendingRewards?: PendingReward[]
+  /** Phase 15 T1: Chosen One stages already received (top-6 average thresholds). */
+  milestones?: number[]
   /**
    * 도감: every species this faction has ever owned (caught, given, evolved into), sorted.
    * Kept after release; counts toward the final score (CX5).
@@ -79,7 +83,14 @@ export interface QuestProgress {
    * cleared (the faction stormed it). Codex I2.
    */
   hideouts: HideoutRecord[]
+  /** Phase 15 T2: the level of the legend beaten in the quest battle (its reward joins at that level). */
+  rewardLevel?: number
 }
+
+/** Phase 15: one option of a reward — pokemon at their levels and/or pokedollars. */
+export interface RewardBundle { species: { id: string; level: number }[]; pokedollar: number }
+/** Phase 15: a reward the player picks (Chosen One stages, Creator's Trial); the AI picks at once. */
+export interface PendingReward { id: string; title: string; options: RewardBundle[] }
 
 export interface HideoutRecord {
   target: NodeId
@@ -263,6 +274,8 @@ export type Command =
   /** One elite four member (index) or the champion, by one squad, as a single battle (playtest-2 L). */
   | { type: 'challenge-league'; faction: FactionId; opponent: LeagueOpponent; squadId: string; tactic: BattleTactic; units: DeployOrder[] }
   | { type: 'use-rare-candy'; faction: FactionId; pokemonId: string; count?: number }
+  /** Phase 15: pick option `option` of a pending reward. */
+  | { type: 'choose-reward'; faction: FactionId; rewardId: string; option: number }
   | { type: 'form-squad'; faction: FactionId; pokemonIds: string[] }
   | { type: 'set-squad'; faction: FactionId; squadId: string; pokemonIds: string[] }
   | { type: 'disband-squad'; faction: FactionId; squadId: string }
@@ -334,4 +347,7 @@ export type GameEvent =
   | { turn: number; type: 'boss-defeated'; faction: FactionId; boss: string; item: string | null }
   | { turn: number; type: 'quest-step'; faction: FactionId; quest: string; step: number }
   | { turn: number; type: 'quest-completed'; faction: FactionId; quest: string; reward: string; substitute: boolean }
+  /** Phase 15: a reward to pick, and what was received (pokemon, pokedollars). */
+  | { turn: number; type: 'reward-offered'; faction: FactionId; rewardId: string; title: string }
+  | { turn: number; type: 'reward-granted'; faction: FactionId; title: string; species: string[]; pokedollar: number }
   | { turn: number; type: 'game-ended'; reason: 'length-reached' | 'conquest' | 'defeat'; winner?: FactionId | null }

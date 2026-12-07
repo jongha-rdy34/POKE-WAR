@@ -57,6 +57,7 @@ const CommandSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('challenge-gym'), faction: Id, gymId: z.string(), squadId: z.string(), tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })) }),
   z.object({ type: z.literal('challenge-league'), faction: Id, opponent: z.union([z.number().int().min(0).max(10), z.literal('champion')]), squadId: z.string(), tactic: z.enum(['aggressive', 'defensive', 'type-advantage', 'preserve']), units: z.array(z.object({ pokemonId: z.string(), role: z.enum(['assault', 'hold', 'rear']), cell: z.object({ x: z.number().int(), y: z.number().int() }) })) }),
   z.object({ type: z.literal('use-rare-candy'), faction: Id, pokemonId: z.string(), count: z.number().int().min(1).max(100).optional() }),
+  z.object({ type: z.literal('choose-reward'), faction: Id, rewardId: Id, option: z.number().int().min(0).max(100) }),
   z.object({ type: z.literal('form-squad'), faction: Id, pokemonIds: z.array(z.string()) }),
   z.object({ type: z.literal('set-squad'), faction: Id, squadId: z.string(), pokemonIds: z.array(z.string()) }),
   z.object({ type: z.literal('disband-squad'), faction: Id, squadId: z.string() }),
@@ -117,7 +118,9 @@ const EventSchema = z.discriminatedUnion('type', [
   z.object({ turn: z.number().int(), type: z.literal('boss-appeared'), faction: Id, boss: Id, nodeId: Id }),
   z.object({ turn: z.number().int(), type: z.literal('boss-defeated'), faction: Id, boss: Id, item: Id.nullable() }),
   z.object({ turn: z.number().int(), type: z.literal('quest-step'), faction: Id, quest: Id, step: z.number().int() }),
-  z.object({ turn: z.number().int(), type: z.literal('quest-completed'), faction: Id, quest: Id, reward: Id, substitute: z.boolean() }),
+  z.object({ turn: z.number().int(), type: z.literal('quest-completed'), faction: Id, quest: Id, reward: z.string(), substitute: z.boolean() }),
+  z.object({ turn: z.number().int(), type: z.literal('reward-offered'), faction: Id, rewardId: Id, title: z.string() }),
+  z.object({ turn: z.number().int(), type: z.literal('reward-granted'), faction: Id, title: z.string(), species: z.array(Id).max(10), pokedollar: z.number().int().min(0).max(MAX_VALUE) }),
   z.object({ turn: z.number().int(), type: z.literal('game-ended'), reason: z.enum(['length-reached', 'conquest', 'defeat']), winner: Id.nullable().optional() }),
 ]) satisfies z.ZodType<GameEvent>
 
@@ -178,7 +181,13 @@ export const GameStateSchema = z.object({
       id: Id, step: z.number().int().min(0).max(100), done: z.boolean(), items: z.array(Id).max(100),
       bossesDefeated: z.array(Id).max(100),
       hideouts: z.array(z.object({ target: Id, node: Id.nullable(), state: z.enum(['pending', 'active', 'cleared']) })).max(20),
+      rewardLevel: z.number().int().min(1).max(100).optional(),
     }).nullable(),
+    pendingRewards: z.array(z.object({
+      id: Id, title: z.string().max(100),
+      options: z.array(z.object({ species: z.array(z.object({ id: Id, level: z.number().int().min(1).max(100) })).max(6), pokedollar: z.number().int().min(0).max(MAX_VALUE) })).min(1).max(30),
+    })).max(10).optional(),
+    milestones: z.array(z.number().int().min(1).max(100)).max(10).optional(),
   })),
   nodes: z.array(z.object({ id: Id, regionId: Id, owner: Id.nullable(), level: z.number().int().min(1).max(100) })),
   nextPokemonId: z.number().int().positive().max(MAX_VALUE),

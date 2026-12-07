@@ -34,5 +34,233 @@
       "frontShiny": null,
       "backShiny": null
     }
+  },
+  {
+    "id": "typhlosion-hisui",
+    "dex": 157,
+    "name": {
+      "ko": "히스이 블레이범",
+      "en": "Hisuian Typhlosion"
+    },
+    "types": [
+      "fire",
+      "ghost"
+    ],
+    "baseStats": {
+      "hp": 73,
+      "attack": 84,
+      "defense": 78,
+      "spAttack": 119,
+      "spDefense": 85,
+      "speed": 95
+    },
+    "captureRate": 45,
+    "genderRate": 1,
+    "growthRate": "medium-slow",
+    "isLegendary": false,
+    "isMythical": false,
+    "evolution": {
+      "stage": 1,
+      "maxStage": 1,
+      "from": null,
+      "to": []
+    },
+    "sprites": {
+      "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10233.png",
+      "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10233.png",
+      "frontShiny": null,
+      "backShiny": null
+    },
+    "note": "phase 15 T1: Gen 8 (Legends: Arceus), PokeAPI pokemon/10233 — a Lucas/Dawn reward only, never in encounter tables"
+  },
+  {
+    "id": "decidueye-hisui",
+    "dex": 724,
+    "name": {
+      "ko": "히스이 모크나이퍼",
+      "en": "Hisuian Decidueye"
+    },
+    "types": [
+      "grass",
+      "fighting"
+    ],
+    "baseStats": {
+      "hp": 88,
+      "attack": 112,
+      "defense": 80,
+      "spAttack": 95,
+      "spDefense": 95,
+      "speed": 60
+    },
+    "captureRate": 45,
+    "genderRate": 1,
+    "growthRate": "medium-slow",
+    "isLegendary": false,
+    "isMythical": false,
+    "evolution": {
+      "stage": 1,
+      "maxStage": 1,
+      "from": null,
+      "to": []
+    },
+    "sprites": {
+      "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10244.png",
+      "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10244.png",
+      "frontShiny": null,
+      "backShiny": null
+    },
+    "note": "phase 15 T1: Gen 8 (Legends: Arceus), PokeAPI pokemon/10244 — a Lucas/Dawn reward only, never in encounter tables"
+  },
+  {
+    "id": "samurott-hisui",
+    "dex": 503,
+    "name": {
+      "ko": "히스이 대검귀",
+      "en": "Hisuian Samurott"
+    },
+    "types": [
+      "water",
+      "dark"
+    ],
+    "baseStats": {
+      "hp": 90,
+      "attack": 108,
+      "defense": 80,
+      "spAttack": 100,
+      "spDefense": 65,
+      "speed": 85
+    },
+    "captureRate": 45,
+    "genderRate": 1,
+    "growthRate": "medium-slow",
+    "isLegendary": false,
+    "isMythical": false,
+    "evolution": {
+      "stage": 1,
+      "maxStage": 1,
+      "from": null,
+      "to": []
+    },
+    "sprites": {
+      "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10236.png",
+      "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/10236.png",
+      "frontShiny": null,
+      "backShiny": null
+    },
+    "note": "phase 15 T1: Gen 8 (Legends: Arceus), PokeAPI pokemon/10236 — a Lucas/Dawn reward only, never in encounter tables"
+  },
+  {
+    "id": "ursaluna",
+    "dex": 901,
+    "name": {
+      "ko": "다투곰",
+      "en": "Ursaluna"
+    },
+    "types": [
+      "ground",
+      "normal"
+    ],
+    "baseStats": {
+      "hp": 130,
+      "attack": 140,
+      "defense": 105,
+      "spAttack": 45,
+      "spDefense": 80,
+      "speed": 50
+    },
+    "captureRate": 75,
+    "genderRate": 4,
+    "growthRate": "medium",
+    "isLegendary": false,
+    "isMythical": false,
+    "evolution": {
+      "stage": 1,
+      "maxStage": 1,
+      "from": null,
+      "to": []
+    },
+    "sprites": {
+      "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/901.png",
+      "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/901.png",
+      "frontShiny": null,
+      "backShiny": null
+    },
+    "note": "phase 15 T1: Gen 8 (Legends: Arceus), PokeAPI pokemon/901 — a Lucas/Dawn reward only, never in encounter tables"
+  },
+  {
+    "id": "kleavor",
+    "dex": 900,
+    "name": {
+      "ko": "사마자르",
+      "en": "Kleavor"
+    },
+    "types": [
+      "bug",
+      "rock"
+    ],
+    "baseStats": {
+      "hp": 70,
+      "attack": 135,
+      "defense": 95,
+      "spAttack": 45,
+      "spDefense": 70,
+      "speed": 85
+    },
+    "captureRate": 115,
+    "genderRate": 4,
+    "growthRate": "medium",
+    "isLegendary": false,
+    "isMythical": false,
+    "evolution": {
+      "stage": 1,
+      "maxStage": 1,
+      "from": null,
+      "to": []
+    },
+    "sprites": {
+      "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/900.png",
+      "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/900.png",
+      "frontShiny": null,
+      "backShiny": null
+    },
+    "note": "phase 15 T1: Gen 8 (Legends: Arceus), PokeAPI pokemon/900 — a Lucas/Dawn reward only, never in encounter tables"
+  },
+  {
+    "id": "sneasler",
+    "dex": 903,
+    "name": {
+      "ko": "포푸니크",
+      "en": "Sneasler"
+    },
+    "types": [
+      "fighting",
+      "poison"
+    ],
+    "baseStats": {
+      "hp": 80,
+      "attack": 130,
+      "defense": 60,
+      "spAttack": 40,
+      "spDefense": 80,
+      "speed": 120
+    },
+    "captureRate": 135,
+    "genderRate": 4,
+    "growthRate": "medium-slow",
+    "isLegendary": false,
+    "isMythical": false,
+    "evolution": {
+      "stage": 1,
+      "maxStage": 1,
+      "from": null,
+      "to": []
+    },
+    "sprites": {
+      "front": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/903.png",
+      "back": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/903.png",
+      "frontShiny": null,
+      "backShiny": null
+    },
+    "note": "phase 15 T1: Gen 8 (Legends: Arceus), PokeAPI pokemon/903 — a Lucas/Dawn reward only, never in encounter tables"
   }
 ]
