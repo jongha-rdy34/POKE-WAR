@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { playBgm, playCry, setAudioSettings, stopCry, unlockOnGesture } from './audio.ts'
-import { bgmFor } from './audio-tracks.ts'
+import { bgmFor, situationFor } from './audio-tracks.ts'
 import { loadBundledContent } from './content.ts'
 import { DISCLAIMER } from './disclaimer.ts'
 import { DebugBattle } from './screens/DebugBattle.tsx'
@@ -44,7 +44,9 @@ export function App() {
   // playtest-7 C5: sound waits for the first gesture; music follows the battle screen.
   useEffect(() => { unlockOnGesture() }, [])
   useEffect(() => { setAudioSettings({ bgmOn: settings.bgm.on, bgmVolume: settings.bgm.volume, sfxOn: settings.sfx.on, sfxVolume: settings.sfx.volume }) }, [settings.bgm, settings.sfx])
-  const track = ui.screen === 'battle' ? bgmFor(ui.battle.purpose, ui.battle.logs, content, ui.battle.attacker ?? null) : null
+  // playtest-8 S1: from the pre-battle screen through the battle, without a restart when the track stays.
+  const track = ui.screen === 'pre-battle' ? bgmFor(situationFor(ui.purpose, ui.game, content))
+    : ui.screen === 'battle' ? bgmFor(ui.battle.situation ?? situationFor(ui.battle.purpose, ui.battle.before, content, ui.battle.logs)) : null
   useEffect(() => { playBgm(track); if (!track) stopCry() }, [track])
   const [tutorial, setTutorial] = useState(false)
   // playtest-7 C6: the story screen (from the result panel or the ending modal); stays open across a replay.
@@ -125,7 +127,7 @@ export function App() {
         <Suspense fallback={<p>전투 화면을 불러오는 중…</p>}>
           {ui.battle.replay && <p className="battle-step" role="status">전투 다시보기 — 결과는 이미 반영되어 있어 게임은 바뀌지 않습니다{ui.battle.replayDiffers ? '. 이 전투는 지금 버전으로 다시 계산한 것이라 실제 기록과 다를 수 있습니다' : ''}</p>}
           {ui.battle.logs.length > 1 && <p className="battle-step" role="status">연전 {ui.index + 1} / {ui.battle.logs.length}</p>}
-          <BattleView key={ui.index} log={ui.battle.logs[ui.index]!} content={content} cutInShort={settings.cutInShort} reduceFx={settings.reduceFx} onCutIn={playCry} onFinished={() => { stopCry(); dispatch({ type: 'battle-finished' }) }} />
+          <BattleView key={ui.index} log={ui.battle.logs[ui.index]!} content={content} cutInShort={settings.cutInShort} reduceFx={settings.reduceFx} onCutIn={playCry} cryOnce={settings.cryOnce} onFinished={() => { stopCry(); dispatch({ type: 'battle-finished' }) }} />
         </Suspense>
       ) : ui.screen === 'battle-result' ? (
         <BattleResult content={content} game={ui.game} battle={ui.battle} onBack={() => dispatch({ type: 'back-to-map' })} />
@@ -141,7 +143,7 @@ export function App() {
           {...(dev ? { onMockBattle: () => dispatch({ type: 'open-pre-battle', purpose: { kind: 'mock' } }) } : {})}
           onChallenge={purpose => dispatch({ type: 'open-pre-battle', purpose })}
           story={story} onStory={setStory}
-          onReplay={replay => dispatch({ type: 'replay', replay })}
+          onReplay={(replay, nodeId) => dispatch({ type: 'replay', replay, ...(nodeId ? { nodeId } : {}) })}
         />
       )}
       {preview > 0 && <EventModal content={content} event={PREVIEW[debug === 'ending' ? 'ending' : 'modal'][2 - preview]!} left={preview - 1} onClose={() => setPreview(p => p - 1)} />}

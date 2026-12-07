@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
-const KEY = { theme: 'poke-war:theme', tutorial: 'poke-war:tutorial-seen', title: 'poke-war:title', cutInShort: 'poke-war:cutin-short', reduceFx: 'poke-war:reduce-fx', bgm: 'poke-war:bgm', sfx: 'poke-war:sfx' } as const
+const KEY = { theme: 'poke-war:theme', tutorial: 'poke-war:tutorial-seen', title: 'poke-war:title', cutInShort: 'poke-war:cutin-short', reduceFx: 'poke-war:reduce-fx', bgm: 'poke-war:bgm', sfx: 'poke-war:sfx', cryOnce: 'poke-war:cry-once' } as const
 
 function read(key: string): string | null {
   try { return window.localStorage.getItem(key) } catch { return null }
@@ -45,7 +45,10 @@ export function useSettings() {
   const [sfx, setSfxState] = useState(() => readSound(KEY.sfx, 0.7))
   const setBgm = useCallback((v: Sound) => { setBgmState(v); write(KEY.bgm, `${v.on ? 'on' : 'off'}:${v.volume}`) }, [])
   const setSfx = useCallback((v: Sound) => { setSfxState(v); write(KEY.sfx, `${v.on ? 'on' : 'off'}:${v.volume}`) }, [])
-  return { theme, setTheme, tutorialSeen, setTutorialSeen, title, setTitle, cutInShort, setCutInShort, reduceFx, setReduceFx, bgm, setBgm, sfx, setSfx }
+  // playtest-8 S2: a legend's cry only the first time it uses a signature move in a battle (default on).
+  const [cryOnce, setCryOnceState] = useState(() => read(KEY.cryOnce) !== 'off')
+  const setCryOnce = useCallback((on: boolean) => { setCryOnceState(on); write(KEY.cryOnce, on ? null : 'off') }, [])
+  return { theme, setTheme, tutorialSeen, setTutorialSeen, title, setTitle, cutInShort, setCutInShort, reduceFx, setReduceFx, bgm, setBgm, sfx, setSfx, cryOnce, setCryOnce }
 }
 
 export interface Sound { on: boolean; volume: number }

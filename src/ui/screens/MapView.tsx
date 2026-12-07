@@ -44,7 +44,7 @@ interface Props {
   /** playtest-7 C6: the story screen is open (from the result panel or the ending modal). */
   story?: boolean
   onStory?: (open: boolean) => void
-  onReplay?: (replay: BattleReplay) => void
+  onReplay?: (replay: BattleReplay, nodeId?: string) => void
 }
 
 const TABS = [

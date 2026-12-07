@@ -1,27 +1,48 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readContentDir } from '../../scripts/lib/read-content.ts'
 import { parseContentPack } from '../../src/content/load.ts'
-import { bgmFor } from '../../src/ui/audio-tracks.ts'
+import { bgmFor, situationFor, type Situation } from '../../src/ui/audio-tracks.ts'
+import audioMap from '../../content/audio-map.json'
+import { newGame } from '../../src/systems/index.ts'
 import { parseSound } from '../../src/ui/settings.ts'
-import type { BattleLog } from '../../src/systems/battle/types.ts'
 import sources from '../../content/assets-sources.json'
 import { existsSync, statSync } from 'node:fs'
 
 const pack = parseContentPack(readContentDir('content'))
-const log = (...species: string[]) => ({ units: species.map(s => ({ species: s })) }) as unknown as BattleLog
 
-describe('playtest-7 C5: battle music mapping', () => {
-  it('situations map to their tracks', () => {
-    expect(bgmFor({ kind: 'gym', gymId: 'g', squadId: 's' }, [log('pikachu')], pack)).toBe('bw2-kanto-gym-leader')
-    expect(bgmFor({ kind: 'league', opponent: 0, squadId: 's' }, [log('pikachu')], pack)).toBe('spl-elite4')
-    expect(bgmFor({ kind: 'league', opponent: 'champion', squadId: 's' }, [log('mewtwo')], pack)).toBe('bw-rival')
-    expect(bgmFor({ kind: 'boss', bossId: 'b', squadId: 's' }, [log('pikachu')], pack)).toBe('xd-miror-b')
-    expect(bgmFor({ kind: 'invasion', squadId: 's', target: 't' }, [log('pikachu', 'lugia')], pack, 'kanto')).toBe('dpp-rival')
-    expect(bgmFor({ kind: 'invasion', squadId: 's', target: 't' }, [log('pikachu')], pack, 'kanto')).toBe('hgss-kanto-trainer')
-    expect(bgmFor({ kind: 'invasion', squadId: 's', target: 't' }, [log('pikachu')], pack, 'johto')).toBe('hgss-johto-trainer')
-    expect(bgmFor({ kind: 'mock' }, [log('pikachu')], pack, null)).toBe('oras-trainer')
+describe('playtest-8 S1: battle music by situation', () => {
+  const S = (kind: Situation['kind'], region: string | null, legends: Situation['legends'] = []): Situation => ({ kind, region, legends })
+  it('situations map to their tracks, falling back region track → region theme → common', () => {
+    expect(bgmFor(S('gym', 'kanto'))).toBe('bw2-kanto-gym-leader')
+    expect(bgmFor(S('eliteFour', 'johto'))).toBe('spl-elite4')
+    expect(bgmFor(S('champion', 'hoenn'))).toBe('oras-trainer') // no Hoenn champion track yet → Hoenn theme
+    expect(bgmFor(S('war', 'johto'))).toBe('hgss-johto-trainer') // the opponent region
+    expect(bgmFor(S('wild', 'kanto'))).toBe('hgss-kanto-trainer')
+    expect(bgmFor(S('wild', null))).toBe('bw-trainer')
+    expect(bgmFor(S('boss', 'kanto'))).toBe('xd-miror-b')
   })
+  it('a legend on the field: super legends first, then the opponent; gyms change only for an opponent legend', () => {
+    expect(bgmFor(S('war', 'johto', [{ species: 'pikachu', theirs: true }, { species: 'lugia', theirs: false }]))).toBe('dpp-rival')
+    expect(bgmFor(S('gym', 'kanto', [{ species: 'mewtwo', theirs: false }]))).toBe('bw2-kanto-gym-leader')
+    expect(bgmFor(S('gym', 'kanto', [{ species: 'mewtwo', theirs: true }]))).toBe('dpp-rival')
+  })
+  it('invading a garrison is wild music of the node region; a stationed enemy squad is that faction', () => {
+    const g = newGame({ seed: 1, playerRegion: 'kanto', playerTrainer: 'red', gender: 'male', length: 36, starterChoice: 'charmander' }, pack)
+    const me = g.factions.find(f => f.controller === 'player')!
+    const purpose = { kind: 'invasion' as const, squadId: me.squads[0]!.id, target: 'violet-city' }
+    expect(situationFor(purpose, g, pack)).toMatchObject({ kind: 'wild', region: 'johto' })
+    const johto = g.factions.find(f => f.id === 'johto')!
+    const withSquad = { ...g, nodes: g.nodes.map(n => (n.id === 'violet-city' ? { ...n, owner: 'johto' } : n)), factions: g.factions.map(f => (f.id === 'johto' ? { ...f, squads: [{ ...johto.squads[0]!, nodeId: 'violet-city' }] } : f)) }
+    expect(situationFor(purpose, withSquad, pack)).toMatchObject({ kind: 'war', region: 'johto' })
+  })
+  it('every mapped track is bundled', () => {
+    const bundled = new Set(Object.keys((sources.audio as { bgm: Record<string, unknown> }).bgm))
+    const ids = [...Object.values(audioMap.regions).flatMap(r => Object.values(r)), ...Object.values(audioMap.legends), ...Object.values(audioMap.common)].filter((x): x is string => typeof x === 'string')
+    for (const id of ids) expect(bundled.has(id), id).toBe(true)
+  })
+})
 
+describe('playtest-7 C5: bundled audio', () => {
   it('every track and every legend with a signature move has a bundled MP3 with its Showdown source', () => {
     const a = sources.audio as { bgm: Record<string, { file: string; source: string }>; cries: Record<string, { file: string; source: string }> }
     for (const [id, e] of Object.entries(a.bgm)) {
@@ -84,5 +105,13 @@ describe('audio player (autoplay policy, one track, settings)', () => {
     expect(FakeAudio.made).toHaveLength(3) // no cry file → nothing
     a.playBgm(null)
     expect(a.audioState()).toMatchObject({ bgm: null, bgmPlaying: false })
+  })
+})
+
+describe('playtest-8 S3: the multi-squad defence rule is written down', () => {
+  it('help and scouting say every squad on a node defends, best levels first, up to the war cap', async () => {
+    const { defenceRule, tutorialPages } = await import('../../src/ui/modals/Tutorial.tsx')
+    expect(defenceRule(pack)).toBe(`한 거점에 부대가 여럿이면 모든 부대를 합쳐 레벨이 높은 순서로 최대 ${pack.balance.battle.grids.war!.maxUnits}마리가 방어합니다.`)
+    expect(tutorialPages(pack).find(p => p.title === '포켓몬·부대')!.text).toContain(defenceRule(pack))
   })
 })

@@ -1,3 +1,4 @@
+import { defenceRule } from '../modals/Tutorial.tsx'
 import type { ContentPack } from '../../content/load.ts'
 import type { GameState } from '../../core/types.ts'
 import { defenseFactor, scoutDefenders } from '../../systems/conquest/invade.ts'
@@ -21,6 +22,7 @@ export function Scouting({ content, game, target }: { content: ContentPack; game
           </li>
         ))}
       </ul>
+      {scout.stationed && <p><small>{defenceRule(content)}</small></p>}
       {factor < 1 && <p>방어 보정: 받는 피해 ×{factor.toFixed(2)} (방어 시설·항구)</p>}
     </section>
   )

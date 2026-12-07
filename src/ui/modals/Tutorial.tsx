@@ -17,7 +17,14 @@ export function tutorialPages(content: ContentPack): Page[] {
   const T = content.balance.roster.training
   return TUTORIAL.map(p => (p.title === '훈련'
     ? { ...p, text: `훈련장을 지으면 훈련 칸이 생깁니다. 훈련 중인 포켓몬은 싸울 수 없지만, 상위 ${T.teamSize}마리 포켓몬의 평균 레벨까지 몇 달 만에 따라붙습니다(훈련장 Lv${T.catchUpTurns.length}면 ${T.catchUpTurns.at(-1)}개월).` }
+    // playtest-8 S3: how several squads on one node defend.
+    : p.title === '포켓몬·부대' ? { ...p, text: `${p.text} ${defenceRule(content)}` }
     : p))
+}
+
+/** playtest-8 S3 (the existing rule, now written down): every squad on a node defends together. */
+export function defenceRule(content: ContentPack): string {
+  return `한 거점에 부대가 여럿이면 모든 부대를 합쳐 레벨이 높은 순서로 최대 ${content.balance.battle.grids.war!.maxUnits}마리가 방어합니다.`
 }
 
 const TUTORIAL: Page[] = [

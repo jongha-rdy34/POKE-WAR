@@ -1,4 +1,5 @@
 /** UI state: which screen, plus the current GameState. The UI only issues core calls/commands. */
+import { replaySituation, situationFor, type Situation } from './audio-tracks.ts'
 import { useReducer } from 'react'
 import { playAiTurn } from '../ai/index.ts'
 import type { ContentPack } from '../content/load.ts'
@@ -26,8 +27,8 @@ export interface LastBattle {
   replay?: true
   /** Codex #10 I2: the re-run differs from the battle as it was fought. */
   replayDiffers?: boolean
-  /** The attacking faction, for the war music (C5); null for NPC attackers. */
-  attacker?: string | null
+  /** playtest-8 S1: what the music follows (league, opponent region, wild, legends). */
+  situation?: Situation
 }
 
 export type UiState =
@@ -48,7 +49,7 @@ export type UiAction =
   | { type: 'start-battle'; units: DeployOrder[]; tactic: BattleTactic }
   | { type: 'battle-finished' }
   /** playtest-7 C6: fight a kept battle again (same setup and RNG → the same battle); the game does not change. */
-  | { type: 'replay'; replay: BattleReplay }
+  | { type: 'replay'; replay: BattleReplay; nodeId?: string }
   | { type: 'back-to-map' }
   | { type: 'dismiss-notice' }
   | { type: 'quit' }
@@ -104,7 +105,7 @@ export function uiReducer(content: ContentPack) {
         const blocker = commandBlocker(state.game, cmd, content)
         if (blocker) return { ...state, error: blocker }
         const r = run(state.game, cmd, content)
-        const battle: LastBattle = { purpose: state.purpose, logs: r.logs, before: state.game, attacker: playerFaction(state.game) }
+        const battle: LastBattle = { purpose: state.purpose, logs: r.logs, before: state.game, situation: situationFor(state.purpose, state.game, content, r.logs) }
         // Auto-cleared gyms and sea voyages have no battle to replay.
         return r.logs.length === 0 ? { screen: 'battle-result', game: r.state, battle } : { screen: 'battle', game: r.state, battle, index: 0 }
       }
@@ -113,7 +114,7 @@ export function uiReducer(content: ContentPack) {
         // Codex #10 I1: a replay the engine refuses gives a notice, never an exception.
         const check = replayCheck(action.replay, content)
         if (!check.ok) return { screen: 'map', game: state.game, notice: '이 전투는 다시 볼 수 없습니다(기록이 손상됨).' }
-        return { screen: 'battle', game: state.game, battle: { purpose: { kind: 'mock' }, logs: [check.log], before: state.game, replay: true, replayDiffers: check.same === false, attacker: action.replay.setup.attacker.faction }, index: 0 }
+        return { screen: 'battle', game: state.game, battle: { purpose: { kind: 'mock' }, logs: [check.log], before: state.game, replay: true, replayDiffers: check.same === false, situation: replaySituation(action.replay, action.nodeId ?? null, state.game, check.log, content) }, index: 0 }
       }
       case 'battle-finished':
         if (state.screen !== 'battle') return state

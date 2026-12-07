@@ -12,7 +12,7 @@ import { buildStory } from '../story.ts'
 interface Props {
   content: ContentPack
   game: GameState
-  onReplay: (replay: BattleReplay) => void
+  onReplay: (replay: BattleReplay, nodeId?: string) => void
   onClose: () => void
 }
 
@@ -44,7 +44,7 @@ export function Story({ content, game, onReplay, onClose }: Props) {
           {story.timeline.map(t => (
             <li key={t.index} className={`tone-${t.tone}`}>
               <span className="story-when">{when(t.turn)}</span> {t.text}
-              {t.replay && <> <button type="button" className="small" onClick={() => onReplay(t.replay!)}>전투 다시보기</button></>}
+              {t.replay && <> <button type="button" className="small" onClick={() => onReplay(t.replay!, t.nodeId)}>전투 다시보기</button></>}
             </li>
           ))}
         </ol>
