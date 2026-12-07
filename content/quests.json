@@ -137,5 +137,22 @@
         "item": "blue-orb"
       }
     ]
+  },
+  {
+    "id": "time-and-space",
+    "trainer": "lucas",
+    "name": "시간과 공간(임시)",
+    "reward": "dialga",
+    "steps": [
+      {
+        "type": "champion"
+      },
+      {
+        "type": "defeat-bosses",
+        "bosses": [
+          "cyrus"
+        ]
+      }
+    ]
   }
 ]

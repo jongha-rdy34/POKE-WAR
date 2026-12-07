@@ -103,7 +103,7 @@ export function parseContentPack(raw: RawContentPack): ContentPack {
   const balance = check(Balance, raw.balance, 'balance')
   const encounters = balance ? withGifts(generatedEncounters, gifts, balance.capture.giftEncounterPercent) : generatedEncounters
   const rebels = raw.rebels === undefined ? [] : (check(z.array(RebelGroup), raw.rebels, 'rebels') ?? [])
-  const noLegends: Legends = { uprisingCandidates: [], championCapture: [] }
+  const noLegends: Legends = { uprisingCandidates: [], championCapture: [], regional: {} }
   const legends: Legends = raw.legends === undefined ? noLegends : (check(Legends, raw.legends, 'legends') ?? noLegends)
   const bosses = raw.bosses === undefined ? [] : (check(z.array(SpecialBoss), raw.bosses, 'bosses') ?? [])
   const quests = raw.quests === undefined ? [] : (check(z.array(Quest), raw.quests, 'quests') ?? [])
@@ -292,7 +292,8 @@ function indexUnique<T extends { id: string }>(items: T[], root: string, issues:
 /** playtest-7 C1 (user decision): gifts and fossils at the node where the original games hand them out. */
 const GiftEncounters = z.object({
   notice: z.string().optional(),
-  nodes: z.record(z.string(), z.array(z.object({ species: z.string(), minLevel: z.number().int().min(1).max(100), maxLevel: z.number().int().min(1).max(100), source: z.string() }))),
+  /** `originalLevel`: the level the original games hand it out at — a record only; the level follows the faction like any wild pokemon (R10). */
+  nodes: z.record(z.string(), z.array(z.object({ species: z.string(), originalLevel: z.string(), source: z.string() }))),
 })
 
 /**
@@ -308,7 +309,8 @@ export function withGifts(encounters: Encounters, gifts: z.infer<typeof GiftEnco
     const total = table.reduce((s, e) => s + e.weight, 0)
     const share = percent / 100
     const weight = Math.round((total * share / Math.max(0.01, 1 - share * added.length)) * 100) / 100
-    out[nodeId] = [...table, ...added.map(g => ({ species: g.species, minLevel: g.minLevel, maxLevel: g.maxLevel, weight }))]
+    // Table levels are not used for wild levels (faction level + offset); 1–100 says so.
+    out[nodeId] = [...table, ...added.map(g => ({ species: g.species, minLevel: 1, maxLevel: 100, weight }))]
   }
   return out
 }

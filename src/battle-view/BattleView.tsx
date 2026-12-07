@@ -8,7 +8,8 @@ import { CutIn, type CutInSpeed } from './CutIn.tsx'
 import { advance, buildHolds, currentHold, PRESENTATION, START, type Hold, type Presentation } from './timeline.ts'
 import { artImage } from '../ui/assets.ts'
 import { moveView } from '../content/moves.ts'
-import { announcements } from './announce.ts'
+import { announcements, nextLines, type Announcement } from './announce.ts'
+import { createCryGate } from './cry-gate.ts'
 
 const SPEEDS = [1, 2, 4] as const
 /** Logical render width; the canvas is scaled by CSS to fit the window (review I1). */
@@ -36,12 +37,14 @@ interface Props {
   presentation?: Presentation
   /** playtest-7 C5: a cut-in starts (or passes as a 4× toast) — the app plays the legend's cry. */
   onCutIn?: (species: string) => void
+  /** playtest-8 S2: only the first cut-in of each legend in this battle calls onCutIn. */
+  cryOnce?: boolean
 }
 
 const prefersReduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /** Replays a BattleLog with PixiJS. Controls: 1x/2x/4x, pause, skip; FPS debug toggle. */
-export function BattleView({ log, content, onFinished, cutInShort = true, reduceFx = false, presentation = PRESENTATION, onCutIn }: Props) {
+export function BattleView({ log, content, onFinished, cutInShort = true, reduceFx = false, presentation = PRESENTATION, onCutIn, cryOnce = true }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const speed = useRef<number>(1)
   const paused = useRef(false)
@@ -51,6 +54,8 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
   const [cut, setCut] = useState<{ hold: Hold; key: number; toast: boolean } | null>(null)
 
   const cutInRef = useRef(onCutIn)
+  const cryOnceRef = useRef(cryOnce)
+  useEffect(() => { cryOnceRef.current = cryOnce }, [cryOnce])
   useEffect(() => {
     done.current = onFinished
     cutInRef.current = onCutIn
@@ -68,10 +73,13 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
     let shown = -1
     let finished = false
     let lastUi = 0
+    const cry = createCryGate()
+    const cut = (sp: string | undefined) => { if (sp && cry(sp, cryOnceRef.current)) cutInRef.current?.(sp) }
     // Codex #9-5: states and floor warnings in words, read out as the battle reaches them.
     const said = announcements(log, content)
     let nextSay = 0
-    let heard: string[] = []
+    let heard: Announcement[] = []
+    let flip = false
     const aspect = log.grid.width / log.grid.height
     const fit = () => {
       const box = el.parentElement
@@ -109,24 +117,27 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
           // A hold entered (cut-in), or passed at 4× (toast); React state only on change.
           const h = currentHold(clock, holds)
           const species = (hold: Hold) => log.units[hold.unit]?.species
-          if (h && shown !== clock.hold) { shown = clock.hold; setCut({ hold: h, key: clock.hold, toast: false }); const sp = species(h); if (sp) cutInRef.current?.(sp) }
+          if (h && shown !== clock.hold) { shown = clock.hold; setCut({ hold: h, key: clock.hold, toast: false }); cut(species(h)) }
           else if (!h && shown >= 0 && before.holdLeft > 0) {
             shown = -1
             // Codex #9-4: cut short by switching to 4× → the banner becomes the 4× toast.
             if (speed.current >= 4 && clock.hold > before.hold) setCut({ hold: holds[clock.hold - 1]!, key: clock.hold - 1, toast: true })
             else setCut(null)
           }
-          else if (!h && clock.hold > before.hold && speed.current >= 4) { const passed = holds[clock.hold - 1]!; setCut({ hold: passed, key: clock.hold - 1, toast: true }); const sp = species(passed); if (sp) cutInRef.current?.(sp) }
+          else if (!h && clock.hold > before.hold && speed.current >= 4) { const passed = holds[clock.hold - 1]!; setCut({ hold: passed, key: clock.hold - 1, toast: true }); cut(species(passed)) }
         }
         const tick = clock.tick
         scene.render(playback.at(tick))
-        while (nextSay < said.length && said[nextSay]!.tick <= tick) heard.push(said[nextSay++]!.text)
+        while (nextSay < said.length && said[nextSay]!.tick <= tick) heard.push(said[nextSay++]!)
         const now = performance.now()
         if (now - lastUi > 250) {
           lastUi = now
-          // At most the last three lines per update, so 4× does not flood the reader.
-          const say = heard.length ? heard.slice(-3).join('. ') : null
-          heard = []
+          // At most three lines per update (most urgent first) so 4× does not flood the reader; none dropped.
+          const next = nextLines(heard)
+          heard = next.rest
+          // An invisible mark that alternates, so the same sentence twice is read twice.
+          flip = !flip
+          const say = next.lines.length ? next.lines.join('. ') + (flip ? '\u200b' : '') : null
           setUi(s => ({ ...s, fps: Math.round(a.ticker.FPS), second: Math.floor(tick / log.ticksPerSecond), ...(say ? { say } : {}) }))
         }
         if (!finished && tick >= playback.duration) {

@@ -26,9 +26,9 @@ describe('npm run sim (headless, Node only)', () => {
     // A conquest may end the game before month 36.
     expect(json).toMatchObject({ seed: 1, status: 'ended' })
     expect(json.turns).toBeLessThanOrEqual(36)
-    expect(json.factions.map(f => f.id).sort()).toEqual(['hoenn', 'johto', 'kanto'])
+    expect(json.factions.map(f => f.id).sort()).toEqual(['hoenn', 'johto', 'kanto', 'sinnoh'])
     // Every node is held by a faction or has no owner (rebels, uprisings).
-    expect(json.factions.reduce((s, f) => s + f.nodes, 0) + json.unownedNodes).toBe(30)
+    expect(json.factions.reduce((s, f) => s + f.nodes, 0) + json.unownedNodes).toBe(40)
   })
 
   it('reports levels and holds the invariants (resources >= 0, roster <= cap)', () => {

@@ -1,10 +1,12 @@
 /** UI state: which screen, plus the current GameState. The UI only issues core calls/commands. */
+import { contentFor } from '../content/restrict.ts'
+import { replaySituation, situationFor, type Situation } from './audio-tracks.ts'
 import { useReducer } from 'react'
 import { playAiTurn } from '../ai/index.ts'
 import type { ContentPack } from '../content/load.ts'
 import type { NewGameOptions } from '../core/create-game.ts'
 import type { BattleKind, BattleReplay, BattleTactic, Command, DeployOrder, GameState, LeagueOpponent } from '../core/types.ts'
-import { simulateBattle } from '../systems/battle/simulate.ts'
+import { replayCheck } from '../systems/battle/replay.ts'
 import { mockBattleWithLog } from '../systems/battle/mock.ts'
 import type { BattleLog } from '../systems/battle/types.ts'
 import { invadeWithLog } from '../systems/conquest/invade.ts'
@@ -24,13 +26,16 @@ export interface LastBattle {
   before: GameState
   /** playtest-7 C6: a replay from the story screen — after it, back to the map (no result screen). */
   replay?: true
-  /** The attacking faction, for the war music (C5); null for NPC attackers. */
-  attacker?: string | null
+  /** Codex #10 I2: the re-run differs from the battle as it was fought. */
+  replayDiffers?: boolean
+  /** playtest-8 S1: what the music follows (league, opponent region, wild, legends). */
+  situation?: Situation
 }
 
 export type UiState =
   | { screen: 'new-game' }
-  | { screen: 'map'; game: GameState }
+  /** `notice`: a one-off message on the map (e.g. a replay that cannot be shown). */
+  | { screen: 'map'; game: GameState; notice?: string }
   | { screen: 'pre-battle'; game: GameState; purpose: BattlePurpose; error?: string }
   | { screen: 'battle'; game: GameState; battle: LastBattle; index: number }
   | { screen: 'battle-result'; game: GameState; battle: LastBattle }
@@ -45,8 +50,9 @@ export type UiAction =
   | { type: 'start-battle'; units: DeployOrder[]; tactic: BattleTactic }
   | { type: 'battle-finished' }
   /** playtest-7 C6: fight a kept battle again (same setup and RNG → the same battle); the game does not change. */
-  | { type: 'replay'; replay: BattleReplay }
+  | { type: 'replay'; replay: BattleReplay; nodeId?: string }
   | { type: 'back-to-map' }
+  | { type: 'dismiss-notice' }
   | { type: 'quit' }
 
 function playerFaction(game: GameState): string {
@@ -81,8 +87,10 @@ function run(game: GameState, cmd: Command, content: ContentPack): { state: Game
   }
 }
 
-export function uiReducer(content: ContentPack) {
+export function uiReducer(fullContent: ContentPack) {
   return (state: UiState, action: UiAction): UiState => {
+    // Phase 14 N8: a game plays with its own regions (a pre-Sinnoh save keeps three).
+    const content = state.screen === 'new-game' ? fullContent : contentFor(fullContent, state.game)
     switch (action.type) {
       case 'start':
         return { screen: 'map', game: newGame(action.options, content) }
@@ -100,19 +108,23 @@ export function uiReducer(content: ContentPack) {
         const blocker = commandBlocker(state.game, cmd, content)
         if (blocker) return { ...state, error: blocker }
         const r = run(state.game, cmd, content)
-        const battle: LastBattle = { purpose: state.purpose, logs: r.logs, before: state.game, attacker: playerFaction(state.game) }
+        const battle: LastBattle = { purpose: state.purpose, logs: r.logs, before: state.game, situation: situationFor(state.purpose, state.game, content, r.logs) }
         // Auto-cleared gyms and sea voyages have no battle to replay.
         return r.logs.length === 0 ? { screen: 'battle-result', game: r.state, battle } : { screen: 'battle', game: r.state, battle, index: 0 }
       }
       case 'replay': {
         if (state.screen !== 'map') return state
-        const log = simulateBattle(action.replay.setup, action.replay.rng, content).log
-        return { screen: 'battle', game: state.game, battle: { purpose: { kind: 'mock' }, logs: [log], before: state.game, replay: true, attacker: action.replay.setup.attacker.faction }, index: 0 }
+        // Codex #10 I1: a replay the engine refuses gives a notice, never an exception.
+        const check = replayCheck(action.replay, content)
+        if (!check.ok) return { screen: 'map', game: state.game, notice: '이 전투는 다시 볼 수 없습니다(기록이 손상됨).' }
+        return { screen: 'battle', game: state.game, battle: { purpose: { kind: 'mock' }, logs: [check.log], before: state.game, replay: true, replayDiffers: check.same === false, situation: replaySituation(action.replay, action.nodeId ?? null, state.game, check.log, content) }, index: 0 }
       }
       case 'battle-finished':
         if (state.screen !== 'battle') return state
         if (state.index + 1 < state.battle.logs.length) return { ...state, index: state.index + 1 }
         return state.battle.replay ? { screen: 'map', game: state.game } : { screen: 'battle-result', game: state.game, battle: state.battle }
+      case 'dismiss-notice':
+        return state.screen === 'map' ? { screen: 'map', game: state.game } : state
       case 'back-to-map':
         return state.screen === 'new-game' ? state : { screen: 'map', game: state.game }
       case 'quit':

@@ -568,3 +568,16 @@ Source: `tasks/plan-phase4.md`(head), `spec/SPEC-delta-balance-capture.md`, `spe
 - [x] #9-4 컷인 중 4배속 전환 → 홀드 즉시 종료, 배너는 토스트로
 - [x] #9-5 상태·예약 공격 경고를 화면 낭독기 문장으로(aria-live)
 - [x] #9-6 Nit 첫 목표는 포획 성공 이벤트로 완료
+
+## Phase 14 (`tasks/plan-phase14.md`, `spec/SPEC-delta-playtest8.md`, Codex #10)
+### 14R
+- [x] I1 다시보기 세이브 검증(불러올 때 손상 다시보기 삭제·안내, 리듀서는 안내)
+- [x] I2 / R10 다시보기 원래 결과 요약(승자·틱·로그 다이제스트), 다르면 안내
+- [x] I3 / R10 선물 레벨은 진영 레벨(originalLevel 표시용), 아기 3종 제외
+- [x] I4 이상한 사탕 선택기 포커스·Esc
+- [x] Nit: N2 낭독 줄 우선순위·버리지 않음, N5 연구소 가격 헬퍼 하나, N6 바닷길 검사, N7 경위 표·닫기 버튼, N8 주석 (N1은 S2, N4는 의도)
+### 14S
+- [x] S1 BGM 준비 창부터 + 상황별 매핑(곡 출처는 새 호스트 승인 대기, 지금은 대체곡) · [x] S2 울음소리 한 번만 · [x] S3 여러 부대 방어 문구
+### 14N
+- [x] N1 지역 데이터 · [x] N2 연결 · [x] N3 리그 · [x] N4 전설 · [x] N5 지도·카드(지도 배경은 사용자 업로드 대기) · [x] N6 4진영 AI · [x] N7 임시 트레이너 · [x] N8 세이브
+### Checkpoint 14 → 보고하고 멈춤 (`docs/reports/2026-12-07-phase14-sinnoh.md`)

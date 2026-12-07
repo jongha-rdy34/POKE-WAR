@@ -20,5 +20,17 @@
     "to": "lilycove-city",
     "kind": "sea",
     "canon": false
+  },
+  {
+    "from": "vermilion-city",
+    "to": "canalave-city",
+    "kind": "sea",
+    "canon": false
+  },
+  {
+    "from": "slateport-city",
+    "to": "sunyshore-city",
+    "kind": "sea",
+    "canon": false
   }
 ]

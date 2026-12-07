@@ -546,7 +546,9 @@ button.danger { border-color: #c0392b; color: #c0392b; }
 .cutin-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 /* playtest-7 C6: story screen */
-.story h2 { display: flex; justify-content: space-between; align-items: center; }
+.story-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.story-table { margin-top: 6px; }
+.story-table table { font-size: 0.85rem; }
 .story-timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
 .story-timeline li { padding: 4px 8px; border-left: 4px solid var(--line); background: var(--soft); }
 .story-timeline li.tone-good { border-left-color: var(--pos); }

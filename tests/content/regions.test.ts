@@ -23,13 +23,13 @@ function reachable(start: string, edges: typeof allEdges): Set<string> {
 
 describe('regions (real content pack)', () => {
   it('the full content pack validates', () => {
-    expect(pack.regions.map(r => r.id).sort()).toEqual(['hoenn', 'johto', 'kanto'])
+    expect(pack.regions.map(r => r.id).sort()).toEqual(['hoenn', 'johto', 'kanto', 'sinnoh'])
   })
 
-  it('gym cities added (SPEC-start-and-league A1): kanto 9, johto 10, hoenn 11; one capital, a port', () => {
+  it('gym cities added (SPEC-start-and-league A1): kanto 9, johto 10, hoenn 11, sinnoh 10 (phase 14 N1); one capital, a port', () => {
     const counts = Object.fromEntries(pack.regions.map(r => [r.id, r.nodes.length]))
-    expect(counts).toEqual({ kanto: 9, johto: 10, hoenn: 11 })
-    expect(Object.keys(pack.nodeIndex)).toHaveLength(30)
+    expect(counts).toEqual({ kanto: 9, johto: 10, hoenn: 11, sinnoh: 10 })
+    expect(Object.keys(pack.nodeIndex)).toHaveLength(40)
     for (const r of pack.regions) {
       expect(r.nodes.filter(n => n.capital), r.id).toHaveLength(1)
       expect(r.nodes.some(n => n.port), r.id).toBe(true)
@@ -55,7 +55,7 @@ describe('regions (real content pack)', () => {
   })
 
   it('the whole map is connected (sea routes included)', () => {
-    expect(reachable('pallet-town', allEdges).size).toBe(30)
+    expect(reachable('pallet-town', allEdges).size).toBe(40)
   })
 
   it('kanto↔johto has 1–2 land links; hoenn is reachable by sea only', () => {
@@ -78,7 +78,7 @@ describe('regions (real content pack)', () => {
   it('trainer start nodes follow SPEC-start-and-league §1', () => {
     expect(Object.fromEntries(pack.trainers.map(t => [t.id, t.startNodeId]))).toEqual({
       red: 'pallet-town', giovanni: 'saffron-city', ethan: 'new-bark-town', silver: 'cherrygrove-city',
-      brendan: 'littleroot-town', maxie: 'lavaridge-town', archie: 'lilycove-city',
+      brendan: 'littleroot-town', maxie: 'lavaridge-town', archie: 'lilycove-city', lucas: 'twinleaf-town',
     })
   })
 })

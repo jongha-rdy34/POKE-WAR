@@ -278,7 +278,12 @@ export type TurnPhase = 'income' | 'events' | 'movement-battle' | 'stability-ten
  * playtest-7 C6: what a decisive battle needs to be fought again exactly — the setup and the RNG
  * state it started from (simulateBattle is deterministic). Kept for capital battles and the player's own.
  */
-export interface BattleReplay { setup: BattleSetup; rng: RngState }
+export interface BattleReplay {
+  setup: BattleSetup
+  rng: RngState
+  /** Codex #10 I2: the battle as it was fought (absent in replays saved before phase 14). */
+  result?: { winner: 'attacker' | 'defender'; ticks: number; hash: string }
+}
 
 export type GameEvent =
   | { turn: number; type: 'game-started'; seed: number; playerFaction: FactionId }

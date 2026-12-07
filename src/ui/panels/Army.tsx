@@ -126,6 +126,15 @@ export function Army({ content, game, faction, onCommand }: Props) {
   const [confirmBulk, setConfirmBulk] = useState(false)
   const [releasing, setReleasing] = useState<string | null>(null)
   const [candyFor, setCandyFor] = useState<string | null>(null)
+  // Codex #10 I4: after the picker closes, focus returns to that card's candy button (or the card's name).
+  const closeCandy = (id: string) => {
+    setCandyFor(null)
+    requestAnimationFrame(() => {
+      const card = document.querySelector<HTMLElement>(`[data-mon="${CSS.escape(id)}"]`)
+      const target = card?.querySelector<HTMLElement>('button[data-candy]:not(:disabled)') ?? card?.querySelector<HTMLElement>('.mon-name')
+      target?.focus()
+    })
+  }
   // playtest-5 I4: pick several pokemon on the zones, then move them together.
   const [picking, setPicking] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
@@ -283,7 +292,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
           const info = speciesInfo(sp, content, faction.league.champion, faction.buildings['research-lab'] ?? 0, stoneAlternativePrice(faction, content))
           const candy = (faction.resources[content.balance.roster.rareCandyResource] ?? 0) > 0
           return (
-            <li key={p.id} className={`mon-card${place === 'training' ? ' training' : ''}${selecting ? ' selectable' : ''}${checked.includes(p.id) ? ' checked' : ''}`} {...(selecting ? {} : dragProps(p.id))}
+            <li key={p.id} data-mon={p.id} className={`mon-card${place === 'training' ? ' training' : ''}${selecting ? ' selectable' : ''}${checked.includes(p.id) ? ' checked' : ''}`} {...(selecting ? {} : dragProps(p.id))}
               // playtest-3 9C: while choosing pokemon to release, a click anywhere on the card toggles it (controls keep their own clicks).
               onClick={selecting ? e => { if (!(e.target as HTMLElement).closest('button, select, input, label')) toggleCheck(p.id) } : undefined}>
               {selecting && (
@@ -293,7 +302,7 @@ export function Army({ content, game, faction, onCommand }: Props) {
               <Sprite species={p.species} content={content} size={48} />
               <div className="mon-body">
                 <div className="mon-head">
-                  <span className="mon-name">{sp.name.ko}</span>
+                  <span className="mon-name" tabIndex={-1}>{sp.name.ko}</span>
                   <Gender gender={p.gender} />
                   <span>Lv{p.level}</span>
                   <span className={canBattle(p, game.turn) ? '' : 'fainted'}>HP {p.hp}/{maxHp(sp, p.level, content.balance)}</span>
@@ -313,8 +322,8 @@ export function Army({ content, game, faction, onCommand }: Props) {
                   {candy && (() => {
                     const cmd: Command = { type: 'use-rare-candy', faction: faction.id, pokemonId: p.id }
                     const blocker = commandBlocker(game, cmd, content)
-                    if (candyFor === p.id && blocker === null) return <CandyPicker content={content} game={game} factionId={faction.id} mon={p} onCommand={onCommand} onClose={() => setCandyFor(null)} />
-                    return <button type="button" className="small" disabled={blocker !== null} aria-label={`${sp.name.ko} 이상한사탕 사용`} onClick={() => setCandyFor(p.id)}>이상한사탕</button>
+                    if (candyFor === p.id && blocker === null) return <CandyPicker content={content} game={game} factionId={faction.id} mon={p} onCommand={onCommand} onClose={() => closeCandy(p.id)} />
+                    return <button type="button" className="small" data-candy disabled={blocker !== null} aria-label={`${sp.name.ko} 이상한사탕 사용`} onClick={() => setCandyFor(p.id)}>이상한사탕</button>
                   })()}
                   {sp.evolution.to.filter(l => l.trigger === 'stone' || l.trigger === 'trade').map(l => {
                     const cmd: Command = { type: 'evolve', faction: faction.id, pokemonId: p.id, into: l.species }

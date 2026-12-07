@@ -56,7 +56,7 @@ describe('B-2 minor uprising', () => {
     expect(checkUprisings(tension(game(), U.minorThreshold - 0.5), pack).rebellions).toEqual([])
     const s = checkUprisings(tension(game(), U.minorThreshold), pack)
     const ups = s.rebellions.filter(r => r.kind === 'uprising')
-    expect(ups.map(r => r.against).sort()).toEqual(['hoenn', 'johto', 'kanto'])
+    expect(ups.map(r => r.against).sort()).toEqual(['hoenn', 'johto', 'kanto', 'sinnoh'])
     for (const r of ups) {
       expect(Object.values(pack.capitals)).not.toContain(r.nodeId)
       const table = new Set(pack.encounters[r.nodeId]!.map(e => e.species))

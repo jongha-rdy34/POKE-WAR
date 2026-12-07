@@ -14,6 +14,7 @@ const USE: Record<string, { icon: string; use: string }> = {
   pokeballs: { icon: '◓', use: '포획 1회에 1개' },
   'rare-candy': { icon: '🍬', use: '레벨 +1' },
   apricorn: { icon: '🌰', use: '지역 특산물' },
+  honey: { icon: '🍯', use: '지역 특산물' },
   'evolution-stone': { icon: '💎', use: '돌 진화' },
 }
 
@@ -27,6 +28,7 @@ function help(id: string, content: ContentPack, faction: Faction): string {
     case 'pokeballs': return '조우한 야생 포켓몬을 잡을 때 한 번에 1개를 씁니다. 매달 들어오고 체육관 보상으로도 얻습니다.'
     case 'rare-candy': return '하나에 포켓몬 한 마리의 레벨을 바로 1 올립니다. 포켓몬·부대 화면의 카드에서 개수를 골라 한 번에 여러 개 쓸 수 있습니다.'
     case 'apricorn': return '성도의 지역 특산물로 매달 조금씩 들어옵니다. 지금은 모아 두는 자원입니다.'
+    case 'honey': return '신오의 지역 특산물로 매달 조금씩 들어옵니다. 지금은 모아 두는 자원입니다(쓰임은 신오 트레이너와 함께 정함).'
     case 'evolution-stone': return `돌 진화 한 번에 ${E.stoneCost}개를 씁니다. 없으면 ${stone}₽로 대신 진화할 수 있습니다.`
     case 'dex': return '지금까지 얻은 포켓몬 종류 수입니다. 판이 끝날 때 점수에 들어갑니다.'
     default: return ''

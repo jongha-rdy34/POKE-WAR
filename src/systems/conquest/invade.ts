@@ -6,6 +6,7 @@
  * from the seed, so the scouting preview equals the real battle). Defense building (home node)
  * and the Hoenn port trait reduce the damage defenders take. Winning takes the node.
  */
+import { replayResult } from '../battle/replay.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { CommandHandler } from '../../core/commands.ts'
 import { createRng, weighted } from '../../core/rng.ts'
@@ -177,7 +178,8 @@ export function resolveInvasion(state: GameState, faction: FactionId, squadId: s
   const out = simulateBattle(setup, s.rng, content)
   s = applyBattleResult({ ...s, rng: out.rng }, out.log, { attacker: faction, defender: def.faction }, content)
   const won = out.log.result.winner === 'attacker'
-  s = { ...s, log: [...s.log, { turn: s.turn, type: 'invasion', faction, defender: def.faction, nodeId: target, won, champion, garrison: def.stationed.length === 0 && !rebellionAt(state, target), ...(replay ? { replay } : {}) }] }
+  const kept = replay ? { ...replay, result: replayResult(out.log) } : null
+  s = { ...s, log: [...s.log, { turn: s.turn, type: 'invasion', faction, defender: def.faction, nodeId: target, won, champion, garrison: def.stationed.length === 0 && !rebellionAt(state, target), ...(kept ? { replay: kept } : {}) }] }
   if (won) s = captureNode(suppressAt(s, faction, target, content), faction, squadId, target)
   return { state: s, log: out.log }
 }

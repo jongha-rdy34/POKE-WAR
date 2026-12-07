@@ -226,6 +226,86 @@
    "slug": "silver",
    "source": "https://play.pokemonshowdown.com/sprites/trainers/silver.png",
    "file": "assets/trainers/silver.png"
+  },
+  "강석": {
+   "slug": "roark",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/roark.png",
+   "file": "assets/trainers/roark.png"
+  },
+  "유채": {
+   "slug": "gardenia",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/gardenia.png",
+   "file": "assets/trainers/gardenia.png"
+  },
+  "자두": {
+   "slug": "maylene",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/maylene.png",
+   "file": "assets/trainers/maylene.png"
+  },
+  "맥실러": {
+   "slug": "crasherwake",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/crasherwake.png",
+   "file": "assets/trainers/crasherwake.png"
+  },
+  "멜리사": {
+   "slug": "fantina",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/fantina.png",
+   "file": "assets/trainers/fantina.png"
+  },
+  "동관": {
+   "slug": "byron",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/byron.png",
+   "file": "assets/trainers/byron.png"
+  },
+  "무청": {
+   "slug": "candice",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/candice.png",
+   "file": "assets/trainers/candice.png"
+  },
+  "전진": {
+   "slug": "volkner",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/volkner.png",
+   "file": "assets/trainers/volkner.png"
+  },
+  "충호": {
+   "slug": "aaron",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/aaron.png",
+   "file": "assets/trainers/aaron.png"
+  },
+  "들국화": {
+   "slug": "bertha",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/bertha.png",
+   "file": "assets/trainers/bertha.png"
+  },
+  "대엽": {
+   "slug": "flint",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/flint.png",
+   "file": "assets/trainers/flint.png"
+  },
+  "오엽": {
+   "slug": "lucian",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/lucian.png",
+   "file": "assets/trainers/lucian.png"
+  },
+  "난천": {
+   "slug": "cynthia",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/cynthia.png",
+   "file": "assets/trainers/cynthia.png"
+  },
+  "태홍": {
+   "slug": "cyrus",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/cyrus.png",
+   "file": "assets/trainers/cyrus.png"
+  },
+  "광휘": {
+   "slug": "lucas",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/lucas.png",
+   "file": "assets/trainers/lucas.png"
+  },
+  "빛나": {
+   "slug": "dawn",
+   "source": "https://play.pokemonshowdown.com/sprites/trainers/dawn.png",
+   "file": "assets/trainers/dawn.png"
   }
  },
  "regionMaps": {
@@ -356,6 +436,21 @@
    "region": "hoenn",
    "file": "assets/legends/rayquaza.gif",
    "source": "https://play.pokemonshowdown.com/sprites/ani/rayquaza.gif"
+  },
+  "dialga": {
+   "region": "sinnoh",
+   "file": "assets/legends/dialga.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/dialga.gif"
+  },
+  "palkia": {
+   "region": "sinnoh",
+   "file": "assets/legends/palkia.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/palkia.gif"
+  },
+  "giratina": {
+   "region": "sinnoh",
+   "file": "assets/legends/giratina.gif",
+   "source": "https://play.pokemonshowdown.com/sprites/ani/giratina.gif"
   }
  },
  "art": {
@@ -401,37 +496,37 @@
   "notice": "비공식·비영리 팬게임. 음악·울음소리 저작권은 원 권리자(닌텐도·게임프리크·포켓몬컴퍼니)에게 있다.",
   "bgm": {
    "hgss-kanto-trainer": {
-    "use": "관동 진영 전쟁",
+    "use": "관동 지역 대표곡(관동 챔피언·진영전·야생 대체)",
     "source": "https://play.pokemonshowdown.com/audio/hgss-kanto-trainer.mp3",
     "file": "assets/audio/bgm/hgss-kanto-trainer.mp3"
    },
    "hgss-johto-trainer": {
-    "use": "성도 진영 전쟁",
+    "use": "성도 지역 대표곡(성도 챔피언·진영전·야생 대체)",
     "source": "https://play.pokemonshowdown.com/audio/hgss-johto-trainer.mp3",
     "file": "assets/audio/bgm/hgss-johto-trainer.mp3"
    },
    "oras-trainer": {
-    "use": "호연 진영 전쟁(그 밖의 전쟁 포함)",
+    "use": "호연 지역 대표곡(호연 챔피언·진영전·야생 대체)",
     "source": "https://play.pokemonshowdown.com/audio/oras-trainer.mp3",
     "file": "assets/audio/bgm/oras-trainer.mp3"
    },
    "bw2-kanto-gym-leader": {
-    "use": "체육관 관장",
+    "use": "공용 체육관 관장전",
     "source": "https://play.pokemonshowdown.com/audio/bw2-kanto-gym-leader.mp3",
     "file": "assets/audio/bgm/bw2-kanto-gym-leader.mp3"
    },
    "spl-elite4": {
-    "use": "사천왕",
+    "use": "공용 사천왕전",
     "source": "https://play.pokemonshowdown.com/audio/spl-elite4.mp3",
     "file": "assets/audio/bgm/spl-elite4.mp3"
    },
    "bw-rival": {
-    "use": "챔피언",
+    "use": "공용 챔피언전",
     "source": "https://play.pokemonshowdown.com/audio/bw-rival.mp3",
     "file": "assets/audio/bgm/bw-rival.mp3"
    },
    "dpp-rival": {
-    "use": "전설·대봉기",
+    "use": "공용 전설 전투",
     "source": "https://play.pokemonshowdown.com/audio/dpp-rival.mp3",
     "file": "assets/audio/bgm/dpp-rival.mp3"
    },
@@ -439,6 +534,16 @@
     "use": "특수 보스",
     "source": "https://play.pokemonshowdown.com/audio/xd-miror-b.mp3",
     "file": "assets/audio/bgm/xd-miror-b.mp3"
+   },
+   "dpp-trainer": {
+    "use": "신오 지역 대표곡(신오 챔피언·진영전·야생 대체)",
+    "source": "https://play.pokemonshowdown.com/audio/dpp-trainer.mp3",
+    "file": "assets/audio/bgm/dpp-trainer.mp3"
+   },
+   "bw-trainer": {
+    "use": "공용 야생 전투 곡(지역 야생 곡이 없을 때)",
+    "source": "https://play.pokemonshowdown.com/audio/bw-trainer.mp3",
+    "file": "assets/audio/bgm/bw-trainer.mp3"
    }
   },
   "cries": {

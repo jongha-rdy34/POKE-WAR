@@ -20,8 +20,11 @@ test('new game → month → mock battle replay → result → map', async ({ pa
   await expect(page.locator('.turn-bar')).toContainText('1년 차 2월')
 
   // Mock battle with the default formation.
+  // playtest-8 S1: the music starts on the pre-battle screen (a mock battle is wild music of the home region).
+  const music = page.waitForRequest(r => r.url().endsWith('/assets/audio/bgm/hgss-kanto-trainer.mp3'))
   await page.getByRole('button', { name: '모의 전투' }).click()
   await expect(page.getByRole('heading', { name: '모의 전투 준비' })).toBeVisible()
+  await music
   await page.getByRole('radio', { name: '방어적' }).check()
   await page.getByRole('button', { name: '전투 시작' }).click()
 

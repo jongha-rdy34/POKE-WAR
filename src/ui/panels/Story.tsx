@@ -12,7 +12,7 @@ import { buildStory } from '../story.ts'
 interface Props {
   content: ContentPack
   game: GameState
-  onReplay: (replay: BattleReplay) => void
+  onReplay: (replay: BattleReplay, nodeId?: string) => void
   onClose: () => void
 }
 
@@ -31,7 +31,12 @@ export function Story({ content, game, onReplay, onClose }: Props) {
   const when = (turn: number) => `${Math.floor(turn / perYear) + 1}년 ${(turn % perYear) + 1}월`
   return (
     <section className="panel story" aria-labelledby="story-title">
-      <h2 id="story-title" ref={title} tabIndex={-1}>경위 <button type="button" className="small" onClick={onClose}>닫기</button></h2>
+      {/* Codex #10 N7: the close button sits beside the title, not inside it (the title reads "경위"). */}
+      <div className="story-head">
+        <h2 id="story-title" ref={title} tabIndex={-1}>경위</h2>
+        <button type="button" className="small" onClick={onClose}>경위 닫기</button>
+      </div>
+      {!story.timeline.some(t => t.replay) && <p><small>다시볼 수 있는 전투가 없습니다. 수도 전투와 내 침공·방어만 기록하며, 이전 버전 세이브에는 기록이 없습니다.</small></p>}
 
       <h3>주요 사건</h3>
       {story.timeline.length === 0 ? <p><small>기록된 주요 사건이 없습니다.</small></p> : (
@@ -39,7 +44,7 @@ export function Story({ content, game, onReplay, onClose }: Props) {
           {story.timeline.map(t => (
             <li key={t.index} className={`tone-${t.tone}`}>
               <span className="story-when">{when(t.turn)}</span> {t.text}
-              {t.replay && <> <button type="button" className="small" onClick={() => onReplay(t.replay!)}>전투 다시보기</button></>}
+              {t.replay && <> <button type="button" className="small" onClick={() => onReplay(t.replay!, t.nodeId)}>전투 다시보기</button></>}
             </li>
           ))}
         </ol>
@@ -93,6 +98,16 @@ function LevelGraph({ content, levels, when }: { content: ContentPack; levels: {
       <figcaption className="story-legend">
         {factions.map(f => <span key={f}><i style={{ background: FACTION_COLOR[f] ?? 'currentColor' }} aria-hidden="true" /> {content.regions.find(r => r.id === f)?.name ?? f} {final[f]}</span>)}
       </figcaption>
+      {/* Codex #10 N7: the numbers behind the lines (when one overtook another), month by month. */}
+      <details className="story-table">
+        <summary>달마다 수치 표로 보기</summary>
+        <table className="buildings">
+          <thead><tr><th scope="col">달</th>{factions.map(f => <th key={f} scope="col">{content.regions.find(r => r.id === f)?.name ?? f}</th>)}</tr></thead>
+          <tbody>
+            {levels.map(l => <tr key={l.turn}><th scope="row">{when(l.turn)}</th>{factions.map(f => <td key={f}>{l.top6[f] ?? '-'}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </details>
     </figure>
   )
 }

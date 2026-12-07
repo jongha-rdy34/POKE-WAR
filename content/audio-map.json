@@ -1,0 +1,70 @@
+{
+ "notice": "playtest-8 S1: 전투 음악 매핑 한 곳. null은 아직 받지 못한 곡(Showdown에 없음, 새 출처 승인 대기). 곡이 없으면 단계적으로 대체한다 — 상황별: 지역 곡 → 지역 대표곡(theme, 챔피언·진영전·야생만) → 공용 곡. 전설: 전설별 테마 → 그 지역 전설 곡 → 공용 전설 곡.",
+ "regions": {
+  "kanto": {
+   "theme": "hgss-kanto-trainer",
+   "gym": null,
+   "eliteFour": null,
+   "champion": null,
+   "wild": null,
+   "legend": null
+  },
+  "johto": {
+   "theme": "hgss-johto-trainer",
+   "gym": null,
+   "eliteFour": null,
+   "champion": null,
+   "wild": null,
+   "legend": null
+  },
+  "hoenn": {
+   "theme": "oras-trainer",
+   "gym": null,
+   "eliteFour": null,
+   "champion": null,
+   "wild": null,
+   "legend": null
+  },
+  "sinnoh": {
+   "theme": "dpp-trainer",
+   "gym": null,
+   "eliteFour": null,
+   "champion": null,
+   "wild": null,
+   "legend": null
+  }
+ },
+ "legends": {
+  "moltres": null,
+  "articuno": null,
+  "zapdos": null,
+  "mewtwo": null,
+  "entei": null,
+  "suicune": null,
+  "raikou": null,
+  "ho-oh": null,
+  "lugia": null,
+  "regirock": null,
+  "regice": null,
+  "registeel": null,
+  "latias": null,
+  "latios": null,
+  "groudon": null,
+  "kyogre": null,
+  "rayquaza": null,
+  "uxie": null,
+  "mesprit": null,
+  "azelf": null,
+  "dialga": null,
+  "palkia": null,
+  "giratina": null
+ },
+ "common": {
+  "gym": "bw2-kanto-gym-leader",
+  "eliteFour": "spl-elite4",
+  "champion": "bw-rival",
+  "wild": "bw-trainer",
+  "legend": "dpp-rival",
+  "boss": "xd-miror-b"
+ }
+}

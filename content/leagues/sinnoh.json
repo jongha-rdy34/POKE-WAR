@@ -1,0 +1,252 @@
+{
+ "region": "sinnoh",
+ "gyms": [
+  {
+   "id": "oreburgh",
+   "nodeId": "oreburgh-city",
+   "leader": "강석",
+   "type": "rock",
+   "unlockBadges": 0,
+   "tiers": {
+    "early": [
+     "geodude",
+     "onix"
+    ],
+    "mid": [
+     "graveler",
+     "onix",
+     "cranidos"
+    ],
+    "late": [
+     "golem",
+     "steelix",
+     "rampardos",
+     "probopass"
+    ]
+   }
+  },
+  {
+   "id": "eterna",
+   "nodeId": "eterna-city",
+   "leader": "유채",
+   "type": "grass",
+   "unlockBadges": 0,
+   "tiers": {
+    "early": [
+     "cherubi",
+     "budew"
+    ],
+    "mid": [
+     "cherrim",
+     "roselia",
+     "tangela"
+    ],
+    "late": [
+     "cherrim",
+     "roserade",
+     "tangrowth",
+     "leafeon"
+    ]
+   }
+  },
+  {
+   "id": "veilstone",
+   "nodeId": "veilstone-city",
+   "leader": "자두",
+   "type": "fighting",
+   "unlockBadges": 0,
+   "tiers": {
+    "early": [
+     "meditite",
+     "machop"
+    ],
+    "mid": [
+     "medicham",
+     "machoke",
+     "riolu"
+    ],
+    "late": [
+     "medicham",
+     "lucario",
+     "machamp",
+     "toxicroak"
+    ]
+   }
+  },
+  {
+   "id": "pastoria",
+   "nodeId": "pastoria-city",
+   "leader": "맥실러",
+   "type": "water",
+   "unlockBadges": 0,
+   "tiers": {
+    "early": [
+     "buizel",
+     "shellos"
+    ],
+    "mid": [
+     "floatzel",
+     "gastrodon",
+     "quagsire"
+    ],
+    "late": [
+     "floatzel",
+     "gyarados",
+     "gastrodon",
+     "quagsire"
+    ]
+   }
+  },
+  {
+   "id": "hearthome",
+   "nodeId": "hearthome-city",
+   "leader": "멜리사",
+   "type": "ghost",
+   "unlockBadges": 0,
+   "tiers": {
+    "early": [
+     "drifloon",
+     "gastly"
+    ],
+    "mid": [
+     "drifblim",
+     "haunter",
+     "misdreavus"
+    ],
+    "late": [
+     "drifblim",
+     "gengar",
+     "mismagius",
+     "dusknoir"
+    ]
+   }
+  },
+  {
+   "id": "canalave",
+   "nodeId": "canalave-city",
+   "leader": "동관",
+   "type": "steel",
+   "unlockBadges": 0,
+   "tiers": {
+    "early": [
+     "bronzor",
+     "magnemite"
+    ],
+    "mid": [
+     "bronzong",
+     "magneton",
+     "shieldon"
+    ],
+    "late": [
+     "bronzong",
+     "steelix",
+     "bastiodon",
+     "magnezone"
+    ]
+   }
+  },
+  {
+   "id": "snowpoint",
+   "nodeId": "snowpoint-city",
+   "leader": "무청",
+   "type": "ice",
+   "unlockBadges": 0,
+   "tiers": {
+    "early": [
+     "snover",
+     "sneasel"
+    ],
+    "mid": [
+     "abomasnow",
+     "sneasel",
+     "snorunt"
+    ],
+    "late": [
+     "abomasnow",
+     "weavile",
+     "froslass",
+     "mamoswine"
+    ]
+   }
+  },
+  {
+   "id": "sunyshore",
+   "nodeId": "sunyshore-city",
+   "leader": "전진",
+   "type": "electric",
+   "unlockBadges": 0,
+   "tiers": {
+    "early": [
+     "shinx",
+     "pachirisu"
+    ],
+    "mid": [
+     "luxio",
+     "raichu",
+     "pachirisu"
+    ],
+    "late": [
+     "luxray",
+     "raichu",
+     "electivire",
+     "ambipom"
+    ]
+   }
+  }
+ ],
+ "eliteFour": [
+  {
+   "name": "충호",
+   "team": [
+    "dustox",
+    "beautifly",
+    "vespiquen",
+    "heracross",
+    "drapion"
+   ]
+  },
+  {
+   "name": "들국화",
+   "team": [
+    "whiscash",
+    "gliscor",
+    "hippowdon",
+    "golem",
+    "rhyperior"
+   ]
+  },
+  {
+   "name": "대엽",
+   "team": [
+    "houndoom",
+    "flareon",
+    "rapidash",
+    "magmortar",
+    "arcanine"
+   ]
+  },
+  {
+   "name": "오엽",
+   "team": [
+    "mr-mime",
+    "girafarig",
+    "medicham",
+    "alakazam",
+    "bronzong"
+   ]
+  }
+ ],
+ "champions": {
+  "lucas": {
+   "name": "난천",
+   "team": [
+    "spiritomb",
+    "roserade",
+    "togekiss",
+    "lucario",
+    "milotic",
+    "garchomp"
+   ]
+  }
+ }
+}

@@ -297,7 +297,8 @@ describe('C3 victory and defeat', () => {
   })
 
   it('conquest: holding every other capital wins at once', () => {
-    const s = advanceMonth(take(take(fresh(), 'goldenrod-city', 'kanto'), 'mauville-city', 'kanto'), pack)
+    // Phase 14: four regions — Sinnoh's capital too.
+    const s = advanceMonth(take(take(take(fresh(), 'goldenrod-city', 'kanto'), 'mauville-city', 'kanto'), 'jubilife-city', 'kanto'), pack)
     expect(s.status).toBe('ended')
     expect(s.result).toMatchObject({ reason: 'conquest', winner: 'kanto' })
   })

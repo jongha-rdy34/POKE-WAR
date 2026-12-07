@@ -11,6 +11,12 @@ export const MAP_H = 600
 
 export interface Point { x: number; y: number }
 
+/** Map height for this content: 600, or more when a region lies lower (Sinnoh, phase 14). */
+export function mapHeight(content: ContentPack): number {
+  const ys = content.regions.flatMap(r => r.nodes.map(n => n.y ?? 0))
+  return Math.max(MAP_H, Math.ceil((Math.max(0, ...ys) + 50) / 10) * 10)
+}
+
 /** Node id → position. Nodes without coordinates are placed on a circle inside their region's column. */
 export function nodePositions(content: ContentPack): Map<NodeId, Point> {
   const out = new Map<NodeId, Point>()
@@ -63,7 +69,11 @@ export function edgePath(a: Point, b: Point, kind: RouteKind): string {
   if (kind !== 'sea-lane') return `M${a.x},${a.y} L${b.x},${b.y}`
   const mx = (a.x + b.x) / 2
   const my = (a.y + b.y) / 2
-  const bow = Math.min(160, Math.hypot(b.x - a.x, b.y - a.y) * 0.35)
-  const dir = my < MAP_H / 2 ? -1 : 1
-  return `M${a.x},${a.y} Q${mx},${my + dir * bow} ${b.x},${b.y}`
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1
+  const bow = Math.min(160, len * 0.35)
+  // Bow sideways to the lane, away from the centre of the map.
+  let nx = -(b.y - a.y) / len
+  let ny = (b.x - a.x) / len
+  if (nx * (mx - MAP_W / 2) + ny * (my - MAP_H / 2) < 0) { nx = -nx; ny = -ny }
+  return `M${a.x},${a.y} Q${Math.round(mx + nx * bow)},${Math.round(my + ny * bow)} ${b.x},${b.y}`
 }

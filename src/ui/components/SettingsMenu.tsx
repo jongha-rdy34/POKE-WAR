@@ -8,7 +8,7 @@ const THEMES: { value: ThemeChoice; label: string }[] = [
   { value: 'dark', label: '다크' },
 ]
 
-export function SettingsMenu({ theme, onTheme, onTutorial, title, onTitle, fx, sound }: { theme: ThemeChoice; onTheme: (t: ThemeChoice) => void; onTutorial?: () => void; title?: boolean; onTitle?: (on: boolean) => void; fx?: { cutInShort: boolean; setCutInShort: (on: boolean) => void; reduceFx: boolean; setReduceFx: (on: boolean) => void }; sound?: { bgm: Sound; setBgm: (v: Sound) => void; sfx: Sound; setSfx: (v: Sound) => void } }) {
+export function SettingsMenu({ theme, onTheme, onTutorial, title, onTitle, fx, sound }: { theme: ThemeChoice; onTheme: (t: ThemeChoice) => void; onTutorial?: () => void; title?: boolean; onTitle?: (on: boolean) => void; fx?: { cutInShort: boolean; setCutInShort: (on: boolean) => void; reduceFx: boolean; setReduceFx: (on: boolean) => void }; sound?: { bgm: Sound; setBgm: (v: Sound) => void; sfx: Sound; setSfx: (v: Sound) => void; cryOnce: boolean; setCryOnce: (on: boolean) => void } }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -43,6 +43,7 @@ export function SettingsMenu({ theme, onTheme, onTutorial, title, onTitle, fx, s
               <legend>소리</legend>
               <SoundRow label="배경 음악" value={sound.bgm} onChange={sound.setBgm} />
               <SoundRow label="효과음(전설 울음소리)" value={sound.sfx} onChange={sound.setSfx} />
+              <label className="settings-check"><input type="checkbox" checked={sound.cryOnce} onChange={e => sound.setCryOnce(e.target.checked)} /> 전설 울음소리는 한 번만 (전투마다 처음 전용 기술을 쓸 때)</label>
             </fieldset>
           )}
           {onTutorial && <button type="button" onClick={() => { setOpen(false); onTutorial() }}>처음 설명 다시 보기</button>}

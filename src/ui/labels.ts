@@ -21,7 +21,7 @@ const STONE_KO: Record<string, string> = {
  * shortens the friendship wait.
  */
 /** `stonePrice`: the faction's stone alternative after its research discount (playtest-7 C3). */
-export function evolutionText(l: Species['evolution']['to'][number], content: ContentPack, research = 0, stonePrice = content.balance.evolution.stoneAlternativePokedollar): string {
+export function evolutionText(l: Species['evolution']['to'][number], content: ContentPack, research: number, stonePrice: number): string {
   const E = content.balance.evolution
   const to = content.species[l.species]?.name.ko ?? l.species
   switch (l.trigger) {
@@ -41,7 +41,8 @@ export function evolutionText(l: Species['evolution']['to'][number], content: Co
 }
 
 /** "불꽃·비행 · 불대문자, 에어슬래시 · Lv36 → 리자몽" style summary (backlog [4단계] 포켓몬 정보). */
-export function speciesInfo(species: Species, content: ContentPack, champion = false, research = 0, stonePrice = content.balance.evolution.stoneAlternativePokedollar): { types: string; moves: string; evolution: string } {
+/** Codex #10 N5: research level and stone price are required — a missing one used to show the undiscounted price. */
+export function speciesInfo(species: Species, content: ContentPack, champion: boolean, research: number, stonePrice: number): { types: string; moves: string; evolution: string } {
   const types = species.types.map(t => TYPE_KO[t]).join('·')
   const moves = battleMovesFor(species, content, champion).map(m => moveView(m.id, content)?.name ?? m.id).join(', ')
   const evolution = species.evolution.to.map(l => evolutionText(l, content, research, stonePrice)).join(' / ')

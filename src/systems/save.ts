@@ -4,6 +4,9 @@
  * (imports, hand-edited files), so a save that the game itself could never have
  * produced fails with a clear error instead of crashing later.
  */
+import { restrictContent } from '../content/restrict.ts'
+import { seaNeighbours } from './conquest/squads.ts'
+import { replayProblem } from './battle/replay.ts'
 import type { ContentPack } from '../content/load.ts'
 import { deserialize, SaveError } from '../core/serialize.ts'
 import type { Faction, GameState } from '../core/types.ts'
@@ -100,6 +103,8 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
       if (sq.pokemonIds.length === 0 || sq.pokemonIds.length > content.balance.conquest.maxSquadSize) bad(`${at}: ${sq.pokemonIds.length} members`)
       if (!content.nodeIndex[sq.nodeId]) bad(`${at}: unknown node "${sq.nodeId}"`)
       if (sq.voyage && !content.nodeIndex[sq.voyage.to]) bad(`${at}: unknown voyage target "${sq.voyage.to}"`)
+      // Codex #10 N6: a squad at sea left its port along a sea route (none joins two capitals, C7).
+      else if (sq.voyage && !seaNeighbours(sq.nodeId, content).includes(sq.voyage.to)) bad(`${at}: no sea route from "${sq.nodeId}" to "${sq.voyage.to}"`)
       for (const id of sq.pokemonIds) {
         if (!f.pokemon.some(p => p.id === id)) bad(`${at}: unknown pokemon "${id}"`)
         if (inSquad.has(id)) bad(`${at}: pokemon "${id}" is in two squads`)
@@ -449,7 +454,6 @@ export function repairRoster(raw: Raw, content: ContentPack, out: string[] = [])
   return { ...raw, factions }
 }
 
-/** Parses, migrates older saves/** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 /**
  * playtest-7: minor uprisings used to get a fractional level (top-6 level × 0.9, not rounded), which
  * the save format refuses. Such saves load with the levels rounded (1–100) and a note.
@@ -468,11 +472,29 @@ function repairLevels(raw: Raw, out: string[]): Raw {
   return fixed ? { ...raw, rebellions } : raw
 }
 
-export function loadGame(json: string, content: ContentPack, repairs: string[] = []): GameState {
+/** Codex #10 I1: replays the engine or the rules would refuse are dropped (the rest of the save loads). */
+function repairReplays(state: GameState, content: ContentPack, out: string[]): GameState {
+  let dropped = 0
+  const log = state.log.map(e => {
+    if (e.type !== 'invasion' || !e.replay || !replayProblem(e.replay, content)) return e
+    dropped++
+    const { replay: _bad, ...rest } = e
+    return rest
+  })
+  if (!dropped) return state
+  out.push(`손상된 전투 다시보기 ${dropped}개를 지움`)
+  return { ...state, log }
+}
+
+/** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
+export function loadGame(json: string, fullContent: ContentPack, repairs: string[] = []): GameState {
   let text = json
+  // Phase 14 N8: a save plays with the regions it was started with (three before Sinnoh).
+  let content = fullContent
   try {
     let raw = JSON.parse(json) as Raw | null
     if (raw && typeof raw === 'object') {
+      if (Array.isArray(raw.factions)) content = restrictContent(fullContent, (raw.factions as Raw[]).map(f => String(f.id)))
       if (raw.schemaVersion === 5) raw = migrateV5(raw, content)
       if (raw.schemaVersion === 6) raw = migrateV6(raw)
       if (raw.schemaVersion === 7) raw = migrateV7(raw)
@@ -490,7 +512,7 @@ export function loadGame(json: string, content: ContentPack, repairs: string[] =
   } catch {
     // deserialize reports invalid JSON
   }
-  const state = deserialize(text)
+  const state = repairReplays(deserialize(text), content, repairs)
   const issues = saveIssues(state, content)
   if (issues.length) throw new SaveError(`Save does not match the game content:\n${issues.map(i => `  - ${i}`).join('\n')}`)
   return state

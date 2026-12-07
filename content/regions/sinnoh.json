@@ -1,0 +1,169 @@
+{
+ "id": "sinnoh",
+ "name": "신오",
+ "specialtyResource": "honey",
+ "trait": {
+  "id": "sinnoh-placeholder",
+  "name": "천관산의 지역",
+  "description": "신오의 지역 특성은 사용자가 트레이너와 함께 설계한다(임시: 효과 없음)."
+ },
+ "nodes": [
+  {
+   "id": "twinleaf-town",
+   "name": "떡잎마을",
+   "kind": "town",
+   "capital": false,
+   "port": false,
+   "x": 545,
+   "y": 775
+  },
+  {
+   "id": "jubilife-city",
+   "name": "축복시티",
+   "kind": "city",
+   "capital": true,
+   "port": false,
+   "x": 540,
+   "y": 705
+  },
+  {
+   "id": "canalave-city",
+   "name": "운하시티",
+   "kind": "city",
+   "capital": false,
+   "port": true,
+   "x": 470,
+   "y": 690
+  },
+  {
+   "id": "oreburgh-city",
+   "name": "무쇠시티",
+   "kind": "city",
+   "capital": false,
+   "port": false,
+   "x": 615,
+   "y": 700
+  },
+  {
+   "id": "eterna-city",
+   "name": "영원시티",
+   "kind": "city",
+   "capital": false,
+   "port": false,
+   "x": 640,
+   "y": 635
+  },
+  {
+   "id": "snowpoint-city",
+   "name": "선단시티",
+   "kind": "city",
+   "capital": false,
+   "port": false,
+   "x": 715,
+   "y": 610
+  },
+  {
+   "id": "hearthome-city",
+   "name": "연고시티",
+   "kind": "city",
+   "capital": false,
+   "port": false,
+   "x": 705,
+   "y": 715
+  },
+  {
+   "id": "veilstone-city",
+   "name": "장막시티",
+   "kind": "city",
+   "capital": false,
+   "port": false,
+   "x": 810,
+   "y": 675
+  },
+  {
+   "id": "pastoria-city",
+   "name": "들판시티",
+   "kind": "city",
+   "capital": false,
+   "port": false,
+   "x": 790,
+   "y": 765
+  },
+  {
+   "id": "sunyshore-city",
+   "name": "물가시티",
+   "kind": "city",
+   "capital": false,
+   "port": true,
+   "x": 905,
+   "y": 735
+  }
+ ],
+ "edges": [
+  {
+   "from": "twinleaf-town",
+   "to": "jubilife-city",
+   "kind": "land"
+  },
+  {
+   "from": "jubilife-city",
+   "to": "canalave-city",
+   "kind": "land"
+  },
+  {
+   "from": "jubilife-city",
+   "to": "oreburgh-city",
+   "kind": "land"
+  },
+  {
+   "from": "jubilife-city",
+   "to": "eterna-city",
+   "kind": "land"
+  },
+  {
+   "from": "oreburgh-city",
+   "to": "eterna-city",
+   "kind": "land"
+  },
+  {
+   "from": "oreburgh-city",
+   "to": "hearthome-city",
+   "kind": "land"
+  },
+  {
+   "from": "eterna-city",
+   "to": "snowpoint-city",
+   "kind": "land"
+  },
+  {
+   "from": "eterna-city",
+   "to": "hearthome-city",
+   "kind": "land"
+  },
+  {
+   "from": "hearthome-city",
+   "to": "veilstone-city",
+   "kind": "land"
+  },
+  {
+   "from": "hearthome-city",
+   "to": "pastoria-city",
+   "kind": "land"
+  },
+  {
+   "from": "veilstone-city",
+   "to": "pastoria-city",
+   "kind": "land"
+  },
+  {
+   "from": "pastoria-city",
+   "to": "sunyshore-city",
+   "kind": "land"
+  },
+  {
+   "from": "twinleaf-town",
+   "to": "pastoria-city",
+   "kind": "sea"
+  }
+ ]
+}

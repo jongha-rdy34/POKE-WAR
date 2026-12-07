@@ -15,6 +15,8 @@ export interface StoryEntry {
   text: string
   tone: 'good' | 'bad' | 'world'
   replay?: BattleReplay
+  /** The node fought over (the replay's music follows its region). */
+  nodeId?: string
 }
 
 export interface Story {
@@ -31,7 +33,7 @@ export function buildStory(log: readonly GameEvent[], player: FactionId, content
   const timeline: StoryEntry[] = []
   const levels: Story['levels'] = []
   log.forEach((e, index) => {
-    const add = (text: string, tone: StoryEntry['tone'], replay?: BattleReplay) => timeline.push({ index, turn: e.turn, text, tone, ...(replay ? { replay } : {}) })
+    const add = (text: string, tone: StoryEntry['tone'], replay?: BattleReplay) => timeline.push({ index, turn: e.turn, text, tone, ...(replay ? { replay } : {}), ...('nodeId' in e && replay ? { nodeId: e.nodeId } : {}) })
     const mine = 'faction' in e && e.faction === player
     switch (e.type) {
       case 'turn-ended':
