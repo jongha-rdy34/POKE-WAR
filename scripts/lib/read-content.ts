@@ -22,6 +22,7 @@ export function readContentDir(dir: string): RawContentPack {
     ...(existsSync(join(dir, 'quests.json')) ? { quests: readJson(join(dir, 'quests.json')) } : {}),
     ...(existsSync(join(dir, 'legend-moves.json')) ? { legendMoves: readJson(join(dir, 'legend-moves.json')) } : {}),
     ...(existsSync(join(dir, 'gift-encounters.json')) ? { gifts: readJson(join(dir, 'gift-encounters.json')) } : {}),
+    ...(existsSync(join(dir, 'rewards.json')) ? { rewards: readJson(join(dir, 'rewards.json')) } : {}),
     moves: readJson(join(dir, 'generated/moves.json')),
     encounters: readJson(join(dir, 'generated/encounters.json')),
     movesByType: readJson(join(dir, 'moves-by-type.json')),
