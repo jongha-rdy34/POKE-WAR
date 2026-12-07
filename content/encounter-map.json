@@ -19,20 +19,7 @@
       "pearl"
     ]
   },
-  "excludeSpecies": [
-    "pichu",
-    "cleffa",
-    "igglybuff",
-    "togepi",
-    "tyrogue",
-    "smoochum",
-    "elekid",
-    "magby",
-    "azurill",
-    "wynaut",
-    "munchlax",
-    "riolu"
-  ],
+  "excludeSpecies": [],
   "nodes": {
     "pallet-town": {
       "region": "kanto",

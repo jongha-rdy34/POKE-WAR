@@ -20,9 +20,14 @@ describe('playtest-7 C1 decision: gifts, fossils and the three missing wild spec
 
   it('feebas, murkrow and houndour are wild again; starters and babies stay out', () => {
     const wild = new Set(Object.values(pack.encounters).flat().map(e => e.species))
+    // Sinnoh decision (2026-12-07): babies wild in the original games are in; Kanto/Johto/Hoenn have none wild.
+    const oldWild = new Set(Object.entries(pack.encounters).filter(([n]) => pack.nodeIndex[n]!.regionId !== 'sinnoh').flatMap(([, t]) => t.map(e => e.species)))
     for (const s of ['feebas', 'murkrow', 'houndour', 'lapras', 'beldum', 'aerodactyl', 'unown']) expect(wild.has(s), s).toBe(true)
     // R10: the babies Azurill, Wynaut and Tyrogue are not gifts either.
-    for (const s of ['bulbasaur', 'charmander', 'squirtle', 'chikorita', 'cyndaquil', 'totodile', 'treecko', 'torchic', 'mudkip', 'pichu', 'cleffa', 'igglybuff', 'togepi', 'smoochum', 'elekid', 'magby', 'azurill', 'wynaut', 'tyrogue']) expect(wild.has(s), s).toBe(false)
+    for (const s of ['bulbasaur', 'charmander', 'squirtle', 'chikorita', 'cyndaquil', 'totodile', 'treecko', 'torchic', 'mudkip', 'pichu', 'cleffa', 'igglybuff', 'togepi', 'smoochum', 'elekid', 'magby', 'azurill', 'wynaut', 'tyrogue']) {
+      const pool = ['bulbasaur', 'charmander', 'squirtle', 'chikorita', 'cyndaquil', 'totodile', 'treecko', 'torchic', 'mudkip'].includes(s) ? wild : oldWild
+      expect(pool.has(s), s).toBe(false)
+    }
   })
 
   it('a species already wild at the node keeps its wild entry', () => {
