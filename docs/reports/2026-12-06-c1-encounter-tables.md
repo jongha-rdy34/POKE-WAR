@@ -67,7 +67,8 @@
 | 델빌 | 무지개시티 (celadon-city) | 1.2% | Lv15–18 |
 
 ### 선물·화석 포켓몬 — 받는 장소의 대표 거점
-- 데이터: `content/gift-encounters.json`(거점, 종, 원작 레벨, 출처). 콘텐츠를 불러올 때 거점 표에 더하며, 하나가 그 거점 표의 `balance.capture.giftEncounterPercent`(기본 1)%를 차지한다. 원티드로 지정할 수 있다(테스트 포함).
+- 데이터: `content/gift-encounters.json`(거점, 종, 원작 레벨 기록, 출처).
+- **R10 (2026-12-07):** 레벨은 다른 야생처럼 진영 레벨을 따르고 진화형도 나온다. 아래 표의 레벨은 원작 기록(`originalLevel`, 표시용)이다. 아기 3종(루리리·마자·배루키)은 뺐다. 콘텐츠를 불러올 때 거점 표에 더하며, 하나가 그 거점 표의 `balance.capture.giftEncounterPercent`(기본 1)%를 차지한다. 원티드로 지정할 수 있다(테스트 포함).
 
 | 거점 | 종 | 확률 | 레벨 | 원작 |
 | --- | --- | --- | --- | --- |
@@ -85,9 +86,6 @@
 | 루네시티 (sootopolis-city) | 시라칸 | 1.0% | Lv30–35 | RSE 126번 수로 해저 |
 | 루네시티 (sootopolis-city) | 사랑동이 | 1.0% | Lv20–30 | RSE 128번 수로 낚시 |
 | 검방울시티 (fortree-city) | 캐스퐁 | 1.0% | Lv25 | RSE 기상연구소 선물 |
-| 용암마을 (lavaridge-town) | 마자 | 1.0% | Lv5 | RSE 용암마을 할머니의 알 |
-| 보라시티 (mauville-city) | 루리리 | 1.0% | Lv5 | RSE 키우미집 알 |
-| 황토마을 (mahogany-town) | 배루키 | 1.0% | Lv10 | HGSS 엄동산 가라테왕 선물 |
 | 도라지시티 (violet-city) | 안농 | 1.0% | Lv5 | HGSS 알프의 유적 |
 
 ### 남은 "야생 출현 없음" (결정대로 그대로 둠)
