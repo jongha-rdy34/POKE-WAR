@@ -58,7 +58,7 @@ const DRAFT: Row[] = [
   { species: 'giratina', name: '섀도다이브', power: 120, shape: 'single', extra: { vanishTicks: 10 } },
   { species: 'giratina', name: '용의파동', power: 85, shape: 'line:3' },
   // Phase 15 T4: Arceus
-  { species: 'arceus', name: '심판의 뭉치', power: 100, shape: 'all-enemies', extra: { range: 'inf', ignoreTypes: true } },
+  { species: 'arceus', name: '심판의 뭉치', power: 80, shape: 'all-enemies', extra: { range: 'inf', ignoreTypes: true } },
   { species: 'arceus', name: '창조신의 가호', power: null, shape: 'single', extra: { heal: { percent: 0.2, to: 'all-allies' } } },
 ]
 

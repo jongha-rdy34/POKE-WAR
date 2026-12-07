@@ -685,7 +685,7 @@
    "name": "심판의 뭉치",
    "type": "normal",
    "class": "special",
-   "power": 100,
+   "power": 80,
    "range": "inf",
    "shape": {
     "kind": "all-enemies"

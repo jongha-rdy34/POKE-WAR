@@ -61,7 +61,7 @@ function hash(state: GameState, ...parts: string[]): number {
 export function bossNode(state: GameState, boss: SpecialBoss, faction: FactionId, content: ContentPack): NodeId {
   if (boss.nodeId) return boss.nodeId
   // Phase 15 T1: the Creator's Trial force may stand anywhere (a seeded non-capital node of any region).
-  const regions = boss.placement === 'anywhere' ? content.regions : [content.regions.find(r => r.id === faction)!]
+  const regions = boss.region ? content.regions.filter(r => r.id === boss.region) : boss.placement === 'anywhere' ? content.regions : [content.regions.find(r => r.id === faction)!]
   const nodes = regions.flatMap(r => r.nodes).filter(n => !n.capital).map(n => n.id).sort()
   return nodes[hash(state, 'boss', boss.id, faction) % nodes.length]!
 }

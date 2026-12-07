@@ -186,8 +186,8 @@
       }
     ],
     "levelOffset": 5,
-    "placement": "anywhere",
     "approach": "adjacent",
-    "oneShot": true
+    "oneShot": true,
+    "region": "sinnoh"
   }
 ]

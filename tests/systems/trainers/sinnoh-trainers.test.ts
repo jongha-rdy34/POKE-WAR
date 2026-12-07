@@ -8,7 +8,7 @@ import { makePokemon } from '../../../src/systems/roster/pokemon.ts'
 import { gainExp } from '../../../src/systems/roster/evolution.ts'
 import { checkMilestones, rewardOptions } from '../../../src/systems/trainers/rewards.ts'
 import { topLevel } from '../../../src/systems/conquest/invade.ts'
-import { availableBosses, challengeBossWithLogs } from '../../../src/systems/trainers/quests.ts'
+import { availableBosses, bossNode, challengeBossWithLogs } from '../../../src/systems/trainers/quests.ts'
 import { recommendFormation } from '../../../src/systems/battle/deploy.ts'
 
 const pack = parseContentPack(readContentDir('content'))
@@ -78,6 +78,18 @@ describe('phase 15 T1: the Creator\'s Trial', () => {
     else expect(pending[0]!.title).toContain(`${kos}마리`)
     // The trial legends fight at top-6 average + 5.
     expect(r.logs[0]!.units.filter(u => u.side === 'defender').every(u => u.level === 65)).toBe(true)
+  })
+})
+
+describe('decision 2026-12-07: the Creator\'s Trial stands on a Sinnoh non-capital node only', () => {
+  it('for many seeds', () => {
+    const boss = pack.bosses.find(b => b.id === 'creator-trial')!
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = { ...sinnoh('lucas'), seed }
+      const node = bossNode(s, boss, 'sinnoh', pack)
+      expect(pack.nodeIndex[node]!.regionId, `seed ${seed}`).toBe('sinnoh')
+      expect(pack.nodeIndex[node]!.node.capital).toBe(false)
+    }
   })
 })
 

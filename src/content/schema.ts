@@ -567,6 +567,8 @@ export const SpecialBoss = z.object({
   then: Slug.optional(),
   /** Phase 15 T1: where it appears when `nodeId` is unset — a seeded non-capital node of the faction's region (default) or of any region. */
   placement: z.enum(['own-region', 'anywhere']).default('own-region'),
+  /** Decision 2026-12-07: a fixed region whose non-capital nodes it appears on (the Creator's Trial: Sinnoh). */
+  region: Slug.optional(),
   /** Phase 15 T1: challenged by a squad standing on the node (default) or next to it (land or sea). */
   approach: z.enum(['on-node', 'adjacent']).default('on-node'),
   /** Phase 15 T1: one battle only — won or lost, the step is done and `trial` rewards follow the knockouts. */
