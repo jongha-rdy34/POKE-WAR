@@ -38,7 +38,7 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
     for (const v of Object.values(types)) expect(png(v.file), v.file).toBe(true)
   })
 
-  it('the region maps are bundled PNGs (Sinnoh: the user's JPEG) with their source page (playtest-4 U6, phase 15 M1)', () => {
+  it('the region maps are bundled PNGs (Sinnoh: a JPEG from the user) with their source page (playtest-4 U6, phase 15 M1)', () => {
     const jpeg = (file: string) => readFileSync(`public/${file}`).subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))
     expect(Object.keys(sources.regionMaps).sort()).toEqual(['hoenn', 'johto', 'kanto', 'sinnoh'])
     for (const v of Object.values(sources.regionMaps) as { file: string; source: string }[]) {
