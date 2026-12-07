@@ -4,6 +4,7 @@
  * (imports, hand-edited files), so a save that the game itself could never have
  * produced fails with a clear error instead of crashing later.
  */
+import { replayProblem } from './battle/replay.ts'
 import type { ContentPack } from '../content/load.ts'
 import { deserialize, SaveError } from '../core/serialize.ts'
 import type { Faction, GameState } from '../core/types.ts'
@@ -449,7 +450,6 @@ export function repairRoster(raw: Raw, content: ContentPack, out: string[] = [])
   return { ...raw, factions }
 }
 
-/** Parses, migrates older saves/** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 /**
  * playtest-7: minor uprisings used to get a fractional level (top-6 level × 0.9, not rounded), which
  * the save format refuses. Such saves load with the levels rounded (1–100) and a note.
@@ -468,6 +468,21 @@ function repairLevels(raw: Raw, out: string[]): Raw {
   return fixed ? { ...raw, rebellions } : raw
 }
 
+/** Codex #10 I1: replays the engine or the rules would refuse are dropped (the rest of the save loads). */
+function repairReplays(state: GameState, content: ContentPack, out: string[]): GameState {
+  let dropped = 0
+  const log = state.log.map(e => {
+    if (e.type !== 'invasion' || !e.replay || !replayProblem(e.replay, content)) return e
+    dropped++
+    const { replay: _bad, ...rest } = e
+    return rest
+  })
+  if (!dropped) return state
+  out.push(`손상된 전투 다시보기 ${dropped}개를 지움`)
+  return { ...state, log }
+}
+
+/** Parses, migrates older saves and fully validates; throws SaveError listing every problem found. */
 export function loadGame(json: string, content: ContentPack, repairs: string[] = []): GameState {
   let text = json
   try {
@@ -490,7 +505,7 @@ export function loadGame(json: string, content: ContentPack, repairs: string[] =
   } catch {
     // deserialize reports invalid JSON
   }
-  const state = deserialize(text)
+  const state = repairReplays(deserialize(text), content, repairs)
   const issues = saveIssues(state, content)
   if (issues.length) throw new SaveError(`Save does not match the game content:\n${issues.map(i => `  - ${i}`).join('\n')}`)
   return state

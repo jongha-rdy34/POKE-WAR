@@ -68,6 +68,16 @@ export class BattleSetupError extends Error {
   }
 }
 
+/** Why the engine would refuse this setup (unknown species, cells, counts, HP), or null. */
+export function setupProblem(setup: BattleSetup, content: ContentPack): string | null {
+  const grid = content.balance.battle.grids[setup.kind]
+  if (!grid) return `unknown battle kind "${setup.kind}"`
+  try { buildUnits(setup, grid, content); return null } catch (e) {
+    if (e instanceof BattleSetupError) return e.message
+    throw e
+  }
+}
+
 export function simulateBattle(setup: BattleSetup, rng0: RngState, content: ContentPack): { log: BattleLog; rng: RngState } {
   const B = content.balance.battle
   const grid: GridSpec = B.grids[setup.kind]!

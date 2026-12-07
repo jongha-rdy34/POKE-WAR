@@ -41,6 +41,7 @@ const ReplaySide = z.object({
 const Replay = z.object({
   setup: z.object({ kind: z.enum(['war', 'league', 'mock']), attacker: ReplaySide, defender: ReplaySide }),
   rng: z.tuple([Uint32, Uint32, Uint32, Uint32]),
+  result: z.object({ winner: z.enum(['attacker', 'defender']), ticks: z.number().int().min(0).max(100_000), hash: z.string().regex(/^[0-9a-f]{8}$/) }).optional(),
 })
 
 const CommandSchema = z.discriminatedUnion('type', [

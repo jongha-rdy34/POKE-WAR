@@ -39,3 +39,19 @@ test('C6: story screen from the result panel, with a battle replay (C5: music an
   // Back on the map with the story still open.
   await expect(page.getByRole('region', { name: /경위/ })).toBeVisible({ timeout: 15_000 })
 })
+
+// Codex #10 I1: a tampered replay in an imported save is dropped with a notice; the app keeps working.
+test('a tampered replay is dropped on import, the story screen still opens', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.goto('/')
+  const save = JSON.parse(await readFile('docs/bugs/playtest7-kanto-y3m7.json', 'utf8')) as { log: Ev[] }
+  const side = (faction: string, species: string, x: number) => ({ faction, commander: null, tactic: 'aggressive', modifiers: { damageDealt: 1, damageTaken: 1 }, units: [{ pokemonId: `${faction}-1`, species, level: 50, hp: 200, role: 'assault', cell: { x, y: 3 } }] })
+  save.log.find(e => e.type === 'invasion' && e.nodeId === 'saffron-city')!.replay = { setup: { kind: 'war', attacker: side('johto', 'missingno', 1), defender: side('kanto', 'charizard', 10) }, rng: [1, 2, 3, 4] }
+  await page.locator('input[type=file]').setInputFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save)) })
+  await expect(page.getByRole('alert').filter({ hasText: '손상된 전투 다시보기 1개를 지움' })).toBeVisible()
+  await page.getByRole('button', { name: '경위 보기' }).click()
+  await expect(page.getByRole('region', { name: /경위/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: '전투 다시보기' })).toHaveCount(0)
+  expect(errors).toEqual([])
+})
