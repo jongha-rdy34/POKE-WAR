@@ -38,9 +38,11 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
     for (const v of Object.values(types)) expect(png(v.file), v.file).toBe(true)
   })
 
-  it('the three region maps are bundled PNGs with their source page (playtest-4 U6)', () => {
+  it('the region maps are bundled PNGs (Sinnoh: the user's JPEG) with their source page (playtest-4 U6, phase 15 M1)', () => {
+    const jpeg = (file: string) => readFileSync(`public/${file}`).subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))
+    expect(Object.keys(sources.regionMaps).sort()).toEqual(['hoenn', 'johto', 'kanto', 'sinnoh'])
     for (const v of Object.values(sources.regionMaps) as { file: string; source: string }[]) {
-      expect(png(v.file), v.file).toBe(true)
+      expect(png(v.file) || jpeg(v.file), v.file).toBe(true)
       expect(v.source).toMatch(/^https:\/\/archives\.bulbagarden\.net\/wiki\/File:/)
     }
   })
@@ -58,9 +60,9 @@ describe('bundled original images (SPEC-delta-playtest3 D6)', () => {
     }
   })
 
-  it('the nine super legends have bundled official artwork for cut-ins (phase 12 L1)', () => {
+  it('the ten super legends (Arceus from phase 15) have bundled official artwork for cut-ins (phase 12 L1)', () => {
     const art = sources.art as Record<string, { file: string; source: string }>
-    expect(Object.keys(art).sort()).toEqual(['dialga', 'giratina', 'groudon', 'ho-oh', 'kyogre', 'lugia', 'mewtwo', 'palkia', 'rayquaza'])
+    expect(Object.keys(art).sort()).toEqual(['arceus', 'dialga', 'giratina', 'groudon', 'ho-oh', 'kyogre', 'lugia', 'mewtwo', 'palkia', 'rayquaza'])
     for (const [sp, v] of Object.entries(art)) {
       expect(pack.species[sp], sp).toBeDefined()
       expect(png(v.file), v.file).toBe(true)

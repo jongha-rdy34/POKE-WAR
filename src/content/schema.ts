@@ -627,7 +627,11 @@ export const LegendMoveDef = z.object({
   /** P2: power = hpPower × current HP / max HP (Water Spout). */
   hpPower: z.number().int().min(1).optional(),
   /** P7 rush: from up to `range` tiles straight next to the target, then hit; `pierce` also hits enemies on the way. */
-  rush: z.object({ pierce: z.boolean().default(false) }).optional(),
+  rush: z.object({ pierce: z.boolean().default(false), to: z.enum(['target', 'rearmost']).default('target') }).optional(),
+  /** Phase 15 T4: effectiveness is always ×1 (no type chart, immunities included; STAB still applies). */
+  ignoreTypes: z.boolean().optional(),
+  /** Phase 15 T5: after the move the user takes no damage and no stun, taunt or debuff for this many ticks (still targetable). */
+  invulnerableTicks: z.number().int().min(1).optional(),
   /** P7 vanish: untargetable for this many ticks, then reappear next to the target and hit. */
   vanishTicks: z.number().int().min(1).optional(),
   /** P8 channel: `hits` hits `interval` ticks apart (the first at once); the user does nothing else meanwhile. */
@@ -650,7 +654,7 @@ export const LegendMoveDef = z.object({
     to: z.enum(['hits', 'self', 'allies']),
   })).default([]),
   /** P4: heal this share of max HP — the user, the allies on the shape's cells, or the one ally in range with the lowest HP share. */
-  heal: z.object({ percent: z.number().positive().max(1), to: z.enum(['self', 'allies', 'lowest-ally']) }).optional(),
+  heal: z.object({ percent: z.number().positive().max(1), to: z.enum(['self', 'allies', 'lowest-ally', 'all-allies']) }).optional(),
   /** Overrides the cooldown formula. */
   cooldownTicks: z.number().int().min(1).optional(),
 })

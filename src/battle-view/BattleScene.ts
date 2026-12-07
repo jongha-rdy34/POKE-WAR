@@ -13,7 +13,7 @@ import { CAPTION_TEXT, type Frame } from './playback.ts'
 import type { Presentation } from './timeline.ts'
 
 /** State icons over a unit (phase 12 L5). */
-const STATUS_ICON: Record<StatusKind, string> = { stun: '💫', buff: '⬆️', debuff: '⬇️', taunt: '❗', vanish: '' }
+const STATUS_ICON: Record<StatusKind, string> = { stun: '💫', buff: '⬆️', debuff: '⬇️', taunt: '❗', vanish: '', invulnerable: '🛡️' }
 
 interface UnitView {
   root: Container

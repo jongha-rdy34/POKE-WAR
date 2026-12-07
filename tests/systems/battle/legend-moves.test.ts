@@ -115,12 +115,12 @@ describe('legend move primitives (phase 12 L3)', () => {
   })
 
   it('rush (P7): Extreme Speed reaches up to its range, lands next to the target and hits; pierce also hits on the way', () => {
-    const log = battle(withMoves([def({ id: 'probe', type: 'normal', class: 'physical', shape: { kind: 'single' }, range: 4, rush: { pierce: false } })], 'mewtwo'))
+    const log = battle(withMoves([def({ id: 'probe', type: 'normal', class: 'physical', shape: { kind: 'single' }, range: 4, rush: { pierce: false, to: 'target' } })], 'mewtwo'))
     const first = log.events.findIndex(e => e.type === 'dash')
     expect(first).toBeGreaterThan(-1)
     const dash = log.events[first] as Extract<BattleEvent, { type: 'dash' }>
     expect(Math.max(Math.abs(dash.to.x - dash.from.x), Math.abs(dash.to.y - dash.from.y))).toBeLessThanOrEqual(4)
-    const pierce = battle(withMoves([def({ id: 'probe', type: 'dragon', class: 'physical', shape: { kind: 'single' }, range: 'inf', rush: { pierce: true } })], 'mewtwo'))
+    const pierce = battle(withMoves([def({ id: 'probe', type: 'dragon', class: 'physical', shape: { kind: 'single' }, range: 'inf', rush: { pierce: true, to: 'target' } })], 'mewtwo'))
     const [, i] = uses(pierce, 'probe')[0]!
     expect(hitsOf(pierce, i).length).toBeGreaterThanOrEqual(1)
   })
@@ -235,8 +235,8 @@ describe('every legend with its real signature moves (phase 12 L5, content/legen
   const assault = (us: BattleUnitSetup[]) => us.map(u => ({ ...u, role: 'assault' as const }))
   const fight = (lead: string, seed = 1) => simulateBattle({ kind: 'war', attacker: side(assault(team(base, 0, lead))), defender: side(assault(team(base, 9, null))) }, createRng(seed), base).log
 
-  it('each of the 23 uses its signature moves in a 10:10 war, deterministically and under 50 ms', () => {
-    expect(Object.keys(base.legendMoves)).toHaveLength(23)
+  it('each of the 24 uses its signature moves in a 10:10 war, deterministically and under 50 ms', () => {
+    expect(Object.keys(base.legendMoves)).toHaveLength(24)
     for (const sp of Object.keys(base.legendMoves)) {
       // Best of three: one run can be slowed by coverage instrumentation or a busy machine.
       let ms = Infinity

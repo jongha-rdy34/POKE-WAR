@@ -11,9 +11,7 @@
     "registeel",
     "uxie",
     "mesprit",
-    "azelf",
-    "giratina",
-    "palkia"
+    "azelf"
   ],
   "championCapture": [
     "articuno",
@@ -27,7 +25,8 @@
       "azelf",
       "giratina",
       "palkia",
-      "dialga"
+      "dialga",
+      "arceus"
     ]
   }
 }

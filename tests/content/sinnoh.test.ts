@@ -25,7 +25,9 @@ describe('phase 14 N1/N2: Sinnoh', () => {
   it('a league of 8 gyms, 4 elite four and Cynthia; Sinnoh legends lead uprisings or reward the quest', () => {
     expect(pack.leagues.sinnoh!.gyms).toHaveLength(8)
     expect(pack.leagues.sinnoh!.champions.lucas!.name).toBe('난천')
-    for (const s of ['uxie', 'mesprit', 'azelf', 'giratina', 'palkia']) expect(pack.legends.uprisingCandidates).toContain(s)
+    // Phase 15 T3: the lake trio lead uprisings; Giratina and Palkia come from trainer quests.
+    for (const s of ['uxie', 'mesprit', 'azelf']) expect(pack.legends.uprisingCandidates).toContain(s)
+    for (const s of ['giratina', 'palkia', 'dialga', 'arceus']) expect(pack.legends.uprisingCandidates).not.toContain(s)
     expect(pack.quests.find(q => q.trainer === 'lucas')!.reward).toBe('dialga')
     expect(pack.bosses.find(b => b.id === 'cyrus')!.nodeId).toBe('veilstone-city')
   })

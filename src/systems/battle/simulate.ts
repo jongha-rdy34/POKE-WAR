@@ -109,7 +109,10 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
     const src = st ? units[st.source] : undefined
     return src && src.onField && !src.hidden ? src : null
   }
+  const invulnerable = (x: Unit, tick: number) => x.statuses.some(st => st.kind === 'invulnerable' && st.until > tick)
   function addStatus(by: Unit, tick: number, x: Unit, kind: StatusKind, ticks: number, value = 0, stat?: 'dealt' | 'taken') {
+    // Phase 15 T5: an invulnerable unit shrugs off what an enemy puts on it (stun, taunt, a lowering state).
+    if (by.side !== x.side && invulnerable(x, tick) && (kind === 'stun' || kind === 'taunt' || kind === 'debuff')) return
     const until = tick + ticks
     x.statuses = x.statuses.filter(st => !(st.kind === kind && st.stat === stat))
     x.statuses.push({ kind, ...(stat ? { stat } : {}), value, until, source: by.idx })
@@ -148,6 +151,11 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
   /** One hit of `move` by `u` on `t`: accuracy, damage, faint. */
   function strike(u: Unit, tick: number, move: BattleMove, t: Unit, areaMult: number) {
     if (!t.onField || t.hidden) return
+    // Phase 15 T5: no damage while invulnerable (it can still be chosen as a target).
+    if (invulnerable(t, tick)) {
+      events.push({ tick, type: 'miss', unit: u.idx, target: t.idx })
+      return
+    }
     if (B.useAccuracy && move.accuracy !== null) {
       const roll = chance(rng, move.accuracy / 100)
       rng = roll.rng
@@ -206,6 +214,8 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       const h = e.heal
       const heal = h.to === 'self' ? (needsHeal(u, h.percent) ? [u] : [])
         : h.to === 'allies' ? inCells.filter(a => needsHeal(a, h.percent))
+        // Phase 15 T4: everyone on the user's side, once any of them needs it.
+        : h.to === 'all-allies' ? (alliesOf(u).some(a => needsHeal(a, h.percent)) ? alliesOf(u) : [])
         : alliesOf(u).filter(a => distance(u.cell, a.cell) <= move.range && needsHeal(a, h.percent)).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.idx - b.idx).slice(0, 1)
       return heal.length ? { target: u, cells, hits: [], heal } : null
     }
@@ -298,6 +308,13 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       const t = pool[r.value]!
       return { target: t, cells: [t.cell], hits: [t] }
     }
+    // Phase 15 T5: a rush to the rearmost enemy (the one nearest its own back edge), unless taunted.
+    if (e.rush?.to === 'rearmost' && !taunted) {
+      const back = (x: Unit) => (x.side === 'defender' ? -x.cell.x : x.cell.x)
+      const rear = enemies.filter(x => distance(u.cell, x.cell) <= move.range && (freeNextTo(u, x) !== null || distance(u.cell, x.cell) <= 1))
+        .sort((a, b) => back(a) - back(b) || a.idx - b.idx)[0]
+      if (rear) return { target: rear, cells: [rear.cell], hits: [rear] }
+    }
     const reach = (taunted ? [taunted] : enemies).filter(x => distance(u.cell, x.cell) <= move.range && (!e.rush || freeNextTo(u, x) !== null || distance(u.cell, x.cell) <= 1))
     const picked = pickTarget(chooser(u), reach.map(view), sides[u.side].tactic === 'type-advantage')
     if (!picked) return null
@@ -359,6 +376,7 @@ export function simulateBattle(setup: BattleSetup, rng0: RngState, content: Cont
       }
       for (const h of hits) strike(u, tick, move, h, 1)
       afterHits(u, tick, move, hits, [...path, t.cell])
+      if (e.invulnerableTicks) addStatus(u, tick, u, 'invulnerable', e.invulnerableTicks)
       return
     }
     use(plan.cells, plan.target)

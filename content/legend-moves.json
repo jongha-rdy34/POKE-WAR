@@ -485,8 +485,10 @@
     "kind": "single"
    },
    "rush": {
-    "pierce": true
-   }
+    "pierce": true,
+    "to": "rearmost"
+   },
+   "invulnerableTicks": 15
   },
   {
    "id": "draco-meteor-pw-rayquaza",
@@ -674,6 +676,35 @@
    "shape": {
     "kind": "line",
     "pierce": 3
+   }
+  }
+ ],
+ "arceus": [
+  {
+   "id": "judgment-barrage-pw",
+   "name": "심판의 뭉치",
+   "type": "normal",
+   "class": "special",
+   "power": 100,
+   "range": "inf",
+   "shape": {
+    "kind": "all-enemies"
+   },
+   "ignoreTypes": true
+  },
+  {
+   "id": "creators-blessing-pw",
+   "name": "창조신의 가호",
+   "type": "normal",
+   "class": "status",
+   "power": null,
+   "range": null,
+   "shape": {
+    "kind": "single"
+   },
+   "heal": {
+    "percent": 0.2,
+    "to": "all-allies"
    }
   }
  ]

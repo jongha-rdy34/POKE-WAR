@@ -52,7 +52,7 @@ export interface BattleSetup {
 /** Stable per-battle unit index: attacker units 0..n-1, then defender units. */
 export type UnitIndex = number
 
-export type StatusKind = 'vanish' | 'stun' | 'buff' | 'debuff' | 'taunt'
+export type StatusKind = 'vanish' | 'stun' | 'buff' | 'debuff' | 'taunt' | 'invulnerable'
 
 export type BattleEvent =
   | { tick: number; type: 'move'; unit: UnitIndex; from: Cell; to: Cell }

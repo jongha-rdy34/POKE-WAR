@@ -40,6 +40,7 @@ export function announcements(log: BattleLog, content: ContentPack): Announcemen
         const text = e.kind === 'stun' ? `${who} 정지 ${len}`
           : e.kind === 'taunt' ? `${who} 도발됨: ${len} 동안 ${name(e.unit)}만 공격`
           : e.kind === 'vanish' ? `${who} 사라짐 ${len} (공격받지 않음)`
+          : e.kind === 'invulnerable' ? `${who} 무적 ${len} (피해·상태 이상 없음)`
           : `${who} ${stat === 'dealt' ? '주는 피해' : '받는 피해'} ${pct(e.value)} ${len}`
         out.push({ tick: e.tick, text, priority: e.kind === 'buff' || e.kind === 'debuff' ? 1 : 2 })
         break

@@ -18,10 +18,10 @@ const DRAFT: Row[] = [
   { species: 'mewtwo', name: '파괴광선', power: 75, shape: 'front-rect:12x1', extra: { channel: { hits: 2, interval: 5 } } },
   // Johto
   { species: 'entei', name: '대격분', power: 120, shape: 'self-square:2', extra: { cooldownTicks: 37 } },
-  { species: 'entei', name: '신속', power: 80, shape: 'single', extra: { range: 4, rush: { pierce: false }, cooldownTicks: 37 } },
+  { species: 'entei', name: '신속', power: 80, shape: 'single', extra: { range: 4, rush: { pierce: false, to: 'target' }, cooldownTicks: 37 } },
   { species: 'suicune', name: '절대영도', power: 90, shape: 'self-square:3' },
   { species: 'suicune', name: '열탕', power: 80, shape: 'single', extra: { statuses: [{ kind: 'debuff', stat: 'dealt', value: -0.2, ticks: 30, to: 'hits' }] } },
-  { species: 'raikou', name: '질풍신뢰', power: 90, shape: 'single', extra: { range: 4, rush: { pierce: false } } },
+  { species: 'raikou', name: '질풍신뢰', power: 90, shape: 'single', extra: { range: 4, rush: { pierce: false, to: 'target' } } },
   { species: 'raikou', name: '방전', power: 80, shape: 'self-square:3' },
   { species: 'ho-oh', name: '성스러운불꽃', power: 100, shape: 'target-rect:2x3', extra: { range: 3, statuses: [{ kind: 'debuff', stat: 'dealt', value: -0.5, ticks: 10, to: 'hits' }] } },
   { species: 'ho-oh', name: '재생하는 불꽃', power: null, shape: 'self-square:3', extra: { heal: { percent: 0.3, to: 'allies' } } },
@@ -42,7 +42,7 @@ const DRAFT: Row[] = [
   { species: 'groudon', name: '분연', power: 150, shape: 'self-square:5', extra: { hpPower: 150 } },
   { species: 'kyogre', name: '근원의파동', power: 110, shape: 'front-rect:3x6' },
   { species: 'kyogre', name: '해수스파우팅', power: 150, shape: 'multi-target:4', extra: { range: 'inf', hpPower: 150 } },
-  { species: 'rayquaza', name: '화룡점정', power: 120, shape: 'single', extra: { range: 'inf', rush: { pierce: true } } },
+  { species: 'rayquaza', name: '화룡점정', power: 120, shape: 'single', extra: { range: 'inf', rush: { pierce: true, to: 'rearmost' }, invulnerableTicks: 15 } }, // phase 15 T5
   { species: 'rayquaza', name: '용성군', power: 130, shape: 'target-square:3' },
   // Sinnoh (data now, appearance in the Sinnoh phase)
   { species: 'uxie', name: '신통력', power: 90, shape: 'target-square:3' },
@@ -57,6 +57,9 @@ const DRAFT: Row[] = [
   { species: 'palkia', name: '아쿠아테일', power: 90, shape: 'front-rect:3x3' },
   { species: 'giratina', name: '섀도다이브', power: 120, shape: 'single', extra: { vanishTicks: 10 } },
   { species: 'giratina', name: '용의파동', power: 85, shape: 'line:3' },
+  // Phase 15 T4: Arceus
+  { species: 'arceus', name: '심판의 뭉치', power: 100, shape: 'all-enemies', extra: { range: 'inf', ignoreTypes: true } },
+  { species: 'arceus', name: '창조신의 가호', power: null, shape: 'single', extra: { heal: { percent: 0.2, to: 'all-allies' } } },
 ]
 
 const shapeKey = (sh: Record<string, unknown> & { kind: string }) =>
@@ -82,9 +85,9 @@ describe('legend moves data = the user draft (phase 12 L5)', () => {
     expect(battleMovesFor(pack.species.latios!, pack).every(m => m.effect)).toBe(true)
   })
 
-  it('all 23 legends and super legends have signature moves; the super legends\' show a cut-in (presentation)', async () => {
+  it('all 24 legends and super legends (Arceus from phase 15) have signature moves; the super legends\' show a cut-in (presentation)', async () => {
     expect(Object.keys(pack.legendMoves).sort()).toEqual([...new Set(DRAFT.map(r => r.species))].sort())
-    expect(Object.keys(pack.legendMoves)).toHaveLength(23)
+    expect(Object.keys(pack.legendMoves)).toHaveLength(24)
     const pres = (await import('../../content/presentation.json')).default as { tiers: Record<string, string>; moves: Record<string, { cutIn?: boolean }> }
     for (const [sp, tier] of Object.entries(pres.tiers)) {
       for (const m of pack.legendMoves[sp]!) if (!('ref' in m)) expect(!!pres.moves[m.id]?.cutIn, `${sp} ${m.id}`).toBe(tier === 'box')

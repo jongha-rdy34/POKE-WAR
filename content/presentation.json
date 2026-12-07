@@ -23,7 +23,8 @@
     "rayquaza": "box",
     "dialga": "box",
     "palkia": "box",
-    "giratina": "box"
+    "giratina": "box",
+    "arceus": "box"
   },
   "moves": {
     "psystrike-pw": {
@@ -78,6 +79,12 @@
       "cutIn": true
     },
     "dragon-pulse-pw": {
+      "cutIn": true
+    },
+    "judgment-barrage-pw": {
+      "cutIn": true
+    },
+    "creators-blessing-pw": {
       "cutIn": true
     }
   }

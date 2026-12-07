@@ -27,7 +27,8 @@ export interface DamageInput {
 }
 
 export function computeDamage(i: DamageInput): { amount: number; effectiveness: number } {
-  const eff = effectiveness(i.move.type, i.defenderTypes)
+  // Phase 15 T4 (Judgment): no type chart at all.
+  const eff = i.move.effect?.ignoreTypes ? 1 : effectiveness(i.move.type, i.defenderTypes)
   if (i.move.power <= 0) return { amount: 0, effectiveness: eff }
   const physical = i.move.damageClass === 'physical'
   const a = physical ? i.attackerStats.attack : i.attackerStats.spAttack

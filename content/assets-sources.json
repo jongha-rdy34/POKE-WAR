@@ -323,6 +323,11 @@
    "file": "assets/maps/Hoenn_ORAS.png",
    "source": "https://archives.bulbagarden.net/wiki/File:Hoenn_ORAS.png",
    "note": "added to the repository by the user (2026-12-04)"
+  },
+  "sinnoh": {
+   "file": "assets/maps/Sinnoh_DP_Map.jpg",
+   "source": "https://archives.bulbagarden.net/wiki/File:Sinnoh_DP_Map.jpg",
+   "note": "added to the repository by the user (2026-12-07, 9fdf50d)"
   }
  },
  "hosts": {
@@ -489,6 +494,10 @@
   "giratina": {
    "file": "assets/art/giratina.png",
    "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/487.png"
+  },
+  "arceus": {
+   "file": "assets/art/arceus.png",
+   "source": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/493.png"
   }
  },
  "audio": {
@@ -638,6 +647,10 @@
    "giratina": {
     "source": "https://play.pokemonshowdown.com/audio/cries/giratina.mp3",
     "file": "assets/audio/cries/giratina.mp3"
+   },
+   "arceus": {
+    "source": "https://play.pokemonshowdown.com/audio/cries/arceus.mp3",
+    "file": "assets/audio/cries/arceus.mp3"
    }
   }
  }

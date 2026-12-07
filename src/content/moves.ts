@@ -76,14 +76,16 @@ export interface MoveEffect {
   name: string
   shape: MoveShape
   hpPower?: number
-  rush?: { pierce: boolean }
+  rush?: { pierce: boolean; to: 'target' | 'rearmost' }
+  ignoreTypes?: boolean
+  invulnerableTicks?: number
   vanishTicks?: number
   channel?: { hits: number; interval: number }
   delayTicks?: number
   stun?: { ticks: number }
   taunt?: { ticks: number }
   statuses: { kind: 'buff' | 'debuff'; stat: 'dealt' | 'taken'; value: number; ticks: number; to: 'hits' | 'self' | 'allies' }[]
-  heal?: { percent: number; to: 'self' | 'allies' | 'lowest-ally' }
+  heal?: { percent: number; to: 'self' | 'allies' | 'lowest-ally' | 'all-allies' }
 }
 
 /** "inf" reach in tiles (larger than any grid). */
@@ -129,7 +131,9 @@ export function legendBattleMove(def: LegendMoveDef, content: Pick<ContentPack, 
   if (def.taunt) effect.taunt = def.taunt
   if (def.heal) effect.heal = def.heal
   if (def.hpPower !== undefined) effect.hpPower = def.hpPower
-  if (def.rush) effect.rush = { pierce: def.rush.pierce }
+  if (def.rush) effect.rush = { pierce: def.rush.pierce, to: def.rush.to ?? 'target' }
+  if (def.ignoreTypes) effect.ignoreTypes = true
+  if (def.invulnerableTicks !== undefined) effect.invulnerableTicks = def.invulnerableTicks
   if (def.vanishTicks !== undefined) effect.vanishTicks = def.vanishTicks
   if (def.channel) effect.channel = def.channel
   if (def.delayTicks !== undefined) effect.delayTicks = def.delayTicks
