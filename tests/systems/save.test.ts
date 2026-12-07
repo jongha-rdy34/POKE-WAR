@@ -154,3 +154,14 @@ describe('loadGame (review I2: semantic save validation)', () => {
     expect(msg).toMatch(/nobody/)
   })
 })
+
+describe('Codex #10 N6: a voyage must follow a sea route from its port', () => {
+  it('a voyage between two nodes with no sea link is refused', () => {
+    const s = fresh()
+    const json = edit(s, raw => {
+      const f = raw.factions.find(x => x.id === 'johto')!
+      f.squads[0] = { ...f.squads[0]!, nodeId: 'goldenrod-city', voyage: { to: 'saffron-city', arriveTurn: 1, tactic: 'aggressive', units: [] } }
+    })
+    expect(loadErr(json)).toMatch(/no sea route/)
+  })
+})

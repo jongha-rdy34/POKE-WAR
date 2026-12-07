@@ -4,6 +4,7 @@
  * with its type marks under it, name, level and chance, and the capture / skip buttons. Only open
  * nodes have encounters (R1). Unresolved ones expire when the month ends.
  */
+import { stoneAlternativePrice } from '../../systems/economy/buildings.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { Command, Faction, GameEvent, GameState } from '../../core/types.ts'
 import { captureChance } from '../../systems/roster/capture.ts'
@@ -49,7 +50,7 @@ export function Encounters({ content, game, faction, onCommand }: Props) {
                     const attempt: Command = { type: 'attempt-capture', faction: faction.id, encounterId: e.id }
                     const blocker = commandBlocker(game, attempt, content)
                     const pct = e.guaranteed ? 100 : Math.round(captureChance(sp, faction, content) * 100)
-                    const info = speciesInfo(sp, content)
+                    const info = speciesInfo(sp, content, faction.league.champion, faction.buildings['research-lab'] ?? 0, stoneAlternativePrice(faction, content))
                     return (
                       <li key={e.id} className={`card enc-card${e.guaranteed ? ' guaranteed' : ''}`}>
                         <div className="enc-art">

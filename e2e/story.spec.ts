@@ -26,6 +26,10 @@ test('C6: story screen from the result panel, with a battle replay (C5: music an
   await expect(story.getByText(/수도 .*을\(를\) 잃음/).first()).toBeVisible()
   await expect(story.getByRole('img', { name: /상위 6마리 평균 레벨/ })).toBeVisible()
   await expect(story.locator('.story-score tbody tr')).toHaveCount(3)
+  // Codex #10 N7: the title is just "경위"; the graph has a month-by-month table.
+  await expect(story.getByRole('heading', { name: '경위', exact: true })).toBeVisible()
+  await story.getByText('달마다 수치 표로 보기').click()
+  await expect(story.locator('.story-table tbody tr').first()).toContainText('1년 1월')
   if (process.env.SHOTS) await story.screenshot({ path: 'docs/screenshots/phase13/c6-story.png' })
   // C5: a legend on the field → the legend track; its signature move's cut-in → its cry.
   const music = page.waitForRequest(r => r.url().endsWith('/assets/audio/bgm/dpp-rival.mp3'))

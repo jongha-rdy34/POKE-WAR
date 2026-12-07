@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { announcements, cellsText } from '../../src/battle-view/announce.ts'
+import { announcements, cellsText, nextLines } from '../../src/battle-view/announce.ts'
 import type { BattleLog } from '../../src/systems/battle/types.ts'
 import { miniPack } from '../helpers.ts'
 
@@ -31,5 +31,16 @@ describe('battle announcements', () => {
     expect(a[4]!.text).toContain('3초 뒤 가로 9–11, 세로 3–5')
     expect(a[5]!.text).toBe('방어 측 리자몽 정지 끝')
     expect(cellsText([{ x: 0, y: 0 }])).toBe('가로 1, 세로 1')
+  })
+})
+
+describe('Codex #10 N2: lines are never dropped; warnings first', () => {
+  it('nextLines picks the most urgent three and keeps the rest for later', () => {
+    const q = [1, 1, 2, 1, 3].map((priority, i) => ({ tick: i, text: `l${i}`, priority }))
+    const a = nextLines(q)
+    expect(a.lines).toEqual(['l0', 'l2', 'l4'])
+    const b = nextLines(a.rest)
+    expect(b.lines).toEqual(['l1', 'l3'])
+    expect(b.rest).toEqual([])
   })
 })

@@ -4,6 +4,7 @@
  * (imports, hand-edited files), so a save that the game itself could never have
  * produced fails with a clear error instead of crashing later.
  */
+import { seaNeighbours } from './conquest/squads.ts'
 import { replayProblem } from './battle/replay.ts'
 import type { ContentPack } from '../content/load.ts'
 import { deserialize, SaveError } from '../core/serialize.ts'
@@ -101,6 +102,8 @@ export function saveIssues(state: GameState, content: ContentPack): string[] {
       if (sq.pokemonIds.length === 0 || sq.pokemonIds.length > content.balance.conquest.maxSquadSize) bad(`${at}: ${sq.pokemonIds.length} members`)
       if (!content.nodeIndex[sq.nodeId]) bad(`${at}: unknown node "${sq.nodeId}"`)
       if (sq.voyage && !content.nodeIndex[sq.voyage.to]) bad(`${at}: unknown voyage target "${sq.voyage.to}"`)
+      // Codex #10 N6: a squad at sea left its port along a sea route (none joins two capitals, C7).
+      else if (sq.voyage && !seaNeighbours(sq.nodeId, content).includes(sq.voyage.to)) bad(`${at}: no sea route from "${sq.nodeId}" to "${sq.voyage.to}"`)
       for (const id of sq.pokemonIds) {
         if (!f.pokemon.some(p => p.id === id)) bad(`${at}: unknown pokemon "${id}"`)
         if (inSquad.has(id)) bad(`${at}: pokemon "${id}" is in two squads`)

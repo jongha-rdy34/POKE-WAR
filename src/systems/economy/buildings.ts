@@ -79,13 +79,20 @@ export const upgradeBuilding: CommandHandler<Upgrade> = {
  * whose specialty is the evolution stone) gets cheaper node upgrades instead of a cheaper stone
  * alternative.
  */
+/** playtest-7 C3 at a given research-lab level (Codex #10 N5: the building preview uses these too). */
+export function researchNodeDiscountAt(factionId: string, labLevel: number, content: ContentPack): number {
+  return (content.balance.regions[factionId]?.researchNodeDiscount ?? 0) * labLevel
+}
+export function stoneAlternativePriceAt(factionId: string, labLevel: number, content: ContentPack): number {
+  const E = content.balance.evolution
+  if (content.balance.regions[factionId]?.researchNodeDiscount) return E.stoneAlternativePokedollar
+  return Math.max(0, E.stoneAlternativePokedollar - E.stoneAlternativeDiscountPerResearchLevel * labLevel)
+}
 export function researchNodeDiscount(faction: Faction, content: ContentPack): number {
-  return (content.balance.regions[faction.id]?.researchNodeDiscount ?? 0) * buildingLevel(faction, 'research-lab')
+  return researchNodeDiscountAt(faction.id, buildingLevel(faction, 'research-lab'), content)
 }
 export function stoneAlternativePrice(faction: Faction, content: ContentPack): number {
-  const E = content.balance.evolution
-  if (content.balance.regions[faction.id]?.researchNodeDiscount) return E.stoneAlternativePokedollar
-  return Math.max(0, E.stoneAlternativePokedollar - E.stoneAlternativeDiscountPerResearchLevel * buildingLevel(faction, 'research-lab'))
+  return stoneAlternativePriceAt(faction.id, buildingLevel(faction, 'research-lab'), content)
 }
 /** Cost to raise a node from `level` (undefined at the top level), after the research discount. */
 export function nodeLevelCost(faction: Faction, level: number, content: ContentPack): Resources | undefined {

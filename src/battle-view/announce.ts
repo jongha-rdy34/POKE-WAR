@@ -7,7 +7,8 @@ import type { ContentPack } from '../content/load.ts'
 import { moveView } from '../content/moves.ts'
 import type { BattleLog, Cell } from '../systems/battle/types.ts'
 
-export interface Announcement { tick: number; text: string }
+/** `priority`: 3 floor warnings and held attacks, 2 stun / taunt / vanish, 1 buffs, debuffs and ends. */
+export interface Announcement { tick: number; text: string; priority: number }
 
 const pct = (v: number) => `${v > 0 ? '+' : '−'}${Math.round(Math.abs(v) * 100)}%`
 
@@ -40,20 +41,30 @@ export function announcements(log: BattleLog, content: ContentPack): Announcemen
           : e.kind === 'taunt' ? `${who} 도발됨: ${len} 동안 ${name(e.unit)}만 공격`
           : e.kind === 'vanish' ? `${who} 사라짐 ${len} (공격받지 않음)`
           : `${who} ${stat === 'dealt' ? '주는 피해' : '받는 피해'} ${pct(e.value)} ${len}`
-        out.push({ tick: e.tick, text })
+        out.push({ tick: e.tick, text, priority: e.kind === 'buff' || e.kind === 'debuff' ? 1 : 2 })
         break
       }
       case 'status-end':
-        if (e.kind === 'stun' || e.kind === 'taunt' || e.kind === 'vanish') out.push({ tick: e.tick, text: `${name(e.target)} ${e.kind === 'stun' ? '정지' : e.kind === 'taunt' ? '도발' : '사라짐'} 끝` })
+        if (e.kind === 'stun' || e.kind === 'taunt' || e.kind === 'vanish') out.push({ tick: e.tick, text: `${name(e.target)} ${e.kind === 'stun' ? '정지' : e.kind === 'taunt' ? '도발' : '사라짐'} 끝`, priority: 1 })
         break
       case 'delayed':
-        out.push({ tick: e.tick, text: `경고: ${name(e.unit)}의 ${move(lastMove.get(e.unit) ?? '')}이(가) ${secs(e.hitTick - e.tick)} 뒤 ${cellsText(e.cells)}에 떨어짐` })
+        out.push({ tick: e.tick, text: `경고: ${name(e.unit)}의 ${move(lastMove.get(e.unit) ?? '')}이(가) ${secs(e.hitTick - e.tick)} 뒤 ${cellsText(e.cells)}에 떨어짐`, priority: 3 })
         break
       case 'channel':
-        out.push({ tick: e.tick, text: `${name(e.unit)}이(가) ${secs(e.toTick - e.fromTick)} 동안 ${cellsText(e.cells)}을(를) 계속 공격` })
+        out.push({ tick: e.tick, text: `${name(e.unit)}이(가) ${secs(e.toTick - e.fromTick)} 동안 ${cellsText(e.cells)}을(를) 계속 공격`, priority: 3 })
         break
       default:
     }
   }
   return out
+}
+
+/**
+ * Codex #10 N2: what the live region says next. Up to `max` lines, most urgent first (in battle
+ * order among equals); the rest wait for the next update instead of being dropped.
+ */
+export function nextLines(queue: readonly Announcement[], max = 3): { lines: string[]; rest: Announcement[] } {
+  const picked = [...queue.keys()].sort((a, b) => queue[b]!.priority - queue[a]!.priority || a - b).slice(0, max).sort((a, b) => a - b)
+  const chosen = new Set(picked)
+  return { lines: picked.map(i => queue[i]!.text), rest: queue.filter((_, i) => !chosen.has(i)) }
 }

@@ -2,6 +2,7 @@
  * Buildings as cards (plan-phase7 M5, U4): what the building does now and at the next level is on
  * the card itself (no hover), with level pips, cost and the upgrade button.
  */
+import { researchNodeDiscountAt, stoneAlternativePriceAt } from '../../systems/economy/buildings.ts'
 import type { ContentPack } from '../../content/load.ts'
 import type { Command, Faction, GameState } from '../../core/types.ts'
 import { buildingLevel, nextLevelCost } from '../../systems/economy/buildings.ts'
@@ -33,10 +34,10 @@ export function buildingEffectText(id: string, level: number, content: ContentPa
     case 'defense': return `본거지 받는 피해 −${pct(v)}`
     case 'research-lab': {
       // playtest-7 C3: cheaper stone alternative; Hoenn (stones are its specialty) cheaper node upgrades.
-      const node = faction ? content.balance.regions[faction.id]?.researchNodeDiscount ?? 0 : 0
-      const E = content.balance.evolution
-      return node ? `연구 Lv${v} · 거점 레벨 올리기 비용 −${Math.round(node * level * 100)}%`
-        : `연구 Lv${v} · 돌 대신 ${Math.max(0, E.stoneAlternativePokedollar - E.stoneAlternativeDiscountPerResearchLevel * level)}₽`
+      const id = faction?.id ?? ''
+      const node = researchNodeDiscountAt(id, level, content)
+      return node ? `연구 Lv${v} · 거점 레벨 올리기 비용 −${Math.round(node * 100)}%`
+        : `연구 Lv${v} · 돌 대신 ${stoneAlternativePriceAt(id, level, content)}₽`
     }
     case 'exchange': return `교환 진화 비용 ×${v}`
     default: return String(v)

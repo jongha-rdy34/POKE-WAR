@@ -8,7 +8,7 @@ import { CutIn, type CutInSpeed } from './CutIn.tsx'
 import { advance, buildHolds, currentHold, PRESENTATION, START, type Hold, type Presentation } from './timeline.ts'
 import { artImage } from '../ui/assets.ts'
 import { moveView } from '../content/moves.ts'
-import { announcements } from './announce.ts'
+import { announcements, nextLines, type Announcement } from './announce.ts'
 
 const SPEEDS = [1, 2, 4] as const
 /** Logical render width; the canvas is scaled by CSS to fit the window (review I1). */
@@ -71,7 +71,8 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
     // Codex #9-5: states and floor warnings in words, read out as the battle reaches them.
     const said = announcements(log, content)
     let nextSay = 0
-    let heard: string[] = []
+    let heard: Announcement[] = []
+    let flip = false
     const aspect = log.grid.width / log.grid.height
     const fit = () => {
       const box = el.parentElement
@@ -120,13 +121,16 @@ export function BattleView({ log, content, onFinished, cutInShort = true, reduce
         }
         const tick = clock.tick
         scene.render(playback.at(tick))
-        while (nextSay < said.length && said[nextSay]!.tick <= tick) heard.push(said[nextSay++]!.text)
+        while (nextSay < said.length && said[nextSay]!.tick <= tick) heard.push(said[nextSay++]!)
         const now = performance.now()
         if (now - lastUi > 250) {
           lastUi = now
-          // At most the last three lines per update, so 4× does not flood the reader.
-          const say = heard.length ? heard.slice(-3).join('. ') : null
-          heard = []
+          // At most three lines per update (most urgent first) so 4× does not flood the reader; none dropped.
+          const next = nextLines(heard)
+          heard = next.rest
+          // An invisible mark that alternates, so the same sentence twice is read twice.
+          flip = !flip
+          const say = next.lines.length ? next.lines.join('. ') + (flip ? '\u200b' : '') : null
           setUi(s => ({ ...s, fps: Math.round(a.ticker.FPS), second: Math.floor(tick / log.ticksPerSecond), ...(say ? { say } : {}) }))
         }
         if (!finished && tick >= playback.duration) {
